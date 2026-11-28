@@ -2560,6 +2560,27 @@ revoke all on function public.get_holiday_slot_capacities(integer) from public, 
 grant execute on function public.get_holiday_slot_capacities(integer) to service_role;
 
 -- Atomic transactional registration RPC: auto-assigns next open slot, locks capacity, and creates parent + children
+create or replace function public.holiday_child_age(
+  p_birthdate date,
+  p_fallback_age integer,
+  p_reference_date date default current_date
+)
+returns integer
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select case
+    when p_birthdate is not null then
+      greatest(0, extract(year from age(p_reference_date, p_birthdate))::integer)
+    else p_fallback_age
+  end;
+$$;
+
+revoke all on function public.holiday_child_age(date, integer, date) from public, anon, authenticated;
+grant execute on function public.holiday_child_age(date, integer, date) to service_role;
+
 create or replace function public.register_holiday_family(
   p_parent_name text,
   p_phone text,
@@ -2677,7 +2698,10 @@ begin
   end if;
 
   for v_child in select * from jsonb_array_elements(p_children) loop
-    v_child_age := (v_child->>'age')::integer;
+    v_child_age := public.holiday_child_age(
+      case when nullif(v_child->>'birthdate', '') is not null then (v_child->>'birthdate')::date else null end,
+      coalesce((v_child->>'age')::integer, 0)
+    );
     if v_child_age >= 14 and v_child_age <= 18 then
       v_teen_cards := v_teen_cards + 1;
     end if;
@@ -2715,7 +2739,10 @@ begin
   -- Insert children atomically
   for v_child in select * from jsonb_array_elements(p_children) loop
     v_child_name := trim(v_child->>'name');
-    v_child_age := (v_child->>'age')::integer;
+    v_child_age := public.holiday_child_age(
+      case when nullif(v_child->>'birthdate', '') is not null then (v_child->>'birthdate')::date else null end,
+      coalesce((v_child->>'age')::integer, 0)
+    );
 
     if v_child_name is null or v_child_name = '' then
       raise exception 'Child name is required' using errcode = '22023';
@@ -2907,7 +2934,10 @@ begin
   end if;
 
   for v_child in select * from jsonb_array_elements(p_children) loop
-    v_child_age := (v_child->>'age')::integer;
+    v_child_age := public.holiday_child_age(
+      case when nullif(v_child->>'birthdate', '') is not null then (v_child->>'birthdate')::date else null end,
+      coalesce((v_child->>'age')::integer, 0)
+    );
     if v_child_age >= 14 and v_child_age <= 18 then
       v_teen_cards := v_teen_cards + 1;
     end if;
@@ -2933,7 +2963,10 @@ begin
 
   for v_child in select * from jsonb_array_elements(p_children) loop
     v_child_name := trim(v_child->>'name');
-    v_child_age := (v_child->>'age')::integer;
+    v_child_age := public.holiday_child_age(
+      case when nullif(v_child->>'birthdate', '') is not null then (v_child->>'birthdate')::date else null end,
+      coalesce((v_child->>'age')::integer, 0)
+    );
 
     if v_child_name is null or v_child_name = '' then
       raise exception 'Child name is required' using errcode = '22023';
