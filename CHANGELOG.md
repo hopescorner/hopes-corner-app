@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.62.3] - 2026-11-28
+
+### Fixed
+
+- **Holiday child ages & Teen 14+ card entitlements resolved end-to-end from `birthdate`.** Opening **Edit Registration** or **Event Day Check-In** previously used raw stored `age` / `ageGroup` values, and picking or adding a child's birthdate in Edit Registration did not recalculate `age`—leaving `0` visible and previously saving `0` to the database. All staff modals (Edit Registration, Event Day Check-In, Walk-In), summary metrics, CSV exports, public draft restore/submission, staff API read/write routes, and signed Volunteer Shopper QR tokens now treat a valid `YYYY-MM-DD` `birthdate` (anchored to the Pacific service day) as the source of truth. Added a `BEFORE INSERT OR UPDATE` trigger on `public.holiday_children` so `age = 0` or mismatched `age_group` can never persist for an older birthdate, and backfilled `teen_cards` on pending (`registered`) registrations.
+
 ## [0.62.2] - 2026-11-28
 
 ### Fixed

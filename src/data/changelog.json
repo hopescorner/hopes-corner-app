@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.62.3",
+    "date": "November 28, 2026",
+    "highlights": [
+      {
+        "type": "fix",
+        "title": "Consistent Holiday Child Ages & Teen Cards",
+        "description": "Edit Registration, Event Day Check-In, Walk-In, summary metrics, CSV exports, and Volunteer Shopper QR codes now derive child ages, age groups, and Teen 14+ gift card counts directly from birthdate on the Pacific service day, backed by a database trigger and pending teen-card backfill."
+      }
+    ]
+  },
+  {
     "version": "0.62.2",
     "date": "November 28, 2026",
     "highlights": [
