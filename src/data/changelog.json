@@ -1,5 +1,21 @@
 [
   {
+    "version": "0.62.4",
+    "date": "November 28, 2026",
+    "highlights": [
+      {
+        "type": "feature",
+        "title": "Suspicious Birthdate Flags & Quick Filter",
+        "description": "Flags Holiday registrations where children have birthdates within the same year, an infant has a school listed, or a child name is duplicated—explaining why inline without blocking saves or check-ins, plus a one-tap Flagged filter."
+      },
+      {
+        "type": "improvement",
+        "title": "Zero-Scroll Holiday Table & First-Class iPad/Mobile Cards",
+        "description": "Redesigned the Holiday roster into a 5-column zero-horizontal-scroll table on desktop/iPad landscape and a touch-first 2-column iPad / 1-column mobile card grid with 44px targets, inline school names, and full notes."
+      }
+    ]
+  },
+  {
     "version": "0.62.3",
     "date": "November 28, 2026",
     "highlights": [

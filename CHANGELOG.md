@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.62.4] - 2026-11-28
+
+### Added
+
+- **Non-blocking suspicious child entry flags & `Flagged` filter on the Holiday tab.** Registrations with two or more children born within the same year / 12 months (such as current-year `2026` date-picker typos), age `0–1` infants listed with a school name, or duplicate child names on the same ticket are highlighted in amber with an inline human-readable reason across the staff hub, Edit Registration, Event Day Check-In, Walk-In, and the Executive Report—without blocking edits or check-ins. Added a one-click `Flagged (N)` filter pill so staff can review flagged tickets together.
+
+### Improved
+
+- **Zero-horizontal-scroll Holiday table & first-class iPad / mobile cards.** Consolidated the 10-column Holiday registration table into a clean 5-column layout on desktop and iPad landscape (`Ticket & Arrival`, `Family & Contact`, `Children & Notes`, `Cards`, `Actions`) so every detail—including inline school labels, full notes, check-in timestamps, and suspicion reasons—fits without horizontal scrolling. Upgraded iPad portrait (`768px–1023px`) and mobile (`<768px`) to a 2-column / 1-column touch card grid with 44px action targets, inline school names, full non-truncated notes, and wrapping time-slot pills on tablets and desktops. Applied the same responsive zero-scroll layout to the Holiday Executive Report roster.
+
 ## [0.62.3] - 2026-11-28
 
 ### Fixed
