@@ -20,6 +20,7 @@ import { DonationsSection } from '@/components/services/DonationsSection';
 import { BicycleSection } from '@/components/services/BicycleSection';
 import { ShowersSection } from '@/components/services/ShowersSection';
 import { LaundrySection } from '@/components/services/LaundrySection';
+import { HolidayProgramSection } from '@/components/services/HolidayProgramSection';
 import { SlotBlockManager } from '@/components/admin/SlotBlockManager';
 import { useMealsStore } from '@/stores/useMealsStore';
 import { useGuestsStore } from '@/stores/useGuestsStore';
@@ -32,6 +33,8 @@ import { useRemindersStore } from '@/stores/useRemindersStore';
 import { useItemsStore } from '@/stores/useItemsStore';
 import { useWaiverStore } from '@/stores/useWaiverStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
+import { useHolidayStore } from '@/stores/useHolidayStore';
+import type { HolidayRegistration } from '@/types/holiday';
 // The mock for next-auth/react is resolved via Vite alias in playwright-ct.config.ts
 // @ts-expect-error __setMockSession is exported by our mock, not the real next-auth/react
 import { __setMockSession } from 'next-auth/react';
@@ -934,4 +937,37 @@ export function SlotBlockManagerStory({
   }, [blockedSlots, showerRecords]);
 
   return <SlotBlockManager serviceType={serviceType} />;
+}
+
+// ---------------------------------------------------------------------------
+// HolidayProgramSection wrapper
+// ---------------------------------------------------------------------------
+
+interface HolidayProgramSectionStoryProps {
+  registrations: HolidayRegistration[];
+}
+
+export function HolidayProgramSectionStory({ registrations }: HolidayProgramSectionStoryProps) {
+  useLayoutEffect(() => {
+    (__setMockSession as any)({
+      data: { user: { role: 'staff', email: 'staff@hopescorner.org', name: 'Staff Member' }, expires: '2099-01-01' },
+      status: 'authenticated',
+    });
+    useHolidayStore.setState({
+      registrations,
+      isLoading: false,
+      isLoaded: true,
+      selectedSlotFilter: null,
+      searchQuery: '',
+      statusFilter: 'all',
+      ensureLoaded: async () => undefined,
+      loadFromSupabase: async () => undefined,
+    });
+  }, [registrations]);
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 md:px-6 py-4">
+      <HolidayProgramSection />
+    </div>
+  );
 }

@@ -17,6 +17,7 @@ import {
     Calendar,
     X,
     Filter,
+    AlertTriangle,
 } from 'lucide-react';
 import {
     BarChart,
@@ -44,6 +45,7 @@ import {
     resolveHolidayChildAge,
     resolveHolidayChildAgeGroup,
 } from '@/lib/holiday/ageGroups';
+import { analyzeHolidayChildrenSuspicion } from '@/lib/holiday/suspiciousEntries';
 import { todayPacificDateString } from '@/lib/utils/date';
 import toast from 'react-hot-toast';
 
@@ -634,30 +636,27 @@ export function HolidayReport() {
                     </div>
                 </div>
 
-                <div className="overflow-x-auto border border-slate-200 rounded-xl">
-                    <table className="w-full text-left text-sm">
-                        <thead className="bg-slate-50 text-slate-600 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
+                <div className="border border-slate-200 rounded-xl overflow-hidden">
+                    <table className="w-full lg:table-fixed text-left text-sm block lg:table">
+                        <thead className="hidden lg:table-header-group sticky top-0 z-10 bg-slate-50 text-slate-600 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
                             <tr>
-                                <th className="py-3 px-4">Ticket</th>
-                                <th className="py-3 px-4">Parent / Guardian</th>
-                                <th className="py-3 px-4">Contact &amp; City</th>
-                                <th className="py-3 px-4">Time Slot</th>
-                                <th className="py-3 px-4">Registered Children</th>
-                                <th className="py-3 px-4 text-center">Cards</th>
-                                <th className="py-3 px-4">Status</th>
-                                <th className="py-3 px-4">Check-In Info</th>
+                                <th scope="col" className="py-3 px-4 w-44">Ticket &amp; Arrival</th>
+                                <th scope="col" className="py-3 px-4 w-52">Family &amp; Contact</th>
+                                <th scope="col" className="py-3 px-4">Registered Children &amp; Notes</th>
+                                <th scope="col" className="py-3 px-3 w-28">Cards</th>
+                                <th scope="col" className="py-3 px-4 w-44">Status &amp; Check-In</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 sm:p-4 bg-slate-50/60 lg:bg-white lg:p-0 lg:table-row-group lg:divide-y lg:divide-slate-100">
                             {isLoading && !isLoaded ? (
-                                <tr>
-                                    <td colSpan={8} className="py-12 text-center text-slate-400 text-xs">
+                                <tr className="col-span-full block lg:table-row">
+                                    <td colSpan={5} className="block lg:table-cell py-12 text-center text-slate-400 text-xs">
                                         Loading holiday distribution records...
                                     </td>
                                 </tr>
                             ) : filteredRegistrations.length === 0 ? (
-                                <tr>
-                                    <td colSpan={8} className="py-12 text-center text-slate-400 text-xs">
+                                <tr className="col-span-full block lg:table-row">
+                                    <td colSpan={5} className="block lg:table-cell py-12 text-center text-slate-400 text-xs">
                                         No registration records match your filter criteria.
                                     </td>
                                 </tr>
@@ -665,6 +664,7 @@ export function HolidayReport() {
                                 filteredRegistrations.map((reg) => {
                                     const isCheckedIn = reg.status === 'checked_in';
                                     const children = reg.children || [];
+                                    const suspicion = analyzeHolidayChildrenSuspicion(children);
                                     const displayTeenCards = isCheckedIn
                                         ? reg.teenCards
                                         : Math.max(reg.teenCards || 0, calculateRecommendedCards(children).teenCards);
@@ -672,67 +672,121 @@ export function HolidayReport() {
                                     return (
                                         <tr
                                             key={reg.id}
-                                            className={`hover:bg-slate-50/80 transition-colors ${isCheckedIn ? 'bg-emerald-50/20' : ''}`}
+                                            className={`flex flex-col gap-2.5 rounded-2xl border p-4 shadow-2xs transition-colors lg:table-row lg:rounded-none lg:border-0 lg:p-0 lg:shadow-none lg:align-top ${
+                                                isCheckedIn
+                                                    ? 'bg-emerald-50/40 border-emerald-200/80 lg:bg-emerald-50/20'
+                                                    : suspicion.isSuspicious
+                                                        ? 'bg-white border-amber-300 lg:hover:bg-slate-50/80'
+                                                        : 'bg-white border-slate-200 lg:hover:bg-slate-50/80'
+                                            }`}
                                         >
-                                            <td className="py-3 px-4 whitespace-nowrap">
-                                                <span className="font-mono font-black text-sm text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
-                                                    #{reg.ticketNumber}
-                                                </span>
-                                            </td>
-                                            <td className="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">
-                                                {reg.parentName}
-                                            </td>
-                                            <td className="py-3 px-4 text-xs whitespace-nowrap">
-                                                <div className="text-slate-800">{reg.city}</div>
-                                                <div className="text-slate-400 text-[11px]">{reg.phone}</div>
-                                            </td>
-                                            <td className="py-3 px-4 text-xs font-semibold text-slate-700 whitespace-nowrap">
-                                                {reg.timeSlot}
-                                            </td>
-                                            <td className="py-3 px-4 text-xs">
-                                                <div className="flex flex-wrap gap-1 max-w-xs">
-                                                    {children.map((c, i) => (
-                                                        <span
-                                                            key={c.id || i}
-                                                            className="inline-flex items-center gap-1 bg-purple-50 text-purple-900 border border-purple-200 px-1.5 py-0.5 rounded text-[11px] font-medium"
-                                                        >
-                                                            <span>{c.name}</span>
-                                                            <span className="text-purple-600 font-bold">({resolveHolidayChildAge(c)}y)</span>
-                                                        </span>
-                                                    ))}
+                                            <td className="block lg:table-cell lg:py-3 lg:px-4 space-y-1">
+                                                <div className="flex items-center justify-between lg:justify-start gap-2">
+                                                    <span className="font-mono font-black text-sm text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
+                                                        #{reg.ticketNumber}
+                                                    </span>
+                                                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 bg-slate-100/90 px-2 py-0.5 rounded-md">
+                                                        <Clock className="w-3 h-3 text-slate-500 shrink-0" aria-hidden="true" />
+                                                        <span>{reg.timeSlot}</span>
+                                                    </span>
                                                 </div>
                                             </td>
-                                            <td className="py-3 px-4 text-center whitespace-nowrap text-xs">
-                                                <span className="inline-block bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[11px]">
-                                                    {reg.groceryCards} Grocery
-                                                </span>
-                                                {displayTeenCards > 0 && (
-                                                    <span className="inline-block bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[11px] ml-1">
-                                                        {displayTeenCards} Teen
-                                                    </span>
-                                                )}
+                                            <td className="block lg:table-cell lg:py-3 lg:px-4 min-w-0 space-y-0.5">
+                                                <div className="font-bold text-slate-900 wrap-break-word">{reg.parentName}</div>
+                                                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-600 lg:block">
+                                                    <div className="text-slate-700 wrap-break-word">{reg.city}</div>
+                                                    <div className="text-slate-500 text-[11px]">{reg.phone}</div>
+                                                </div>
                                             </td>
-                                            <td className="py-3 px-4 whitespace-nowrap">
-                                                {isCheckedIn ? (
-                                                    <span className="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 font-bold text-xs px-2.5 py-0.5 rounded-full">
-                                                        <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                                                        Checked In
-                                                    </span>
-                                                ) : (
-                                                    <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-600 font-semibold text-xs px-2.5 py-0.5 rounded-full">
-                                                        Registered
-                                                    </span>
-                                                )}
-                                            </td>
-                                            <td className="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">
-                                                {reg.checkedInAt ? (
-                                                    <div>
-                                                        <div>{new Date(reg.checkedInAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
-                                                        <div className="text-[10px] text-slate-400">by {reg.checkedInBy || 'Staff'}</div>
+                                            <td className="block lg:table-cell lg:py-3 lg:px-4 text-xs min-w-0">
+                                                <div className="space-y-1.5">
+                                                    <div className="flex flex-wrap gap-1">
+                                                        {children.map((c, i) => {
+                                                            const isFlaggedChild = suspicion.flaggedChildIndices.has(i);
+                                                            return (
+                                                                <span
+                                                                    key={c.id || i}
+                                                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium border ${
+                                                                        isFlaggedChild
+                                                                            ? 'bg-amber-50 text-amber-950 border-amber-300'
+                                                                            : 'bg-purple-50 text-purple-900 border-purple-200'
+                                                                    }`}
+                                                                >
+                                                                    {isFlaggedChild && (
+                                                                        <AlertTriangle
+                                                                            className="w-3 h-3 text-amber-600 shrink-0"
+                                                                            aria-hidden="true"
+                                                                        />
+                                                                    )}
+                                                                    <span>{c.name}</span>
+                                                                    <span
+                                                                        className={`font-bold ${
+                                                                            isFlaggedChild ? 'text-amber-700' : 'text-purple-600'
+                                                                        }`}
+                                                                    >
+                                                                        ({resolveHolidayChildAge(c)}y)
+                                                                    </span>
+                                                                </span>
+                                                            );
+                                                        })}
                                                     </div>
-                                                ) : (
-                                                    <span className="text-slate-300 italic">—</span>
-                                                )}
+                                                    {suspicion.isSuspicious && (
+                                                        <div className="rounded-md border border-amber-200 bg-amber-50/80 px-2 py-1 text-[11px] leading-snug text-amber-950 space-y-0.5 wrap-break-word">
+                                                            {suspicion.reasons.map((reason, rIdx) => (
+                                                                <div key={rIdx} className="flex items-start gap-1">
+                                                                    <AlertTriangle
+                                                                        className="w-3 h-3 text-amber-600 shrink-0 mt-0.5"
+                                                                        aria-hidden="true"
+                                                                    />
+                                                                    <span>{reason.message}</span>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    )}
+                                                    {reg.notes && (
+                                                        <div className="rounded-md border border-slate-200/80 bg-slate-50 px-2 py-1 text-[11px] leading-snug text-slate-700 wrap-break-word">
+                                                            <span className="font-semibold text-slate-500">Note: </span>
+                                                            {reg.notes}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </td>
+                                            <td className="block lg:table-cell lg:py-3 lg:px-3 text-xs">
+                                                <div className="flex flex-wrap lg:flex-col items-start gap-1">
+                                                    <span className="inline-block bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[11px]">
+                                                        {reg.groceryCards} Grocery
+                                                    </span>
+                                                    {displayTeenCards > 0 && (
+                                                        <span className="inline-block bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[11px]">
+                                                            {displayTeenCards} Teen
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </td>
+                                            <td className="block lg:table-cell lg:py-3 lg:px-4 text-xs pt-2 border-t border-slate-100 lg:pt-3 lg:border-0">
+                                                <div className="flex items-center justify-between lg:flex-col lg:items-start gap-1">
+                                                    {isCheckedIn ? (
+                                                        <span className="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 font-bold text-xs px-2.5 py-0.5 rounded-full">
+                                                            <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" aria-hidden="true" />
+                                                            <span>Checked In</span>
+                                                        </span>
+                                                    ) : (
+                                                        <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-600 font-semibold text-xs px-2.5 py-0.5 rounded-full">
+                                                            Registered
+                                                        </span>
+                                                    )}
+                                                    {reg.checkedInAt && (
+                                                        <div className="text-[11px] text-slate-500">
+                                                            {new Date(reg.checkedInAt).toLocaleTimeString([], {
+                                                                hour: 'numeric',
+                                                                minute: '2-digit',
+                                                            })}
+                                                            <span className="text-[10px] text-slate-400">
+                                                                {' '}by {reg.checkedInBy || 'Staff'}
+                                                            </span>
+                                                        </div>
+                                                    )}
+                                                </div>
                                             </td>
                                         </tr>
                                     );

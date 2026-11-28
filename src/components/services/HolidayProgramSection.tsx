@@ -20,6 +20,7 @@ import {
     FileSpreadsheet,
     QrCode,
     ShoppingBag,
+    AlertTriangle,
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import {
@@ -52,6 +53,7 @@ import {
 } from '@/lib/holiday/ageGroups';
 import { formatHolidayPhone, normalizeHolidayPhoneDigits } from '@/lib/holiday/phone';
 import { formatHolidaySchoolLabel } from '@/lib/holiday/display';
+import { analyzeHolidayChildrenSuspicion } from '@/lib/holiday/suspiciousEntries';
 import { todayPacificDateString } from '@/lib/utils/date';
 import { HolidayQRScannerModal } from '@/components/services/HolidayQRScannerModal';
 import { HolidayShopperQRModal } from '@/components/services/HolidayShopperQRModal';
@@ -131,6 +133,7 @@ export function HolidayProgramSection() {
     const [isShareModalOpen, setIsShareModalOpen] = useState(false);
     const [isScanModalOpen, setIsScanModalOpen] = useState(false);
     const [shopperQRModalReg, setShopperQRModalReg] = useState<HolidayRegistration | null>(null);
+    const [flaggedOnly, setFlaggedOnly] = useState(false);
 
     // Walk-in form state
     const [walkInParentName, setWalkInParentName] = useState('');
@@ -146,16 +149,31 @@ export function HolidayProgramSection() {
 
     const metrics = useMemo(() => selectHolidayMetrics(registrations), [registrations]);
     const slotCounts = useMemo(() => selectSlotCounts(registrations), [registrations]);
-    const filteredRegistrations = useMemo(
-        () =>
-            selectFilteredHolidayRegistrations(
-                registrations,
-                searchQuery,
-                selectedSlotFilter,
-                statusFilter
-            ),
-        [registrations, searchQuery, selectedSlotFilter, statusFilter]
-    );
+    const suspicionByRegId = useMemo(() => {
+        const map = new Map<string, ReturnType<typeof analyzeHolidayChildrenSuspicion>>();
+        for (const reg of registrations) {
+            if (reg.status === 'cancelled') continue;
+            map.set(reg.id, analyzeHolidayChildrenSuspicion(reg.children));
+        }
+        return map;
+    }, [registrations]);
+    const flaggedCount = useMemo(() => {
+        let count = 0;
+        for (const report of suspicionByRegId.values()) {
+            if (report.isSuspicious) count++;
+        }
+        return count;
+    }, [suspicionByRegId]);
+    const filteredRegistrations = useMemo(() => {
+        const base = selectFilteredHolidayRegistrations(
+            registrations,
+            searchQuery,
+            selectedSlotFilter,
+            statusFilter
+        );
+        if (!flaggedOnly) return base;
+        return base.filter((reg) => suspicionByRegId.get(reg.id)?.isSuspicious);
+    }, [registrations, searchQuery, selectedSlotFilter, statusFilter, flaggedOnly, suspicionByRegId]);
 
     const openCheckInModal = (reg: HolidayRegistration) => {
         setCheckInModalReg(reg);
@@ -296,6 +314,19 @@ export function HolidayProgramSection() {
     const [editChildren, setEditChildren] = useState<
         Array<{ name: string; age: number | ''; birthdate: string; school: string }>
     >([{ name: '', age: '', birthdate: '', school: '' }]);
+
+    const editSuspicion = useMemo(
+        () => analyzeHolidayChildrenSuspicion(editChildren),
+        [editChildren]
+    );
+    const walkInSuspicion = useMemo(
+        () => analyzeHolidayChildrenSuspicion(walkInChildren),
+        [walkInChildren]
+    );
+    const checkInSuspicion = useMemo(
+        () => (checkInModalReg ? analyzeHolidayChildrenSuspicion(checkInModalReg.children) : null),
+        [checkInModalReg]
+    );
 
     const openEditModal = (reg: HolidayRegistration) => {
         if (reg.status !== 'registered') {
@@ -668,11 +699,11 @@ export function HolidayProgramSection() {
                         </button>
                     )}
                 </div>
-                <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
+                <div className="flex items-center md:flex-wrap gap-2 overflow-x-auto md:overflow-visible pb-1 md:pb-0 scrollbar-thin">
                     <button
                         type="button"
                         onClick={() => setSelectedSlotFilter(null)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${selectedSlotFilter === null
+                        className={`min-h-9 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${selectedSlotFilter === null
                             ? 'bg-slate-900 text-white shadow-sm'
                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                             }`}
@@ -689,7 +720,7 @@ export function HolidayProgramSection() {
                                 key={s.id}
                                 type="button"
                                 onClick={() => setSelectedSlotFilter(s.id)}
-                                className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 border ${isSelected
+                                className={`min-h-9 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 border ${isSelected
                                     ? 'bg-emerald-800 text-white border-emerald-900 shadow-sm'
                                     : isFull
                                         ? 'bg-rose-50 text-rose-800 border-rose-200'
@@ -714,11 +745,11 @@ export function HolidayProgramSection() {
             </div>
 
             {/* Search & Filter Controls */}
-            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 {/* Search Input & Quick Scan Button */}
-                <div className="flex items-center gap-2 w-full sm:max-w-lg">
-                    <div className="relative flex-1">
-                        <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <div className="flex items-center gap-2 w-full lg:max-w-md xl:max-w-lg min-w-0">
+                    <div className="relative flex-1 min-w-0">
+                        <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                         <label htmlFor={searchInputId} className="sr-only">
                             Search by ticket number, parent, phone, child, or city
                         </label>
@@ -728,13 +759,14 @@ export function HolidayProgramSection() {
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="Search by ticket #, parent, phone, child, city..."
-                            className="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
+                            className="w-full min-h-10 pl-9 pr-8 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
                         />
                         {searchQuery && (
                             <button
                                 type="button"
                                 onClick={() => setSearchQuery('')}
-                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                aria-label="Clear search"
+                                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600"
                             >
                                 <X className="w-4 h-4" />
                             </button>
@@ -743,66 +775,80 @@ export function HolidayProgramSection() {
                     <button
                         type="button"
                         onClick={() => setIsScanModalOpen(true)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shadow-2xs"
+                        className="min-h-10 inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shadow-2xs shrink-0"
                         title="Scan Ticket QR code"
                     >
-                        <QrCode className="w-4 h-4" />
-                        <span className="hidden sm:inline">Scan QR</span>
+                        <QrCode className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>Scan QR</span>
                     </button>
                 </div>
 
-                {/* Status Tabs */}
-                <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg w-full sm:w-auto justify-center">
-                    {(['all', 'registered', 'checked_in'] as const).map((st) => (
-                        <button
-                            key={st}
-                            type="button"
-                            onClick={() => setStatusFilter(st)}
-                            className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all ${statusFilter === st
-                                ? 'bg-white text-slate-900 shadow-xs'
-                                : 'text-slate-600 hover:text-slate-900'
-                                }`}
-                        >
-                            {st === 'all' ? 'All' : st === 'registered' ? 'Registered / Waiting' : 'Checked In'}
-                        </button>
-                    ))}
+                {/* Status Tabs & Suspicious Entry Filter */}
+                <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-between sm:justify-end">
+                    <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-lg">
+                        {(['all', 'registered', 'checked_in'] as const).map((st) => (
+                            <button
+                                key={st}
+                                type="button"
+                                onClick={() => setStatusFilter(st)}
+                                className={`min-h-9 px-3 py-1.5 rounded-md text-xs font-bold transition-all ${statusFilter === st
+                                    ? 'bg-white text-slate-900 shadow-xs'
+                                    : 'text-slate-600 hover:text-slate-900'
+                                    }`}
+                            >
+                                {st === 'all' ? 'All' : st === 'registered' ? 'Registered / Waiting' : 'Checked In'}
+                            </button>
+                        ))}
+                    </div>
+                    <button
+                        type="button"
+                        aria-pressed={flaggedOnly}
+                        onClick={() => setFlaggedOnly((prev) => !prev)}
+                        className={`min-h-10 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-all ${
+                            flaggedOnly
+                                ? 'bg-amber-600 text-white border-amber-700 shadow-xs'
+                                : flaggedCount > 0
+                                    ? 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100'
+                                    : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'
+                        }`}
+                    >
+                        <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>Flagged ({flaggedCount})</span>
+                    </button>
                 </div>
             </div>
 
             {/* Registrations List / Table */}
-            <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 {isLoading && !isLoaded ? (
                     <div className="py-12 text-center text-slate-400 text-sm animate-pulse">
                         Loading registrations...
                     </div>
                 ) : filteredRegistrations.length === 0 ? (
-                    <div className="py-16 text-center text-slate-500 space-y-2">
+                    <div className="py-16 text-center text-slate-500 space-y-2 px-4">
                         <Users className="w-8 h-8 text-slate-300 mx-auto" />
                         <p className="font-semibold text-sm">No registrations match your search / filter</p>
-                        <p className="text-xs text-slate-400">Try changing the time slot or search terms.</p>
+                        <p className="text-xs text-slate-400">Try changing the time slot, status, or search terms.</p>
                     </div>
                 ) : (
                     <>
-                        <div className="hidden md:block overflow-x-auto">
-                            <table className="w-full text-left text-sm">
-                                <thead className="bg-slate-50 text-slate-600 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
+                        {/* Desktop & iPad Landscape Consolidated Table — 5 columns, zero horizontal scroll */}
+                        <div className="hidden lg:block">
+                            <table className="w-full table-fixed text-left text-sm">
+                                <thead className="sticky top-0 z-10 bg-slate-50 text-slate-600 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
                                     <tr>
-                                        <th className="py-3 px-4">Ticket</th>
-                                        <th className="py-3 px-4">Shopper QR</th>
-                                        <th className="py-3 px-4">Parent / Guardian</th>
-                                        <th className="py-3 px-4">Contact &amp; City</th>
-                                        <th className="py-3 px-4">Time Slot</th>
-                                        <th className="py-3 px-4">Children Details</th>
-                                        <th className="py-3 px-4 text-center">Cards</th>
-                                        <th className="py-3 px-4">Notes</th>
-                                        <th className="py-3 px-4">Status</th>
-                                        <th className="py-3 px-4 text-right">Action</th>
+                                        <th scope="col" className="py-3 px-4 w-44">Ticket &amp; Arrival</th>
+                                        <th scope="col" className="py-3 px-4 w-52">Family &amp; Contact</th>
+                                        <th scope="col" className="py-3 px-4">Children &amp; Notes</th>
+                                        <th scope="col" className="py-3 px-3 w-28">Cards</th>
+                                        <th scope="col" className="py-3 px-4 w-52 text-right">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
                                     {filteredRegistrations.map((reg) => {
                                         const isCheckedIn = reg.status === 'checked_in';
                                         const children = reg.children || [];
+                                        const suspicion = suspicionByRegId.get(reg.id);
                                         const displayTeenCards = isCheckedIn
                                             ? reg.teenCards
                                             : Math.max(reg.teenCards || 0, calculateRecommendedCards(children).teenCards);
@@ -810,144 +856,200 @@ export function HolidayProgramSection() {
                                         return (
                                             <tr
                                                 key={reg.id}
-                                                className={`hover:bg-slate-50/80 transition-colors ${isCheckedIn ? 'bg-emerald-50/30' : ''
-                                                    }`}
+                                                className={`align-top hover:bg-slate-50/80 transition-colors ${isCheckedIn ? 'bg-emerald-50/30' : ''}`}
                                             >
-                                                {/* Ticket # */}
-                                                <td className="py-3.5 px-4 whitespace-nowrap">
-                                                    <span className="font-mono font-black text-base text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
-                                                        #{reg.ticketNumber}
-                                                    </span>
-                                                </td>
-
-                                                {/* Shopper QR */}
-                                                <td className="py-3.5 px-4 whitespace-nowrap">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setShopperQRModalReg(reg)}
-                                                        className="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-lg text-xs font-bold transition-all shadow-2xs active:scale-95"
-                                                        title="Volunteer Shopper QR Code (Non-PII)"
-                                                    >
-                                                        <ShoppingBag className="w-3.5 h-3.5 text-emerald-700" />
-                                                        <span>Shopper QR</span>
-                                                    </button>
-                                                </td>
-
-                                                {/* Parent Name */}
-                                                <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
-                                                    {reg.parentName}
-                                                </td>
-
-                                                {/* Contact & City */}
-                                                <td className="py-3.5 px-4 text-xs space-y-0.5 whitespace-nowrap">
-                                                    <div className="flex items-center gap-1 text-slate-700">
-                                                        <Phone className="w-3.5 h-3.5 text-slate-400" />
-                                                        <span>{reg.phone}</span>
-                                                    </div>
-                                                    <div className="flex items-center gap-1 text-slate-500">
-                                                        <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                                                        <span>{reg.city}</span>
-                                                    </div>
-                                                </td>
-
-                                                {/* Time Slot */}
-                                                <td className="py-3.5 px-4 whitespace-nowrap">
-                                                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
-                                                        <Clock className="w-3 h-3 text-slate-500" />
-                                                        {reg.timeSlot}
-                                                    </span>
-                                                </td>
-
-                                                {/* Children breakdown */}
-                                                <td className="py-3.5 px-4 text-xs">
-                                                    <div className="flex flex-wrap gap-1 max-w-xs">
-                                                        {children.map((child, cIdx) => (
-                                                            <span
-                                                                key={child.id || cIdx}
-                                                                className="inline-flex items-center gap-1 bg-purple-50 text-purple-900 border border-purple-200 px-2 py-0.5 rounded-md font-medium text-[11px]"
-                                                                title={`${child.name} (Age ${resolveHolidayChildAge(child)})${child.school ? ` - ${formatHolidaySchoolLabel(child.school)}` : ''}`}
-                                                            >
-                                                                <span>{child.name}</span>
-                                                                <span className="text-purple-600 font-bold">({resolveHolidayChildAge(child)}y)</span>
+                                                {/* Col 1: Ticket #, Status & Time Slot */}
+                                                <td className="py-3.5 px-4 space-y-1.5">
+                                                    <div className="flex flex-wrap items-center gap-1.5">
+                                                        <span className="font-mono font-black text-sm text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
+                                                            #{reg.ticketNumber}
+                                                        </span>
+                                                        {isCheckedIn ? (
+                                                            <span className="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 font-bold text-[11px] px-2 py-0.5 rounded-full border border-emerald-200">
+                                                                <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" aria-hidden="true" />
+                                                                <span>Checked In</span>
                                                             </span>
-                                                        ))}
+                                                        ) : (
+                                                            <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-600 font-semibold text-[11px] px-2 py-0.5 rounded-full">
+                                                                Registered
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 bg-slate-100/90 px-2 py-0.5 rounded-md">
+                                                        <Clock className="w-3 h-3 text-slate-500 shrink-0" aria-hidden="true" />
+                                                        <span>{reg.timeSlot}</span>
+                                                    </div>
+                                                    {isCheckedIn && reg.checkedInAt && (
+                                                        <div className="text-[10px] text-slate-500 leading-tight">
+                                                            {new Date(reg.checkedInAt).toLocaleTimeString([], {
+                                                                hour: 'numeric',
+                                                                minute: '2-digit',
+                                                            })}
+                                                            {reg.checkedInBy ? ` · ${reg.checkedInBy}` : ''}
+                                                        </div>
+                                                    )}
+                                                </td>
+
+                                                {/* Col 2: Parent Name, Phone & City */}
+                                                <td className="py-3.5 px-4 space-y-1 min-w-0">
+                                                    <div className="font-bold text-slate-900 leading-snug wrap-break-word">
+                                                        {reg.parentName}
+                                                    </div>
+                                                    <div className="flex items-center gap-1.5 text-xs text-slate-700">
+                                                        <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+                                                        <a
+                                                            href={`tel:${reg.phone}`}
+                                                            className="hover:text-emerald-700 hover:underline"
+                                                        >
+                                                            {reg.phone}
+                                                        </a>
+                                                    </div>
+                                                    <div className="flex items-center gap-1.5 text-xs text-slate-500 min-w-0">
+                                                        <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+                                                        <span className="wrap-break-word">{reg.city}</span>
                                                     </div>
                                                 </td>
 
-                                                {/* Cards */}
-                                                <td className="py-3.5 px-4 text-center whitespace-nowrap text-xs">
-                                                    <div className="space-y-0.5">
-                                                        <span className="inline-block bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded">
+                                                {/* Col 3: Children Details, Suspicion Reasons & Notes */}
+                                                <td className="py-3.5 px-4 text-xs min-w-0">
+                                                    <div className="space-y-1.5">
+                                                        <div className="flex flex-wrap gap-1.5">
+                                                            {children.map((child, cIdx) => {
+                                                                const isFlaggedChild = suspicion?.flaggedChildIndices.has(cIdx);
+                                                                const childAge = resolveHolidayChildAge(child);
+                                                                const schoolLabel = child.school
+                                                                    ? formatHolidaySchoolLabel(child.school)
+                                                                    : '';
+                                                                return (
+                                                                    <span
+                                                                        key={child.id || cIdx}
+                                                                        className={`inline-flex flex-wrap items-center gap-1 px-2 py-0.5 rounded-md font-medium text-[11px] border ${
+                                                                            isFlaggedChild
+                                                                                ? 'bg-amber-50 text-amber-950 border-amber-300'
+                                                                                : 'bg-purple-50 text-purple-900 border-purple-200'
+                                                                        }`}
+                                                                        title={`${child.name} (Age ${childAge})${schoolLabel ? ` - ${schoolLabel}` : ''}`}
+                                                                    >
+                                                                        {isFlaggedChild && (
+                                                                            <AlertTriangle
+                                                                                className="w-3 h-3 text-amber-600 shrink-0"
+                                                                                aria-hidden="true"
+                                                                            />
+                                                                        )}
+                                                                        <span>{child.name}</span>
+                                                                        <span
+                                                                            className={`font-bold ${
+                                                                                isFlaggedChild ? 'text-amber-700' : 'text-purple-600'
+                                                                            }`}
+                                                                        >
+                                                                            ({childAge}y)
+                                                                        </span>
+                                                                        {schoolLabel && (
+                                                                            <span
+                                                                                className={`text-[10px] pl-1 border-l ${
+                                                                                    isFlaggedChild
+                                                                                        ? 'text-amber-800/90 border-amber-300'
+                                                                                        : 'text-purple-700/80 border-purple-200'
+                                                                                }`}
+                                                                            >
+                                                                                {schoolLabel}
+                                                                            </span>
+                                                                        )}
+                                                                    </span>
+                                                                );
+                                                            })}
+                                                        </div>
+                                                        {suspicion?.isSuspicious && (
+                                                            <div className="rounded-lg border border-amber-200 bg-amber-50/80 px-2.5 py-1.5 text-[11px] leading-snug text-amber-950 space-y-0.5 wrap-break-word">
+                                                                {suspicion.reasons.map((reason, rIdx) => (
+                                                                    <div key={rIdx} className="flex items-start gap-1.5">
+                                                                        <AlertTriangle
+                                                                            className="w-3 h-3 text-amber-600 shrink-0 mt-0.5"
+                                                                            aria-hidden="true"
+                                                                        />
+                                                                        <span>{reason.message}</span>
+                                                                    </div>
+                                                                ))}
+                                                            </div>
+                                                        )}
+                                                        {reg.notes && (
+                                                            <div className="rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1.5 text-[11px] leading-snug text-slate-700 wrap-break-word">
+                                                                <span className="font-semibold text-slate-500">Note: </span>
+                                                                {reg.notes}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </td>
+
+                                                {/* Col 4: Cards */}
+                                                <td className="py-3.5 px-3 text-xs">
+                                                    <div className="flex flex-col items-start gap-1">
+                                                        <span className="inline-block bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[11px]">
                                                             {reg.groceryCards} Grocery
                                                         </span>
                                                         {displayTeenCards > 0 && (
-                                                            <span className="inline-block bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded ml-1">
+                                                            <span className="inline-block bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[11px]">
                                                                 {displayTeenCards} Teen
                                                             </span>
                                                         )}
                                                     </div>
                                                 </td>
 
-                                                {/* Notes */}
-                                                <td className="py-3.5 px-4 text-xs text-slate-600 max-w-xs truncate">
-                                                    {reg.notes || <span className="text-slate-300 italic">None</span>}
-                                                </td>
-
-                                                {/* Status */}
-                                                <td className="py-3.5 px-4 whitespace-nowrap">
-                                                    {isCheckedIn ? (
-                                                        <span className="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 font-bold text-xs px-2.5 py-1 rounded-full border border-emerald-200">
-                                                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                                                            Checked In
-                                                        </span>
-                                                    ) : (
-                                                        <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-600 font-semibold text-xs px-2.5 py-1 rounded-full">
-                                                            Registered
-                                                        </span>
-                                                    )}
-                                                </td>
-
-                                                {/* Actions */}
-                                                <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                                                    {isCheckedIn ? (
-                                                        <div className="inline-flex items-center gap-1">
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => openCheckInModal(reg)}
-                                                                className="p-1.5 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition-colors"
-                                                                title="Edit cards or notes"
-                                                            >
-                                                                <Edit3 className="w-4 h-4" />
-                                                            </button>
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => handleUndoCheckIn(reg)}
-                                                                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                                                                title="Undo Check-In"
-                                                            >
-                                                                <RotateCcw className="w-4 h-4" />
-                                                            </button>
-                                                        </div>
-                                                    ) : (
-                                                        <div className="inline-flex items-center gap-1">
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => openEditModal(reg)}
-                                                                className="p-1.5 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition-colors"
-                                                                title="Edit registration (add or remove children)"
-                                                            >
-                                                                <Edit3 className="w-4 h-4" />
-                                                            </button>
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => openCheckInModal(reg)}
-                                                                className="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3.5 py-1.5 rounded-lg shadow-sm transition-all active:scale-95"
-                                                            >
-                                                                <UserCheck className="w-3.5 h-3.5" />
-                                                                <span>Check In</span>
-                                                            </button>
-                                                        </div>
-                                                    )}
+                                                {/* Col 5: Consolidated Actions */}
+                                                <td className="py-3.5 px-4 text-right">
+                                                    <div className="flex flex-wrap items-center justify-end gap-1.5">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setShopperQRModalReg(reg)}
+                                                            className="min-h-9 inline-flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all shadow-2xs active:scale-95"
+                                                            title="Volunteer Shopper QR Code (Non-PII)"
+                                                        >
+                                                            <ShoppingBag className="w-3.5 h-3.5 text-emerald-700 shrink-0" aria-hidden="true" />
+                                                            <span>Shopper QR</span>
+                                                        </button>
+                                                        {isCheckedIn ? (
+                                                            <>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => openCheckInModal(reg)}
+                                                                    aria-label={`Edit cards or notes for Ticket #${reg.ticketNumber}`}
+                                                                    className="min-h-9 min-w-9 inline-flex items-center justify-center p-1.5 rounded-lg text-slate-600 border border-slate-200 hover:text-emerald-700 hover:bg-emerald-50 transition-colors"
+                                                                    title="Edit cards or notes"
+                                                                >
+                                                                    <Edit3 className="w-4 h-4" />
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => handleUndoCheckIn(reg)}
+                                                                    aria-label={`Undo check-in for Ticket #${reg.ticketNumber}`}
+                                                                    className="min-h-9 min-w-9 inline-flex items-center justify-center p-1.5 rounded-lg text-slate-500 border border-slate-200 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition-colors"
+                                                                    title="Undo Check-In"
+                                                                >
+                                                                    <RotateCcw className="w-4 h-4" />
+                                                                </button>
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => openEditModal(reg)}
+                                                                    aria-label={`Edit registration for Ticket #${reg.ticketNumber}`}
+                                                                    className="min-h-9 min-w-9 inline-flex items-center justify-center p-1.5 rounded-lg text-slate-600 border border-slate-200 hover:text-emerald-700 hover:bg-emerald-50 transition-colors"
+                                                                    title="Edit registration (add or remove children)"
+                                                                >
+                                                                    <Edit3 className="w-4 h-4" />
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => openCheckInModal(reg)}
+                                                                    className="min-h-9 inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3 py-1.5 rounded-lg shadow-sm transition-all active:scale-95"
+                                                                >
+                                                                    <UserCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                                                    <span>Check In</span>
+                                                                </button>
+                                                            </>
+                                                        )}
+                                                    </div>
                                                 </td>
                                             </tr>
                                         );
@@ -956,11 +1058,12 @@ export function HolidayProgramSection() {
                             </table>
                         </div>
 
-                        {/* Mobile Cards List */}
-                        <div className="block md:hidden divide-y divide-slate-100">
+                        {/* First-Class iPad (2-col grid) & Mobile (1-col stack) Touch Cards */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 sm:p-4 bg-slate-50/60 lg:hidden">
                             {filteredRegistrations.map((reg) => {
                                 const isCheckedIn = reg.status === 'checked_in';
                                 const children = reg.children || [];
+                                const suspicion = suspicionByRegId.get(reg.id);
                                 const displayTeenCards = isCheckedIn
                                     ? reg.teenCards
                                     : Math.max(reg.teenCards || 0, calculateRecommendedCards(children).teenCards);
@@ -969,99 +1072,172 @@ export function HolidayProgramSection() {
                                     <div
                                         key={reg.id}
                                         data-testid={`mobile-reg-card-${reg.ticketNumber}`}
-                                        className={`p-4 space-y-3 transition-colors ${isCheckedIn ? 'bg-emerald-50/40' : 'bg-white'}`}
+                                        className={`flex flex-col justify-between rounded-2xl border p-4 space-y-3 shadow-2xs transition-colors ${
+                                            isCheckedIn
+                                                ? 'bg-emerald-50/40 border-emerald-200/80'
+                                                : suspicion?.isSuspicious
+                                                    ? 'bg-white border-amber-300'
+                                                    : 'bg-white border-slate-200'
+                                        }`}
                                     >
-                                        <div className="flex items-center justify-between gap-2">
-                                            <div className="flex items-center gap-2">
-                                                <span className="font-mono font-black text-lg text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
-                                                    #{reg.ticketNumber}
-                                                </span>
-                                                <span className="font-bold text-slate-900 text-sm">{reg.parentName}</span>
-                                            </div>
-                                            <div>
-                                                {isCheckedIn ? (
-                                                    <span className="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 font-bold text-[11px] px-2.5 py-0.5 rounded-full border border-emerald-200">
-                                                        <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                                                        Checked In
+                                        <div className="space-y-3">
+                                            {/* Card Header: Ticket #, Parent Name & Status */}
+                                            <div className="flex items-start justify-between gap-2">
+                                                <div className="flex items-start gap-2.5 min-w-0">
+                                                    <span className="font-mono font-black text-base text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200 shrink-0">
+                                                        #{reg.ticketNumber}
                                                     </span>
-                                                ) : (
-                                                    <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-600 font-semibold text-[11px] px-2.5 py-0.5 rounded-full">
-                                                        Registered
-                                                    </span>
-                                                )}
+                                                    <div className="min-w-0">
+                                                        <div className="font-bold text-slate-900 text-sm sm:text-base leading-snug wrap-break-word">
+                                                            {reg.parentName}
+                                                        </div>
+                                                        <div className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 mt-0.5">
+                                                            <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+                                                            <span>{reg.timeSlot}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="text-right shrink-0">
+                                                    {isCheckedIn ? (
+                                                        <span className="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 font-bold text-[11px] px-2.5 py-1 rounded-full border border-emerald-200">
+                                                            <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" aria-hidden="true" />
+                                                            <span>Checked In</span>
+                                                        </span>
+                                                    ) : (
+                                                        <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-600 font-semibold text-[11px] px-2.5 py-1 rounded-full">
+                                                            Registered
+                                                        </span>
+                                                    )}
+                                                    {isCheckedIn && reg.checkedInAt && (
+                                                        <div className="text-[10px] text-slate-500 mt-0.5">
+                                                            {new Date(reg.checkedInAt).toLocaleTimeString([], {
+                                                                hour: 'numeric',
+                                                                minute: '2-digit',
+                                                            })}
+                                                        </div>
+                                                    )}
+                                                </div>
                                             </div>
-                                        </div>
 
-                                        <div className="grid grid-cols-2 gap-2 text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                                            <div className="flex items-center gap-1 text-slate-700">
-                                                <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                                <a href={`tel:${reg.phone}`} className="font-medium hover:text-emerald-700 underline decoration-slate-300">
-                                                    {reg.phone}
+                                            {/* Contact & Location Strip */}
+                                            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+                                                <a
+                                                    href={`tel:${reg.phone}`}
+                                                    className="min-h-7 inline-flex items-center gap-1.5 font-semibold text-slate-800 hover:text-emerald-700 underline decoration-slate-300"
+                                                >
+                                                    <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+                                                    <span>{reg.phone}</span>
                                                 </a>
+                                                <div className="inline-flex items-center gap-1 text-slate-600 min-w-0">
+                                                    <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+                                                    <span className="wrap-break-word">{reg.city}</span>
+                                                </div>
                                             </div>
-                                            <div className="flex items-center gap-1 text-slate-700">
-                                                <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                                <span className="truncate">{reg.city}</span>
-                                            </div>
-                                            <div className="flex items-center gap-1 text-slate-700 col-span-2">
-                                                <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                                <span className="font-semibold">{reg.timeSlot}</span>
-                                            </div>
-                                        </div>
 
-                                        <div className="space-y-1">
-                                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
-                                                Children ({children.length})
-                                            </span>
-                                            <div className="flex flex-wrap gap-1.5">
-                                                {children.map((child, cIdx) => (
-                                                    <span
-                                                        key={child.id || cIdx}
-                                                        className="inline-flex items-center gap-1 bg-purple-50 text-purple-900 border border-purple-200 px-2 py-0.5 rounded-md font-medium text-[11px]"
-                                                        title={`${child.name} (Age ${resolveHolidayChildAge(child)})${child.school ? ` - ${formatHolidaySchoolLabel(child.school)}` : ''}`}
-                                                    >
-                                                        <span>{child.name}</span>
-                                                        <span className="text-purple-600 font-bold">({resolveHolidayChildAge(child)}y)</span>
+                                            {/* Children, Inline School Labels & Gift Card Summary */}
+                                            <div className="space-y-2">
+                                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                                                        Children ({children.length})
                                                     </span>
-                                                ))}
-                                            </div>
-                                        </div>
-
-                                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-1 border-t border-slate-100">
-                                            <div className="flex items-center gap-1.5">
-                                                <span className="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[11px]">
-                                                    {reg.groceryCards} Grocery
-                                                </span>
-                                                {displayTeenCards > 0 && (
-                                                    <span className="bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[11px]">
-                                                        {displayTeenCards} Teen
-                                                    </span>
+                                                    <div className="flex items-center gap-1.5">
+                                                        <span className="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[11px]">
+                                                            {reg.groceryCards} Grocery
+                                                        </span>
+                                                        {displayTeenCards > 0 && (
+                                                            <span className="bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[11px]">
+                                                                {displayTeenCards} Teen
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                <div className="flex flex-wrap gap-1.5">
+                                                    {children.map((child, cIdx) => {
+                                                        const isFlaggedChild = suspicion?.flaggedChildIndices.has(cIdx);
+                                                        const childAge = resolveHolidayChildAge(child);
+                                                        const schoolLabel = child.school
+                                                            ? formatHolidaySchoolLabel(child.school)
+                                                            : '';
+                                                        return (
+                                                            <span
+                                                                key={child.id || cIdx}
+                                                                className={`inline-flex flex-wrap items-center gap-1 px-2.5 py-1 rounded-lg font-medium text-xs border ${
+                                                                    isFlaggedChild
+                                                                        ? 'bg-amber-50 text-amber-950 border-amber-300'
+                                                                        : 'bg-purple-50 text-purple-900 border-purple-200'
+                                                                }`}
+                                                                title={`${child.name} (Age ${childAge})${schoolLabel ? ` - ${schoolLabel}` : ''}`}
+                                                            >
+                                                                {isFlaggedChild && (
+                                                                    <AlertTriangle
+                                                                        className="w-3.5 h-3.5 text-amber-600 shrink-0"
+                                                                        aria-hidden="true"
+                                                                    />
+                                                                )}
+                                                                <span>{child.name}</span>
+                                                                <span
+                                                                    className={`font-bold ${
+                                                                        isFlaggedChild ? 'text-amber-700' : 'text-purple-600'
+                                                                    }`}
+                                                                >
+                                                                    ({childAge}y)
+                                                                </span>
+                                                                {schoolLabel && (
+                                                                    <span
+                                                                        className={`text-[11px] pl-1 border-l ${
+                                                                            isFlaggedChild
+                                                                                ? 'text-amber-800/90 border-amber-300'
+                                                                                : 'text-purple-700/80 border-purple-200'
+                                                                        }`}
+                                                                    >
+                                                                        {schoolLabel}
+                                                                    </span>
+                                                                )}
+                                                            </span>
+                                                        );
+                                                    })}
+                                                </div>
+                                                {suspicion?.isSuspicious && (
+                                                    <div className="rounded-xl border border-amber-200 bg-amber-50/90 px-3 py-2 text-xs leading-snug text-amber-950 space-y-1 wrap-break-word">
+                                                        {suspicion.reasons.map((reason, rIdx) => (
+                                                            <div key={rIdx} className="flex items-start gap-1.5">
+                                                                <AlertTriangle
+                                                                    className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5"
+                                                                    aria-hidden="true"
+                                                                />
+                                                                <span>{reason.message}</span>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                                {reg.notes && (
+                                                    <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-snug text-slate-700 wrap-break-word">
+                                                        <span className="font-semibold text-slate-500">Note: </span>
+                                                        {reg.notes}
+                                                    </div>
                                                 )}
                                             </div>
-                                            {reg.notes && (
-                                                <span className="text-[11px] text-slate-500 italic truncate max-w-[180px]">
-                                                    {reg.notes}
-                                                </span>
-                                            )}
                                         </div>
 
-                                        <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+                                        {/* Touch-Friendly Action Bar (44px min-height targets) */}
+                                        <div className="flex items-center gap-2 pt-3 border-t border-slate-100">
                                             <button
                                                 type="button"
                                                 onClick={() => setShopperQRModalReg(reg)}
-                                                className="flex-1 inline-flex items-center justify-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 py-2.5 rounded-xl text-xs font-bold transition-all shadow-2xs active:scale-95"
+                                                className="min-h-11 flex-1 inline-flex items-center justify-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-2.5 rounded-xl text-xs font-bold transition-all shadow-2xs active:scale-95"
                                                 title="View Volunteer Shopper QR Code (Non-PII)"
                                             >
-                                                <ShoppingBag className="w-3.5 h-3.5 text-emerald-700" />
+                                                <ShoppingBag className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
                                                 <span>Shopper QR</span>
                                             </button>
 
                                             {isCheckedIn ? (
-                                                <div className="flex items-center gap-1.5">
+                                                <div className="flex items-center gap-2">
                                                     <button
                                                         type="button"
                                                         onClick={() => openCheckInModal(reg)}
-                                                        className="p-2.5 rounded-xl text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors"
+                                                        aria-label={`Edit cards or notes for Ticket #${reg.ticketNumber}`}
+                                                        className="min-h-11 min-w-11 inline-flex items-center justify-center p-2.5 rounded-xl text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors"
                                                         title="Edit cards or notes"
                                                     >
                                                         <Edit3 className="w-4 h-4" />
@@ -1069,7 +1245,8 @@ export function HolidayProgramSection() {
                                                     <button
                                                         type="button"
                                                         onClick={() => handleUndoCheckIn(reg)}
-                                                        className="p-2.5 rounded-xl text-rose-600 border border-rose-200 hover:bg-rose-50 transition-colors"
+                                                        aria-label={`Undo check-in for Ticket #${reg.ticketNumber}`}
+                                                        className="min-h-11 min-w-11 inline-flex items-center justify-center p-2.5 rounded-xl text-rose-600 border border-rose-200 hover:bg-rose-50 transition-colors"
                                                         title="Undo Check-In"
                                                     >
                                                         <RotateCcw className="w-4 h-4" />
@@ -1080,7 +1257,8 @@ export function HolidayProgramSection() {
                                                     <button
                                                         type="button"
                                                         onClick={() => openEditModal(reg)}
-                                                        className="p-2.5 rounded-xl text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors"
+                                                        aria-label={`Edit registration for Ticket #${reg.ticketNumber}`}
+                                                        className="min-h-11 min-w-11 inline-flex items-center justify-center p-2.5 rounded-xl text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors"
                                                         title="Edit registration (add or remove children)"
                                                     >
                                                         <Edit3 className="w-4 h-4" />
@@ -1088,9 +1266,9 @@ export function HolidayProgramSection() {
                                                     <button
                                                         type="button"
                                                         onClick={() => openCheckInModal(reg)}
-                                                        className="flex-1 inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-2.5 rounded-xl shadow-sm transition-all active:scale-95"
+                                                        className="min-h-11 flex-1 inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3 py-2.5 rounded-xl shadow-sm transition-all active:scale-95"
                                                     >
-                                                        <UserCheck className="w-3.5 h-3.5" />
+                                                        <UserCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
                                                         <span>Check In</span>
                                                     </button>
                                                 </div>
@@ -1132,6 +1310,22 @@ export function HolidayProgramSection() {
                                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block">
                                     Registered Children ({checkInModalReg.children?.length || 0})
                                 </span>
+                                {checkInSuspicion?.isSuspicious && (
+                                    <div
+                                        role="status"
+                                        className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950 space-y-1"
+                                    >
+                                        <div className="flex items-center gap-1.5 font-bold text-amber-900">
+                                            <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" aria-hidden="true" />
+                                            <span>Possible birthdate / age issue (review only)</span>
+                                        </div>
+                                        <ul className="list-disc pl-5 space-y-0.5 text-[11px] leading-snug text-amber-900">
+                                            {checkInSuspicion.reasons.map((reason, rIdx) => (
+                                                <li key={rIdx}>{reason.message}</li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
                                 <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl max-h-40 overflow-y-auto bg-slate-50">
                                     {checkInModalReg.children?.map((c, i) => {
                                         const resolvedAge = resolveHolidayChildAge(c);
@@ -1477,6 +1671,22 @@ export function HolidayProgramSection() {
                                         </div>
                                     </div>
                                 ))}
+                                {walkInSuspicion.isSuspicious && (
+                                    <div
+                                        role="status"
+                                        className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950 space-y-1"
+                                    >
+                                        <div className="flex items-center gap-1.5 font-bold text-amber-900">
+                                            <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" aria-hidden="true" />
+                                            <span>Possible birthdate / age issue (review only — will not block saving)</span>
+                                        </div>
+                                        <ul className="list-disc pl-5 space-y-0.5 text-[11px] leading-snug text-amber-900">
+                                            {walkInSuspicion.reasons.map((reason, rIdx) => (
+                                                <li key={rIdx}>{reason.message}</li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
                             </div>
 
                             <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
@@ -1697,7 +1907,11 @@ export function HolidayProgramSection() {
                                                         )
                                                     );
                                                 }}
-                                                className="border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-slate-900"
+                                                className={`border rounded-lg px-2 py-1.5 text-xs text-slate-900 ${
+                                                    editSuspicion.flaggedChildIndices.has(i)
+                                                        ? 'border-amber-400 bg-amber-50/60'
+                                                        : 'border-slate-300'
+                                                }`}
                                             />
                                             {editChildren.length > 1 && (
                                                 <button
@@ -1712,6 +1926,22 @@ export function HolidayProgramSection() {
                                         </div>
                                     );
                                 })}
+                                {editSuspicion.isSuspicious && (
+                                    <div
+                                        role="status"
+                                        className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950 space-y-1"
+                                    >
+                                        <div className="flex items-center gap-1.5 font-bold text-amber-900">
+                                            <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" aria-hidden="true" />
+                                            <span>Possible birthdate / age issue (review only — will not block saving)</span>
+                                        </div>
+                                        <ul className="list-disc pl-5 space-y-0.5 text-[11px] leading-snug text-amber-900">
+                                            {editSuspicion.reasons.map((reason, rIdx) => (
+                                                <li key={rIdx}>{reason.message}</li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
                                 <p className="text-[11px] text-slate-500">
                                     Ticket #{editModalReg.ticketNumber} and the arrival time stay the same. Gift cards update automatically.
                                 </p>

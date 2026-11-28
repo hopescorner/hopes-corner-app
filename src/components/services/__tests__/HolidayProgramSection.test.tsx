@@ -407,9 +407,9 @@ describe('age display parity (desktop + mobile)', () => {
                     createdAt: '2026-11-01T10:00:00Z',
                     updatedAt: '2026-11-01T10:00:00Z',
                     children: [
-                        { id: 'maya', name: 'Maya Delgado', age: 0, birthdate: bday15, ageGroup: 'infant' },
-                        { id: 'camila', name: 'Camila Delgado', age: 0, birthdate: bday13, ageGroup: 'infant' },
-                        { id: 'lucas', name: 'Lucas Delgado', age: 0, birthdate: bday8, ageGroup: 'infant' },
+                        { id: 'kid-1', name: 'Maya Delgado', age: 0, birthdate: bday15, ageGroup: 'infant' },
+                        { id: 'kid-2', name: 'Camila Delgado', age: 0, birthdate: bday13, ageGroup: 'infant' },
+                        { id: 'kid-3', name: 'Lucas Delgado', age: 0, birthdate: bday8, ageGroup: 'infant' },
                     ],
                 },
             ],
@@ -467,5 +467,71 @@ describe('age display parity (desktop + mobile)', () => {
         expect(screen.getAllByText('Child (5-12)').length).toBeGreaterThanOrEqual(2);
         expect(screen.queryByText('Age 0')).toBeNull();
         expect((screen.getByLabelText(/Teen 14\+ Cards/i) as HTMLInputElement).value).toBe('1');
+    });
+
+    it('flags suspicious same-year birthdates with a reason, filters via Flagged button, and never blocks saving', async () => {
+        const updateSpy = vi.fn().mockResolvedValue(mockRegistrations[0]);
+        const currentYear = new Date().getFullYear();
+
+        useHolidayStore.setState({
+            updateFamilyRegistration: updateSpy,
+            registrations: [
+                ...mockRegistrations,
+                {
+                    id: 'reg-ticket-139',
+                    ticketNumber: 139,
+                    eventYear: currentYear,
+                    parentName: 'Elena Morales',
+                    phone: '(650) 555-0139',
+                    city: 'Mountain View',
+                    housingStatus: 'house_apartment',
+                    incomeRange: '0_40k',
+                    timeSlot: '11:40 AM - 12:00 PM',
+                    language: 'es',
+                    status: 'registered',
+                    groceryCards: 1,
+                    teenCards: 1,
+                    createdAt: '2026-11-01T10:00:00Z',
+                    updatedAt: '2026-11-01T10:00:00Z',
+                    children: [
+                        { id: 'n1', name: 'Nora Example', age: 0, birthdate: `${currentYear}-02-16`, ageGroup: 'infant' },
+                        { id: 'j1', name: 'Clara Example', age: 12, birthdate: '2014-03-26', ageGroup: 'child' },
+                        { id: 'g1', name: 'Diego Example', age: 14, birthdate: '2012-04-10', ageGroup: 'teen_14' },
+                        { id: 'e1', name: 'Leo Example', age: 0, birthdate: `${currentYear}-01-01`, ageGroup: 'infant' },
+                    ],
+                },
+            ],
+        });
+
+        render(<HolidayProgramSection />);
+
+        // Flagged filter button shows count (1) and filters down to only the suspicious ticket
+        const flaggedBtn = screen.getByRole('button', { name: /Flagged \(1\)/i });
+        expect(flaggedBtn.getAttribute('aria-pressed')).toBe('false');
+
+        fireEvent.click(flaggedBtn);
+        expect(flaggedBtn.getAttribute('aria-pressed')).toBe('true');
+        expect(screen.getAllByText('Elena Morales').length).toBeGreaterThan(0);
+        expect(screen.queryAllByText('Carlos Ramirez').length).toBe(0);
+
+        // Visible reason is rendered in both desktop and mobile views
+        expect(
+            screen.getAllByText(new RegExp(`Nora Example.*Leo Example.*likely current-year typo`, 'i')).length
+        ).toBeGreaterThanOrEqual(2);
+
+        // Edit Registration modal displays the non-blocking reason banner AND still allows saving without changes
+        fireEvent.click(screen.getAllByTitle(/Edit registration/i)[0]);
+        await waitFor(() => expect(screen.getByText('Edit Registration')).toBeDefined());
+
+        expect(
+            screen.getByText(/Possible birthdate \/ age issue \(review only — will not block saving\)/i)
+        ).toBeDefined();
+
+        fireEvent.submit(screen.getByRole('button', { name: /Save Changes/i }).closest('form')!);
+        await waitFor(() => {
+            expect(updateSpy).toHaveBeenCalledWith('reg-ticket-139', expect.objectContaining({
+                parentName: 'Elena Morales',
+            }));
+        });
     });
 });
