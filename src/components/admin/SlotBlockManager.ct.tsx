@@ -1,24 +1,17 @@
 import { test, expect } from '@playwright/experimental-ct-react';
 import { SlotBlockManagerStory } from '../__ct__/stories';
 
-function todayKey() {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'America/Los_Angeles',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date());
-}
-
 test('shows clear period controls and per-time open-spot states', async ({ mount, page }) => {
+  const saturday = '2026-11-28';
+  await page.clock.setFixedTime(new Date(`${saturday}T08:00:00-08:00`));
   const component = await mount(
     <SlotBlockManagerStory
       blockedSlots={[
-        { id: 'b1', serviceType: 'shower', slotTime: '08:00', date: todayKey(), blockedCount: 1 },
-        { id: 'b2', serviceType: 'shower', slotTime: '08:30', date: todayKey(), blockedCount: 2 },
+        { id: 'b1', serviceType: 'shower', slotTime: '08:30', date: saturday, blockedCount: 1 },
+        { id: 'b2', serviceType: 'shower', slotTime: '09:00', date: saturday, blockedCount: 2 },
       ]}
       showerRecords={[
-        { id: 's1', guestId: 'g1', time: '09:00', date: todayKey(), status: 'booked' },
+        { id: 's1', guestId: 'g1', time: '09:30', date: saturday, status: 'booked' },
       ]}
     />
   );
