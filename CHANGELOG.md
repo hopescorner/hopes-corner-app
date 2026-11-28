@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.62.2] - 2026-11-28
+
+### Fixed
+
+- **Database: recompute holiday child age from `birthdate`.** `register_holiday_family` and `update_holiday_family` previously stored the client-supplied `age` verbatim, so a stored `0` (or missing value) could persist even when `birthdate` proved the child was older, rendering as `(0y)`. Added a `public.holiday_child_age()` helper: prefer a real `birthdate` (source of truth, calendar-year math, clamped at 0), fall back to the provided age when no `birthdate` is available. Age groups, teen-card counts, and the returned children are recomputed accordingly, and a backfill corrects existing rows that have a `birthdate`. Stored data and the mobile/desktop views now agree; genuine infants remain `0y`. Applied in a new migration and kept `database/schema.sql` in agreement. SQL regression test added.
+
 ## [0.62.1] - 2026-11-28
 
 ### Fixed

@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.62.2",
+    "date": "November 28, 2026",
+    "highlights": [
+      {
+        "type": "fix",
+        "title": "Recompute Holiday Age From Birthdate",
+        "description": "Database now recomputes holiday child age from birthdate in register_holiday_family and update_holiday_family. A stored 0 or missing age can't persist when a birthdate proves the child is older; age groups, teen-card counts, and existing rows are corrected. Genuine infants stay 0y."
+      }
+    ]
+  },
+  {
     "version": "0.62.1",
     "date": "November 28, 2026",
     "highlights": [
