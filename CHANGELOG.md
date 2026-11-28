@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.62.1] - 2026-11-28
+
+### Fixed
+
+- Holiday **child ages no longer render as `0y`** on the mobile view. A stored `age` of `0` (or a missing value) no longer hides an older child when a real `birthdate` is present — age is recomputed from `birthdate`. The same shared resolver is used for **both** the desktop table and the mobile card list (and the admin Holiday report), so desktop and mobile always show the same correct age. Genuine infants still show `0y`. A real `YYYY-MM-DD` birthdate is validated before age math, so invalid dates can't silently coerce an age to `0`.
+
 ## [0.62.0] - 2026-11-20
 
 ### Removed

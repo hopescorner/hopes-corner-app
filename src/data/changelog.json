@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.62.1",
+    "date": "November 28, 2026",
+    "highlights": [
+      {
+        "type": "fix",
+        "title": "Correct Holiday Ages on Mobile",
+        "description": "Family members no longer show as 0y on mobile. A stored 0 or missing age can't hide an older child when a birthdate is present; age is recomputed from birthdate. The same age resolver renders desktop and mobile identically, and infants still show 0y."
+      }
+    ]
+  },
+  {
     "version": "0.62.0",
     "date": "November 20, 2026",
     "highlights": [
