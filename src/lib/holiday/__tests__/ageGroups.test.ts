@@ -5,6 +5,8 @@ import {
     isTeen14Plus,
     calculateRecommendedCards,
     formatAgeGroupLabel,
+    resolveHolidayChildAge,
+    isValidHolidayBirthdate,
 } from '../ageGroups';
 
 describe('Holiday ageGroups utilities', () => {
@@ -124,6 +126,67 @@ describe('Holiday ageGroups utilities', () => {
             expect(formatAgeGroupLabel('teen_14')).toBe('Teen (14)');
             expect(formatAgeGroupLabel('teen_15')).toBe('Teen (15)');
             expect(formatAgeGroupLabel('teen_16_18')).toBe('Teen (16-18)');
+        });
+    });
+
+    describe('resolveHolidayChildAge', () => {
+        const ref = new Date(2026, 11, 20); // 2026-12-20 event reference
+
+        it('returns the stored age when it is a valid whole number', () => {
+            expect(resolveHolidayChildAge({ age: 7, birthdate: '2019-01-01' }, ref)).toBe(7);
+            expect(resolveHolidayChildAge({ age: 14 }, ref)).toBe(14);
+            expect(resolveHolidayChildAge({ age: 18, birthdate: '2008-01-01' }, ref)).toBe(18);
+        });
+
+        it('does NOT show 0y for an older child when stored age is 0 but birthdate is older', () => {
+            // a stored 0 (or missing age) must not hide an older child when a real birthdate is available
+            expect(resolveHolidayChildAge({ age: 0, birthdate: '2010-05-04' }, ref)).toBe(16);
+            expect(resolveHolidayChildAge({ age: null, birthdate: '2012-01-01' }, ref)).toBe(14);
+            expect(resolveHolidayChildAge({ birthdate: '2015-12-19' }, ref)).toBe(11);
+        });
+
+        it('renders a genuine infant as 0, not an error', () => {
+            expect(resolveHolidayChildAge({ age: 0, birthdate: '2026-12-01' }, ref)).toBe(0);
+            expect(resolveHolidayChildAge({ age: 0 }, ref)).toBe(0);
+        });
+
+        it('falls back to stored age when birthdate is missing or invalid', () => {
+            expect(resolveHolidayChildAge({ age: 9, birthdate: '' }, ref)).toBe(9);
+            expect(resolveHolidayChildAge({ age: 9, birthdate: null }, ref)).toBe(9);
+            expect(resolveHolidayChildAge({ age: 9, birthdate: '12/01/2026' }, ref)).toBe(9);
+            expect(resolveHolidayChildAge({ age: 9, birthdate: 'not-a-date' }, ref)).toBe(9);
+        });
+
+        it('returns 0 for a null/empty child', () => {
+            expect(resolveHolidayChildAge(null, ref)).toBe(0);
+            expect(resolveHolidayChildAge(undefined, ref)).toBe(0);
+            expect(resolveHolidayChildAge({}, ref)).toBe(0);
+        });
+
+        it('clamps to the holiday age range and floors fractional values', () => {
+            expect(resolveHolidayChildAge({ age: 99 }, ref)).toBe(18);
+            expect(resolveHolidayChildAge({ age: -3 }, ref)).toBe(0);
+            expect(resolveHolidayChildAge({ age: NaN as unknown as number }, ref)).toBe(0);
+        });
+    });
+
+    describe('isValidHolidayBirthdate', () => {
+        it('accepts real YYYY-MM-DD calendar dates', () => {
+            expect(isValidHolidayBirthdate('2010-05-04')).toBe(true);
+            expect(isValidHolidayBirthdate('2026-02-28')).toBe(true);
+            expect(isValidHolidayBirthdate('2024-02-29')).toBe(true); // leap day
+        });
+
+        it('rejects empty, partial, wrong-format, and impossible dates', () => {
+            expect(isValidHolidayBirthdate('')).toBe(false);
+            expect(isValidHolidayBirthdate(null)).toBe(false);
+            expect(isValidHolidayBirthdate(undefined)).toBe(false);
+            expect(isValidHolidayBirthdate('2010-5-4')).toBe(false);
+            expect(isValidHolidayBirthdate('05/04/2010')).toBe(false);
+            expect(isValidHolidayBirthdate('2010-05-04T00:00:00Z')).toBe(false);
+            expect(isValidHolidayBirthdate('2010-02-30')).toBe(false);
+            expect(isValidHolidayBirthdate('2010-13-01')).toBe(false);
+            expect(isValidHolidayBirthdate('2025-02-29')).toBe(false); // not a leap year
         });
     });
 

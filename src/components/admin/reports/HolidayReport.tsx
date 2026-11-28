@@ -39,6 +39,7 @@ import {
 } from '@/stores/useHolidayStore';
 import { HolidayRegistration } from '@/types/holiday';
 import { HOLIDAY_TIME_SLOTS, MAX_PARENTS_PER_HOLIDAY_SLOT } from '@/lib/holiday/constants';
+import { resolveHolidayChildAge } from '@/lib/holiday/ageGroups';
 import toast from 'react-hot-toast';
 
 const CITY_COLORS = [
@@ -683,7 +684,7 @@ export function HolidayReport() {
                                                             className="inline-flex items-center gap-1 bg-purple-50 text-purple-900 border border-purple-200 px-1.5 py-0.5 rounded text-[11px] font-medium"
                                                         >
                                                             <span>{c.name}</span>
-                                                            <span className="text-purple-600 font-bold">({c.age}y)</span>
+                                                            <span className="text-purple-600 font-bold">({resolveHolidayChildAge(c)}y)</span>
                                                         </span>
                                                     ))}
                                                 </div>

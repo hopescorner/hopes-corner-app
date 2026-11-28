@@ -47,6 +47,7 @@ import {
     getHolidayAgeGroup,
     calculateRecommendedCards,
     calculateAge,
+    resolveHolidayChildAge,
 } from '@/lib/holiday/ageGroups';
 import { formatHolidayPhone, normalizeHolidayPhoneDigits } from '@/lib/holiday/phone';
 import { formatHolidaySchoolLabel } from '@/lib/holiday/display';
@@ -818,10 +819,10 @@ export function HolidayProgramSection() {
                                                             <span
                                                                 key={child.id || cIdx}
                                                                 className="inline-flex items-center gap-1 bg-purple-50 text-purple-900 border border-purple-200 px-2 py-0.5 rounded-md font-medium text-[11px]"
-                                                                title={`${child.name} (Age ${child.age})${child.school ? ` - ${formatHolidaySchoolLabel(child.school)}` : ''}`}
+                                                                title={`${child.name} (Age ${resolveHolidayChildAge(child)})${child.school ? ` - ${formatHolidaySchoolLabel(child.school)}` : ''}`}
                                                             >
                                                                 <span>{child.name}</span>
-                                                                <span className="text-purple-600 font-bold">({child.age}y)</span>
+                                                                <span className="text-purple-600 font-bold">({resolveHolidayChildAge(child)}y)</span>
                                                             </span>
                                                         ))}
                                                     </div>
@@ -968,10 +969,10 @@ export function HolidayProgramSection() {
                                                     <span
                                                         key={child.id || cIdx}
                                                         className="inline-flex items-center gap-1 bg-purple-50 text-purple-900 border border-purple-200 px-2 py-0.5 rounded-md font-medium text-[11px]"
-                                                        title={`${child.name} (Age ${child.age})${child.school ? ` - ${formatHolidaySchoolLabel(child.school)}` : ''}`}
+                                                        title={`${child.name} (Age ${resolveHolidayChildAge(child)})${child.school ? ` - ${formatHolidaySchoolLabel(child.school)}` : ''}`}
                                                     >
                                                         <span>{child.name}</span>
-                                                        <span className="text-purple-600 font-bold">({child.age}y)</span>
+                                                        <span className="text-purple-600 font-bold">({resolveHolidayChildAge(child)}y)</span>
                                                     </span>
                                                 ))}
                                             </div>

@@ -328,3 +328,54 @@ describe('HolidayProgramSection', () => {
         expect(reload).toHaveBeenCalledTimes(1);
     });
 });
+
+
+describe('age display parity (desktop + mobile)', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        useHolidayStore.setState({
+            registrations: [
+                {
+                    id: 'reg-age',
+                    ticketNumber: 9,
+                    eventYear: 2026,
+                    parentName: 'Age Family',
+                    phone: '650-555-9999',
+                    city: 'Mountain View',
+                    housingStatus: 'house_apartment',
+                    incomeRange: '0_40k',
+                    timeSlot: '09:00 AM - 09:20 AM',
+                    language: 'en',
+                    status: 'registered',
+                    groceryCards: 1,
+                    teenCards: 0,
+                    createdAt: '2026-11-01T10:00:00Z',
+                    updatedAt: '2026-11-01T10:00:00Z',
+                    children: [
+                        { id: 'older', name: 'Older Kid', age: 12, ageGroup: 'child' },
+                        { id: 'infant', name: 'Baby', age: 0, ageGroup: 'infant' },
+                    ],
+                },
+            ],
+            isLoading: false,
+            isLoaded: true,
+            selectedSlotFilter: null,
+            searchQuery: '',
+            statusFilter: 'all',
+            ensureLoaded: vi.fn().mockResolvedValue(undefined),
+            loadFromSupabase: vi.fn().mockResolvedValue(undefined),
+            checkInRegistration: vi.fn().mockResolvedValue(true),
+            undoCheckIn: vi.fn().mockResolvedValue(true),
+        });
+    });
+
+    it('renders the same age on desktop and mobile, never 0y for an older child', async () => {
+        render(<HolidayProgramSection />);
+        await waitFor(() => expect(screen.getAllByText('Age Family').length).toBeGreaterThan(0));
+
+        // Older child: same corrected age in BOTH the desktop table and mobile card.
+        expect(screen.getAllByText('(12y)').length).toBe(2);
+        // Genuine infant: 0y in both views, and never attached to the older child.
+        expect(screen.getAllByText('(0y)').length).toBe(2);
+    });
+});
