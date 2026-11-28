@@ -63,13 +63,16 @@ test.describe('iPad laundry workflows', () => {
   });
 
   test('blocked laundry keeps its booking visible and usable in both layouts', async ({ mount, page }) => {
-    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const saturday = '2026-11-28';
+    const slot = '08:30 - 10:00';
+    await page.clock.setFixedTime(new Date(`${saturday}T08:00:00-08:00`));
     const component = await mount(<LaundrySectionStory guests={guests}
-      blockedSlots={[{ id: 'block1', serviceType: 'laundry', slotTime: '07:30 - 08:30', date: today, blockedCount: 1 }]}
-      laundryRecords={[{ id: 'l1', guestId: 'g1', date: today, status: 'waiting', laundryType: 'onsite', time: '07:30 - 08:30', bagNumber: 'B12' }]} />);
+      blockedSlots={[{ id: 'block1', serviceType: 'laundry', slotTime: slot, date: saturday, blockedCount: 1 }]}
+      laundryRecords={[{ id: 'l1', guestId: 'g1', date: saturday, status: 'waiting', laundryType: 'onsite', time: slot, bagNumber: 'B12' }]} />);
     await expect(component.getByText('Johnny', { exact: true })).toBeVisible();
     await component.getByRole('button', { name: 'Manage Slots' }).click();
     await expect(component.getByText('1 booked', { exact: true })).toBeVisible();
+    await expect(component.getByTitle('Existing bookings are kept; new bookings are blocked')).toBeVisible();
     await component.getByRole('button', { name: 'Close', exact: true }).click();
     await component.getByRole('button', { name: 'Advance to Washer' }).click();
     await expect(component.getByRole('button', { name: 'Advance to Dryer' })).toBeVisible();
