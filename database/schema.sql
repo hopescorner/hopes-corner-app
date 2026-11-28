@@ -2563,7 +2563,7 @@ grant execute on function public.get_holiday_slot_capacities(integer) to service
 create or replace function public.holiday_child_age(
   p_birthdate date,
   p_fallback_age integer,
-  p_reference_date date default current_date
+  p_reference_date date default (now() at time zone 'America/Los_Angeles')::date
 )
 returns integer
 language sql
@@ -2580,6 +2580,47 @@ $$;
 
 revoke all on function public.holiday_child_age(date, integer, date) from public, anon, authenticated;
 grant execute on function public.holiday_child_age(date, integer, date) to service_role;
+
+create or replace function public.sync_holiday_child_age_and_group()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_computed_age integer;
+begin
+  if new.birthdate is not null then
+    v_computed_age := public.holiday_child_age(new.birthdate, new.age);
+    if tg_op = 'INSERT' or new.birthdate is distinct from old.birthdate then
+      new.age := v_computed_age;
+    elsif (new.age is null or new.age = 0) and v_computed_age between 0 and 18 then
+      new.age := v_computed_age;
+    end if;
+  end if;
+
+  if new.age is not null and new.age between 0 and 18 then
+    if new.age <= 1 then new.age_group := 'infant';
+    elsif new.age <= 4 then new.age_group := 'toddler';
+    elsif new.age <= 12 then new.age_group := 'child';
+    elsif new.age = 13 then new.age_group := 'teen_13';
+    elsif new.age = 14 then new.age_group := 'teen_14';
+    elsif new.age = 15 then new.age_group := 'teen_15';
+    else new.age_group := 'teen_16_18';
+    end if;
+  end if;
+
+  return new;
+end;
+$$;
+
+revoke all on function public.sync_holiday_child_age_and_group() from public, anon, authenticated;
+grant execute on function public.sync_holiday_child_age_and_group() to service_role;
+
+drop trigger if exists trg_sync_holiday_child_age_and_group on public.holiday_children;
+create trigger trg_sync_holiday_child_age_and_group
+before insert or update on public.holiday_children
+for each row execute function public.sync_holiday_child_age_and_group();
 
 create or replace function public.register_holiday_family(
   p_parent_name text,

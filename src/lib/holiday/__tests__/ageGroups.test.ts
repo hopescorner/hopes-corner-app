@@ -6,6 +6,7 @@ import {
     calculateRecommendedCards,
     formatAgeGroupLabel,
     resolveHolidayChildAge,
+    resolveHolidayChildAgeGroup,
     isValidHolidayBirthdate,
 } from '../ageGroups';
 
@@ -105,15 +106,16 @@ describe('Holiday ageGroups utilities', () => {
             expect(calculateRecommendedCards(children)).toEqual({ groceryCards: 1, teenCards: 0 });
         });
 
-        it('allocates 1 grocery card and counts children aged 14-18 for teen cards', () => {
+        it('allocates 1 grocery card and counts children aged 14-18 for teen cards, including from birthdate when stored age is 0', () => {
+            const ref = new Date(2026, 11, 20);
             const children = [
                 { age: 3 },
                 { age: 14 },
-                { age: 15 },
+                { age: 0, birthdate: '2011-03-15' }, // 15 from birthdate
                 { age: 17 },
                 { age: 18 },
             ];
-            expect(calculateRecommendedCards(children)).toEqual({ groceryCards: 1, teenCards: 4 });
+            expect(calculateRecommendedCards(children, ref)).toEqual({ groceryCards: 1, teenCards: 4 });
         });
     });
 
@@ -150,11 +152,29 @@ describe('Holiday ageGroups utilities', () => {
             expect(resolveHolidayChildAge({ age: 0 }, ref)).toBe(0);
         });
 
-        it('falls back to stored age when birthdate is missing or invalid', () => {
+        it('prefers a real non-future birthdate even when stored age is stale or mistyped', () => {
+            expect(resolveHolidayChildAge({ age: 3, birthdate: '2011-03-15' }, ref)).toBe(15);
+            expect(resolveHolidayChildAge({ age: 5, birthdate: '2026-12-01' }, ref)).toBe(0);
+        });
+
+        it('falls back to stored age when birthdate is missing, invalid, or in the future', () => {
             expect(resolveHolidayChildAge({ age: 9, birthdate: '' }, ref)).toBe(9);
             expect(resolveHolidayChildAge({ age: 9, birthdate: null }, ref)).toBe(9);
             expect(resolveHolidayChildAge({ age: 9, birthdate: '12/01/2026' }, ref)).toBe(9);
             expect(resolveHolidayChildAge({ age: 9, birthdate: 'not-a-date' }, ref)).toBe(9);
+            expect(resolveHolidayChildAge({ age: 9, birthdate: '2050-01-01' }, ref)).toBe(9);
+        });
+
+        it('resolves ageGroup from the resolved age so stored infant group does not stick to older children', () => {
+            expect(
+                resolveHolidayChildAgeGroup({ age: 0, birthdate: '2011-03-15', ageGroup: 'infant' }, ref)
+            ).toBe('teen_15');
+            expect(
+                resolveHolidayChildAgeGroup({ age: 0, birthdate: '2013-05-14', ageGroup: 'infant' }, ref)
+            ).toBe('teen_13');
+            expect(
+                resolveHolidayChildAgeGroup({ age: 0, birthdate: '2017-12-19', ageGroup: 'infant' }, ref)
+            ).toBe('child');
         });
 
         it('returns 0 for a null/empty child', () => {

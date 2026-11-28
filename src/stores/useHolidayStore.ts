@@ -6,7 +6,12 @@ import {
     HolidayRegistrationInput,
     HolidaySummaryMetrics,
 } from '@/types/holiday';
-import { isTeen14Plus } from '@/lib/holiday/ageGroups';
+import {
+    calculateRecommendedCards,
+    isTeen14Plus,
+    resolveHolidayChildAge,
+    resolveHolidayChildAgeGroup,
+} from '@/lib/holiday/ageGroups';
 
 
 
@@ -306,17 +311,23 @@ export function selectHolidayMetrics(registrations: HolidayRegistration[]): Holi
             pendingCount++;
         }
 
-        groceryCardsCount += reg.groceryCards || 0;
-        teenCardsCount += reg.teenCards || 0;
+        const children = reg.children || [];
+        const effectiveTeenCards =
+            reg.status === 'checked_in'
+                ? reg.teenCards || 0
+                : Math.max(reg.teenCards || 0, calculateRecommendedCards(children).teenCards);
 
-        for (const child of reg.children || []) {
+        groceryCardsCount += reg.groceryCards || 0;
+        teenCardsCount += effectiveTeenCards;
+
+        for (const child of children) {
             totalChildrenCount++;
-            const age = child.age;
+            const age = resolveHolidayChildAge(child);
             if (isTeen14Plus(age)) {
                 teen14PlusCount++;
             }
 
-            switch (child.ageGroup) {
+            switch (resolveHolidayChildAgeGroup(child)) {
                 case 'infant':
                     infantsCount++;
                     break;

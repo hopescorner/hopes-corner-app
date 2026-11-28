@@ -2,6 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireHolidayStaff } from '@/lib/holiday/staffAuth';
 import { verifyHolidayTicketToken } from '@/lib/holiday/ticketToken';
 import { getHolidayServiceClient } from '@/lib/holiday/server';
+import {
+    calculateRecommendedCards,
+    resolveHolidayChildAge,
+    resolveHolidayChildAgeGroup,
+} from '@/lib/holiday/ageGroups';
 import { HolidayRegistration, HolidayChild } from '@/types/holiday';
 
 export const dynamic = 'force-dynamic';
@@ -53,12 +58,22 @@ export async function POST(req: NextRequest) {
             registrationId: c.registration_id,
             name: c.name,
             birthdate: c.birthdate,
-            age: c.age,
+            age: resolveHolidayChildAge({ age: c.age, birthdate: c.birthdate }),
             school: c.school,
             gender: c.gender,
-            ageGroup: c.age_group,
+            ageGroup: resolveHolidayChildAgeGroup({
+                age: c.age,
+                birthdate: c.birthdate,
+                ageGroup: c.age_group,
+            }),
             createdAt: c.created_at,
         }));
+
+        const recommendedCards = calculateRecommendedCards(mappedChildren);
+        const teenCards =
+            regData.status === 'checked_in'
+                ? regData.teen_cards
+                : Math.max(regData.teen_cards ?? 0, recommendedCards.teenCards);
 
         const registration: HolidayRegistration = {
             id: regData.id,
@@ -73,7 +88,7 @@ export async function POST(req: NextRequest) {
             language: regData.language,
             status: regData.status,
             groceryCards: regData.grocery_cards,
-            teenCards: regData.teen_cards,
+            teenCards,
             notes: regData.notes,
             checkedInAt: regData.checked_in_at,
             checkedInBy: regData.checked_in_by,

@@ -113,6 +113,41 @@ describe('useHolidayStore & Selectors', () => {
             expect(metrics.groceryCardsCount).toBe(3);
             expect(metrics.teenCardsCount).toBe(3);
         });
+
+        it('recomputes child age breakdown and pending teen cards from birthdate when stored age is 0', () => {
+            const currentYear = new Date().getFullYear();
+            const metrics = selectHolidayMetrics([
+                {
+                    id: 'reg-zero-age',
+                    ticketNumber: 9,
+                    eventYear: currentYear,
+                    parentName: 'Rosa Delgado',
+                    phone: '(650) 555-0109',
+                    city: 'Mountain View',
+                    housingStatus: 'house_apartment',
+                    incomeRange: '0_40k',
+                    timeSlot: '09:00 AM - 09:20 AM',
+                    language: 'es',
+                    status: 'registered',
+                    groceryCards: 1,
+                    teenCards: 0,
+                    children: [
+                        { id: 'c1', name: 'Maya', age: 0, birthdate: `${currentYear - 15}-01-01`, ageGroup: 'infant' },
+                        { id: 'c2', name: 'Camila', age: 0, birthdate: `${currentYear - 13}-01-01`, ageGroup: 'infant' },
+                        { id: 'c3', name: 'Lucas', age: 0, birthdate: `${currentYear - 8}-01-01`, ageGroup: 'infant' },
+                    ],
+                    createdAt: '2026-11-01T10:00:00Z',
+                    updatedAt: '2026-11-01T10:00:00Z',
+                },
+            ]);
+
+            expect(metrics.infantsCount).toBe(0);
+            expect(metrics.childrenCount).toBe(1);
+            expect(metrics.teen13Count).toBe(1);
+            expect(metrics.teen15Count).toBe(1);
+            expect(metrics.teen14PlusCount).toBe(1);
+            expect(metrics.teenCardsCount).toBe(1);
+        });
     });
 
     describe('selectSlotCounts', () => {

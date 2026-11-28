@@ -13,7 +13,12 @@ import {
     CreditCard,
 } from 'lucide-react';
 import { HolidayShopperPayload } from '@/lib/holiday/shopperToken';
-import { formatAgeGroupLabel, isTeen14Plus } from '@/lib/holiday/ageGroups';
+import {
+    formatAgeGroupLabel,
+    isTeen14Plus,
+    resolveHolidayChildAge,
+    resolveHolidayChildAgeGroup,
+} from '@/lib/holiday/ageGroups';
 
 interface ShopperChecklistClientProps {
     data: HolidayShopperPayload;
@@ -159,14 +164,16 @@ export default function ShopperChecklistClient({ data }: ShopperChecklistClientP
                     <div className="space-y-2.5">
                         {children.map((child, index) => {
                             const isChecked = Boolean(checkedMap[child.id]);
-                            const isTeen = isTeen14Plus(child.age);
+                            const resolvedAge = resolveHolidayChildAge(child);
+                            const resolvedAgeGroup = resolveHolidayChildAgeGroup(child);
+                            const isTeen = isTeen14Plus(resolvedAge);
 
                             return (
                                 <button
                                     key={child.id || index}
                                     type="button"
                                     onClick={() => toggleChild(child.id)}
-                                    aria-label={`Child ${index + 1}, Age ${child.age}, ${isTeen ? 'Teen 14+ Gift Card' : formatAgeGroupLabel(child.ageGroup)}. Status: ${isChecked ? 'shopped' : 'not shopped'}`}
+                                    aria-label={`Child ${index + 1}, Age ${resolvedAge}, ${isTeen ? 'Teen 14+ Gift Card' : formatAgeGroupLabel(resolvedAgeGroup)}. Status: ${isChecked ? 'shopped' : 'not shopped'}`}
                                     className={`w-full text-left rounded-2xl border p-4 transition-all flex items-start gap-3.5 shadow-2xs select-none ${
                                         isChecked
                                             ? 'border-emerald-300 bg-emerald-50/50 hover:bg-emerald-50'
@@ -201,13 +208,13 @@ export default function ShopperChecklistClient({ data }: ShopperChecklistClientP
                                                 )}
                                             </div>
                                             <span className="font-mono text-xs font-black text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-md">
-                                                Age {child.age}
+                                                Age {resolvedAge}
                                             </span>
                                         </div>
 
                                         <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                                             <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
-                                                {formatAgeGroupLabel(child.ageGroup)}
+                                                {formatAgeGroupLabel(resolvedAgeGroup)}
                                             </span>
                                             {child.gender && (
                                                 <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 capitalize">

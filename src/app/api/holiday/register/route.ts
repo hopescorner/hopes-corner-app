@@ -3,6 +3,7 @@ import { createHmac } from 'node:crypto';
 import { getHolidayServiceClient } from '@/lib/holiday/server';
 import { HolidayLanguage, HolidayRegistrationInput } from '@/types/holiday';
 import { HOLIDAY_EVENT_YEAR, MAX_PUBLIC_HOLIDAY_CHILDREN } from '@/lib/holiday/constants';
+import { resolveHolidayChildAge } from '@/lib/holiday/ageGroups';
 import {
     holidayRegistrationValidationErrorCode,
     holidayValidationMessage,
@@ -78,13 +79,16 @@ export async function POST(req: NextRequest) {
             p_income_range: body.incomeRange || '0_40k',
             p_time_slot: body.timeSlot ? body.timeSlot.trim() : null,
             p_language: body.language || 'en',
-            p_children: body.children.map((c) => ({
-                name: c.name.trim(),
-                birthdate: c.birthdate || null,
-                age: c.age,
-                school: c.school?.trim() || null,
-                gender: c.gender?.trim() || null,
-            })),
+            p_children: body.children.map((c) => {
+                const birthdate = c.birthdate?.trim() || null;
+                return {
+                    name: c.name.trim(),
+                    birthdate,
+                    age: resolveHolidayChildAge({ age: c.age, birthdate }),
+                    school: c.school?.trim() || null,
+                    gender: c.gender?.trim() || null,
+                };
+            }),
         });
 
         if (error) {

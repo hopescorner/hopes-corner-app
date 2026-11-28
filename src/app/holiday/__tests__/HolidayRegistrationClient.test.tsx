@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import React from 'react';
 import HolidayRegistrationClient from '../HolidayRegistrationClient';
+import { todayPacificDateString } from '@/lib/utils/date';
 
 vi.mock('@/lib/holiday/ticketImage', () => ({
     downloadTicketImage: vi.fn().mockResolvedValue(true),
@@ -525,9 +526,7 @@ describe('HolidayRegistrationClient', () => {
         switchToEnglish();
 
         const birthdateInput = document.querySelector('input[type="date"]') as HTMLInputElement;
-        const today = new Date();
-        const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-        expect(birthdateInput.max).toBe(todayIso);
+        expect(birthdateInput.max).toBe(todayPacificDateString());
         expect(birthdateInput.min).toBeDefined();
 
         fireEvent.change(screen.getByPlaceholderText(/e\.g\. Maria Gonzalez/i), {
@@ -611,6 +610,45 @@ describe('HolidayRegistrationClient', () => {
         render(<HolidayRegistrationClient />);
 
         expect(screen.getByDisplayValue('Draft Parent')).toBeDefined();
+    });
+
+    it('recomputes child age from birthdate when restoring a draft whose stored age was 0', async () => {
+        const currentYear = new Date().getFullYear();
+        const bday15 = `${currentYear - 15}-01-01`;
+        localStorage.setItem(
+            `holiday-registration-draft-${currentYear}`,
+            JSON.stringify({
+                language: 'en',
+                parentName: 'Rosa Delgado',
+                phone: '(650) 555-0109',
+                selectedCity: 'Mountain View',
+                housingStatus: 'house_apartment',
+                incomeRange: '0_40k',
+                children: [
+                    {
+                        id: '1',
+                        name: 'Maya Delgado',
+                        birthdate: bday15,
+                        age: 0,
+                        school: 'Mountain View High',
+                        notInSchool: false,
+                    },
+                ],
+            })
+        );
+
+        render(<HolidayRegistrationClient />);
+
+        const ageInput = screen.getByLabelText(/Age \(0–18\)/i) as HTMLInputElement;
+        expect(ageInput.value).toBe('15');
+
+        fireEvent.submit(
+            screen.getByRole('button', { name: /Complete Registration & Get Ticket/i }).closest('form')!
+        );
+
+        await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+        const requestBody = JSON.parse((global.fetch as any).mock.calls[0][1].body);
+        expect(requestBody.children[0].age).toBe(15);
     });
 
     it('warns when the phone number may already be registered', async () => {

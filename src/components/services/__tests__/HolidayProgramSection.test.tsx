@@ -378,4 +378,94 @@ describe('age display parity (desktop + mobile)', () => {
         // Genuine infant: 0y in both views, and never attached to the older child.
         expect(screen.getAllByText('(0y)').length).toBe(2);
     });
+
+    it('resolves birthdate-backed ages in Edit Registration and Check-In modals when stored age is 0', async () => {
+        const updateSpy = vi.fn().mockResolvedValue(null);
+        const currentYear = new Date().getFullYear();
+        const bday15 = `${currentYear - 15}-01-01`;
+        const bday13 = `${currentYear - 13}-01-01`;
+        const bday8 = `${currentYear - 8}-01-01`;
+        const bday6 = `${currentYear - 6}-01-01`;
+
+        useHolidayStore.setState({
+            updateFamilyRegistration: updateSpy,
+            registrations: [
+                {
+                    id: 'reg-ticket-9',
+                    ticketNumber: 9,
+                    eventYear: currentYear,
+                    parentName: 'Rosa Delgado',
+                    phone: '(650) 555-0109',
+                    city: 'Mountain View',
+                    housingStatus: 'house_apartment',
+                    incomeRange: '0_40k',
+                    timeSlot: '09:00 AM - 09:20 AM',
+                    language: 'es',
+                    status: 'registered',
+                    groceryCards: 1,
+                    teenCards: 0,
+                    createdAt: '2026-11-01T10:00:00Z',
+                    updatedAt: '2026-11-01T10:00:00Z',
+                    children: [
+                        { id: 'maya', name: 'Maya Delgado', age: 0, birthdate: bday15, ageGroup: 'infant' },
+                        { id: 'camila', name: 'Camila Delgado', age: 0, birthdate: bday13, ageGroup: 'infant' },
+                        { id: 'lucas', name: 'Lucas Delgado', age: 0, birthdate: bday8, ageGroup: 'infant' },
+                    ],
+                },
+            ],
+        });
+
+        render(<HolidayProgramSection />);
+
+        // Edit Registration modal must prefill resolved ages (15, 13, 8), never 0, and auto-calculate added children
+        fireEvent.click(screen.getAllByTitle(/Edit registration/i)[0]);
+        await waitFor(() => expect(screen.getByText('Edit Registration')).toBeDefined());
+
+        const ageInputs = screen.getAllByPlaceholderText('Age') as HTMLInputElement[];
+        expect(ageInputs.map((el) => el.value)).toEqual(['15', '13', '8']);
+        expect(ageInputs.every((el) => el.readOnly)).toBe(true);
+
+        fireEvent.click(screen.getByRole('button', { name: /\+ Add Child/i }));
+        const updatedAgeInputs = screen.getAllByPlaceholderText('Age') as HTMLInputElement[];
+        expect(updatedAgeInputs[3].value).toBe('');
+
+        fireEvent.change(screen.getAllByPlaceholderText('Child Name')[3], {
+            target: { value: 'Mateo Delgado' },
+        });
+        fireEvent.change(screen.getByLabelText('Child 4 birthdate'), {
+            target: { value: bday6 },
+        });
+        expect((screen.getAllByPlaceholderText('Age')[3] as HTMLInputElement).value).toBe('6');
+
+        fireEvent.submit(screen.getByRole('button', { name: /Save Changes/i }).closest('form')!);
+        await waitFor(() => {
+            expect(updateSpy).toHaveBeenCalledWith(
+                'reg-ticket-9',
+                expect.objectContaining({
+                    children: [
+                        expect.objectContaining({ name: 'Maya Delgado', age: 15, birthdate: bday15 }),
+                        expect.objectContaining({ name: 'Camila Delgado', age: 13, birthdate: bday13 }),
+                        expect.objectContaining({ name: 'Lucas Delgado', age: 8, birthdate: bday8 }),
+                        expect.objectContaining({ name: 'Mateo Delgado', age: 6, birthdate: bday6 }),
+                    ],
+                })
+            );
+        });
+
+        fireEvent.click(screen.getByRole('button', { name: /Cancel/i }));
+
+        // Check-In modal must also show resolved ages, age groups, and 1 Teen 14+ card
+        fireEvent.click(screen.getAllByRole('button', { name: /^Check In$/i })[0]);
+        await waitFor(() => expect(screen.getByText('Event Day Check-In')).toBeDefined());
+
+        expect(screen.getByText('Age 15')).toBeDefined();
+        expect(screen.getByText('Teen (15)')).toBeDefined();
+        expect(screen.getByText('Age 13')).toBeDefined();
+        expect(screen.getByText('Teen (13)')).toBeDefined();
+        expect(screen.getByText('Age 8')).toBeDefined();
+        // 'Child (5-12)' appears in both the summary breakdown bar and the check-in modal row
+        expect(screen.getAllByText('Child (5-12)').length).toBeGreaterThanOrEqual(2);
+        expect(screen.queryByText('Age 0')).toBeNull();
+        expect((screen.getByLabelText(/Teen 14\+ Cards/i) as HTMLInputElement).value).toBe('1');
+    });
 });

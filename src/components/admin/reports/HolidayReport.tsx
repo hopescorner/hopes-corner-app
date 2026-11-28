@@ -39,7 +39,12 @@ import {
 } from '@/stores/useHolidayStore';
 import { HolidayRegistration } from '@/types/holiday';
 import { HOLIDAY_TIME_SLOTS, MAX_PARENTS_PER_HOLIDAY_SLOT } from '@/lib/holiday/constants';
-import { resolveHolidayChildAge } from '@/lib/holiday/ageGroups';
+import {
+    calculateRecommendedCards,
+    resolveHolidayChildAge,
+    resolveHolidayChildAgeGroup,
+} from '@/lib/holiday/ageGroups';
+import { todayPacificDateString } from '@/lib/utils/date';
 import toast from 'react-hot-toast';
 
 const CITY_COLORS = [
@@ -203,7 +208,7 @@ export function HolidayReport() {
             let t16_18 = 0;
 
             for (const c of children) {
-                switch (c.ageGroup) {
+                switch (resolveHolidayChildAgeGroup(c)) {
                     case 'infant': infants++; break;
                     case 'toddler': toddlers++; break;
                     case 'child': childCount++; break;
@@ -213,6 +218,11 @@ export function HolidayReport() {
                     case 'teen_16_18': t16_18++; break;
                 }
             }
+
+            const effectiveTeenCards =
+                r.status === 'checked_in'
+                    ? r.teenCards || 0
+                    : Math.max(r.teenCards || 0, calculateRecommendedCards(children).teenCards);
 
             return [
                 r.ticketNumber,
@@ -231,7 +241,7 @@ export function HolidayReport() {
                 t16_18,
                 children.length,
                 r.groceryCards || 0,
-                r.teenCards || 0,
+                effectiveTeenCards,
                 r.status,
                 r.checkedInAt ? new Date(r.checkedInAt).toLocaleString() : '',
                 `"${(r.checkedInBy || '').replace(/"/g, '""')}"`,
@@ -246,7 +256,7 @@ export function HolidayReport() {
         link.setAttribute('href', url);
         link.setAttribute(
             'download',
-            `hopes_corner_holiday_toy_distribution_report_${new Date().toISOString().slice(0, 10)}.csv`
+            `hopes_corner_holiday_toy_distribution_report_${todayPacificDateString()}.csv`
         );
         document.body.appendChild(link);
         link.click();
@@ -655,6 +665,9 @@ export function HolidayReport() {
                                 filteredRegistrations.map((reg) => {
                                     const isCheckedIn = reg.status === 'checked_in';
                                     const children = reg.children || [];
+                                    const displayTeenCards = isCheckedIn
+                                        ? reg.teenCards
+                                        : Math.max(reg.teenCards || 0, calculateRecommendedCards(children).teenCards);
 
                                     return (
                                         <tr
@@ -693,9 +706,9 @@ export function HolidayReport() {
                                                 <span className="inline-block bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[11px]">
                                                     {reg.groceryCards} Grocery
                                                 </span>
-                                                {reg.teenCards > 0 && (
+                                                {displayTeenCards > 0 && (
                                                     <span className="inline-block bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[11px] ml-1">
-                                                        {reg.teenCards} Teen
+                                                        {displayTeenCards} Teen
                                                     </span>
                                                 )}
                                             </td>

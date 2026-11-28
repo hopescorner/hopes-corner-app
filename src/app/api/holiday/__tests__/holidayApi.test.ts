@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
+import { calculateAge } from '@/lib/holiday/ageGroups';
+import { verifyHolidayShopperToken } from '@/lib/holiday/shopperToken';
 
 const mockRpc = vi.fn();
 const mockFrom = vi.fn();
@@ -599,6 +601,78 @@ describe('Holiday API Routes', () => {
                 expect(json.registrations[0].parentName).toBe('Parent One');
                 expect(json.registrations[0].children).toHaveLength(1);
             });
+
+            it('resolves child age, ageGroup, teenCards, and shopperToken from birthdate when stored age is 0', async () => {
+                const currentYear = new Date().getFullYear();
+                const bday15 = `${currentYear - 15}-01-01`;
+                mockFrom.mockImplementation((table: string) => {
+                    if (table === 'holiday_registrations') {
+                        return {
+                            select: () => ({
+                                eq: () => ({
+                                    order: () =>
+                                        Promise.resolve({
+                                            data: [
+                                                {
+                                                    id: 'reg-9',
+                                                    ticket_number: 9,
+                                                    event_year: currentYear,
+                                                    parent_name: 'Rosa Delgado',
+                                                    phone: '(650) 555-0109',
+                                                    city: 'Mountain View',
+                                                    housing_status: 'house_apartment',
+                                                    income_range: '0_40k',
+                                                    time_slot: '09:00 AM - 09:20 AM',
+                                                    language: 'es',
+                                                    status: 'registered',
+                                                    grocery_cards: 1,
+                                                    teen_cards: 0,
+                                                },
+                                            ],
+                                            error: null,
+                                        }),
+                                }),
+                            }),
+                        };
+                    }
+                    if (table === 'holiday_children') {
+                        return {
+                            select: () => ({
+                                in: () =>
+                                    Promise.resolve({
+                                        data: [
+                                            {
+                                                id: 'child-maya',
+                                                registration_id: 'reg-9',
+                                                name: 'Maya Delgado',
+                                                birthdate: bday15,
+                                                age: 0,
+                                                age_group: 'infant',
+                                            },
+                                        ],
+                                        error: null,
+                                    }),
+                            }),
+                        };
+                    }
+                    return {};
+                });
+
+                const { GET } = await import('../staff/registrations/route');
+                const res = await GET();
+                expect(res.status).toBe(200);
+                const json = await res.json();
+                expect(json.registrations[0].teenCards).toBe(1);
+                expect(json.registrations[0].children[0].age).toBe(15);
+                expect(json.registrations[0].children[0].ageGroup).toBe('teen_15');
+
+                const verifiedShopper = verifyHolidayShopperToken(json.registrations[0].shopperToken);
+                expect(verifiedShopper.valid).toBe(true);
+                if (verifiedShopper.valid) {
+                    expect(verifiedShopper.payload.children[0].age).toBe(15);
+                    expect(verifiedShopper.payload.children[0].ageGroup).toBe('teen_15');
+                }
+            });
         });
 
         describe('POST /api/holiday/staff/check-in', () => {
@@ -706,7 +780,7 @@ describe('Holiday API Routes', () => {
                     p_children: [expect.objectContaining({
                         birthdate: '2016-04-01',
                         school: 'Castro Elementary',
-                        age: 9,
+                        age: calculateAge('2016-04-01'),
                     })],
                 }));
             });
@@ -822,6 +896,54 @@ describe('Holiday API Routes', () => {
                 expect(json.registration.ticketNumber).toBe(5);
                 expect(json.registration.timeSlot).toBe('09:00 AM - 09:20 AM');
                 expect(json.registration.shopperToken).toBeDefined();
+            });
+
+            it('recomputes child age from birthdate when staff edit payload contains age 0', async () => {
+                const currentYear = new Date().getFullYear();
+                const bday15 = `${currentYear - 15}-01-01`;
+                mockRpc.mockResolvedValueOnce({
+                    data: {
+                        id: 'reg-9',
+                        ticketNumber: 9,
+                        eventYear: currentYear,
+                        parentName: 'Rosa Delgado',
+                        phone: '(650) 555-0109',
+                        city: 'Mountain View',
+                        housingStatus: 'house_apartment',
+                        incomeRange: '0_40k',
+                        timeSlot: '09:00 AM - 09:20 AM',
+                        language: 'es',
+                        status: 'registered',
+                        groceryCards: 1,
+                        teenCards: 1,
+                        children: [{ id: 'c1', age: 15, birthdate: bday15, ageGroup: 'teen_15' }],
+                    },
+                    error: null,
+                });
+
+                const { PATCH } = await import('../staff/registrations/[id]/route');
+                const req = new NextRequest('http://localhost:3000/api/holiday/staff/registrations/reg-9', {
+                    method: 'PATCH',
+                    body: JSON.stringify({
+                        ...validBody,
+                        children: [{ name: 'Maya Delgado', age: 0, birthdate: bday15 }],
+                    }),
+                });
+
+                const res = await PATCH(req, { params: Promise.resolve({ id: 'reg-9' }) });
+                expect(res.status).toBe(200);
+                expect(mockRpc).toHaveBeenCalledWith(
+                    'update_holiday_family',
+                    expect.objectContaining({
+                        p_children: [
+                            expect.objectContaining({
+                                name: 'Maya Delgado',
+                                birthdate: bday15,
+                                age: 15,
+                            }),
+                        ],
+                    })
+                );
             });
 
             it('rejects invalid payloads', async () => {

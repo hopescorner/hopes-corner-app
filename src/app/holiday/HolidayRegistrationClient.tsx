@@ -40,10 +40,18 @@ import {
     MAX_PUBLIC_HOLIDAY_CHILDREN,
     getHolidayEventDate,
 } from '@/lib/holiday/constants';
-import { calculateAge, getHolidayAgeGroup } from '@/lib/holiday/ageGroups';
+import {
+    calculateAge,
+    getHolidayAgeGroup,
+    isFutureHolidayBirthdate,
+    isValidHolidayBirthdate,
+    resolveHolidayChildAge,
+    resolveHolidayChildAgeGroup,
+} from '@/lib/holiday/ageGroups';
 import { downloadTicketImage, downloadTicketPdf } from '@/lib/holiday/ticketImage';
 import { formatHolidayPhone, normalizeHolidayPhoneDigits } from '@/lib/holiday/phone';
 import { downloadHolidayEventIcs } from '@/lib/holiday/calendar';
+import { todayPacificDateString } from '@/lib/utils/date';
 
 interface ChildFormState {
     id: string;
@@ -135,10 +143,9 @@ export default function HolidayRegistrationClient() {
     const lastDuplicateCheckRef = useRef('');
 
     const now = new Date();
-    const todayIso = toIsoDate(now);
-    const minBirthdateIso = toIsoDate(
-        new Date(now.getFullYear() - 19, now.getMonth(), now.getDate())
-    );
+    const todayIso = todayPacificDateString();
+    const [todayYear, todayMonth, todayDay] = todayIso.split('-').map(Number);
+    const minBirthdateIso = toIsoDate(new Date(todayYear - 19, todayMonth - 1, todayDay));
     const eventDate = getHolidayEventDate(now);
     const eventDateLabel = eventDate
         ? new Intl.DateTimeFormat(language, { dateStyle: 'long' }).format(eventDate)
@@ -201,11 +208,17 @@ export default function HolidayRegistrationClient() {
                         setChildren(
                             draft.children.slice(0, MAX_PUBLIC_HOLIDAY_CHILDREN).map((child, index) => {
                                 const stored = (child ?? {}) as Record<string, unknown>;
+                                const birthdate = typeof stored.birthdate === 'string' ? stored.birthdate : '';
+                                const age = isValidHolidayBirthdate(birthdate)
+                                    ? calculateAge(birthdate, undefined, 120)
+                                    : typeof stored.age === 'number' && Number.isFinite(stored.age)
+                                        ? stored.age
+                                        : 0;
                                 return {
                                     id: typeof stored.id === 'string' ? stored.id : String(index + 1),
                                     name: typeof stored.name === 'string' ? stored.name : '',
-                                    birthdate: typeof stored.birthdate === 'string' ? stored.birthdate : '',
-                                    age: typeof stored.age === 'number' ? stored.age : 0,
+                                    birthdate,
+                                    age,
                                     school: typeof stored.school === 'string' ? stored.school : '',
                                     notInSchool: Boolean(stored.notInSchool),
                                 };
@@ -362,9 +375,9 @@ export default function HolidayRegistrationClient() {
         setChildren((prev) => {
             const next = [...prev];
             const item = { ...next[index], [field]: value };
-            if (field === 'birthdate' && value) {
+            if (field === 'birthdate') {
                 // Uncapped so over-age children are detected at submit time
-                item.age = calculateAge(value, new Date(), 120);
+                item.age = isValidHolidayBirthdate(value) ? calculateAge(value, undefined, 120) : 0;
             }
             next[index] = item;
             return next;
@@ -419,7 +432,7 @@ export default function HolidayRegistrationClient() {
                 showError(t.errors.childBirthdateRequired, childFieldId(index, 'birthdate'));
                 return;
             }
-            if (child.birthdate > todayIso) {
+            if (!isValidHolidayBirthdate(child.birthdate) || isFutureHolidayBirthdate(child.birthdate)) {
                 showError(t.errors.childBirthdateInvalid, childFieldId(index, 'birthdate'));
                 return;
             }
@@ -427,11 +440,12 @@ export default function HolidayRegistrationClient() {
                 showError(t.errors.childSchoolRequired, childFieldId(index, 'school'));
                 return;
             }
-            if (child.age < 0) {
+            const computedAge = calculateAge(child.birthdate, undefined, 120);
+            if (computedAge < 0) {
                 showError(t.errors.childAgeRange, childFieldId(index, 'birthdate'));
                 return;
             }
-            if (child.age > 18) {
+            if (computedAge > 18) {
                 const name = child.name.trim() || 'This child';
                 showError(t.errors.childOverAge.replace('{name}', name), childFieldId(index, 'birthdate'));
                 return;
@@ -451,12 +465,15 @@ export default function HolidayRegistrationClient() {
                     incomeRange,
                     language,
                     website,
-                    children: children.map((c) => ({
-                        name: c.name.trim(),
-                        birthdate: c.birthdate || undefined,
-                        age: c.age,
-                        school: c.notInSchool ? HOLIDAY_NO_SCHOOL_VALUE : c.school.trim(),
-                    })),
+                    children: children.map((c) => {
+                        const birthdate = c.birthdate.trim();
+                        return {
+                            name: c.name.trim(),
+                            birthdate: birthdate || undefined,
+                            age: calculateAge(birthdate, undefined, 120),
+                            school: c.notInSchool ? HOLIDAY_NO_SCHOOL_VALUE : c.school.trim(),
+                        };
+                    }),
                 }),
             });
 
@@ -703,20 +720,24 @@ export default function HolidayRegistrationClient() {
                                     {t.childrenRegisteredTitle} ({confirmedRegistration.children?.length || 0})
                                 </h2>
                                 <div className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
-                                    {confirmedRegistration.children?.map((child, idx) => (
-                                        <div key={child.id || idx} className="flex items-center justify-between gap-4 p-3.5 text-sm">
-                                            <div>
-                                                <span className="font-semibold text-slate-900">{child.name}</span>
-                                                {child.school && <span className="block text-xs text-slate-500">{confirmedChild(child)}</span>}
+                                    {confirmedRegistration.children?.map((child, idx) => {
+                                        const resolvedAge = resolveHolidayChildAge(child);
+                                        const resolvedAgeGroup = resolveHolidayChildAgeGroup(child);
+                                        return (
+                                            <div key={child.id || idx} className="flex items-center justify-between gap-4 p-3.5 text-sm">
+                                                <div>
+                                                    <span className="font-semibold text-slate-900">{child.name}</span>
+                                                    {child.school && <span className="block text-xs text-slate-500">{confirmedChild(child)}</span>}
+                                                </div>
+                                                <div className="flex flex-wrap items-center justify-end gap-2">
+                                                    <span className="rounded-md bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-800">
+                                                        {t.ageGroupLabels[resolvedAgeGroup]}
+                                                    </span>
+                                                    <span className="text-xs font-medium text-slate-600">{t.childAgeShortLabel} {resolvedAge}</span>
+                                                </div>
                                             </div>
-                                            <div className="flex flex-wrap items-center justify-end gap-2">
-                                                <span className="rounded-md bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-800">
-                                                    {t.ageGroupLabels[child.ageGroup]}
-                                                </span>
-                                                <span className="text-xs font-medium text-slate-600">{t.childAgeShortLabel} {child.age}</span>
-                                            </div>
-                                        </div>
-                                    ))}
+                                        );
+                                    })}
                                 </div>
                             </div>
 
@@ -1093,7 +1114,11 @@ export default function HolidayRegistrationClient() {
 
                         <div className="space-y-4">
                             {children.map((child, index) => {
-                                const ageGroup = getHolidayAgeGroup(child.age);
+                                const hasValidBirthdate = isValidHolidayBirthdate(child.birthdate);
+                                const displayAge = hasValidBirthdate
+                                    ? calculateAge(child.birthdate, undefined, 120)
+                                    : child.age;
+                                const ageGroup = getHolidayAgeGroup(displayAge);
                                 return (
                                     <div
                                         key={child.id}
@@ -1171,8 +1196,8 @@ export default function HolidayRegistrationClient() {
                                                         type="text"
                                                         readOnly
                                                         tabIndex={-1}
-                                                        value={child.birthdate ? `${child.age}` : '—'}
-                                                        aria-label={`${t.childAgeLabel}: ${child.birthdate ? child.age : '—'}`}
+                                                        value={hasValidBirthdate ? `${displayAge}` : '—'}
+                                                        aria-label={`${t.childAgeLabel}: ${hasValidBirthdate ? displayAge : '—'}`}
                                                         className="w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-center text-sm font-semibold text-slate-700 select-none cursor-not-allowed"
                                                     />
                                                 </div>

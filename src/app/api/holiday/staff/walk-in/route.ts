@@ -4,6 +4,7 @@ import { HolidayRegistrationInput } from '@/types/holiday';
 import { HOLIDAY_EVENT_YEAR } from '@/lib/holiday/constants';
 import { requireHolidayStaff } from '@/lib/holiday/staffAuth';
 import { holidayRegistrationValidationError } from '@/lib/holiday/validation';
+import { resolveHolidayChildAge, resolveHolidayChildAgeGroup } from '@/lib/holiday/ageGroups';
 import { generateHolidayTicketToken, generateTicketQRCodeDataUrl } from '@/lib/holiday/ticketToken';
 import { generateHolidayShopperToken } from '@/lib/holiday/shopperToken';
 
@@ -31,13 +32,16 @@ export async function POST(req: NextRequest) {
             p_income_range: body.incomeRange || '0_40k',
             p_time_slot: body.timeSlot ? body.timeSlot.trim() : null,
             p_language: body.language || 'en',
-            p_children: body.children.map((c) => ({
-                name: c.name.trim(),
-                birthdate: c.birthdate || null,
-                age: c.age,
-                school: c.school?.trim() || null,
-                gender: c.gender?.trim() || null,
-            })),
+            p_children: body.children.map((c) => {
+                const birthdate = c.birthdate?.trim() || null;
+                return {
+                    name: c.name.trim(),
+                    birthdate,
+                    age: resolveHolidayChildAge({ age: c.age, birthdate }),
+                    school: c.school?.trim() || null,
+                    gender: c.gender?.trim() || null,
+                };
+            }),
         });
 
         if (error) {
@@ -74,8 +78,8 @@ export async function POST(req: NextRequest) {
             timeSlot: data.timeSlot,
             children: (data.children || []).map((c: any) => ({
                 id: c.id,
-                age: c.age,
-                ageGroup: c.ageGroup,
+                age: resolveHolidayChildAge(c),
+                ageGroup: resolveHolidayChildAgeGroup(c),
                 gender: c.gender,
             })),
         });

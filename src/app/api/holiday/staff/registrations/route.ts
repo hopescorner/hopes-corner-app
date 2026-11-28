@@ -2,6 +2,11 @@ import { NextResponse } from 'next/server';
 import { getHolidayServiceClient } from '@/lib/holiday/server';
 import { requireHolidayStaff } from '@/lib/holiday/staffAuth';
 import { HOLIDAY_EVENT_YEAR } from '@/lib/holiday/constants';
+import {
+    calculateRecommendedCards,
+    resolveHolidayChildAge,
+    resolveHolidayChildAgeGroup,
+} from '@/lib/holiday/ageGroups';
 import { generateHolidayShopperToken } from '@/lib/holiday/shopperToken';
 
 export const dynamic = 'force-dynamic';
@@ -45,21 +50,35 @@ export async function GET() {
             if (!childrenByReg[child.registration_id]) {
                 childrenByReg[child.registration_id] = [];
             }
+            const resolvedAge = resolveHolidayChildAge({
+                age: child.age,
+                birthdate: child.birthdate,
+            });
+            const resolvedAgeGroup = resolveHolidayChildAgeGroup({
+                age: child.age,
+                birthdate: child.birthdate,
+                ageGroup: child.age_group,
+            });
             childrenByReg[child.registration_id].push({
                 id: child.id,
                 registrationId: child.registration_id,
                 name: child.name,
                 birthdate: child.birthdate,
-                age: child.age,
+                age: resolvedAge,
                 school: child.school,
                 gender: child.gender,
-                ageGroup: child.age_group,
+                ageGroup: resolvedAgeGroup,
                 createdAt: child.created_at,
             });
         }
 
         const registrations = (regRows || []).map((row) => {
             const children = childrenByReg[row.id] || [];
+            const recommendedCards = calculateRecommendedCards(children);
+            const teenCards =
+                row.status === 'checked_in'
+                    ? row.teen_cards
+                    : Math.max(row.teen_cards ?? 0, recommendedCards.teenCards);
             const shopperToken = generateHolidayShopperToken({
                 ticketNumber: row.ticket_number,
                 timeSlot: row.time_slot,
@@ -84,7 +103,7 @@ export async function GET() {
                 language: row.language,
                 status: row.status,
                 groceryCards: row.grocery_cards,
-                teenCards: row.teen_cards,
+                teenCards,
                 notes: row.notes,
                 checkedInAt: row.checked_in_at,
                 checkedInBy: row.checked_in_by,

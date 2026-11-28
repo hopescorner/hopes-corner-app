@@ -1,5 +1,10 @@
 import { HOLIDAY_TIME_SLOTS, HOLIDAY_NO_SCHOOL_VALUE } from '@/lib/holiday/constants';
-import { calculateAge } from '@/lib/holiday/ageGroups';
+import {
+    MAX_HOLIDAY_CHILD_AGE,
+    calculateAge,
+    isFutureHolidayBirthdate,
+    isValidHolidayBirthdate,
+} from '@/lib/holiday/ageGroups';
 import { normalizeHolidayPhoneDigits } from '@/lib/holiday/phone';
 import { HOLIDAY_TRANSLATIONS } from '@/lib/holiday/translations';
 import type { HolidayLanguage, HolidayRegistrationInput } from '@/types/holiday';
@@ -56,24 +61,6 @@ function optionalStringIsValid(value: unknown, maxLength: number): boolean {
     return value === undefined || value === null || (typeof value === 'string' && value.length <= maxLength);
 }
 
-function isRealIsoDate(value: string): boolean {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-    const [year, month, day] = value.split('-').map(Number);
-    const date = new Date(Date.UTC(year, month - 1, day));
-    return (
-        date.getUTCFullYear() === year &&
-        date.getUTCMonth() === month - 1 &&
-        date.getUTCDate() === day
-    );
-}
-
-function isFutureIsoDate(value: string, now: Date = new Date()): boolean {
-    const [year, month, day] = value.split('-').map(Number);
-    const dateUtc = Date.UTC(year, month - 1, day);
-    const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-    return dateUtc > todayUtc;
-}
-
 export function holidayRegistrationValidationErrorCode(
     input: unknown,
     options?: HolidayRegistrationValidationOptions
@@ -118,9 +105,6 @@ export function holidayRegistrationValidationErrorCode(
         if (!child || typeof child !== 'object') return 'INVALID_CHILD';
         if (typeof child.name !== 'string' || !child.name.trim()) return 'CHILD_NAME_REQUIRED';
         if (child.name.length > MAX_CHILD_NAME_LENGTH) return 'CHILD_NAME_TOO_LONG';
-        if (!Number.isInteger(child.age) || child.age < 0 || child.age > 18) {
-            return 'CHILD_AGE_INVALID';
-        }
         if (!optionalStringIsValid(child.school, MAX_SCHOOL_LENGTH)) return 'CHILD_SCHOOL_TOO_LONG';
         if (
             options?.requireSchool &&
@@ -130,19 +114,33 @@ export function holidayRegistrationValidationErrorCode(
             return 'CHILD_SCHOOL_REQUIRED';
         }
         if (!optionalStringIsValid(child.gender, MAX_GENDER_LENGTH)) return 'CHILD_GENDER_TOO_LONG';
-        if (options?.requireBirthdate && (!child.birthdate || typeof child.birthdate !== 'string')) {
+
+        const hasBirthdateInput =
+            child.birthdate !== undefined && child.birthdate !== null && child.birthdate !== '';
+
+        if (options?.requireBirthdate && (!hasBirthdateInput || typeof child.birthdate !== 'string')) {
             return 'CHILD_BIRTHDATE_REQUIRED';
         }
-        if (child.birthdate !== undefined && child.birthdate !== null && child.birthdate !== '') {
-            if (typeof child.birthdate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(child.birthdate)) {
+
+        if (hasBirthdateInput) {
+            if (typeof child.birthdate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(child.birthdate.trim())) {
                 return 'CHILD_BIRTHDATE_FORMAT';
             }
-            if (!isRealIsoDate(child.birthdate) || isFutureIsoDate(child.birthdate)) {
+            if (!isValidHolidayBirthdate(child.birthdate) || isFutureHolidayBirthdate(child.birthdate)) {
                 return 'CHILD_BIRTHDATE_INVALID';
             }
-            if (calculateAge(child.birthdate, new Date(), 120) > 18) {
+            if (calculateAge(child.birthdate, undefined, 120) > MAX_HOLIDAY_CHILD_AGE) {
                 return 'CHILD_AGE_INVALID';
             }
+            if (
+                child.age !== undefined &&
+                child.age !== null &&
+                (!Number.isInteger(child.age) || child.age < 0 || child.age > MAX_HOLIDAY_CHILD_AGE)
+            ) {
+                return 'CHILD_AGE_INVALID';
+            }
+        } else if (!Number.isInteger(child.age) || child.age < 0 || child.age > MAX_HOLIDAY_CHILD_AGE) {
+            return 'CHILD_AGE_INVALID';
         }
     }
 

@@ -43,23 +43,22 @@ import {
 } from '@/lib/holiday/constants';
 import {
     formatAgeGroupLabel,
-    isTeen14Plus,
-    getHolidayAgeGroup,
     calculateRecommendedCards,
     calculateAge,
+    isFutureHolidayBirthdate,
+    isValidHolidayBirthdate,
     resolveHolidayChildAge,
+    resolveHolidayChildAgeGroup,
 } from '@/lib/holiday/ageGroups';
 import { formatHolidayPhone, normalizeHolidayPhoneDigits } from '@/lib/holiday/phone';
 import { formatHolidaySchoolLabel } from '@/lib/holiday/display';
+import { todayPacificDateString } from '@/lib/utils/date';
 import { HolidayQRScannerModal } from '@/components/services/HolidayQRScannerModal';
 import { HolidayShopperQRModal } from '@/components/services/HolidayShopperQRModal';
 import toast from 'react-hot-toast';
 
 function todayIsoDate(): string {
-    const now = new Date();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    return `${now.getFullYear()}-${month}-${day}`;
+    return todayPacificDateString();
 }
 
 export function HolidayProgramSection() {
@@ -161,8 +160,16 @@ export function HolidayProgramSection() {
     const openCheckInModal = (reg: HolidayRegistration) => {
         setCheckInModalReg(reg);
         const rec = calculateRecommendedCards(reg.children || []);
-        setCheckInGroceryCards(reg.status === 'checked_in' ? reg.groceryCards : (reg.groceryCards || rec.groceryCards));
-        setCheckInTeenCards(reg.status === 'checked_in' ? reg.teenCards : (reg.teenCards ?? rec.teenCards));
+        setCheckInGroceryCards(
+            reg.status === 'checked_in'
+                ? reg.groceryCards
+                : Math.max(reg.groceryCards || 0, rec.groceryCards)
+        );
+        setCheckInTeenCards(
+            reg.status === 'checked_in'
+                ? reg.teenCards
+                : Math.max(reg.teenCards ?? 0, rec.teenCards)
+        );
         setCheckInNotes(reg.notes || '');
     };
 
@@ -185,8 +192,8 @@ export function HolidayProgramSection() {
 
     const handleFastCheckIn = async (reg: HolidayRegistration): Promise<boolean> => {
         const rec = calculateRecommendedCards(reg.children || []);
-        const grocery = reg.groceryCards || rec.groceryCards || 1;
-        const teen = reg.teenCards ?? rec.teenCards ?? 0;
+        const grocery = Math.max(reg.groceryCards || 0, rec.groceryCards) || 1;
+        const teen = Math.max(reg.teenCards ?? 0, rec.teenCards);
         return checkInRegistration(reg.id, {
             groceryCards: grocery,
             teenCards: teen,
@@ -236,11 +243,16 @@ export function HolidayProgramSection() {
                 toast.error(`Please enter the birthdate for child ${index + 1}`);
                 return;
             }
+            if (!isValidHolidayBirthdate(child.birthdate) || isFutureHolidayBirthdate(child.birthdate)) {
+                toast.error(`Please enter a valid birthdate for child ${index + 1}`);
+                return;
+            }
             if (!child.school.trim() && !child.notInSchool) {
                 toast.error(`Please enter the school name for child ${index + 1}`);
                 return;
             }
-            if (child.age > 18) {
+            const computedAge = calculateAge(child.birthdate, undefined, 120);
+            if (computedAge > 18) {
                 toast.error(`Child ${index + 1} is older than 18 and is not eligible`);
                 return;
             }
@@ -257,7 +269,7 @@ export function HolidayProgramSection() {
             children: walkInChildren.map((c) => ({
                 name: c.name.trim(),
                 birthdate: c.birthdate,
-                age: c.age,
+                age: calculateAge(c.birthdate, undefined, 120),
                 school: c.notInSchool ? HOLIDAY_NO_SCHOOL_VALUE : c.school.trim(),
             })),
         };
@@ -282,8 +294,8 @@ export function HolidayProgramSection() {
     const [editHousing, setEditHousing] = useState<HolidayHousingStatus>('house_apartment');
     const [editIncome, setEditIncome] = useState<HolidayIncomeRange>('0_40k');
     const [editChildren, setEditChildren] = useState<
-        Array<{ name: string; age: number; birthdate: string; school: string }>
-    >([{ name: '', age: 0, birthdate: '', school: '' }]);
+        Array<{ name: string; age: number | ''; birthdate: string; school: string }>
+    >([{ name: '', age: '', birthdate: '', school: '' }]);
 
     const openEditModal = (reg: HolidayRegistration) => {
         if (reg.status !== 'registered') {
@@ -299,7 +311,7 @@ export function HolidayProgramSection() {
         setEditChildren(
             (reg.children || []).map((c) => ({
                 name: c.name,
-                age: c.age,
+                age: resolveHolidayChildAge(c),
                 birthdate: c.birthdate || '',
                 school: c.school || '',
             }))
@@ -307,7 +319,7 @@ export function HolidayProgramSection() {
     };
 
     const handleAddEditChild = () => {
-        setEditChildren((prev) => [...prev, { name: '', age: 0, birthdate: '', school: '' }]);
+        setEditChildren((prev) => [...prev, { name: '', age: '', birthdate: '', school: '' }]);
     };
 
     const handleRemoveEditChild = (idx: number) => {
@@ -328,6 +340,32 @@ export function HolidayProgramSection() {
             return;
         }
 
+        for (const [index, child] of editChildren.entries()) {
+            if (!child.name.trim()) {
+                toast.error(`Please enter the name for child ${index + 1}`);
+                return;
+            }
+            if (child.birthdate) {
+                if (!isValidHolidayBirthdate(child.birthdate) || isFutureHolidayBirthdate(child.birthdate)) {
+                    toast.error(`Please enter a valid birthdate for child ${index + 1}`);
+                    return;
+                }
+                const computedAge = calculateAge(child.birthdate, undefined, 120);
+                if (computedAge > 18) {
+                    toast.error(`Child ${index + 1} is older than 18 and is not eligible`);
+                    return;
+                }
+            } else if (
+                child.age === '' ||
+                !Number.isInteger(child.age) ||
+                child.age < 0 ||
+                child.age > 18
+            ) {
+                toast.error(`Please enter a valid age (0–18) or birthdate for child ${index + 1}`);
+                return;
+            }
+        }
+
         const input: HolidayRegistrationInput = {
             parentName: editParentName.trim(),
             phone: editPhone.trim(),
@@ -337,9 +375,9 @@ export function HolidayProgramSection() {
             timeSlot: editModalReg.timeSlot,
             language: editModalReg.language,
             children: editChildren.map((c) => ({
-                name: c.name.trim() || 'Child',
+                name: c.name.trim(),
                 birthdate: c.birthdate || undefined,
-                age: c.age,
+                age: c.birthdate ? calculateAge(c.birthdate, undefined, 120) : Number(c.age),
                 school: c.school.trim() || undefined,
             })),
         };
@@ -394,7 +432,7 @@ export function HolidayProgramSection() {
             let t16_18 = 0;
 
             for (const c of children) {
-                switch (c.ageGroup) {
+                switch (resolveHolidayChildAgeGroup(c)) {
                     case 'infant':
                         infants++;
                         break;
@@ -419,6 +457,11 @@ export function HolidayProgramSection() {
                 }
             }
 
+            const effectiveTeenCards =
+                r.status === 'checked_in'
+                    ? r.teenCards || 0
+                    : Math.max(r.teenCards || 0, calculateRecommendedCards(children).teenCards);
+
             return [
                 r.ticketNumber,
                 `"${(r.parentName || '').replace(/"/g, '""')}"`,
@@ -436,7 +479,7 @@ export function HolidayProgramSection() {
                 t16_18,
                 children.length,
                 r.groceryCards || 0,
-                r.teenCards || 0,
+                effectiveTeenCards,
                 r.status,
                 r.checkedInAt ? new Date(r.checkedInAt).toLocaleString() : '',
                 `"${(r.checkedInBy || '').replace(/"/g, '""')}"`,
@@ -451,7 +494,7 @@ export function HolidayProgramSection() {
         link.setAttribute('href', url);
         link.setAttribute(
             'download',
-            `hopes_corner_holiday_toy_distribution_${new Date().toISOString().slice(0, 10)}.csv`
+            `hopes_corner_holiday_toy_distribution_${todayIsoDate()}.csv`
         );
         document.body.appendChild(link);
         link.click();
@@ -760,6 +803,9 @@ export function HolidayProgramSection() {
                                     {filteredRegistrations.map((reg) => {
                                         const isCheckedIn = reg.status === 'checked_in';
                                         const children = reg.children || [];
+                                        const displayTeenCards = isCheckedIn
+                                            ? reg.teenCards
+                                            : Math.max(reg.teenCards || 0, calculateRecommendedCards(children).teenCards);
 
                                         return (
                                             <tr
@@ -834,9 +880,9 @@ export function HolidayProgramSection() {
                                                         <span className="inline-block bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded">
                                                             {reg.groceryCards} Grocery
                                                         </span>
-                                                        {reg.teenCards > 0 && (
+                                                        {displayTeenCards > 0 && (
                                                             <span className="inline-block bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded ml-1">
-                                                                {reg.teenCards} Teen
+                                                                {displayTeenCards} Teen
                                                             </span>
                                                         )}
                                                     </div>
@@ -915,6 +961,9 @@ export function HolidayProgramSection() {
                             {filteredRegistrations.map((reg) => {
                                 const isCheckedIn = reg.status === 'checked_in';
                                 const children = reg.children || [];
+                                const displayTeenCards = isCheckedIn
+                                    ? reg.teenCards
+                                    : Math.max(reg.teenCards || 0, calculateRecommendedCards(children).teenCards);
 
                                 return (
                                     <div
@@ -983,9 +1032,9 @@ export function HolidayProgramSection() {
                                                 <span className="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[11px]">
                                                     {reg.groceryCards} Grocery
                                                 </span>
-                                                {reg.teenCards > 0 && (
+                                                {displayTeenCards > 0 && (
                                                     <span className="bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[11px]">
-                                                        {reg.teenCards} Teen
+                                                        {displayTeenCards} Teen
                                                     </span>
                                                 )}
                                             </div>
@@ -1084,20 +1133,24 @@ export function HolidayProgramSection() {
                                     Registered Children ({checkInModalReg.children?.length || 0})
                                 </span>
                                 <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl max-h-40 overflow-y-auto bg-slate-50">
-                                    {checkInModalReg.children?.map((c, i) => (
-                                        <div key={c.id || i} className="p-2.5 flex items-center justify-between text-xs">
-                                            <div>
-                                                <span className="font-bold text-slate-800">{c.name}</span>
-                                                {c.school && <span className="text-[10px] text-slate-500 block">{formatHolidaySchoolLabel(c.school)}</span>}
+                                    {checkInModalReg.children?.map((c, i) => {
+                                        const resolvedAge = resolveHolidayChildAge(c);
+                                        const resolvedAgeGroup = resolveHolidayChildAgeGroup(c);
+                                        return (
+                                            <div key={c.id || i} className="p-2.5 flex items-center justify-between text-xs">
+                                                <div>
+                                                    <span className="font-bold text-slate-800">{c.name}</span>
+                                                    {c.school && <span className="text-[10px] text-slate-500 block">{formatHolidaySchoolLabel(c.school)}</span>}
+                                                </div>
+                                                <div className="flex items-center gap-1.5">
+                                                    <span className="bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded-full text-[10px]">
+                                                        {formatAgeGroupLabel(resolvedAgeGroup)}
+                                                    </span>
+                                                    <span className="text-slate-600 font-semibold">Age {resolvedAge}</span>
+                                                </div>
                                             </div>
-                                            <div className="flex items-center gap-1.5">
-                                                <span className="bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded-full text-[10px]">
-                                                    {formatAgeGroupLabel(c.ageGroup)}
-                                                </span>
-                                                <span className="text-slate-600 font-semibold">Age {c.age}</span>
-                                            </div>
-                                        </div>
-                                    ))}
+                                        );
+                                    })}
                                 </div>
                             </div>
 
@@ -1328,7 +1381,9 @@ export function HolidayProgramSection() {
                                             </span>
                                             <div className="flex items-center gap-2">
                                                 <span className="rounded-md bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-inset ring-slate-200">
-                                                    {c.birthdate ? `Age ${c.age}` : 'Age —'}
+                                                    {isValidHolidayBirthdate(c.birthdate)
+                                                        ? `Age ${calculateAge(c.birthdate, undefined, 120)}`
+                                                        : 'Age —'}
                                                 </span>
                                                 {walkInChildren.length > 1 && (
                                                     <button
@@ -1372,7 +1427,9 @@ export function HolidayProgramSection() {
                                                         n[i] = {
                                                             ...n[i],
                                                             birthdate: val,
-                                                            age: val ? calculateAge(val, new Date(), 120) : 0,
+                                                            age: isValidHolidayBirthdate(val)
+                                                                ? calculateAge(val, undefined, 120)
+                                                                : 0,
                                                         };
                                                         return n;
                                                     });
@@ -1558,66 +1615,103 @@ export function HolidayProgramSection() {
                                         + Add Child
                                     </button>
                                 </div>
-                                {editChildren.map((c, i) => (
-                                    <div key={i} className="flex items-center gap-2">
-                                        <input
-                                            type="text"
-                                            placeholder="Child Name"
-                                            required
-                                            value={c.name}
-                                            onChange={(e) => {
-                                                const val = e.target.value;
-                                                setEditChildren((prev) => {
-                                                    const n = [...prev];
-                                                    n[i].name = val;
-                                                    return n;
-                                                });
-                                            }}
-                                            className="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900"
-                                        />
-                                        <input
-                                            type="number"
-                                            placeholder="Age"
-                                            min={0}
-                                            max={18}
-                                            required
-                                            value={c.age}
-                                            onChange={(e) => {
-                                                const val = parseInt(e.target.value, 10) || 0;
-                                                setEditChildren((prev) => {
-                                                    const n = [...prev];
-                                                    n[i].age = val;
-                                                    return n;
-                                                });
-                                            }}
-                                            className="w-16 border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-center text-slate-900"
-                                        />
-                                        <input
-                                            type="date"
-                                            title="Birthdate"
-                                            value={c.birthdate}
-                                            onChange={(e) => {
-                                                const val = e.target.value;
-                                                setEditChildren((prev) => {
-                                                    const n = [...prev];
-                                                    n[i].birthdate = val;
-                                                    return n;
-                                                });
-                                            }}
-                                            className="border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-slate-900"
-                                        />
-                                        {editChildren.length > 1 && (
-                                            <button
-                                                type="button"
-                                                onClick={() => handleRemoveEditChild(i)}
-                                                className="text-slate-400 hover:text-rose-600 p-1"
-                                                title="Remove child"
-                                            >
-                                                <X className="w-4 h-4" />
-                                            </button>
-                                        )}
-                                    </div>
-                                ))}
+                                {editChildren.map((c, i) => {
+                                    const hasBirthdate = isValidHolidayBirthdate(c.birthdate);
+                                    const displayedAge = hasBirthdate
+                                        ? calculateAge(c.birthdate, undefined, 120)
+                                        : c.age;
+                                    return (
+                                        <div key={i} className="flex items-center gap-2">
+                                            <input
+                                                type="text"
+                                                placeholder="Child Name"
+                                                required
+                                                value={c.name}
+                                                onChange={(e) => {
+                                                    const val = e.target.value;
+                                                    setEditChildren((prev) =>
+                                                        prev.map((item, idx) =>
+                                                            idx === i ? { ...item, name: val } : item
+                                                        )
+                                                    );
+                                                }}
+                                                className="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900"
+                                            />
+                                            <input
+                                                type="number"
+                                                placeholder="Age"
+                                                min={0}
+                                                max={18}
+                                                required={!hasBirthdate}
+                                                readOnly={hasBirthdate}
+                                                tabIndex={hasBirthdate ? -1 : undefined}
+                                                title={
+                                                    hasBirthdate
+                                                        ? 'Calculated automatically from birthdate'
+                                                        : 'Child age (0–18)'
+                                                }
+                                                value={displayedAge}
+                                                onChange={(e) => {
+                                                    if (hasBirthdate) return;
+                                                    const raw = e.target.value;
+                                                    const parsed = raw === '' ? '' : parseInt(raw, 10);
+                                                    setEditChildren((prev) =>
+                                                        prev.map((item, idx) =>
+                                                            idx === i
+                                                                ? {
+                                                                      ...item,
+                                                                      age:
+                                                                          parsed === '' || Number.isNaN(parsed)
+                                                                              ? ''
+                                                                              : parsed,
+                                                                  }
+                                                                : item
+                                                        )
+                                                    );
+                                                }}
+                                                className={`w-16 border rounded-lg px-2 py-1.5 text-xs text-center ${
+                                                    hasBirthdate
+                                                        ? 'border-slate-200 bg-slate-100 font-semibold text-slate-700 select-none cursor-not-allowed'
+                                                        : 'border-slate-300 text-slate-900'
+                                                }`}
+                                            />
+                                            <input
+                                                type="date"
+                                                title="Birthdate"
+                                                aria-label={`Child ${i + 1} birthdate`}
+                                                max={todayIsoDate()}
+                                                value={c.birthdate}
+                                                onChange={(e) => {
+                                                    const val = e.target.value;
+                                                    setEditChildren((prev) =>
+                                                        prev.map((item, idx) =>
+                                                            idx === i
+                                                                ? {
+                                                                      ...item,
+                                                                      birthdate: val,
+                                                                      age: isValidHolidayBirthdate(val)
+                                                                          ? calculateAge(val, undefined, 120)
+                                                                          : '',
+                                                                  }
+                                                                : item
+                                                        )
+                                                    );
+                                                }}
+                                                className="border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-slate-900"
+                                            />
+                                            {editChildren.length > 1 && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleRemoveEditChild(i)}
+                                                    className="text-slate-400 hover:text-rose-600 p-1"
+                                                    title="Remove child"
+                                                >
+                                                    <X className="w-4 h-4" />
+                                                </button>
+                                            )}
+                                        </div>
+                                    );
+                                })}
                                 <p className="text-[11px] text-slate-500">
                                     Ticket #{editModalReg.ticketNumber} and the arrival time stay the same. Gift cards update automatically.
                                 </p>
