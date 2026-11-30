@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.62.5] - 2026-11-30
+
+### Performance
+
+- **Snappier public `/holiday` Toy Drive registration & staff Holiday hub.** Cached Pacific `Intl.DateTimeFormat` singletons and streamlined `YYYY-MM-DD` birthdate/age parsing so repeated age and date checks no longer instantiate thousands of formatters per render. Debounced `localStorage` draft writes on `/holiday` (flushing immediately on `pagehide` and unmount), memoized child field cards and lookup dialogs, and added responsive `sizes` + `priority` to the explainer banner. Isolated the staff Walk-In, Edit Registration, Check-In, and Share modals into memoized components with instant submit-state feedback, wrapped `HolidayProgramSection` and roster rows/cards in `React.memo` backed by `WeakMap`-cached view-models, deferred search filtering, applied CSS layout containment, and preserved unchanged registration references across 30-second background polls.
+
 ## [0.62.4] - 2026-11-28
 
 ### Added

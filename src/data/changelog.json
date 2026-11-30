@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.62.5",
+    "date": "November 30, 2026",
+    "highlights": [
+      {
+        "type": "performance",
+        "title": "Faster Toy Drive Registration & Staff Hub",
+        "description": "Eliminated input lag when registering families on /holiday and in Walk-In, Edit Registration, Check-In, and search on the Holiday tab by caching Pacific date formatters, debouncing draft storage writes, isolating modal form state, and memoizing roster rows."
+      }
+    ]
+  },
+  {
     "version": "0.62.4",
     "date": "November 28, 2026",
     "highlights": [
