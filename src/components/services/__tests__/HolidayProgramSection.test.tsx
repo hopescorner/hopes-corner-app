@@ -64,9 +64,19 @@ const mockRegistrations: HolidayRegistration[] = [
     },
 ];
 
+function setViewportWidth(width: number) {
+    Object.defineProperty(window, 'innerWidth', {
+        writable: true,
+        configurable: true,
+        value: width,
+    });
+    window.dispatchEvent(new Event('resize'));
+}
+
 describe('HolidayProgramSection', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        setViewportWidth(1280);
         useHolidayStore.setState({
             registrations: [...mockRegistrations],
             isLoading: false,
@@ -84,6 +94,7 @@ describe('HolidayProgramSection', () => {
 
     afterEach(() => {
         vi.useRealTimers();
+        setViewportWidth(1280);
     });
 
     it('renders the staff hub and summary metrics bar', () => {
@@ -131,14 +142,16 @@ describe('HolidayProgramSection', () => {
         }));
     });
 
-    it('renders mobile cards and opens shopper QR modal', async () => {
-        render(<HolidayProgramSection />);
+    it('renders only mobile cards on narrow viewports and opens shopper QR modal', async () => {
+        setViewportWidth(375);
+        const { container } = render(<HolidayProgramSection />);
 
+        expect(container.querySelector('table')).toBeNull();
         expect(screen.getByTestId('mobile-reg-card-1')).toBeDefined();
         expect(screen.getByTestId('mobile-reg-card-2')).toBeDefined();
 
         const shopperQrButtons = screen.getAllByRole('button', { name: /Shopper QR/i });
-        expect(shopperQrButtons.length).toBeGreaterThan(0);
+        expect(shopperQrButtons).toHaveLength(2);
 
         // Default descending sort puts Ticket #2 first
         fireEvent.click(shopperQrButtons[0]);
@@ -150,7 +163,7 @@ describe('HolidayProgramSection', () => {
         });
     });
 
-    it('sorts registrations by ticket number descending by default and allows toggling to ascending', () => {
+    it('sorts registrations by ticket number descending by default and allows toggling to ascending across desktop and mobile', () => {
         const { container } = render(<HolidayProgramSection />);
 
         const getDesktopTicketNumbers = () =>
@@ -162,11 +175,13 @@ describe('HolidayProgramSection', () => {
                 el.getAttribute('data-testid')
             );
 
+        // Desktop viewport mounts ONLY the table (zero mobile card DOM nodes)
+        expect(getMobileCardOrder()).toEqual([]);
+
         // Descending by default (newest ticket first)
         const headerCell = container.querySelector('th[aria-sort]');
         expect(headerCell?.getAttribute('aria-sort')).toBe('descending');
         expect(getDesktopTicketNumbers()).toEqual(['#2', '#1']);
-        expect(getMobileCardOrder()).toEqual(['mobile-reg-card-2', 'mobile-reg-card-1']);
 
         // Toggle to ascending via the toolbar button
         const toolbarToggle = screen.getByTestId('holiday-ticket-sort-toggle');
@@ -176,14 +191,22 @@ describe('HolidayProgramSection', () => {
         expect(headerCell?.getAttribute('aria-sort')).toBe('ascending');
         expect(toolbarToggle.textContent).toContain('Ticket # ↑');
         expect(getDesktopTicketNumbers()).toEqual(['#1', '#2']);
-        expect(getMobileCardOrder()).toEqual(['mobile-reg-card-1', 'mobile-reg-card-2']);
 
         // Toggle back to descending via the column header button
         fireEvent.click(screen.getByRole('button', { name: /Ticket & Arrival/i }));
 
         expect(headerCell?.getAttribute('aria-sort')).toBe('descending');
         expect(getDesktopTicketNumbers()).toEqual(['#2', '#1']);
+
+        // Resize to mobile viewport: table unmounts and mobile cards reflect the same sort order
+        act(() => {
+            setViewportWidth(375);
+        });
+        expect(container.querySelector('table')).toBeNull();
         expect(getMobileCardOrder()).toEqual(['mobile-reg-card-2', 'mobile-reg-card-1']);
+
+        fireEvent.click(screen.getByTestId('holiday-ticket-sort-toggle'));
+        expect(getMobileCardOrder()).toEqual(['mobile-reg-card-1', 'mobile-reg-card-2']);
     });
 
     it('captures birthdate, auto-calculated age, and school name for walk-in children', async () => {
@@ -319,9 +342,9 @@ describe('HolidayProgramSection', () => {
     it('shows edit buttons only for registrations waiting for check-in', () => {
         render(<HolidayProgramSection />);
 
-        // reg-1 is registered (desktop table + mobile card), reg-2 is checked in
+        // reg-1 is registered (single active desktop breakpoint), reg-2 is checked in
         const editButtons = screen.getAllByTitle(/Edit registration/i);
-        expect(editButtons).toHaveLength(2);
+        expect(editButtons).toHaveLength(1);
     });
 
     it('opens edit modal prefilled and saves family changes', async () => {
@@ -474,12 +497,137 @@ describe('HolidayProgramSection', () => {
         });
         expect(screen.queryByTestId('walkin-confirmation-view')).toBeNull();
     });
+
+    it('disables Save Walk-In and warns staff when the selected slot is full', async () => {
+        const { HOLIDAY_TIME_SLOTS, MAX_PARENTS_PER_HOLIDAY_SLOT } = await import('@/lib/holiday/constants');
+        const allFullRegs: HolidayRegistration[] = HOLIDAY_TIME_SLOTS.flatMap((slot, sIdx) =>
+            Array.from({ length: MAX_PARENTS_PER_HOLIDAY_SLOT }, (_, idx) => ({
+                ...mockRegistrations[0],
+                id: `slot-${sIdx}-${idx}`,
+                ticketNumber: sIdx * MAX_PARENTS_PER_HOLIDAY_SLOT + idx + 1,
+                timeSlot: slot.id,
+            }))
+        );
+        const addSpy = vi.fn().mockResolvedValue(mockRegistrations[0]);
+        useHolidayStore.setState({
+            registrations: allFullRegs,
+            addWalkInRegistration: addSpy,
+        });
+
+        render(<HolidayProgramSection />);
+        fireEvent.click(screen.getByRole('button', { name: /Add Walk-In/i }));
+
+        const saveBtn = screen.getByRole('button', { name: /Save Walk-In/i }) as HTMLButtonElement;
+        expect(saveBtn.disabled).toBe(true);
+        expect(screen.getByTestId('walkin-slot-full-warning').textContent).toContain(
+            'All arrival time slots are currently full.'
+        );
+    });
+
+    it('recomputes summary metrics and teen card counts across Pacific midnight even when registrations array reference does not change', async () => {
+        vi.useFakeTimers();
+        // 2026-12-19 23:59:30 PST (UTC-8) -> 2026-12-20T07:59:30Z
+        vi.setSystemTime(new Date('2026-12-20T07:59:30Z'));
+
+        const sameArrayRef: HolidayRegistration[] = [
+            {
+                id: 'reg-midnight',
+                ticketNumber: 12,
+                eventYear: 2026,
+                parentName: 'Midnight Family',
+                phone: '650-555-1212',
+                city: 'Mountain View',
+                housingStatus: 'house_apartment',
+                incomeRange: '0_40k',
+                timeSlot: '09:00 AM - 09:20 AM',
+                language: 'en',
+                status: 'registered',
+                groceryCards: 1,
+                teenCards: 0,
+                children: [
+                    // Turns 14 on 2026-12-20 (Pacific)
+                    { id: 'c-bday', name: 'Birthday Teen', age: 13, birthdate: '2012-12-20', ageGroup: 'teen_13' },
+                ],
+                createdAt: '2026-11-01T10:00:00Z',
+                updatedAt: '2026-11-01T10:00:00Z',
+            },
+        ];
+
+        useHolidayStore.setState({ registrations: sameArrayRef });
+        render(<HolidayProgramSection />);
+
+        // Before Pacific midnight (Dec 19): child is 13, 0 teen 14+ gift cards
+        expect(screen.getByText('(13y)')).toBeDefined();
+        const teenCardHeading = screen.getByText('Teen 14+ Gift Cards').parentElement!;
+        expect(teenCardHeading.textContent).toContain('0');
+
+        // Advance 60 seconds across Pacific midnight into 2026-12-20 PST WITHOUT changing registrations ref
+        await act(async () => {
+            vi.advanceTimersByTime(60_000);
+        });
+
+        expect(screen.getByText('(14y)')).toBeDefined();
+        expect(teenCardHeading.textContent).toContain('1');
+    });
+
+    it('paginates a full 240-family roster to 50 rows per page, resets to page 1 on filter, and supports Show All', async () => {
+        const { HOLIDAY_TIME_SLOTS, MAX_PARENTS_PER_HOLIDAY_SLOT } = await import('@/lib/holiday/constants');
+        const fullRoster: HolidayRegistration[] = HOLIDAY_TIME_SLOTS.flatMap((slot, sIdx) =>
+            Array.from({ length: MAX_PARENTS_PER_HOLIDAY_SLOT }, (_, idx) => {
+                const ticketNumber = sIdx * MAX_PARENTS_PER_HOLIDAY_SLOT + idx + 1;
+                return {
+                    ...mockRegistrations[0],
+                    id: `roster-${ticketNumber}`,
+                    ticketNumber,
+                    parentName: `Family ${ticketNumber}`,
+                    timeSlot: slot.id,
+                    status: ticketNumber % 3 === 0 ? ('checked_in' as const) : ('registered' as const),
+                };
+            })
+        );
+        useHolidayStore.setState({ registrations: fullRoster });
+
+        const { container } = render(<HolidayProgramSection />);
+
+        // Only 50 desktop rows mounted initially (not 240, and zero mobile cards)
+        expect(container.querySelectorAll('tbody tr')).toHaveLength(50);
+        expect(container.querySelectorAll('[data-testid^="mobile-reg-card-"]')).toHaveLength(0);
+        expect(screen.getByTestId('holiday-roster-pagination').textContent).toContain(
+            'Showing 1–50 of 240 families'
+        );
+        expect(container.querySelector('tbody tr td')?.textContent).toContain('#240');
+
+        // Navigate to page 2 -> tickets #190 down to #141
+        fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+        expect(screen.getByTestId('holiday-roster-pagination').textContent).toContain(
+            'Showing 51–100 of 240 families'
+        );
+        expect(container.querySelector('tbody tr td')?.textContent).toContain('#190');
+
+        // Filtering resets back to page 1 automatically
+        fireEvent.change(screen.getByPlaceholderText(/Search by ticket #/i), {
+            target: { value: 'Family 12' },
+        });
+        expect(screen.queryByTestId('holiday-roster-pagination')).toBeNull();
+        expect(container.querySelectorAll('tbody tr').length).toBeGreaterThan(0);
+
+        // Clearing search returns to page 1; Show All mounts all 240 rows on demand
+        fireEvent.change(screen.getByPlaceholderText(/Search by ticket #/i), {
+            target: { value: '' },
+        });
+        expect(screen.getByTestId('holiday-roster-pagination').textContent).toContain(
+            'Showing 1–50 of 240 families'
+        );
+        fireEvent.click(screen.getByRole('button', { name: /Show All \(240\)/i }));
+        expect(container.querySelectorAll('tbody tr')).toHaveLength(240);
+    });
 });
 
 
 describe('age display parity (desktop + mobile)', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        setViewportWidth(1280);
         useHolidayStore.setState({
             registrations: [
                 {
@@ -516,14 +664,24 @@ describe('age display parity (desktop + mobile)', () => {
         });
     });
 
-    it('renders the same age on desktop and mobile, never 0y for an older child', async () => {
-        render(<HolidayProgramSection />);
+    it('renders the same age on desktop and mobile while only mounting the active breakpoint', async () => {
+        const { container } = render(<HolidayProgramSection />);
         await waitFor(() => expect(screen.getAllByText('Age Family').length).toBeGreaterThan(0));
 
-        // Older child: same corrected age in BOTH the desktop table and mobile card.
-        expect(screen.getAllByText('(12y)').length).toBe(2);
-        // Genuine infant: 0y in both views, and never attached to the older child.
-        expect(screen.getAllByText('(0y)').length).toBe(2);
+        // Desktop viewport: only desktop table mounts
+        expect(container.querySelector('table')).not.toBeNull();
+        expect(container.querySelector('[data-testid^="mobile-reg-card-"]')).toBeNull();
+        expect(screen.getAllByText('(12y)').length).toBe(1);
+        expect(screen.getAllByText('(0y)').length).toBe(1);
+
+        // Mobile viewport: only mobile cards mount with matching resolved ages
+        act(() => {
+            setViewportWidth(375);
+        });
+        expect(container.querySelector('table')).toBeNull();
+        expect(screen.getByTestId('mobile-reg-card-9')).toBeDefined();
+        expect(screen.getAllByText('(12y)').length).toBe(1);
+        expect(screen.getAllByText('(0y)').length).toBe(1);
     });
 
     it('resolves birthdate-backed ages in Edit Registration and Check-In modals when stored age is 0', async () => {
@@ -661,10 +819,10 @@ describe('age display parity (desktop + mobile)', () => {
         expect(screen.getAllByText('Elena Morales').length).toBeGreaterThan(0);
         expect(screen.queryAllByText('Carlos Ramirez').length).toBe(0);
 
-        // Visible reason is rendered in both desktop and mobile views
+        // Visible reason is rendered in the active view
         expect(
             screen.getAllByText(new RegExp(`Nora Example.*Leo Example.*likely current-year typo`, 'i')).length
-        ).toBeGreaterThanOrEqual(2);
+        ).toBeGreaterThanOrEqual(1);
 
         // Edit Registration modal displays the non-blocking reason banner AND still allows saving without changes
         fireEvent.click(screen.getAllByTitle(/Edit registration/i)[0]);

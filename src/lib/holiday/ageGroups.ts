@@ -6,7 +6,11 @@ export const MAX_HOLIDAY_CHILD_AGE = 18;
 let cachedRefDateStr = '';
 let cachedRefParts: { year: number; month: number; day: number } = { year: 0, month: 0, day: 0 };
 
-function getReferenceParts(referenceDate?: Date): { year: number; month: number; day: number } {
+function getReferenceParts(referenceDate?: Date | string): { year: number; month: number; day: number } {
+    if (typeof referenceDate === 'string') {
+        const parsed = parseHolidayBirthdateParts(referenceDate);
+        if (parsed) return parsed;
+    }
     if (referenceDate instanceof Date && !Number.isNaN(referenceDate.getTime())) {
         return {
             year: referenceDate.getFullYear(),
@@ -92,7 +96,7 @@ export function isValidHolidayBirthdate(birthdateStr?: string | null): boolean {
 
 export function isFutureHolidayBirthdate(
     birthdateStr?: string | null,
-    referenceDate?: Date
+    referenceDate?: Date | string
 ): boolean {
     const birth = parseHolidayBirthdateParts(birthdateStr);
     if (!birth) return false;
@@ -102,7 +106,7 @@ export function isFutureHolidayBirthdate(
 
 export function calculateAge(
     birthdateStr?: string,
-    referenceDate?: Date,
+    referenceDate?: Date | string,
     maxAge: number = MAX_HOLIDAY_CHILD_AGE
 ): number {
     const birth = parseHolidayBirthdateParts(birthdateStr);
@@ -127,7 +131,7 @@ export interface HolidayChildAgeSource {
  */
 export function resolveHolidayChildAge(
     child: HolidayChildAgeSource | null | undefined,
-    referenceDate?: Date
+    referenceDate?: Date | string
 ): number {
     if (!child) return 0;
 
@@ -149,7 +153,7 @@ export function resolveHolidayChildAge(
 
 export function resolveHolidayChildAgeGroup(
     child: HolidayChildAgeSource | null | undefined,
-    referenceDate?: Date
+    referenceDate?: Date | string
 ): HolidayAgeGroup {
     return getHolidayAgeGroup(resolveHolidayChildAge(child, referenceDate));
 }
@@ -171,7 +175,7 @@ export function isTeen14Plus(age: number): boolean {
 
 export function calculateRecommendedCards(
     children: Array<HolidayChildAgeSource>,
-    referenceDate?: Date
+    referenceDate?: Date | string
 ): {
     groceryCards: number;
     teenCards: number;

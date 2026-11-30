@@ -16,6 +16,13 @@ import jsQR from 'jsqr';
 import { HolidayRegistration } from '@/types/holiday';
 import toast from 'react-hot-toast';
 
+export const QR_SCAN_INTERVAL_MS = 150;
+export const QR_SCAN_MAX_DIMENSION = 640;
+
+interface NativeBarcodeDetector {
+    detect: (source: ImageBitmapSource) => Promise<Array<{ rawValue?: string }>>;
+}
+
 interface HolidayQRScannerModalProps {
     isOpen: boolean;
     onClose: () => void;
@@ -31,8 +38,13 @@ export function HolidayQRScannerModal({
 }: HolidayQRScannerModalProps) {
     const videoRef = useRef<HTMLVideoElement | null>(null);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
+    const canvasCtxRef = useRef<CanvasRenderingContext2D | null>(null);
     const streamRef = useRef<MediaStream | null>(null);
     const animationFrameRef = useRef<number | null>(null);
+    const scanTimerRef = useRef<number | null>(null);
+    const scanSessionRef = useRef<number>(0);
+    const detectorRef = useRef<NativeBarcodeDetector | null>(null);
+    const detectorFailedRef = useRef<boolean>(false);
 
     const [hasCamera, setHasCamera] = useState<boolean>(true);
     const [cameraError, setCameraError] = useState<string | null>(null);
@@ -106,10 +118,16 @@ export function HolidayQRScannerModal({
     );
 
     const stopCamera = useCallback(() => {
-        if (animationFrameRef.current) {
+        scanSessionRef.current++;
+        if (animationFrameRef.current !== null) {
             cancelAnimationFrame(animationFrameRef.current);
             animationFrameRef.current = null;
         }
+        if (scanTimerRef.current !== null) {
+            window.clearTimeout(scanTimerRef.current);
+            scanTimerRef.current = null;
+        }
+        canvasCtxRef.current = null;
         if (streamRef.current) {
             streamRef.current.getTracks().forEach((track) => track.stop());
             streamRef.current = null;
@@ -117,6 +135,9 @@ export function HolidayQRScannerModal({
     }, []);
 
     const startCamera = useCallback(async () => {
+        stopCamera();
+        const sessionId = ++scanSessionRef.current;
+
         setCameraError(null);
         setIsScanning(true);
         setScannedResult(null);
@@ -137,68 +158,127 @@ export function HolidayQRScannerModal({
                 },
             });
 
+            if (sessionId !== scanSessionRef.current) {
+                stream.getTracks().forEach((track) => track.stop());
+                return;
+            }
+
             streamRef.current = stream;
             if (videoRef.current) {
                 videoRef.current.srcObject = stream;
                 await videoRef.current.play();
             }
 
+            if (sessionId !== scanSessionRef.current) {
+                return;
+            }
+
+            // Lazily instantiate native BarcodeDetector once per scanner instance
+            if (!detectorRef.current && !detectorFailedRef.current && 'BarcodeDetector' in window) {
+                try {
+                    const DetectorCtor = (window as unknown as {
+                        BarcodeDetector: new (opts: { formats: string[] }) => NativeBarcodeDetector;
+                    }).BarcodeDetector;
+                    detectorRef.current = new DetectorCtor({ formats: ['qr_code'] });
+                } catch {
+                    detectorFailedRef.current = true;
+                }
+            }
+
+            const scheduleNextScan = () => {
+                if (sessionId !== scanSessionRef.current) return;
+                scanTimerRef.current = window.setTimeout(() => {
+                    scanTimerRef.current = null;
+                    if (sessionId !== scanSessionRef.current) return;
+                    animationFrameRef.current = requestAnimationFrame(() => {
+                        animationFrameRef.current = null;
+                        void scanFrame();
+                    });
+                }, QR_SCAN_INTERVAL_MS);
+            };
+
             const scanFrame = async () => {
-                if (!videoRef.current || !canvasRef.current) return;
+                if (sessionId !== scanSessionRef.current) return;
+                const video = videoRef.current;
+                if (!video) return;
 
-                if (videoRef.current.readyState === videoRef.current.HAVE_ENOUGH_DATA) {
-                    const canvas = canvasRef.current;
-                    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-                    const video = videoRef.current;
+                if (
+                    video.readyState === video.HAVE_ENOUGH_DATA &&
+                    video.videoWidth > 0 &&
+                    video.videoHeight > 0
+                ) {
+                    let decodedText: string | null = null;
+                    let usedNativeDetector = false;
 
-                    canvas.width = video.videoWidth;
-                    canvas.height = video.videoHeight;
+                    // Fast path: native BarcodeDetector scans directly from <video> without canvas copies
+                    if (detectorRef.current && !detectorFailedRef.current) {
+                        try {
+                            const barcodes = await detectorRef.current.detect(video);
+                            if (sessionId !== scanSessionRef.current) return;
+                            usedNativeDetector = true;
+                            if (barcodes.length > 0 && barcodes[0].rawValue) {
+                                decodedText = barcodes[0].rawValue;
+                            }
+                        } catch {
+                            detectorRef.current = null;
+                            detectorFailedRef.current = true;
+                        }
+                    }
 
-                    if (ctx) {
-                        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    // Fallback path (Safari/iPad): downscaled canvas + jsQR, sized only when dimensions change
+                    if (!decodedText && !usedNativeDetector) {
+                        const canvas = canvasRef.current;
+                        if (canvas) {
+                            const scale = Math.min(
+                                1,
+                                QR_SCAN_MAX_DIMENSION / Math.max(video.videoWidth, video.videoHeight)
+                            );
+                            const targetW = Math.max(1, Math.round(video.videoWidth * scale));
+                            const targetH = Math.max(1, Math.round(video.videoHeight * scale));
 
-                        let decodedText: string | null = null;
+                            if (canvas.width !== targetW || canvas.height !== targetH) {
+                                canvas.width = targetW;
+                                canvas.height = targetH;
+                                canvasCtxRef.current = null;
+                            }
 
-                        // Try native BarcodeDetector if available
-                        if ('BarcodeDetector' in window) {
-                            try {
-                                const detector = new (window as any).BarcodeDetector({
-                                    formats: ['qr_code'],
+                            const ctx =
+                                canvasCtxRef.current ||
+                                canvas.getContext('2d', { willReadFrequently: true });
+                            canvasCtxRef.current = ctx;
+
+                            if (ctx) {
+                                ctx.drawImage(video, 0, 0, targetW, targetH);
+                                const imageData = ctx.getImageData(0, 0, targetW, targetH);
+                                const code = jsQR(imageData.data, imageData.width, imageData.height, {
+                                    inversionAttempts: 'dontInvert',
                                 });
-                                const barcodes = await detector.detect(canvas);
-                                if (barcodes.length > 0 && barcodes[0].rawValue) {
-                                    decodedText = barcodes[0].rawValue;
+                                if (code && code.data) {
+                                    decodedText = code.data;
                                 }
-                            } catch {
-                                // Fallback to jsQR
                             }
                         }
+                    }
 
-                        // Fallback to jsQR
-                        if (!decodedText) {
-                            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                            const code = jsQR(imageData.data, imageData.width, imageData.height, {
-                                inversionAttempts: 'dontInvert',
-                            });
-                            if (code && code.data) {
-                                decodedText = code.data;
-                            }
-                        }
+                    if (sessionId !== scanSessionRef.current) return;
 
-                        if (decodedText && decodedText.startsWith('HCT1.')) {
-                            setIsScanning(false);
-                            stopCamera();
-                            void handleVerifyToken(decodedText);
-                            return;
-                        }
+                    if (decodedText && decodedText.startsWith('HCT1.')) {
+                        setIsScanning(false);
+                        stopCamera();
+                        void handleVerifyToken(decodedText);
+                        return;
                     }
                 }
 
-                animationFrameRef.current = requestAnimationFrame(scanFrame);
+                scheduleNextScan();
             };
 
-            animationFrameRef.current = requestAnimationFrame(scanFrame);
+            animationFrameRef.current = requestAnimationFrame(() => {
+                animationFrameRef.current = null;
+                void scanFrame();
+            });
         } catch (err: any) {
+            if (sessionId !== scanSessionRef.current) return;
             console.error('Camera startup error:', err);
             setHasCamera(false);
             setCameraError(

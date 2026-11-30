@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
     Gift,
     Clock,
@@ -45,7 +45,7 @@ import {
     analyzeHolidayChildrenSuspicion,
     type HolidaySuspicionReport,
 } from '@/lib/holiday/suspiciousEntries';
-import { todayPacificDateString } from '@/lib/utils/date';
+import { usePacificServiceDate } from '@/hooks/useServiceClock';
 import {
     HolidayCheckInModal,
     HolidayEditRegistrationModal,
@@ -57,6 +57,43 @@ import { HolidayShopperQRModal } from '@/components/services/HolidayShopperQRMod
 import toast from 'react-hot-toast';
 
 const OFFSCREEN_CARD_START_INDEX = 12;
+export const HOLIDAY_ROSTER_PAGE_SIZE = 50;
+const DESKTOP_LG_BREAKPOINT = 1024; // Tailwind `lg`
+
+function subscribeDesktopLg(callback: () => void) {
+    if (typeof window === 'undefined') return () => {};
+    const mql =
+        typeof window.matchMedia === 'function'
+            ? window.matchMedia(`(min-width: ${DESKTOP_LG_BREAKPOINT}px)`)
+            : null;
+    if (mql?.addEventListener) {
+        mql.addEventListener('change', callback);
+    }
+    window.addEventListener('resize', callback);
+    return () => {
+        if (mql?.removeEventListener) {
+            mql.removeEventListener('change', callback);
+        }
+        window.removeEventListener('resize', callback);
+    };
+}
+
+function getDesktopLgSnapshot(): boolean {
+    if (typeof window === 'undefined') return true;
+    return window.innerWidth >= DESKTOP_LG_BREAKPOINT;
+}
+
+function getDesktopLgServerSnapshot(): boolean {
+    return true;
+}
+
+function useIsDesktopLg(): boolean {
+    return useSyncExternalStore(
+        subscribeDesktopLg,
+        getDesktopLgSnapshot,
+        getDesktopLgServerSnapshot
+    );
+}
 
 const CHECKIN_TIME_FORMATTER = new Intl.DateTimeFormat(undefined, {
     hour: 'numeric',
@@ -110,7 +147,7 @@ function getRegistrationViewModel(
     const suspicion = analyzeHolidayChildrenSuspicion(children);
     const displayTeenCards = isCheckedIn
         ? reg.teenCards
-        : Math.max(reg.teenCards || 0, calculateRecommendedCards(children).teenCards);
+        : Math.max(reg.teenCards || 0, calculateRecommendedCards(children, todayIso).teenCards);
 
     const childSearchTerms: string[] = [];
     const childrenDisplay: HolidayChildDisplayItem[] = children.map((child, cIdx) => {
@@ -119,7 +156,7 @@ function getRegistrationViewModel(
         return {
             key: child.id || String(cIdx),
             name: child.name,
-            age: resolveHolidayChildAge(child),
+            age: resolveHolidayChildAge(child, todayIso),
             schoolLabel: child.school ? formatHolidaySchoolLabel(child.school) : '',
             isFlagged: suspicion.flaggedChildIndices.has(cIdx),
         };
@@ -645,10 +682,13 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
     const [flaggedOnly, setFlaggedOnly] = useState(false);
     const [ticketSortDirection, setTicketSortDirection] = useState<'descending' | 'ascending'>('descending');
     const [sortStatusAnnouncement, setSortStatusAnnouncement] = useState('');
+    const [currentPage, setCurrentPage] = useState(1);
+    const [showAllRows, setShowAllRows] = useState(false);
 
-    const todayIso = todayPacificDateString();
+    const todayIso = usePacificServiceDate();
+    const isDesktopLg = useIsDesktopLg();
 
-    const metrics = useMemo(() => selectHolidayMetrics(registrations), [registrations]);
+    const metrics = useMemo(() => selectHolidayMetrics(registrations, todayIso), [registrations, todayIso]);
     const slotCounts = useMemo(() => selectSlotCounts(registrations), [registrations]);
     const latestTicketNumber = useMemo(() => {
         let max = 0;
@@ -708,7 +748,27 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
         );
     }, [activeViewModels, deferredSearchQuery, selectedSlotFilter, statusFilter, flaggedOnly, ticketSortDirection]);
 
+    const totalPages = Math.max(1, Math.ceil(filteredViewModels.length / HOLIDAY_ROSTER_PAGE_SIZE));
+    const activePage = Math.min(currentPage, totalPages);
+    const isPaginated = !showAllRows && filteredViewModels.length > HOLIDAY_ROSTER_PAGE_SIZE;
+    const pageStartIndex = isPaginated ? (activePage - 1) * HOLIDAY_ROSTER_PAGE_SIZE : 0;
+    const visibleViewModels = useMemo(
+        () =>
+            isPaginated
+                ? filteredViewModels.slice(pageStartIndex, pageStartIndex + HOLIDAY_ROSTER_PAGE_SIZE)
+                : filteredViewModels,
+        [filteredViewModels, isPaginated, pageStartIndex]
+    );
+
+    const setRosterPage = useCallback(
+        (nextPage: number) => {
+            setCurrentPage(Math.max(1, Math.min(nextPage, totalPages)));
+        },
+        [totalPages]
+    );
+
     const toggleTicketSortDirection = useCallback(() => {
+        setCurrentPage(1);
         setTicketSortDirection((prev) => {
             const next = prev === 'descending' ? 'ascending' : 'descending';
             setSortStatusAnnouncement(
@@ -854,7 +914,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             const effectiveTeenCards =
                 r.status === 'checked_in'
                     ? r.teenCards || 0
-                    : Math.max(r.teenCards || 0, calculateRecommendedCards(children).teenCards);
+                    : Math.max(r.teenCards || 0, calculateRecommendedCards(children, todayIso).teenCards);
 
             return [
                 r.ticketNumber,
@@ -888,13 +948,13 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
         link.setAttribute('href', url);
         link.setAttribute(
             'download',
-            `hopes_corner_holiday_toy_distribution_${todayPacificDateString()}.csv`
+            `hopes_corner_holiday_toy_distribution_${todayIso}.csv`
         );
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         toast.success('Holiday distribution spreadsheet exported');
-    }, [registrations]);
+    }, [registrations, todayIso]);
 
     return (
         <div ref={rootRef} className="space-y-6">
@@ -1055,7 +1115,10 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                     {selectedSlotFilter && (
                         <button
                             type="button"
-                            onClick={() => setSelectedSlotFilter(null)}
+                            onClick={() => {
+                                setSelectedSlotFilter(null);
+                                setCurrentPage(1);
+                            }}
                             className="text-emerald-700 hover:text-emerald-800 text-xs font-semibold lowercase"
                         >
                             clear slot filter
@@ -1065,7 +1128,10 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                 <div className="flex items-center md:flex-wrap gap-2 overflow-x-auto md:overflow-visible pb-1 md:pb-0 scrollbar-thin">
                     <button
                         type="button"
-                        onClick={() => setSelectedSlotFilter(null)}
+                        onClick={() => {
+                            setSelectedSlotFilter(null);
+                            setCurrentPage(1);
+                        }}
                         className={`min-h-9 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${selectedSlotFilter === null
                             ? 'bg-slate-900 text-white shadow-sm'
                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -1082,7 +1148,10 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                             <button
                                 key={s.id}
                                 type="button"
-                                onClick={() => setSelectedSlotFilter(s.id)}
+                                onClick={() => {
+                                    setSelectedSlotFilter(s.id);
+                                    setCurrentPage(1);
+                                }}
                                 className={`min-h-9 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 border ${isSelected
                                     ? 'bg-emerald-800 text-white border-emerald-900 shadow-sm'
                                     : isFull
@@ -1120,14 +1189,20 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                             id={searchInputId}
                             type="text"
                             value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
+                            onChange={(e) => {
+                                setSearchQuery(e.target.value);
+                                setCurrentPage(1);
+                            }}
                             placeholder="Search by ticket #, parent, phone, child, city..."
                             className="w-full min-h-10 pl-9 pr-8 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
                         />
                         {searchQuery && (
                             <button
                                 type="button"
-                                onClick={() => setSearchQuery('')}
+                                onClick={() => {
+                                    setSearchQuery('');
+                                    setCurrentPage(1);
+                                }}
                                 aria-label="Clear search"
                                 className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600"
                             >
@@ -1153,7 +1228,10 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                             <button
                                 key={st}
                                 type="button"
-                                onClick={() => setStatusFilter(st)}
+                                onClick={() => {
+                                    setStatusFilter(st);
+                                    setCurrentPage(1);
+                                }}
                                 className={`min-h-9 px-3 py-1.5 rounded-md text-xs font-bold transition-all ${statusFilter === st
                                     ? 'bg-white text-slate-900 shadow-xs'
                                     : 'text-slate-600 hover:text-slate-900'
@@ -1166,7 +1244,10 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                     <button
                         type="button"
                         aria-pressed={flaggedOnly}
-                        onClick={() => setFlaggedOnly((prev) => !prev)}
+                        onClick={() => {
+                            setFlaggedOnly((prev) => !prev);
+                            setCurrentPage(1);
+                        }}
                         className={`min-h-10 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-all ${
                             flaggedOnly
                                 ? 'bg-amber-600 text-white border-amber-700 shadow-xs'
@@ -1225,68 +1306,112 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                         <p className="font-semibold text-sm">No registrations match your search / filter</p>
                         <p className="text-xs text-slate-400">Try changing the time slot, status, or search terms.</p>
                     </div>
-                ) : (
-                    <>
-                        {/* Desktop & iPad Landscape Consolidated Table — 5 columns, zero horizontal scroll */}
-                        <div className="hidden lg:block">
-                            <table className="w-full table-fixed text-left text-sm">
-                                <thead className="sticky top-0 z-10 bg-slate-50 text-slate-600 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
-                                    <tr>
-                                        <th
-                                            scope="col"
-                                            aria-sort={ticketSortDirection}
-                                            className="p-0 w-44"
+                ) : isDesktopLg ? (
+                    /* Desktop & iPad Landscape Consolidated Table — 5 columns, zero horizontal scroll */
+                    <div>
+                        <table className="w-full table-fixed text-left text-sm">
+                            <thead className="sticky top-0 z-10 bg-slate-50 text-slate-600 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
+                                <tr>
+                                    <th
+                                        scope="col"
+                                        aria-sort={ticketSortDirection}
+                                        className="p-0 w-44"
+                                    >
+                                        <button
+                                            type="button"
+                                            title="Sort by ticket number"
+                                            onClick={toggleTicketSortDirection}
+                                            className="w-full min-h-9 py-3 px-4 inline-flex items-center gap-1.5 text-left uppercase font-bold tracking-wider hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-600 transition-colors cursor-pointer"
                                         >
-                                            <button
-                                                type="button"
-                                                // eslint-disable-next-line jsx-a11y/role-supports-aria-props
-                                                aria-description="Sortable"
-                                                onClick={toggleTicketSortDirection}
-                                                className="w-full min-h-9 py-3 px-4 inline-flex items-center gap-1.5 text-left uppercase font-bold tracking-wider hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-600 transition-colors cursor-pointer"
-                                            >
-                                                <span>Ticket &amp; Arrival</span>
-                                                <ArrowDown
-                                                    className="w-3.5 h-3.5 text-emerald-700 shrink-0 transition-transform [th[aria-sort=ascending]_&]:rotate-180"
-                                                    aria-hidden="true"
-                                                />
-                                            </button>
-                                        </th>
-                                        <th scope="col" className="py-3 px-4 w-52">Family &amp; Contact</th>
-                                        <th scope="col" className="py-3 px-4">Children &amp; Notes</th>
-                                        <th scope="col" className="py-3 px-3 w-28">Cards</th>
-                                        <th scope="col" className="py-3 px-4 w-52 text-right">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-100">
-                                    {filteredViewModels.map((vm) => (
-                                        <HolidayDesktopRow
-                                            key={vm.registration.id}
-                                            vm={vm}
-                                            onOpenShopperQR={openShopperQRModal}
-                                            onOpenCheckIn={openCheckInModal}
-                                            onOpenEdit={openEditModal}
-                                            onUndoCheckIn={handleUndoCheckIn}
-                                        />
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
+                                            <span>Ticket &amp; Arrival</span>
+                                            <ArrowDown
+                                                className="w-3.5 h-3.5 text-emerald-700 shrink-0 transition-transform [th[aria-sort=ascending]_&]:rotate-180"
+                                                aria-hidden="true"
+                                            />
+                                        </button>
+                                    </th>
+                                    <th scope="col" className="py-3 px-4 w-52">Family &amp; Contact</th>
+                                    <th scope="col" className="py-3 px-4">Children &amp; Notes</th>
+                                    <th scope="col" className="py-3 px-3 w-28">Cards</th>
+                                    <th scope="col" className="py-3 px-4 w-52 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                                {visibleViewModels.map((vm) => (
+                                    <HolidayDesktopRow
+                                        key={vm.registration.id}
+                                        vm={vm}
+                                        onOpenShopperQR={openShopperQRModal}
+                                        onOpenCheckIn={openCheckInModal}
+                                        onOpenEdit={openEditModal}
+                                        onUndoCheckIn={handleUndoCheckIn}
+                                    />
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                ) : (
+                    /* First-Class iPad (2-col grid) & Mobile (1-col stack) Touch Cards */
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 sm:p-4 bg-slate-50/60">
+                        {visibleViewModels.map((vm, idx) => (
+                            <HolidayMobileCard
+                                key={vm.registration.id}
+                                vm={vm}
+                                isOffscreenCandidate={idx >= OFFSCREEN_CARD_START_INDEX}
+                                onOpenShopperQR={openShopperQRModal}
+                                onOpenCheckIn={openCheckInModal}
+                                onOpenEdit={openEditModal}
+                                onUndoCheckIn={handleUndoCheckIn}
+                            />
+                        ))}
+                    </div>
+                )}
 
-                        {/* First-Class iPad (2-col grid) & Mobile (1-col stack) Touch Cards */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 sm:p-4 bg-slate-50/60 lg:hidden">
-                            {filteredViewModels.map((vm, idx) => (
-                                <HolidayMobileCard
-                                    key={vm.registration.id}
-                                    vm={vm}
-                                    isOffscreenCandidate={idx >= OFFSCREEN_CARD_START_INDEX}
-                                    onOpenShopperQR={openShopperQRModal}
-                                    onOpenCheckIn={openCheckInModal}
-                                    onOpenEdit={openEditModal}
-                                    onUndoCheckIn={handleUndoCheckIn}
-                                />
-                            ))}
+                {filteredViewModels.length > HOLIDAY_ROSTER_PAGE_SIZE && (
+                    <div
+                        data-testid="holiday-roster-pagination"
+                        className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/90 px-4 py-3 text-xs text-slate-600"
+                    >
+                        <div className="font-medium">
+                            {isPaginated
+                                ? `Showing ${pageStartIndex + 1}–${Math.min(pageStartIndex + visibleViewModels.length, filteredViewModels.length)} of ${filteredViewModels.length} families`
+                                : `Showing all ${filteredViewModels.length} families`}
                         </div>
-                    </>
+                        <div className="flex flex-wrap items-center gap-2">
+                            {isPaginated && (
+                                <>
+                                    <button
+                                        type="button"
+                                        onClick={() => setRosterPage(activePage - 1)}
+                                        disabled={activePage <= 1}
+                                        className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed"
+                                    >
+                                        Previous
+                                    </button>
+                                    <span className="font-semibold text-slate-700 px-1">
+                                        Page {activePage} of {totalPages}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={() => setRosterPage(activePage + 1)}
+                                        disabled={activePage >= totalPages}
+                                        className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed"
+                                    >
+                                        Next
+                                    </button>
+                                </>
+                            )}
+                            <button
+                                type="button"
+                                onClick={() => setShowAllRows((prev) => !prev)}
+                                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-100"
+                            >
+                                {showAllRows
+                                    ? `Paginate (${HOLIDAY_ROSTER_PAGE_SIZE} / page)`
+                                    : `Show All (${filteredViewModels.length})`}
+                            </button>
+                        </div>
+                    </div>
                 )}
             </div>
 

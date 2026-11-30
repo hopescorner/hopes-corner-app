@@ -507,7 +507,7 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
 
     const handleWalkInSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (isSubmitting) return;
+        if (isSubmitting || selectedSlotFull) return;
         if (!walkInParentName.trim()) {
             toast.error('Please enter parent name');
             return;
@@ -854,6 +854,21 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                         )}
                     </div>
 
+                    {selectedSlotFull && (
+                        <div
+                            role="alert"
+                            data-testid="walkin-slot-full-warning"
+                            className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-800 flex items-center gap-2"
+                        >
+                            <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" aria-hidden="true" />
+                            <span>
+                                {hasOpenSlot
+                                    ? 'The selected arrival time slot is now full. Please select an open time slot above.'
+                                    : 'All arrival time slots are currently full.'}
+                            </span>
+                        </div>
+                    )}
+
                     <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
                         <button
                             type="button"
@@ -864,8 +879,8 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                         </button>
                         <button
                             type="submit"
-                            disabled={isSubmitting}
-                            className="px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl shadow-md disabled:opacity-50"
+                            disabled={isSubmitting || selectedSlotFull}
+                            className="px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {isSubmitting ? 'Saving...' : 'Save Walk-In'}
                         </button>

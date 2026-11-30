@@ -66,9 +66,12 @@ function isSameHolidayRegistrationData(
 }
 
 let activeLoadPromise: Promise<void> | null = null;
+let latestLoadSeq = 0;
 let mutationVersion = 0;
 
-
+interface LoadFromSupabaseOptions {
+    force?: boolean;
+}
 
 interface HolidayStoreState {
     registrations: HolidayRegistration[];
@@ -79,7 +82,7 @@ interface HolidayStoreState {
     statusFilter: 'all' | 'registered' | 'checked_in';
 
     ensureLoaded: () => Promise<void>;
-    loadFromSupabase: () => Promise<void>;
+    loadFromSupabase: (options?: LoadFromSupabaseOptions) => Promise<void>;
     checkInRegistration: (
         id: string,
         data: { groceryCards?: number; teenCards?: number; notes?: string; checkedInBy?: string }
@@ -109,8 +112,8 @@ export const useHolidayStore = create<HolidayStoreState>()(
                 await get().loadFromSupabase();
             },
 
-            loadFromSupabase: async () => {
-                if (activeLoadPromise) {
+            loadFromSupabase: async (options) => {
+                if (!options?.force && activeLoadPromise) {
                     return activeLoadPromise;
                 }
 
@@ -120,13 +123,14 @@ export const useHolidayStore = create<HolidayStoreState>()(
                     });
                 }
 
+                const mySeq = ++latestLoadSeq;
                 const startMutationVersion = mutationVersion;
-                activeLoadPromise = (async () => {
+                const loadPromise = (async () => {
                     try {
                         const res = await fetch('/api/holiday/staff/registrations');
                         if (!res.ok) {
                             console.error('[useHolidayStore] Error loading registrations:', res.statusText);
-                            if (get().isLoading) {
+                            if (mySeq === latestLoadSeq && get().isLoading) {
                                 set((state) => {
                                     state.isLoading = false;
                                 });
@@ -135,10 +139,10 @@ export const useHolidayStore = create<HolidayStoreState>()(
                         }
 
                         const json = await res.json();
-                        // Do not overwrite newer optimistic check-ins, walk-ins, edits, or deletions
-                        // that occurred while this refresh was in flight.
-                        if (startMutationVersion !== mutationVersion) {
-                            if (get().isLoading) {
+                        // Do not overwrite newer optimistic check-ins, walk-ins, edits, deletions,
+                        // or a newer forced reconciliation load that started after this fetch.
+                        if (mySeq !== latestLoadSeq || startMutationVersion !== mutationVersion) {
+                            if (mySeq === latestLoadSeq && get().isLoading) {
                                 set((state) => {
                                     state.isLoading = false;
                                 });
@@ -179,20 +183,24 @@ export const useHolidayStore = create<HolidayStoreState>()(
                         });
                     } catch (error) {
                         console.error('[useHolidayStore] Exception loading data:', error);
-                        if (get().isLoading) {
+                        if (mySeq === latestLoadSeq && get().isLoading) {
                             set((state) => {
                                 state.isLoading = false;
                             });
                         }
                     } finally {
-                        activeLoadPromise = null;
+                        if (mySeq === latestLoadSeq) {
+                            activeLoadPromise = null;
+                        }
                     }
                 })();
 
-                return activeLoadPromise;
+                activeLoadPromise = loadPromise;
+                return loadPromise;
             },
 
             checkInRegistration: async (id, data) => {
+                const previousReg = get().registrations.find((r) => r.id === id);
                 mutationVersion++;
                 const now = new Date().toISOString();
                 set((state) => {
@@ -206,6 +214,19 @@ export const useHolidayStore = create<HolidayStoreState>()(
                         if (typeof data.notes === 'string') item.notes = data.notes;
                     }
                 });
+
+                const rollbackAndReconcile = async () => {
+                    if (previousReg) {
+                        mutationVersion++;
+                        set((state) => {
+                            const idx = state.registrations.findIndex((r) => r.id === id);
+                            if (idx >= 0) {
+                                state.registrations[idx] = previousReg;
+                            }
+                        });
+                    }
+                    await get().loadFromSupabase({ force: true });
+                };
 
                 try {
                     const res = await fetch('/api/holiday/staff/check-in', {
@@ -221,18 +242,19 @@ export const useHolidayStore = create<HolidayStoreState>()(
 
                     if (!res.ok) {
                         console.error('[useHolidayStore] Error checking in:', res.statusText);
-                        await get().loadFromSupabase();
+                        await rollbackAndReconcile();
                         return false;
                     }
                     return true;
                 } catch (error) {
                     console.error('[useHolidayStore] Exception updating checkin:', error);
-                    await get().loadFromSupabase();
+                    await rollbackAndReconcile();
                     return false;
                 }
             },
 
             undoCheckIn: async (id) => {
+                const previousReg = get().registrations.find((r) => r.id === id);
                 mutationVersion++;
                 set((state) => {
                     const item = state.registrations.find((r) => r.id === id);
@@ -241,6 +263,19 @@ export const useHolidayStore = create<HolidayStoreState>()(
                         item.checkedInAt = undefined;
                     }
                 });
+
+                const rollbackAndReconcile = async () => {
+                    if (previousReg) {
+                        mutationVersion++;
+                        set((state) => {
+                            const idx = state.registrations.findIndex((r) => r.id === id);
+                            if (idx >= 0) {
+                                state.registrations[idx] = previousReg;
+                            }
+                        });
+                    }
+                    await get().loadFromSupabase({ force: true });
+                };
 
                 try {
                     const res = await fetch('/api/holiday/staff/undo-checkin', {
@@ -251,18 +286,19 @@ export const useHolidayStore = create<HolidayStoreState>()(
 
                     if (!res.ok) {
                         console.error('[useHolidayStore] Error undoing checkin:', res.statusText);
-                        await get().loadFromSupabase();
+                        await rollbackAndReconcile();
                         return false;
                     }
                     return true;
                 } catch (error) {
                     console.error('[useHolidayStore] Exception undoing checkin:', error);
-                    await get().loadFromSupabase();
+                    await rollbackAndReconcile();
                     return false;
                 }
             },
 
             updateRegistration: async (id, updates) => {
+                const previousReg = get().registrations.find((r) => r.id === id);
                 mutationVersion++;
                 set((state) => {
                     const item = state.registrations.find((r) => r.id === id);
@@ -270,6 +306,19 @@ export const useHolidayStore = create<HolidayStoreState>()(
                         Object.assign(item, updates);
                     }
                 });
+
+                const rollbackAndReconcile = async () => {
+                    if (previousReg) {
+                        mutationVersion++;
+                        set((state) => {
+                            const idx = state.registrations.findIndex((r) => r.id === id);
+                            if (idx >= 0) {
+                                state.registrations[idx] = previousReg;
+                            }
+                        });
+                    }
+                    await get().loadFromSupabase({ force: true });
+                };
 
                 try {
                     const res = await fetch('/api/holiday/staff/notes', {
@@ -280,13 +329,13 @@ export const useHolidayStore = create<HolidayStoreState>()(
 
                     if (!res.ok) {
                         console.error('[useHolidayStore] Error updating notes:', res.statusText);
-                        await get().loadFromSupabase();
+                        await rollbackAndReconcile();
                         return false;
                     }
                     return true;
                 } catch (error) {
                     console.error('[useHolidayStore] Exception updating registration:', error);
-                    await get().loadFromSupabase();
+                    await rollbackAndReconcile();
                     return false;
                 }
             },
@@ -328,10 +377,26 @@ export const useHolidayStore = create<HolidayStoreState>()(
             },
 
             deleteRegistration: async (id) => {
+                const currentList = get().registrations;
+                const previousIndex = currentList.findIndex((r) => r.id === id);
+                const previousReg = previousIndex >= 0 ? currentList[previousIndex] : undefined;
                 mutationVersion++;
                 set((state) => {
                     state.registrations = state.registrations.filter((r) => r.id !== id);
                 });
+
+                const rollbackAndReconcile = async () => {
+                    if (previousReg) {
+                        mutationVersion++;
+                        set((state) => {
+                            if (!state.registrations.some((r) => r.id === id)) {
+                                const insertAt = Math.min(previousIndex, state.registrations.length);
+                                state.registrations.splice(insertAt, 0, previousReg);
+                            }
+                        });
+                    }
+                    await get().loadFromSupabase({ force: true });
+                };
 
                 try {
                     const res = await fetch(`/api/holiday/staff/registrations/${id}`, {
@@ -340,13 +405,13 @@ export const useHolidayStore = create<HolidayStoreState>()(
 
                     if (!res.ok) {
                         console.error('[useHolidayStore] Error deleting registration:', res.statusText);
-                        await get().loadFromSupabase();
+                        await rollbackAndReconcile();
                         return false;
                     }
                     return true;
                 } catch (error) {
                     console.error('[useHolidayStore] Exception deleting registration:', error);
-                    await get().loadFromSupabase();
+                    await rollbackAndReconcile();
                     return false;
                 }
             },
@@ -404,7 +469,10 @@ export const useHolidayStore = create<HolidayStoreState>()(
     )
 );
 
-export function selectHolidayMetrics(registrations: HolidayRegistration[]): HolidaySummaryMetrics {
+export function selectHolidayMetrics(
+    registrations: HolidayRegistration[],
+    referenceDate?: Date | string
+): HolidaySummaryMetrics {
     let checkedInCount = 0;
     let pendingCount = 0;
     let infantsCount = 0;
@@ -432,7 +500,7 @@ export function selectHolidayMetrics(registrations: HolidayRegistration[]): Holi
 
         for (const child of children) {
             totalChildrenCount++;
-            const age = resolveHolidayChildAge(child);
+            const age = resolveHolidayChildAge(child, referenceDate);
             if (isTeen14Plus(age)) {
                 teen14PlusCount++;
                 regTeen14Plus++;

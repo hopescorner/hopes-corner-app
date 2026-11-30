@@ -450,5 +450,115 @@ describe('useHolidayStore & Selectors', () => {
                 useHolidayStore.getState().registrations.some((r) => r.id === 'walk-in-race-1')
             ).toBe(true);
         });
+
+        it('reconciles a failed optimistic check-in even when a slow refresh is already in flight', async () => {
+            let resolveSlowRefresh: ((res: any) => void) | null = null;
+            const slowRefreshPromise = new Promise((resolve) => {
+                resolveSlowRefresh = resolve;
+            });
+
+            let registrationsFetchCount = 0;
+            global.fetch = vi.fn().mockImplementation((url: string) => {
+                if (url === '/api/holiday/staff/registrations') {
+                    registrationsFetchCount++;
+                    if (registrationsFetchCount === 1) {
+                        return slowRefreshPromise;
+                    }
+                    // Fresh reconciliation fetch returns server truth (reg-2 still registered)
+                    return Promise.resolve({
+                        ok: true,
+                        json: async () => ({
+                            registrations: mockRegistrations.map((r) => ({ ...r })),
+                        }),
+                    });
+                }
+                if (url === '/api/holiday/staff/check-in') {
+                    return Promise.resolve({
+                        ok: false,
+                        status: 500,
+                        statusText: 'Internal Server Error',
+                    });
+                }
+                return Promise.resolve({ ok: false });
+            });
+
+            // 1. Slow background refresh starts first
+            const inFlightLoad = useHolidayStore.getState().loadFromSupabase();
+
+            // 2. Optimistic check-in runs and fails on the server
+            const checkInResult = await useHolidayStore.getState().checkInRegistration('reg-2', {
+                groceryCards: 1,
+                teenCards: 0,
+                notes: 'Should not stick',
+            });
+
+            expect(checkInResult).toBe(false);
+            // Must have issued a second fresh reconciliation GET instead of reusing the stale promise
+            expect(registrationsFetchCount).toBe(2);
+            const afterFail = useHolidayStore.getState().registrations.find((r) => r.id === 'reg-2');
+            expect(afterFail?.status).toBe('registered');
+            expect(afterFail?.notes).toBeUndefined();
+
+            // 3. Even if the old slow refresh later settles with different stale data, it must be ignored
+            resolveSlowRefresh!({
+                ok: true,
+                json: async () => ({
+                    registrations: mockRegistrations.map((r) =>
+                        r.id === 'reg-2' ? { ...r, status: 'checked_in' as const } : { ...r }
+                    ),
+                }),
+            });
+            await inFlightLoad;
+
+            const afterSlowSettles = useHolidayStore.getState().registrations.find((r) => r.id === 'reg-2');
+            expect(afterSlowSettles?.status).toBe('registered');
+        });
+
+        it('restores and reconciles a failed optimistic deletion during a slow refresh', async () => {
+            let resolveSlowRefresh: ((res: any) => void) | null = null;
+            const slowRefreshPromise = new Promise((resolve) => {
+                resolveSlowRefresh = resolve;
+            });
+
+            let registrationsFetchCount = 0;
+            global.fetch = vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+                if (url === '/api/holiday/staff/registrations') {
+                    registrationsFetchCount++;
+                    if (registrationsFetchCount === 1) {
+                        return slowRefreshPromise;
+                    }
+                    return Promise.resolve({
+                        ok: true,
+                        json: async () => ({
+                            registrations: mockRegistrations.map((r) => ({ ...r })),
+                        }),
+                    });
+                }
+                if (url === '/api/holiday/staff/registrations/reg-2' && init?.method === 'DELETE') {
+                    return Promise.resolve({
+                        ok: false,
+                        status: 500,
+                        statusText: 'Internal Server Error',
+                    });
+                }
+                return Promise.resolve({ ok: false });
+            });
+
+            const inFlightLoad = useHolidayStore.getState().loadFromSupabase();
+            const deleteResult = await useHolidayStore.getState().deleteRegistration('reg-2');
+
+            expect(deleteResult).toBe(false);
+            expect(registrationsFetchCount).toBe(2);
+            expect(useHolidayStore.getState().registrations.some((r) => r.id === 'reg-2')).toBe(true);
+
+            resolveSlowRefresh!({
+                ok: true,
+                json: async () => ({ registrations: [] }),
+            });
+            await inFlightLoad;
+
+            // Stale slow refresh must not wipe the reconciled list
+            expect(useHolidayStore.getState().registrations.some((r) => r.id === 'reg-2')).toBe(true);
+        });
     });
 });

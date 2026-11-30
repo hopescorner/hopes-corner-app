@@ -1,7 +1,16 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import React from 'react';
-import { HolidayQRScannerModal } from '../HolidayQRScannerModal';
+import jsQR from 'jsqr';
+import {
+    HolidayQRScannerModal,
+    QR_SCAN_INTERVAL_MS,
+    QR_SCAN_MAX_DIMENSION,
+} from '../HolidayQRScannerModal';
+
+vi.mock('jsqr', () => ({
+    default: vi.fn(),
+}));
 
 global.fetch = vi.fn();
 
@@ -32,6 +41,11 @@ describe('HolidayQRScannerModal', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         mockOnFastCheckIn.mockResolvedValue(true);
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+        delete (window as any).BarcodeDetector;
     });
 
     it('does not render when isOpen is false', () => {
@@ -157,5 +171,177 @@ describe('HolidayQRScannerModal', () => {
         await waitFor(() => {
             expect(mockOnFastCheckIn).toHaveBeenCalledWith(mockVerifiedReg);
         });
+    });
+
+    it('reuses a single BarcodeDetector directly on the video element and throttles scan cadence', async () => {
+        vi.useFakeTimers();
+        const stopTrack = vi.fn();
+        Object.defineProperty(navigator, 'mediaDevices', {
+            configurable: true,
+            value: {
+                getUserMedia: vi.fn().mockResolvedValue({
+                    getTracks: () => [{ stop: stopTrack }],
+                }),
+            },
+        });
+
+        const detectSpy = vi
+            .fn()
+            .mockResolvedValueOnce([])
+            .mockResolvedValueOnce([{ rawValue: 'HCT1.native.sig' }]);
+        const detectorCtorSpy = vi.fn().mockImplementation(function (this: any) {
+            this.detect = detectSpy;
+        });
+        (window as any).BarcodeDetector = detectorCtorSpy;
+
+        const playSpy = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+        const getContextSpy = vi.spyOn(HTMLCanvasElement.prototype, 'getContext');
+        const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+            return window.setTimeout(() => cb(performance.now()), 0) as unknown as number;
+        });
+
+        (global.fetch as any).mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({
+                success: true,
+                verified: true,
+                registration: mockVerifiedReg,
+            }),
+        });
+
+        const { container } = render(
+            <HolidayQRScannerModal
+                isOpen={true}
+                onClose={mockOnClose}
+                onSelectRegistration={mockOnSelectRegistration}
+            />
+        );
+
+        const video = container.querySelector('video') as HTMLVideoElement;
+        Object.defineProperty(video, 'readyState', { value: 4, configurable: true });
+        Object.defineProperty(video, 'HAVE_ENOUGH_DATA', { value: 4, configurable: true });
+        Object.defineProperty(video, 'videoWidth', { value: 1280, configurable: true });
+        Object.defineProperty(video, 'videoHeight', { value: 720, configurable: true });
+
+        // Flush getUserMedia + play + initial scan frame
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(10);
+        });
+
+        expect(detectorCtorSpy).toHaveBeenCalledTimes(1);
+        expect(detectSpy).toHaveBeenCalledTimes(1);
+        expect(detectSpy).toHaveBeenCalledWith(video);
+        expect(getContextSpy).not.toHaveBeenCalled();
+
+        // Still throttled before QR_SCAN_INTERVAL_MS elapses
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(QR_SCAN_INTERVAL_MS - 30);
+        });
+        expect(detectSpy).toHaveBeenCalledTimes(1);
+
+        // Next scan fires once throttle interval passes and stops camera on match
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(50);
+        });
+        expect(detectorCtorSpy).toHaveBeenCalledTimes(1);
+        expect(detectSpy).toHaveBeenCalledTimes(2);
+        expect(stopTrack).toHaveBeenCalled();
+        expect(global.fetch).toHaveBeenCalledWith(
+            '/api/holiday/staff/scan-ticket',
+            expect.objectContaining({ method: 'POST' })
+        );
+
+        playSpy.mockRestore();
+        getContextSpy.mockRestore();
+        rafSpy.mockRestore();
+    });
+
+    it('downscales canvas once without per-frame reallocation in jsQR fallback mode', async () => {
+        vi.useFakeTimers();
+        const stopTrack = vi.fn();
+        Object.defineProperty(navigator, 'mediaDevices', {
+            configurable: true,
+            value: {
+                getUserMedia: vi.fn().mockResolvedValue({
+                    getTracks: () => [{ stop: stopTrack }],
+                }),
+            },
+        });
+        delete (window as any).BarcodeDetector;
+
+        const playSpy = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+        const drawImageSpy = vi.fn();
+        const getImageDataSpy = vi.fn((_x: number, _y: number, w: number, h: number) => ({
+            data: new Uint8ClampedArray(w * h * 4),
+            width: w,
+            height: h,
+        }));
+        const getContextSpy = vi
+            .spyOn(HTMLCanvasElement.prototype, 'getContext')
+            .mockReturnValue({
+                drawImage: drawImageSpy,
+                getImageData: getImageDataSpy,
+            } as unknown as CanvasRenderingContext2D);
+        const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+            return window.setTimeout(() => cb(performance.now()), 0) as unknown as number;
+        });
+
+        (jsQR as any)
+            .mockReturnValueOnce(null)
+            .mockReturnValueOnce({ data: 'HCT1.fallback.sig' });
+        (global.fetch as any).mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({
+                success: true,
+                verified: true,
+                registration: mockVerifiedReg,
+            }),
+        });
+
+        const { container } = render(
+            <HolidayQRScannerModal
+                isOpen={true}
+                onClose={mockOnClose}
+                onSelectRegistration={mockOnSelectRegistration}
+            />
+        );
+
+        const video = container.querySelector('video') as HTMLVideoElement;
+        const canvas = container.querySelector('canvas') as HTMLCanvasElement;
+        Object.defineProperty(video, 'readyState', { value: 4, configurable: true });
+        Object.defineProperty(video, 'HAVE_ENOUGH_DATA', { value: 4, configurable: true });
+        Object.defineProperty(video, 'videoWidth', { value: 1280, configurable: true });
+        Object.defineProperty(video, 'videoHeight', { value: 720, configurable: true });
+
+        let widthWrites = 0;
+        let currentW = 0;
+        Object.defineProperty(canvas, 'width', {
+            configurable: true,
+            get: () => currentW,
+            set: (val: number) => {
+                widthWrites++;
+                currentW = val;
+            },
+        });
+
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(10);
+        });
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(QR_SCAN_INTERVAL_MS + 20);
+        });
+
+        expect(currentW).toBe(QR_SCAN_MAX_DIMENSION);
+        expect(canvas.height).toBe(360);
+        // Canvas width written once on first frame, NOT reallocated on frame 2
+        expect(widthWrites).toBe(1);
+        expect(getContextSpy).toHaveBeenCalledTimes(1);
+        expect(drawImageSpy).toHaveBeenCalledWith(video, 0, 0, 640, 360);
+        expect(jsQR).toHaveBeenCalledTimes(2);
+        expect(stopTrack).toHaveBeenCalled();
+
+        playSpy.mockRestore();
+        getContextSpy.mockRestore();
+        rafSpy.mockRestore();
     });
 });

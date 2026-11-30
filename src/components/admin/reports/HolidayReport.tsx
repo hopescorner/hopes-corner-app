@@ -50,7 +50,7 @@ import {
     analyzeHolidayChildrenSuspicion,
     type HolidaySuspicionReport,
 } from '@/lib/holiday/suspiciousEntries';
-import { todayPacificDateString } from '@/lib/utils/date';
+import { usePacificServiceDate } from '@/hooks/useServiceClock';
 import toast from 'react-hot-toast';
 
 const REPORT_TIME_FORMATTER = new Intl.DateTimeFormat(undefined, {
@@ -83,7 +83,7 @@ function getReportRowViewModel(reg: HolidayRegistration, todayIso: string): Repo
     const suspicion = analyzeHolidayChildrenSuspicion(children);
     const displayTeenCards = isCheckedIn
         ? reg.teenCards
-        : Math.max(reg.teenCards || 0, calculateRecommendedCards(children).teenCards);
+        : Math.max(reg.teenCards || 0, calculateRecommendedCards(children, todayIso).teenCards);
 
     let checkedInTimeLabel = '';
     if (reg.checkedInAt) {
@@ -102,7 +102,7 @@ function getReportRowViewModel(reg: HolidayRegistration, todayIso: string): Repo
         childrenDisplay: children.map((c, idx) => ({
             key: c.id || String(idx),
             name: c.name,
-            age: resolveHolidayChildAge(c),
+            age: resolveHolidayChildAge(c, todayIso),
             isFlagged: suspicion.flaggedChildIndices.has(idx),
         })),
     };
@@ -285,13 +285,13 @@ export function HolidayReport() {
     );
 
     const deferredSearchQuery = useDeferredValue(searchQuery);
-    const todayIso = todayPacificDateString();
+    const todayIso = usePacificServiceDate();
 
     useEffect(() => {
         void ensureLoaded();
     }, [ensureLoaded]);
 
-    const metrics = useMemo(() => selectHolidayMetrics(registrations), [registrations]);
+    const metrics = useMemo(() => selectHolidayMetrics(registrations, todayIso), [registrations, todayIso]);
     const slotCounts = useMemo(() => selectSlotCounts(registrations), [registrations]);
     const filteredViewModels = useMemo(() => {
         const filtered = selectFilteredHolidayRegistrations(
@@ -421,7 +421,7 @@ export function HolidayReport() {
             const effectiveTeenCards =
                 r.status === 'checked_in'
                     ? r.teenCards || 0
-                    : Math.max(r.teenCards || 0, calculateRecommendedCards(children).teenCards);
+                    : Math.max(r.teenCards || 0, calculateRecommendedCards(children, todayIso).teenCards);
 
             return [
                 r.ticketNumber,
@@ -455,7 +455,7 @@ export function HolidayReport() {
         link.setAttribute('href', url);
         link.setAttribute(
             'download',
-            `hopes_corner_holiday_toy_distribution_report_${todayPacificDateString()}.csv`
+            `hopes_corner_holiday_toy_distribution_report_${todayIso}.csv`
         );
         document.body.appendChild(link);
         link.click();

@@ -65,6 +65,7 @@ test.describe('HolidayProgramSection responsive layout & touch UX', () => {
 
       const table = component.locator('table');
       await expect(table).toBeVisible();
+      await expect(component.locator('[data-testid^="mobile-reg-card-"]')).toHaveCount(0);
       await expect(table.getByText('Graham Middle')).toBeVisible();
       await expect(table.getByText(/likely current-year typo/i)).toBeVisible();
       await expect(table.getByText(/Proxy pickup authorized/i)).toBeVisible();
@@ -89,6 +90,7 @@ test.describe('HolidayProgramSection responsive layout & touch UX', () => {
 
     const card139 = component.getByTestId('mobile-reg-card-139');
     const card140 = component.getByTestId('mobile-reg-card-140');
+    await expect(component.locator('table')).toHaveCount(0);
     await expect(card139).toBeVisible();
     await expect(card140).toBeVisible();
 
@@ -122,5 +124,92 @@ test.describe('HolidayProgramSection responsive layout & touch UX', () => {
 
     const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(mobileOverflow).toBe(false);
+  });
+
+  test('renders and filters a full 240-family (~720 children) roster smoothly with single-breakpoint pagination', async ({
+    mount,
+    page,
+  }) => {
+    await page.clock.setFixedTime(new Date('2026-11-28T10:00:00-08:00'));
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    const slots = [
+      '09:00 AM - 09:20 AM',
+      '09:20 AM - 09:40 AM',
+      '09:40 AM - 10:00 AM',
+      '10:00 AM - 10:20 AM',
+      '10:20 AM - 10:40 AM',
+      '10:40 AM - 11:00 AM',
+      '11:00 AM - 11:20 AM',
+      '11:20 AM - 11:40 AM',
+      '11:40 AM - 12:00 PM',
+      '12:00 PM - 12:20 PM',
+      '12:20 PM - 12:40 PM',
+      '12:40 PM - 01:00 PM',
+      '01:00 PM - 01:20 PM',
+      '01:20 PM - 01:40 PM',
+      '01:40 PM - 02:00 PM',
+    ];
+
+    const fullCapacityRegs: HolidayRegistration[] = slots.flatMap((slot, sIdx) =>
+      Array.from({ length: 16 }, (_, idx) => {
+        const ticketNumber = sIdx * 16 + idx + 1;
+        return {
+          id: `full-reg-${ticketNumber}`,
+          ticketNumber,
+          eventYear: 2026,
+          parentName: `Parent Family ${ticketNumber}`,
+          phone: `(650) 555-${String(1000 + ticketNumber).slice(-4)}`,
+          city: ticketNumber % 2 === 0 ? 'Mountain View' : 'Sunnyvale',
+          housingStatus: 'house_apartment' as const,
+          incomeRange: '0_40k' as const,
+          timeSlot: slot,
+          language: 'es' as const,
+          status: ticketNumber % 4 === 0 ? ('checked_in' as const) : ('registered' as const),
+          groceryCards: 1,
+          teenCards: 1,
+          createdAt: '2026-11-01T10:00:00Z',
+          updatedAt: '2026-11-01T10:00:00Z',
+          children: [
+            { id: `c-${ticketNumber}-1`, name: `Child A ${ticketNumber}`, age: 3, birthdate: '2023-04-10', ageGroup: 'toddler' as const, school: 'not_in_school' },
+            { id: `c-${ticketNumber}-2`, name: `Child B ${ticketNumber}`, age: 9, birthdate: '2017-05-12', ageGroup: 'child' as const, school: 'Castro Elementary' },
+            { id: `c-${ticketNumber}-3`, name: `Teen C ${ticketNumber}`, age: 15, birthdate: '2011-06-15', ageGroup: 'teen_15' as const, school: 'Mountain View High' },
+          ],
+        };
+      })
+    );
+
+    const mountStart = Date.now();
+    const component = await mount(<HolidayProgramSectionStory registrations={fullCapacityRegs} />);
+    await expect(component.locator('tbody tr')).toHaveCount(50);
+    const mountMs = Date.now() - mountStart;
+
+    await expect(component.locator('[data-testid^="mobile-reg-card-"]')).toHaveCount(0);
+    await expect(component.getByTestId('holiday-roster-pagination')).toContainText(
+      'Showing 1–50 of 240 families'
+    );
+
+    const filterStart = Date.now();
+    await component.getByPlaceholder(/Search by ticket #/i).fill('Parent Family 237');
+    await expect(component.locator('tbody tr')).toHaveCount(1);
+    const filterMs = Date.now() - filterStart;
+
+    const clearStart = Date.now();
+    await component.getByPlaceholder(/Search by ticket #/i).fill('');
+    await expect(component.locator('tbody tr')).toHaveCount(50);
+    const clearMs = Date.now() - clearStart;
+
+    const sortStart = Date.now();
+    await component.getByTestId('holiday-ticket-sort-toggle').click();
+    await expect(component.locator('tbody tr').first()).toContainText('#1');
+    const sortMs = Date.now() - sortStart;
+
+    console.log(
+      `[240-family CT profile] mount=${mountMs}ms filter=${filterMs}ms clear=${clearMs}ms sort=${sortMs}ms`
+    );
+
+    expect(mountMs).toBeLessThan(3000);
+    expect(filterMs).toBeLessThan(1000);
+    expect(sortMs).toBeLessThan(1000);
   });
 });

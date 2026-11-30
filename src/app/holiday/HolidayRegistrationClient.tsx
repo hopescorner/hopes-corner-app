@@ -697,19 +697,34 @@ export default function HolidayRegistrationClient() {
 
     useEffect(() => {
         if (!confirmedRegistration) return;
-        void downloadTicketImage(
-            {
-                ticketNumber: confirmedRegistration.ticketNumber,
-                timeSlot: confirmedRegistration.timeSlot,
-                parentName: confirmedRegistration.parentName,
-                phone: confirmedRegistration.phone,
-                city: confirmedRegistration.city,
-                qrCodeDataUrl: confirmedRegistration.qrCodeDataUrl,
-                childrenCount: confirmedRegistration.children?.length || 0,
-                language: confirmedRegistration.language,
-            },
-            { auto: true }
-        );
+        let cancelled = false;
+        let timeoutId: number | null = null;
+        // Let the confirmation ticket and QR code paint first before running canvas PNG encoding.
+        const rafId = window.requestAnimationFrame(() => {
+            timeoutId = window.setTimeout(() => {
+                if (cancelled) return;
+                void downloadTicketImage(
+                    {
+                        ticketNumber: confirmedRegistration.ticketNumber,
+                        timeSlot: confirmedRegistration.timeSlot,
+                        parentName: confirmedRegistration.parentName,
+                        phone: confirmedRegistration.phone,
+                        city: confirmedRegistration.city,
+                        qrCodeDataUrl: confirmedRegistration.qrCodeDataUrl,
+                        childrenCount: confirmedRegistration.children?.length || 0,
+                        language: confirmedRegistration.language,
+                    },
+                    { auto: true }
+                );
+            }, 100);
+        });
+        return () => {
+            cancelled = true;
+            window.cancelAnimationFrame(rafId);
+            if (timeoutId !== null) {
+                window.clearTimeout(timeoutId);
+            }
+        };
     }, [confirmedRegistration]);
 
     const handleDownloadImage = async () => {
