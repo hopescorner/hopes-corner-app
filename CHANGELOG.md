@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.62.8] - 2026-11-30
+
+### Fixed
+
+- **Reliable rollback and reconciliation on failed Holiday mutations during slow refreshes.** `useHolidayStore` now rolls back optimistic check-ins, check-in undos, note updates, and deletions on failure and forces a fresh reconciliation load (`loadFromSupabase({ force: true })`) with sequence tracking so stale in-flight refreshes can never leave failed saves stuck in the UI.
+- **Pacific midnight rollover for Holiday summary metrics.** Both `HolidayProgramSection` and `HolidayReport` now track the Pacific service date via `usePacificServiceDate()` and invalidate `selectHolidayMetrics` and child age calculations across Pacific midnight even when background polls return unchanged registration arrays.
+- **Prevent Walk-In submission into a full arrival slot.** `HolidayWalkInModal` now disables **Save Walk-In** and shows an inline alert whenever the selected slot (or all slots) has reached capacity.
+
+### Performance
+
+- **Single active breakpoint rendering & 50-per-page Holiday roster pagination.** `HolidayProgramSection` now mounts only the desktop table or mobile/iPad card grid for the active viewport width and paginates large rosters (50 families per page with `Previous` / `Next` and `Show All` controls), cutting DOM nodes by nearly 10× at full 240-family capacity.
+- **Lower main-thread load in QR scanning and public ticket confirmation.** `HolidayQRScannerModal` throttles scan ticks to 150ms, reuses a single `BarcodeDetector` directly on `<video>` when supported, and downscales/reuses a single `640px`-max canvas for the Safari/iPad `jsQR` fallback. Automatic ticket PNG download on `/holiday` now defers past first paint so the confirmation ticket renders immediately.
+
 ## [0.62.7] - 2026-11-30
 
 ### Improved

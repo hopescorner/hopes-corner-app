@@ -1,5 +1,21 @@
 [
   {
+    "version": "0.62.8",
+    "date": "November 30, 2026",
+    "highlights": [
+      {
+        "type": "fix",
+        "title": "Holiday Failure Recovery & Midnight Metric Refresh",
+        "description": "Failed optimistic check-ins, undos, note edits, and deletions now roll back immediately and reconcile cleanly against the server even during slow background refreshes, and Holiday summary metrics automatically recalculate across Pacific midnight."
+      },
+      {
+        "type": "performance",
+        "title": "Paginated Single-Breakpoint Holiday Roster & Lighter QR Scanner",
+        "description": "The Holiday staff hub now renders only the active desktop or mobile/iPad view with 50-per-page pagination (plus Show All), throttles and downscales QR camera scanning for smoother iPad performance, defers auto ticket PNG generation past first paint, and disables Walk-In Save when the chosen time slot is full."
+      }
+    ]
+  },
+  {
     "version": "0.62.7",
     "date": "November 30, 2026",
     "highlights": [
