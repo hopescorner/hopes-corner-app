@@ -1,10 +1,12 @@
 'use client';
 
-import { memo, useCallback, useId, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useId, useMemo, useState } from 'react';
 import {
     AlertTriangle,
     CheckCircle2,
+    Clock,
     QrCode,
+    Ticket,
     X,
 } from 'lucide-react';
 import {
@@ -18,6 +20,8 @@ import {
     HOLIDAY_CITIES,
     HOLIDAY_NO_SCHOOL_VALUE,
     HOLIDAY_TIME_SLOTS,
+    MAX_PARENTS_PER_HOLIDAY_SLOT,
+    getNextAvailableHolidaySlot,
 } from '@/lib/holiday/constants';
 import {
     calculateAge,
@@ -369,12 +373,18 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
     );
 });
 
+export const WALK_IN_CONFIRMATION_AUTO_CLOSE_MS = 2_000;
+
 export interface HolidayWalkInModalProps {
+    slotCounts: Record<string, number>;
+    latestTicketNumber: number;
     onClose: () => void;
     onAddWalkIn: (input: HolidayRegistrationInput) => Promise<HolidayRegistration | null>;
 }
 
 export const HolidayWalkInModal = memo(function HolidayWalkInModal({
+    slotCounts,
+    latestTicketNumber,
     onClose,
     onAddWalkIn,
 }: HolidayWalkInModalProps) {
@@ -386,17 +396,51 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
     const walkinTimeSlotId = useId();
     const walkinLanguageId = useId();
 
+    const nextAvailableSlot = useMemo(
+        () => getNextAvailableHolidaySlot(slotCounts),
+        [slotCounts]
+    );
+    const hasOpenSlot = nextAvailableSlot !== null;
+
     const [walkInParentName, setWalkInParentName] = useState('');
     const [walkInPhone, setWalkInPhone] = useState('');
     const [walkInCity, setWalkInCity] = useState('Mountain View');
     const [walkInHousing, setWalkInHousing] = useState<HolidayHousingStatus>('house_apartment');
     const [walkInIncome, setWalkInIncome] = useState<HolidayIncomeRange>('0_40k');
-    const [walkInSlot, setWalkInSlot] = useState<string>(HOLIDAY_TIME_SLOTS[0].id);
+    const [walkInSlot, setWalkInSlot] = useState<string>(
+        () => nextAvailableSlot ?? HOLIDAY_TIME_SLOTS[0].id
+    );
     const [walkInLanguage, setWalkInLanguage] = useState<HolidayLanguage>('en');
     const [walkInChildren, setWalkInChildren] = useState<WalkInChildFormState[]>(() => [
         createEmptyWalkInChild('1'),
     ]);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [savedRegistration, setSavedRegistration] = useState<HolidayRegistration | null>(null);
+    const [keepConfirmationOpen, setKeepConfirmationOpen] = useState(false);
+
+    useEffect(() => {
+        if (!savedRegistration || keepConfirmationOpen) return;
+        const timer = window.setTimeout(() => {
+            onClose();
+        }, WALK_IN_CONFIRMATION_AUTO_CLOSE_MS);
+        return () => window.clearTimeout(timer);
+    }, [savedRegistration, keepConfirmationOpen, onClose]);
+
+    const handleRegisterAnother = useCallback(() => {
+        setSavedRegistration(null);
+        setKeepConfirmationOpen(false);
+        setWalkInParentName('');
+        setWalkInPhone('');
+        setWalkInCity('Mountain View');
+        setWalkInHousing('house_apartment');
+        setWalkInIncome('0_40k');
+        setWalkInSlot(getNextAvailableHolidaySlot(slotCounts) ?? HOLIDAY_TIME_SLOTS[0].id);
+        setWalkInLanguage('en');
+        setWalkInChildren([createEmptyWalkInChild('1')]);
+    }, [slotCounts]);
+
+    const selectedSlotBooked = slotCounts[walkInSlot] || 0;
+    const selectedSlotFull = selectedSlotBooked >= MAX_PARENTS_PER_HOLIDAY_SLOT;
 
     const todayIso = todayPacificDateString();
 
@@ -517,8 +561,12 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
         try {
             const res = await onAddWalkIn(input);
             if (res) {
-                toast.success(`Registered Ticket #${res.ticketNumber} for ${res.parentName}`);
-                onClose();
+                toast.success(
+                    `Registered Ticket #${res.ticketNumber} (${res.timeSlot}) for ${res.parentName}`,
+                    { duration: 5000 }
+                );
+                setKeepConfirmationOpen(false);
+                setSavedRegistration(res);
             } else {
                 toast.error('Failed to add walk-in registration');
             }
@@ -533,20 +581,122 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                 <div className="bg-emerald-900 text-white p-6 flex items-center justify-between">
                     <div>
                         <div className="text-xs font-bold uppercase tracking-wider text-emerald-200">
-                            In-Person Walk-In
+                            {savedRegistration ? 'Walk-In Registered' : 'In-Person Walk-In'}
                         </div>
-                        <h2 className="text-xl font-black mt-0.5">Register Family On-Site</h2>
+                        <h2 className="text-xl font-black mt-0.5">
+                            {savedRegistration
+                                ? `Ticket #${savedRegistration.ticketNumber} – ${savedRegistration.parentName}`
+                                : 'Register Family On-Site'}
+                        </h2>
                     </div>
                     <button
                         type="button"
                         onClick={onClose}
+                        aria-label="Close walk-in modal"
                         className="text-emerald-200 hover:text-white p-1 rounded-lg"
                     >
                         <X className="w-5 h-5" />
                     </button>
                 </div>
 
+                {savedRegistration ? (
+                    <div
+                        data-testid="walkin-confirmation-view"
+                        className="p-6 space-y-5 max-h-[80vh] overflow-y-auto"
+                    >
+                        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center space-y-3">
+                            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+                                <CheckCircle2 className="w-6 h-6" />
+                            </div>
+                            <div>
+                                <div className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+                                    Assigned Ticket Number
+                                </div>
+                                <div
+                                    data-testid="walkin-confirmed-ticket"
+                                    className="mt-1 font-mono text-5xl font-black tracking-tight text-emerald-950"
+                                >
+                                    #{savedRegistration.ticketNumber}
+                                </div>
+                            </div>
+                            <div
+                                data-testid="walkin-confirmed-slot"
+                                className="inline-flex items-center gap-2 rounded-xl bg-emerald-800 px-4 py-2 text-sm font-bold text-white shadow-xs"
+                            >
+                                <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
+                                <span>{savedRegistration.timeSlot}</span>
+                            </div>
+                            <div className="text-xs font-medium text-emerald-900/80">
+                                {savedRegistration.parentName} · {savedRegistration.children?.length || 0}{' '}
+                                {(savedRegistration.children?.length || 0) === 1 ? 'Child' : 'Children'} ·{' '}
+                                {savedRegistration.groceryCards} Grocery
+                                {(savedRegistration.teenCards ?? 0) > 0
+                                    ? ` · ${savedRegistration.teenCards} Teen`
+                                    : ''}
+                            </div>
+                        </div>
+
+                        <p className="text-center text-xs text-slate-500">
+                            {keepConfirmationOpen
+                                ? 'Staying open until you close.'
+                                : 'Closing automatically in 2 seconds so you can note the ticket number.'}
+                        </p>
+
+                        <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                            {!keepConfirmationOpen && (
+                                <button
+                                    type="button"
+                                    onClick={() => setKeepConfirmationOpen(true)}
+                                    className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-200"
+                                >
+                                    Keep Open
+                                </button>
+                            )}
+                            <button
+                                type="button"
+                                onClick={handleRegisterAnother}
+                                className="px-4 py-2 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl"
+                            >
+                                Register Another
+                            </button>
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                className="px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-xl shadow-sm"
+                            >
+                                Done
+                            </button>
+                        </div>
+                    </div>
+                ) : (
                 <form onSubmit={handleWalkInSubmit} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                    {/* Live Ticket & Selected Arrival Window Summary */}
+                    <div
+                        data-testid="walkin-ticket-slot-preview"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs"
+                    >
+                        <div className="inline-flex items-center gap-1.5 font-bold text-emerald-950">
+                            <Ticket className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
+                            <span>Est. Next Ticket: #{latestTicketNumber + 1}</span>
+                            {latestTicketNumber > 0 && (
+                                <span className="font-medium text-emerald-800/75">
+                                    (Last #{latestTicketNumber})
+                                </span>
+                            )}
+                        </div>
+                        <div
+                            className={`inline-flex items-center gap-1.5 font-bold ${
+                                selectedSlotFull ? 'text-rose-700' : 'text-emerald-900'
+                            }`}
+                        >
+                            <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            <span>
+                                {walkInSlot} ({selectedSlotBooked}/{MAX_PARENTS_PER_HOLIDAY_SLOT}
+                                {selectedSlotFull ? ' · Full' : ''})
+                            </span>
+                        </div>
+                    </div>
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="space-y-1">
                             <label htmlFor={walkinParentNameId} className="block text-xs font-bold uppercase text-slate-600">
@@ -634,11 +784,16 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                                 onChange={(e) => setWalkInSlot(e.target.value)}
                                 className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
                             >
-                                {HOLIDAY_TIME_SLOTS.map((s) => (
-                                    <option key={s.id} value={s.id}>
-                                        {s.label}
-                                    </option>
-                                ))}
+                                {HOLIDAY_TIME_SLOTS.map((s) => {
+                                    const booked = slotCounts[s.id] || 0;
+                                    const isFull = booked >= MAX_PARENTS_PER_HOLIDAY_SLOT;
+                                    return (
+                                        <option key={s.id} value={s.id} disabled={isFull && hasOpenSlot}>
+                                            {s.label} ({booked}/{MAX_PARENTS_PER_HOLIDAY_SLOT}
+                                            {isFull ? ' · Full' : ''})
+                                        </option>
+                                    );
+                                })}
                             </select>
                         </div>
                         <div className="space-y-1">
@@ -716,6 +871,7 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                         </button>
                     </div>
                 </form>
+                )}
             </div>
         </div>
     );

@@ -406,6 +406,74 @@ describe('HolidayProgramSection', () => {
         expect(suspicionSpy).not.toHaveBeenCalled();
         suspicionSpy.mockRestore();
     });
+
+    it('shows next ticket preview, live slot availability, and keeps the assigned ticket & time visible for 2 seconds after walk-in submit', async () => {
+        vi.useFakeTimers();
+        const savedWalkIn: HolidayRegistration = {
+            ...mockRegistrations[0],
+            id: 'reg-walkin-55',
+            ticketNumber: 55,
+            parentName: 'Walk In Guest',
+            timeSlot: '09:20 AM - 09:40 AM',
+            groceryCards: 1,
+            teenCards: 0,
+            children: [
+                { id: 'c55', name: 'Kid 55', age: 8, birthdate: '2018-01-01', ageGroup: 'child', school: 'Castro Elementary' },
+            ],
+        };
+        const addSpy = vi.fn().mockResolvedValue(savedWalkIn);
+        // Fill the first slot completely (16/16) so the walk-in modal auto-selects the 2nd slot
+        const fullFirstSlotRegs: HolidayRegistration[] = Array.from({ length: 16 }, (_, idx) => ({
+            ...mockRegistrations[0],
+            id: `full-${idx + 1}`,
+            ticketNumber: idx + 1,
+            timeSlot: '09:00 AM - 09:20 AM',
+        }));
+        useHolidayStore.setState({
+            registrations: fullFirstSlotRegs,
+            addWalkInRegistration: addSpy,
+        });
+
+        render(<HolidayProgramSection />);
+
+        fireEvent.click(screen.getByRole('button', { name: /Add Walk-In/i }));
+
+        // Pre-submit preview shows latest/next ticket and auto-selected next open slot with count
+        const preview = screen.getByTestId('walkin-ticket-slot-preview');
+        expect(preview.textContent).toContain('Est. Next Ticket: #17');
+        expect(preview.textContent).toContain('09:20 AM - 09:40 AM (0/16)');
+        const slotSelect = screen.getByLabelText(/Time Slot/i) as HTMLSelectElement;
+        expect(slotSelect.value).toBe('09:20 AM - 09:40 AM');
+        expect(slotSelect.options[0].textContent).toContain('16/16 · Full');
+        expect(slotSelect.options[0].disabled).toBe(true);
+
+        fireEvent.change(screen.getByLabelText(/Parent Name/i), { target: { value: 'Walk In Guest' } });
+        fireEvent.change(screen.getByLabelText(/^Phone/i), { target: { value: '(650) 555-0199' } });
+        fireEvent.change(screen.getByPlaceholderText('Child Name'), { target: { value: 'Kid 55' } });
+        fireEvent.change(screen.getByLabelText(/Child 1 birthdate/i), { target: { value: '2018-01-01' } });
+        fireEvent.change(screen.getByPlaceholderText('School Name'), { target: { value: 'Castro Elementary' } });
+
+        await act(async () => {
+            fireEvent.submit(screen.getByRole('button', { name: /Save Walk-In/i }).closest('form')!);
+        });
+
+        // Confirmation remains on-screen right after submit with ticket number and arrival slot
+        expect(screen.getByTestId('walkin-confirmation-view')).toBeDefined();
+        expect(screen.getByTestId('walkin-confirmed-ticket').textContent).toBe('#55');
+        expect(screen.getByTestId('walkin-confirmed-slot').textContent).toContain('09:20 AM - 09:40 AM');
+
+        // Still visible at 1.5s so staff can write down the ticket number
+        await act(async () => {
+            vi.advanceTimersByTime(1_500);
+        });
+        expect(screen.getByTestId('walkin-confirmation-view')).toBeDefined();
+
+        // Automatically closes once 2 seconds elapse
+        await act(async () => {
+            vi.advanceTimersByTime(500);
+        });
+        expect(screen.queryByTestId('walkin-confirmation-view')).toBeNull();
+    });
 });
 
 

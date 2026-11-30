@@ -650,6 +650,13 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
 
     const metrics = useMemo(() => selectHolidayMetrics(registrations), [registrations]);
     const slotCounts = useMemo(() => selectSlotCounts(registrations), [registrations]);
+    const latestTicketNumber = useMemo(() => {
+        let max = 0;
+        for (const reg of registrations) {
+            if (reg.ticketNumber > max) max = reg.ticketNumber;
+        }
+        return max;
+    }, [registrations]);
 
     const activeViewModels = useMemo(() => {
         const list: HolidayRegistrationViewModel[] = [];
@@ -1297,6 +1304,8 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             {/* Walk-In Registration Modal */}
             {isWalkInModalOpen && (
                 <HolidayWalkInModal
+                    slotCounts={slotCounts}
+                    latestTicketNumber={latestTicketNumber}
                     onClose={closeWalkInModal}
                     onAddWalkIn={addWalkInRegistration}
                 />
