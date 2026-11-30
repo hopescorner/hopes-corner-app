@@ -75,6 +75,21 @@ select,
   contain-intrinsic-size: auto 120px;
 }
 
+.holiday-panel-contain {
+  contain: layout style paint;
+}
+
+.holiday-card-offscreen {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 14rem;
+}
+
+@supports not (content-visibility: auto) {
+  .holiday-card-offscreen {
+    contain: layout style paint;
+  }
+}
+
 /* Enhanced toast animations */
 @keyframes enter {
   0% {

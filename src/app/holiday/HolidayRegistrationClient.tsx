@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useRef, useState, useEffect } from 'react';
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import {
     Clock,
@@ -32,7 +32,7 @@ import {
     HolidayIncomeRange,
     HolidayRegistration,
 } from '@/types/holiday';
-import { HOLIDAY_TRANSLATIONS } from '@/lib/holiday/translations';
+import { HOLIDAY_TRANSLATIONS, type HolidayTranslation } from '@/lib/holiday/translations';
 import {
     HOLIDAY_CITIES,
     HOLIDAY_EVENT_YEAR,
@@ -84,6 +84,7 @@ const HOUSING_OPTION_ICONS: Record<HolidayHousingStatus, LucideIcon> = {
 };
 
 const DRAFT_STORAGE_KEY = `holiday-registration-draft-${HOLIDAY_EVENT_YEAR}`;
+const DRAFT_SAVE_DEBOUNCE_MS = 250;
 const HOLIDAY_DIRECTIONS_URL =
     'https://www.google.com/maps/dir/?api=1&destination=748+Mercy+St,+Mountain+View,+CA+94041';
 
@@ -101,13 +102,397 @@ function resolveLanguage(value: unknown): HolidayLanguage {
     return value === 'en' || value === 'zh' || value === 'es' ? value : 'es';
 }
 
+function buildChildFieldId(
+    childFieldsId: string,
+    index: number,
+    field: 'name' | 'birthdate' | 'age' | 'school'
+): string {
+    return `${childFieldsId}-${field}-${index}`;
+}
+
+interface HolidayChildFieldsCardProps {
+    child: ChildFormState;
+    index: number;
+    canRemove: boolean;
+    childFieldsId: string;
+    minBirthdateIso: string;
+    todayIso: string;
+    errorField: string | null;
+    t: HolidayTranslation;
+    onChange: (index: number, field: keyof ChildFormState, value: string) => void;
+    onNotInSchoolChange: (index: number, checked: boolean) => void;
+    onRemove: (index: number) => void;
+}
+
+const HolidayChildFieldsCard = memo(function HolidayChildFieldsCard({
+    child,
+    index,
+    canRemove,
+    childFieldsId,
+    minBirthdateIso,
+    todayIso,
+    errorField,
+    t,
+    onChange,
+    onNotInSchoolChange,
+    onRemove,
+}: HolidayChildFieldsCardProps) {
+    const hasValidBirthdate = isValidHolidayBirthdate(child.birthdate);
+    const displayAge = hasValidBirthdate
+        ? calculateAge(child.birthdate, undefined, 120)
+        : child.age;
+    const ageGroup = getHolidayAgeGroup(displayAge);
+    const nameId = buildChildFieldId(childFieldsId, index, 'name');
+    const birthdateId = buildChildFieldId(childFieldsId, index, 'birthdate');
+    const ageId = buildChildFieldId(childFieldsId, index, 'age');
+    const schoolId = buildChildFieldId(childFieldsId, index, 'school');
+
+    return (
+        <div className="relative space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+            <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-xs font-semibold text-emerald-800">
+                        {index + 1}
+                    </span>
+                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+                        {t.childNumberLabel} #{index + 1}
+                    </span>
+                </div>
+                <div className="flex items-center gap-2">
+                    <span className="rounded-md bg-white px-2.5 py-1 text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-200">
+                        {t.ageGroupLabels[ageGroup]}
+                    </span>
+                    {canRemove && (
+                        <button
+                            type="button"
+                            onClick={() => onRemove(index)}
+                            className="rounded-md p-1 text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-700"
+                            title={t.removeChildButton}
+                        >
+                            <Trash2 className="w-4 h-4" />
+                        </button>
+                    )}
+                </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                    <label htmlFor={nameId} className="block text-sm font-medium text-slate-700">
+                        {t.childNameLabel} <span className="text-rose-600">*</span>
+                    </label>
+                    <input
+                        id={nameId}
+                        type="text"
+                        required
+                        value={child.name}
+                        onChange={(e) => onChange(index, 'name', e.target.value)}
+                        placeholder={t.childNamePlaceholder}
+                        aria-invalid={errorField === nameId || undefined}
+                        aria-describedby={errorField === nameId ? 'holiday-form-error' : undefined}
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                    />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                    <div className="space-y-1">
+                        <label htmlFor={birthdateId} className="block text-sm font-medium text-slate-700">
+                            {t.childBirthdateLabel} <span className="text-rose-600">*</span>
+                        </label>
+                        <input
+                            id={birthdateId}
+                            type="date"
+                            required
+                            autoComplete="bday"
+                            min={minBirthdateIso}
+                            max={todayIso}
+                            value={child.birthdate}
+                            onChange={(e) => onChange(index, 'birthdate', e.target.value)}
+                            aria-invalid={errorField === birthdateId || undefined}
+                            aria-describedby={errorField === birthdateId ? 'holiday-form-error' : undefined}
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                        />
+                    </div>
+                    <div className="space-y-1">
+                        <label htmlFor={ageId} className="block text-sm font-medium text-slate-700">
+                            {t.childAgeLabel}
+                        </label>
+                        <input
+                            id={ageId}
+                            type="text"
+                            readOnly
+                            tabIndex={-1}
+                            value={hasValidBirthdate ? `${displayAge}` : '—'}
+                            aria-label={`${t.childAgeLabel}: ${hasValidBirthdate ? displayAge : '—'}`}
+                            className="w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-center text-sm font-semibold text-slate-700 select-none cursor-not-allowed"
+                        />
+                    </div>
+                </div>
+
+                <div className="sm:col-span-2 space-y-1">
+                    <label htmlFor={schoolId} className="block text-sm font-medium text-slate-700">
+                        {t.childSchoolLabel} <span className="text-rose-600">*</span>
+                    </label>
+                    <input
+                        id={schoolId}
+                        type="text"
+                        required={!child.notInSchool}
+                        disabled={child.notInSchool}
+                        value={child.notInSchool ? '' : child.school}
+                        onChange={(e) => onChange(index, 'school', e.target.value)}
+                        placeholder={t.childSchoolPlaceholder}
+                        aria-invalid={errorField === schoolId || undefined}
+                        aria-describedby={errorField === schoolId ? 'holiday-form-error' : undefined}
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
+                    />
+                    <label className="mt-1 flex items-center gap-2 text-xs text-slate-600">
+                        <input
+                            type="checkbox"
+                            checked={child.notInSchool}
+                            onChange={(e) => onNotInSchoolChange(index, e.target.checked)}
+                            className="h-4 w-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600"
+                        />
+                        {t.childNotInSchoolLabel}
+                    </label>
+                </div>
+            </div>
+        </div>
+    );
+});
+
+interface HolidayTicketLookupModalProps {
+    initialParentName: string;
+    initialPhone: string;
+    language: HolidayLanguage;
+    t: HolidayTranslation;
+    onClose: () => void;
+}
+
+const HolidayTicketLookupModal = memo(function HolidayTicketLookupModal({
+    initialParentName,
+    initialPhone,
+    language,
+    t,
+    onClose,
+}: HolidayTicketLookupModalProps) {
+    const lookupParentNameId = useId();
+    const lookupPhoneId = useId();
+    const [lookupParentName, setLookupParentName] = useState(initialParentName);
+    const [lookupPhone, setLookupPhone] = useState(initialPhone);
+    const [lookupStatus, setLookupStatus] = useState<LookupStatus>('idle');
+    const [lookupMessage, setLookupMessage] = useState<string | null>(null);
+    const [lookupResult, setLookupResult] = useState<HolidayTicketLookupResult | null>(null);
+
+    const handleLookup = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setLookupResult(null);
+        setLookupMessage(null);
+
+        const digits = normalizeHolidayPhoneDigits(lookupPhone);
+        if (digits.length !== 10 || !lookupParentName.trim()) {
+            setLookupStatus('error');
+            setLookupMessage(t.findTicketMissingFields);
+            return;
+        }
+
+        setLookupStatus('searching');
+        try {
+            const res = await fetch('/api/holiday/lookup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    phone: lookupPhone,
+                    parentName: lookupParentName.trim(),
+                    language,
+                }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                setLookupStatus(res.status === 404 ? 'not_found' : 'error');
+                setLookupMessage(data.error || t.findTicketError);
+                return;
+            }
+            setLookupResult(data.registration as HolidayTicketLookupResult);
+            setLookupStatus('idle');
+        } catch {
+            setLookupStatus('error');
+            setLookupMessage(t.findTicketError);
+        }
+    };
+
+    const lookupLanguage = lookupResult?.language ?? language;
+    const lookupT = HOLIDAY_TRANSLATIONS[lookupLanguage];
+
+    const handleDownloadLookupImage = async () => {
+        if (!lookupResult) return;
+        await downloadTicketImage({
+            ticketNumber: lookupResult.ticketNumber,
+            timeSlot: lookupResult.timeSlot,
+            parentName: lookupResult.parentName,
+            phone: lookupResult.phone,
+            city: lookupResult.city,
+            qrCodeDataUrl: lookupResult.qrCodeDataUrl,
+            childrenCount: lookupResult.childrenCount,
+            language: lookupResult.language,
+        });
+    };
+
+    const handleDownloadLookupPdf = async () => {
+        if (!lookupResult) return;
+        await downloadTicketPdf({
+            ticketNumber: lookupResult.ticketNumber,
+            timeSlot: lookupResult.timeSlot,
+            parentName: lookupResult.parentName,
+            phone: lookupResult.phone,
+            city: lookupResult.city,
+            qrCodeDataUrl: lookupResult.qrCodeDataUrl,
+            childrenCount: lookupResult.childrenCount,
+            language: lookupResult.language,
+        });
+    };
+
+    return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
+            <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="holiday-lookup-title"
+                className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-2xl [contain:layout_style_paint]"
+            >
+                <div className="flex items-center justify-between border-b border-slate-200 p-5">
+                    <div className="flex items-center gap-2">
+                        <Search className="h-5 w-5 text-emerald-700" />
+                        <h2 id="holiday-lookup-title" className="text-lg font-bold text-slate-950">{t.findTicketTitle}</h2>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        aria-label={t.findTicketCloseButton}
+                        className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                    >
+                        <X className="h-5 w-5" />
+                    </button>
+                </div>
+
+                {lookupResult ? (
+                    <div className="space-y-4 p-5">
+                        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-center">
+                            <div className="text-xs font-semibold uppercase tracking-wider text-emerald-800">{lookupT.ticketNumberLabel}</div>
+                            <div className="mt-1 font-mono text-4xl font-bold text-emerald-950">#{lookupResult.ticketNumber}</div>
+                            <div className="mt-3 inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-semibold text-white">
+                                <Clock className="h-4 w-4" />
+                                <span>{lookupResult.timeSlot}</span>
+                            </div>
+                            {lookupResult.qrCodeDataUrl && (
+                                <div className="mx-auto mt-4 h-40 w-40 overflow-hidden rounded-lg border border-emerald-200 bg-white p-1">
+                                    <Image
+                                        src={lookupResult.qrCodeDataUrl}
+                                        alt={lookupT.ticketQrTitle}
+                                        width={160}
+                                        height={160}
+                                        className="h-full w-full object-contain"
+                                        unoptimized
+                                    />
+                                </div>
+                            )}
+                        </div>
+                        <div className="flex flex-col gap-2 sm:flex-row">
+                            <button
+                                type="button"
+                                onClick={handleDownloadLookupImage}
+                                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-800"
+                            >
+                                <Download className="h-4 w-4" />
+                                {lookupT.downloadImageButton}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleDownloadLookupPdf}
+                                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-emerald-700 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
+                            >
+                                <FileText className="h-4 w-4" />
+                                {lookupT.downloadPdfButton}
+                            </button>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                            {t.findTicketCloseButton}
+                        </button>
+                    </div>
+                ) : (
+                    <form onSubmit={handleLookup} className="space-y-4 p-5" noValidate>
+                        <p className="text-sm leading-6 text-slate-600">{t.findTicketDescription}</p>
+
+                        {lookupMessage && (
+                            <div role="alert" className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
+                                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                                <span>{lookupMessage}</span>
+                            </div>
+                        )}
+
+                        <div className="space-y-1">
+                            <label htmlFor={lookupParentNameId} className="block text-sm font-medium text-slate-700">
+                                {t.findTicketParentNameLabel}
+                            </label>
+                            <input
+                                id={lookupParentNameId}
+                                type="text"
+                                required
+                                autoComplete="name"
+                                value={lookupParentName}
+                                onChange={(e) => setLookupParentName(e.target.value)}
+                                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                            />
+                        </div>
+
+                        <div className="space-y-1">
+                            <label htmlFor={lookupPhoneId} className="block text-sm font-medium text-slate-700">
+                                {t.findTicketPhoneLabel}
+                            </label>
+                            <input
+                                id={lookupPhoneId}
+                                type="tel"
+                                inputMode="numeric"
+                                autoComplete="tel"
+                                maxLength={20}
+                                required
+                                value={lookupPhone}
+                                onChange={(e) => setLookupPhone(formatHolidayPhone(e.target.value))}
+                                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                            />
+                        </div>
+
+                        <div className="flex flex-col gap-2 pt-1 sm:flex-row">
+                            <button
+                                type="submit"
+                                disabled={lookupStatus === 'searching'}
+                                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-50"
+                            >
+                                <Search className="h-4 w-4" />
+                                {lookupStatus === 'searching' ? t.findTicketSearchingButton : t.findTicketSubmitButton}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                className="inline-flex flex-1 items-center justify-center rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                            >
+                                {t.findTicketCloseButton}
+                            </button>
+                        </div>
+                    </form>
+                )}
+            </div>
+        </div>
+    );
+});
+
 export default function HolidayRegistrationClient() {
     const parentNameId = useId();
     const phoneId = useId();
     const otherCityId = useId();
     const childFieldsId = useId();
-    const lookupParentNameId = useId();
-    const lookupPhoneId = useId();
 
     const [language, setLanguage] = useState<HolidayLanguage>('es');
     const t = HOLIDAY_TRANSLATIONS[language];
@@ -133,26 +518,54 @@ export default function HolidayRegistrationClient() {
     const [draftLoaded, setDraftLoaded] = useState(false);
 
     const [lookupOpen, setLookupOpen] = useState(false);
-    const [lookupParentName, setLookupParentName] = useState('');
-    const [lookupPhone, setLookupPhone] = useState('');
-    const [lookupStatus, setLookupStatus] = useState<LookupStatus>('idle');
-    const [lookupMessage, setLookupMessage] = useState<string | null>(null);
-    const [lookupResult, setLookupResult] = useState<HolidayTicketLookupResult | null>(null);
 
     const errorRef = useRef<HTMLDivElement | null>(null);
     const lastDuplicateCheckRef = useRef('');
+    const pendingDraftTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const pendingDraftPayloadRef = useRef<Record<string, unknown> | null>(null);
 
-    const now = new Date();
+    const cancelPendingDraftSave = useCallback(() => {
+        if (pendingDraftTimerRef.current !== null) {
+            clearTimeout(pendingDraftTimerRef.current);
+            pendingDraftTimerRef.current = null;
+        }
+        pendingDraftPayloadRef.current = null;
+    }, []);
+
+    const flushPendingDraftSave = useCallback(() => {
+        if (pendingDraftTimerRef.current !== null) {
+            clearTimeout(pendingDraftTimerRef.current);
+            pendingDraftTimerRef.current = null;
+        }
+        const payload = pendingDraftPayloadRef.current;
+        if (!payload) return;
+        pendingDraftPayloadRef.current = null;
+        try {
+            window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(payload));
+        } catch {
+            // Storage can be unavailable in private mode; the form still works.
+        }
+    }, []);
+
     const todayIso = todayPacificDateString();
-    const [todayYear, todayMonth, todayDay] = todayIso.split('-').map(Number);
-    const minBirthdateIso = toIsoDate(new Date(todayYear - 19, todayMonth - 1, todayDay));
-    const eventDate = getHolidayEventDate(now);
-    const eventDateLabel = eventDate
-        ? new Intl.DateTimeFormat(language, { dateStyle: 'long' }).format(eventDate)
-        : String(HOLIDAY_EVENT_YEAR);
+    const minBirthdateIso = useMemo(() => {
+        const [todayYear, todayMonth, todayDay] = todayIso.split('-').map(Number);
+        return toIsoDate(new Date(todayYear - 19, todayMonth - 1, todayDay));
+    }, [todayIso]);
+    const eventDate = useMemo(() => getHolidayEventDate(), [todayIso]);
+    const eventDateLabel = useMemo(
+        () =>
+            eventDate
+                ? new Intl.DateTimeFormat(language, { dateStyle: 'long' }).format(eventDate)
+                : String(HOLIDAY_EVENT_YEAR),
+        [eventDate, language]
+    );
 
-    const childFieldId = (index: number, field: 'name' | 'birthdate' | 'age' | 'school') =>
-        `${childFieldsId}-${field}-${index}`;
+    const childFieldId = useCallback(
+        (index: number, field: 'name' | 'birthdate' | 'age' | 'school') =>
+            buildChildFieldId(childFieldsId, index, field),
+        [childFieldsId]
+    );
 
     const showError = (message: string, fieldId?: string) => {
         setErrorMessage(message);
@@ -234,27 +647,31 @@ export default function HolidayRegistrationClient() {
         }
     }, []);
 
-    // Save the draft as the family types so a refresh or accidental back does
-    // not lose a long form.
+    // Debounce draft writes so typing does not block the main thread on
+    // synchronous JSON serialization + localStorage I/O every keystroke, while
+    // flushing immediately if the page hides or unmounts.
     useEffect(() => {
-        if (!draftLoaded || confirmedRegistration) return;
-        try {
-            window.localStorage.setItem(
-                DRAFT_STORAGE_KEY,
-                JSON.stringify({
-                    language,
-                    parentName,
-                    phone,
-                    selectedCity,
-                    otherCity,
-                    housingStatus,
-                    incomeRange,
-                    children,
-                })
-            );
-        } catch {
-            // Storage can be unavailable in private mode; the form still works.
+        if (!draftLoaded || confirmedRegistration) {
+            cancelPendingDraftSave();
+            return;
         }
+        pendingDraftPayloadRef.current = {
+            language,
+            parentName,
+            phone,
+            selectedCity,
+            otherCity,
+            housingStatus,
+            incomeRange,
+            children,
+        };
+        if (pendingDraftTimerRef.current !== null) {
+            clearTimeout(pendingDraftTimerRef.current);
+        }
+        pendingDraftTimerRef.current = setTimeout(() => {
+            pendingDraftTimerRef.current = null;
+            flushPendingDraftSave();
+        }, DRAFT_SAVE_DEBOUNCE_MS);
     }, [
         draftLoaded,
         confirmedRegistration,
@@ -266,7 +683,17 @@ export default function HolidayRegistrationClient() {
         housingStatus,
         incomeRange,
         children,
+        cancelPendingDraftSave,
+        flushPendingDraftSave,
     ]);
+
+    useEffect(() => {
+        window.addEventListener('pagehide', flushPendingDraftSave);
+        return () => {
+            window.removeEventListener('pagehide', flushPendingDraftSave);
+            flushPendingDraftSave();
+        };
+    }, [flushPendingDraftSave]);
 
     useEffect(() => {
         if (!confirmedRegistration) return;
@@ -365,16 +792,17 @@ export default function HolidayRegistrationClient() {
         }
     };
 
-    const handleRemoveChild = (index: number) => {
-        if (children.length <= 1) return;
+    const handleRemoveChild = useCallback((index: number) => {
         setChildLimitNotice(false);
-        setChildren((prev) => prev.filter((_, i) => i !== index));
-    };
+        setChildren((prev) => (prev.length <= 1 ? prev : prev.filter((_, i) => i !== index)));
+    }, []);
 
-    const handleChildChange = (index: number, field: keyof ChildFormState, value: any) => {
+    const handleChildChange = useCallback((index: number, field: keyof ChildFormState, value: string) => {
         setChildren((prev) => {
+            const current = prev[index];
+            if (!current || current[field] === value) return prev;
             const next = [...prev];
-            const item = { ...next[index], [field]: value };
+            const item = { ...current, [field]: value };
             if (field === 'birthdate') {
                 // Uncapped so over-age children are detected at submit time
                 item.age = isValidHolidayBirthdate(value) ? calculateAge(value, undefined, 120) : 0;
@@ -382,19 +810,21 @@ export default function HolidayRegistrationClient() {
             next[index] = item;
             return next;
         });
-    };
+    }, []);
 
-    const handleNotInSchoolChange = (index: number, checked: boolean) => {
+    const handleNotInSchoolChange = useCallback((index: number, checked: boolean) => {
         setChildren((prev) => {
+            const current = prev[index];
+            if (!current || current.notInSchool === checked) return prev;
             const next = [...prev];
             next[index] = {
-                ...next[index],
+                ...current,
                 notInSchool: checked,
                 school: checked ? HOLIDAY_NO_SCHOOL_VALUE : '',
             };
             return next;
         });
-    };
+    }, []);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -484,6 +914,7 @@ export default function HolidayRegistrationClient() {
                 return;
             }
 
+            cancelPendingDraftSave();
             try {
                 window.localStorage.removeItem(DRAFT_STORAGE_KEY);
             } catch {
@@ -503,6 +934,7 @@ export default function HolidayRegistrationClient() {
     };
 
     const handleReset = () => {
+        cancelPendingDraftSave();
         setConfirmedRegistration(null);
         setParentName('');
         setPhone('');
@@ -524,88 +956,13 @@ export default function HolidayRegistrationClient() {
         }
     };
 
-    const closeLookup = () => {
+    const closeLookup = useCallback(() => {
         setLookupOpen(false);
-        setLookupResult(null);
-        setLookupStatus('idle');
-        setLookupMessage(null);
-        setLookupParentName('');
-        setLookupPhone('');
-    };
+    }, []);
 
-    const openLookup = () => {
-        if (!lookupParentName && parentName) setLookupParentName(parentName);
-        if (!lookupPhone && phone) setLookupPhone(phone);
+    const openLookup = useCallback(() => {
         setLookupOpen(true);
-    };
-
-    const handleLookup = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setLookupResult(null);
-        setLookupMessage(null);
-
-        const digits = normalizeHolidayPhoneDigits(lookupPhone);
-        if (digits.length !== 10 || !lookupParentName.trim()) {
-            setLookupStatus('error');
-            setLookupMessage(t.findTicketMissingFields);
-            return;
-        }
-
-        setLookupStatus('searching');
-        try {
-            const res = await fetch('/api/holiday/lookup', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    phone: lookupPhone,
-                    parentName: lookupParentName.trim(),
-                    language,
-                }),
-            });
-            const data = await res.json();
-            if (!res.ok) {
-                setLookupStatus(res.status === 404 ? 'not_found' : 'error');
-                setLookupMessage(data.error || t.findTicketError);
-                return;
-            }
-            setLookupResult(data.registration as HolidayTicketLookupResult);
-            setLookupStatus('idle');
-        } catch {
-            setLookupStatus('error');
-            setLookupMessage(t.findTicketError);
-        }
-    };
-
-    const lookupLanguage = lookupResult?.language ?? language;
-    const lookupT = HOLIDAY_TRANSLATIONS[lookupLanguage];
-
-    const handleDownloadLookupImage = async () => {
-        if (!lookupResult) return;
-        await downloadTicketImage({
-            ticketNumber: lookupResult.ticketNumber,
-            timeSlot: lookupResult.timeSlot,
-            parentName: lookupResult.parentName,
-            phone: lookupResult.phone,
-            city: lookupResult.city,
-            qrCodeDataUrl: lookupResult.qrCodeDataUrl,
-            childrenCount: lookupResult.childrenCount,
-            language: lookupResult.language,
-        });
-    };
-
-    const handleDownloadLookupPdf = async () => {
-        if (!lookupResult) return;
-        await downloadTicketPdf({
-            ticketNumber: lookupResult.ticketNumber,
-            timeSlot: lookupResult.timeSlot,
-            parentName: lookupResult.parentName,
-            phone: lookupResult.phone,
-            city: lookupResult.city,
-            qrCodeDataUrl: lookupResult.qrCodeDataUrl,
-            childrenCount: lookupResult.childrenCount,
-            language: lookupResult.language,
-        });
-    };
+    }, []);
 
     if (confirmedRegistration) {
         const confirmedChild = (child: HolidayChild) =>
@@ -876,6 +1233,8 @@ export default function HolidayRegistrationClient() {
                         alt={t.howItWorksImageAlt}
                         width={2170}
                         height={725}
+                        sizes="(max-width: 768px) calc(100vw - 2rem), 720px"
+                        priority
                         className="h-auto w-full rounded-xl"
                         data-testid="how-it-works-illustration"
                     />
@@ -1113,126 +1472,22 @@ export default function HolidayRegistrationClient() {
                         </div>
 
                         <div className="space-y-4">
-                            {children.map((child, index) => {
-                                const hasValidBirthdate = isValidHolidayBirthdate(child.birthdate);
-                                const displayAge = hasValidBirthdate
-                                    ? calculateAge(child.birthdate, undefined, 120)
-                                    : child.age;
-                                const ageGroup = getHolidayAgeGroup(displayAge);
-                                return (
-                                    <div
-                                        key={child.id}
-                                        className="relative space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5"
-                                    >
-                                        <div className="flex items-center justify-between">
-                                            <div className="flex items-center gap-2">
-                                                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-xs font-semibold text-emerald-800">
-                                                    {index + 1}
-                                                </span>
-                                                <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">
-                                                    {t.childNumberLabel} #{index + 1}
-                                                </span>
-                                            </div>
-                                            <div className="flex items-center gap-2">
-                                                <span className="rounded-md bg-white px-2.5 py-1 text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-200">
-                                                    {t.ageGroupLabels[ageGroup]}
-                                                </span>
-                                                {children.length > 1 && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleRemoveChild(index)}
-                                                        className="rounded-md p-1 text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-700"
-                                                        title={t.removeChildButton}
-                                                    >
-                                                        <Trash2 className="w-4 h-4" />
-                                                    </button>
-                                                )}
-                                            </div>
-                                        </div>
-
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                            <div className="space-y-1">
-                                                <label htmlFor={childFieldId(index, 'name')} className="block text-sm font-medium text-slate-700">
-                                                    {t.childNameLabel} <span className="text-rose-600">*</span>
-                                                </label>
-                                                <input
-                                                    id={childFieldId(index, 'name')}
-                                                    type="text"
-                                                    required
-                                                    value={child.name}
-                                                    onChange={(e) => handleChildChange(index, 'name', e.target.value)}
-                                                    placeholder={t.childNamePlaceholder}
-                                                    aria-invalid={errorField === childFieldId(index, 'name') || undefined}
-                                                    aria-describedby={errorField === childFieldId(index, 'name') ? 'holiday-form-error' : undefined}
-                                                    className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
-                                                />
-                                            </div>
-
-                                            <div className="grid grid-cols-2 gap-2">
-                                                <div className="space-y-1">
-                                                    <label htmlFor={childFieldId(index, 'birthdate')} className="block text-sm font-medium text-slate-700">
-                                                        {t.childBirthdateLabel} <span className="text-rose-600">*</span>
-                                                    </label>
-                                                    <input
-                                                        id={childFieldId(index, 'birthdate')}
-                                                        type="date"
-                                                        required
-                                                        autoComplete="bday"
-                                                        min={minBirthdateIso}
-                                                        max={todayIso}
-                                                        value={child.birthdate}
-                                                        onChange={(e) => handleChildChange(index, 'birthdate', e.target.value)}
-                                                        aria-invalid={errorField === childFieldId(index, 'birthdate') || undefined}
-                                                        aria-describedby={errorField === childFieldId(index, 'birthdate') ? 'holiday-form-error' : undefined}
-                                                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
-                                                    />
-                                                </div>
-                                                <div className="space-y-1">
-                                                    <label htmlFor={childFieldId(index, 'age')} className="block text-sm font-medium text-slate-700">
-                                                        {t.childAgeLabel}
-                                                    </label>
-                                                    <input
-                                                        id={childFieldId(index, 'age')}
-                                                        type="text"
-                                                        readOnly
-                                                        tabIndex={-1}
-                                                        value={hasValidBirthdate ? `${displayAge}` : '—'}
-                                                        aria-label={`${t.childAgeLabel}: ${hasValidBirthdate ? displayAge : '—'}`}
-                                                        className="w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-center text-sm font-semibold text-slate-700 select-none cursor-not-allowed"
-                                                    />
-                                                </div>
-                                            </div>
-
-                                            <div className="sm:col-span-2 space-y-1">
-                                                <label htmlFor={childFieldId(index, 'school')} className="block text-sm font-medium text-slate-700">
-                                                    {t.childSchoolLabel} <span className="text-rose-600">*</span>
-                                                </label>
-                                                <input
-                                                    id={childFieldId(index, 'school')}
-                                                    type="text"
-                                                    required={!child.notInSchool}
-                                                    disabled={child.notInSchool}
-                                                    value={child.notInSchool ? '' : child.school}
-                                                    onChange={(e) => handleChildChange(index, 'school', e.target.value)}
-                                                    placeholder={t.childSchoolPlaceholder}
-                                                    aria-invalid={errorField === childFieldId(index, 'school') || undefined}
-                                                    aria-describedby={errorField === childFieldId(index, 'school') ? 'holiday-form-error' : undefined}
-                                                    className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
-                                                />
-                                                <label className="mt-1 flex items-center gap-2 text-xs text-slate-600">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={child.notInSchool}
-                                                        onChange={(e) => handleNotInSchoolChange(index, e.target.checked)}
-                                                        className="h-4 w-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600"
-                                                    />
-                                                    {t.childNotInSchoolLabel}
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                );
-                            })}
+                            {children.map((child, index) => (
+                                <HolidayChildFieldsCard
+                                    key={child.id}
+                                    child={child}
+                                    index={index}
+                                    canRemove={children.length > 1}
+                                    childFieldsId={childFieldsId}
+                                    minBirthdateIso={minBirthdateIso}
+                                    todayIso={todayIso}
+                                    errorField={errorField}
+                                    t={t}
+                                    onChange={handleChildChange}
+                                    onNotInSchoolChange={handleNotInSchoolChange}
+                                    onRemove={handleRemoveChild}
+                                />
+                            ))}
                         </div>
 
                         <button
@@ -1304,140 +1559,13 @@ export default function HolidayRegistrationClient() {
 
             {/* Find My Ticket */}
             {lookupOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-                    <div
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby="holiday-lookup-title"
-                        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-2xl"
-                    >
-                        <div className="flex items-center justify-between border-b border-slate-200 p-5">
-                            <div className="flex items-center gap-2">
-                                <Search className="h-5 w-5 text-emerald-700" />
-                                <h2 id="holiday-lookup-title" className="text-lg font-bold text-slate-950">{t.findTicketTitle}</h2>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={closeLookup}
-                                aria-label={t.findTicketCloseButton}
-                                className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
-                            >
-                                <X className="h-5 w-5" />
-                            </button>
-                        </div>
-
-                        {lookupResult ? (
-                            <div className="space-y-4 p-5">
-                                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-center">
-                                    <div className="text-xs font-semibold uppercase tracking-wider text-emerald-800">{lookupT.ticketNumberLabel}</div>
-                                    <div className="mt-1 font-mono text-4xl font-bold text-emerald-950">#{lookupResult.ticketNumber}</div>
-                                    <div className="mt-3 inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-semibold text-white">
-                                        <Clock className="h-4 w-4" />
-                                        <span>{lookupResult.timeSlot}</span>
-                                    </div>
-                                    {lookupResult.qrCodeDataUrl && (
-                                        <div className="mx-auto mt-4 h-40 w-40 overflow-hidden rounded-lg border border-emerald-200 bg-white p-1">
-                                            <Image
-                                                src={lookupResult.qrCodeDataUrl}
-                                                alt={lookupT.ticketQrTitle}
-                                                width={160}
-                                                height={160}
-                                                className="h-full w-full object-contain"
-                                                unoptimized
-                                            />
-                                        </div>
-                                    )}
-                                </div>
-                                <div className="flex flex-col gap-2 sm:flex-row">
-                                    <button
-                                        type="button"
-                                        onClick={handleDownloadLookupImage}
-                                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-800"
-                                    >
-                                        <Download className="h-4 w-4" />
-                                        {lookupT.downloadImageButton}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={handleDownloadLookupPdf}
-                                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-emerald-700 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
-                                    >
-                                        <FileText className="h-4 w-4" />
-                                        {lookupT.downloadPdfButton}
-                                    </button>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={closeLookup}
-                                    className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                                >
-                                    {t.findTicketCloseButton}
-                                </button>
-                            </div>
-                        ) : (
-                            <form onSubmit={handleLookup} className="space-y-4 p-5" noValidate>
-                                <p className="text-sm leading-6 text-slate-600">{t.findTicketDescription}</p>
-
-                                {lookupMessage && (
-                                    <div role="alert" className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
-                                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                                        <span>{lookupMessage}</span>
-                                    </div>
-                                )}
-
-                                <div className="space-y-1">
-                                    <label htmlFor={lookupParentNameId} className="block text-sm font-medium text-slate-700">
-                                        {t.findTicketParentNameLabel}
-                                    </label>
-                                    <input
-                                        id={lookupParentNameId}
-                                        type="text"
-                                        required
-                                        autoComplete="name"
-                                        value={lookupParentName}
-                                        onChange={(e) => setLookupParentName(e.target.value)}
-                                        className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
-                                    />
-                                </div>
-
-                                <div className="space-y-1">
-                                    <label htmlFor={lookupPhoneId} className="block text-sm font-medium text-slate-700">
-                                        {t.findTicketPhoneLabel}
-                                    </label>
-                                    <input
-                                        id={lookupPhoneId}
-                                        type="tel"
-                                        inputMode="numeric"
-                                        autoComplete="tel"
-                                        maxLength={20}
-                                        required
-                                        value={lookupPhone}
-                                        onChange={(e) => setLookupPhone(formatHolidayPhone(e.target.value))}
-                                        className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
-                                    />
-                                </div>
-
-                                <div className="flex flex-col gap-2 pt-1 sm:flex-row">
-                                    <button
-                                        type="submit"
-                                        disabled={lookupStatus === 'searching'}
-                                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-50"
-                                    >
-                                        <Search className="h-4 w-4" />
-                                        {lookupStatus === 'searching' ? t.findTicketSearchingButton : t.findTicketSubmitButton}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={closeLookup}
-                                        className="inline-flex flex-1 items-center justify-center rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-                                    >
-                                        {t.findTicketCloseButton}
-                                    </button>
-                                </div>
-                            </form>
-                        )}
-                    </div>
-                </div>
+                <HolidayTicketLookupModal
+                    initialParentName={parentName}
+                    initialPhone={phone}
+                    language={language}
+                    t={t}
+                    onClose={closeLookup}
+                />
             )}
         </div>
     );

@@ -1,12 +1,31 @@
 const PACIFIC_TIME_ZONE = "America/Los_Angeles";
 
+const DEFAULT_PACIFIC_TIME_FORMATTER = new Intl.DateTimeFormat(undefined, {
+    timeZone: PACIFIC_TIME_ZONE,
+    hour: 'numeric',
+    minute: '2-digit',
+});
+
+const PACIFIC_DATE_FORMATTER = new Intl.DateTimeFormat("en-CA", {
+    timeZone: PACIFIC_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+});
+
+let cachedTodayEpochSecond = -1;
+let cachedTodayPacificDate = "";
+
 export const formatTimeInPacific = (
     dateLike: Date | string | number | null | undefined,
-    options: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: '2-digit' }
+    options?: Intl.DateTimeFormatOptions
 ) => {
     if (!dateLike) return '';
     const date = new Date(dateLike);
     if (Number.isNaN(date.getTime())) return '';
+    if (!options) {
+        return DEFAULT_PACIFIC_TIME_FORMATTER.format(date);
+    }
     return new Intl.DateTimeFormat(undefined, { timeZone: PACIFIC_TIME_ZONE, ...options }).format(date);
 };
 
@@ -40,21 +59,27 @@ export const formatTimeElapsed = (dateString: string | null | undefined | Date) 
         return '';
     }
 };
-export const pacificDateStringFrom = (dateLike: Date | string | number = new Date()) => {
+export const pacificDateStringFrom = (dateLike?: Date | string | number) => {
+    if (dateLike === undefined) {
+        return todayPacificDateString();
+    }
     if (typeof dateLike === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateLike)) {
         return dateLike;
     }
-    const d = new Date(dateLike);
-    const fmt = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "America/Los_Angeles",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-    });
-    return fmt.format(d);
+    const d = dateLike instanceof Date ? dateLike : new Date(dateLike);
+    return PACIFIC_DATE_FORMATTER.format(d);
 };
 
-export const todayPacificDateString = () => pacificDateStringFrom(new Date());
+export const todayPacificDateString = () => {
+    const nowMs = Date.now();
+    const epochSecond = Math.floor(nowMs / 1000);
+    if (epochSecond === cachedTodayEpochSecond && cachedTodayPacificDate) {
+        return cachedTodayPacificDate;
+    }
+    cachedTodayPacificDate = PACIFIC_DATE_FORMATTER.format(new Date(nowMs));
+    cachedTodayEpochSecond = epochSecond;
+    return cachedTodayPacificDate;
+};
 
 /**
  * Returns the Pacific date string (YYYY-MM-DD) for the Monday that starts the

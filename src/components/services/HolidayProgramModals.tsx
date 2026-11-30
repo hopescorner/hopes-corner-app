@@ -1,0 +1,1189 @@
+'use client';
+
+import { memo, useCallback, useId, useMemo, useState } from 'react';
+import {
+    AlertTriangle,
+    CheckCircle2,
+    QrCode,
+    X,
+} from 'lucide-react';
+import {
+    HolidayHousingStatus,
+    HolidayIncomeRange,
+    HolidayLanguage,
+    HolidayRegistration,
+    HolidayRegistrationInput,
+} from '@/types/holiday';
+import {
+    HOLIDAY_CITIES,
+    HOLIDAY_NO_SCHOOL_VALUE,
+    HOLIDAY_TIME_SLOTS,
+} from '@/lib/holiday/constants';
+import {
+    calculateAge,
+    calculateRecommendedCards,
+    formatAgeGroupLabel,
+    isFutureHolidayBirthdate,
+    isValidHolidayBirthdate,
+    resolveHolidayChildAge,
+    resolveHolidayChildAgeGroup,
+} from '@/lib/holiday/ageGroups';
+import { formatHolidayPhone, normalizeHolidayPhoneDigits } from '@/lib/holiday/phone';
+import { formatHolidaySchoolLabel } from '@/lib/holiday/display';
+import { analyzeHolidayChildrenSuspicion } from '@/lib/holiday/suspiciousEntries';
+import { todayPacificDateString } from '@/lib/utils/date';
+import toast from 'react-hot-toast';
+
+interface WalkInChildFormState {
+    id: string;
+    name: string;
+    birthdate: string;
+    age: number;
+    school: string;
+    notInSchool: boolean;
+}
+
+interface EditChildFormState {
+    id: string;
+    name: string;
+    age: number | '';
+    birthdate: string;
+    school: string;
+}
+
+function nextLocalId(): string {
+    return typeof crypto !== 'undefined' && 'randomUUID' in crypto
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function createEmptyWalkInChild(id = nextLocalId()): WalkInChildFormState {
+    return { id, name: '', birthdate: '', age: 0, school: '', notInSchool: false };
+}
+
+interface WalkInChildRowProps {
+    child: WalkInChildFormState;
+    index: number;
+    canRemove: boolean;
+    maxBirthdate: string;
+    onNameChange: (index: number, value: string) => void;
+    onBirthdateChange: (index: number, value: string) => void;
+    onSchoolChange: (index: number, value: string) => void;
+    onNotInSchoolChange: (index: number, checked: boolean) => void;
+    onRemove: (index: number) => void;
+}
+
+const WalkInChildRow = memo(function WalkInChildRow({
+    child,
+    index,
+    canRemove,
+    maxBirthdate,
+    onNameChange,
+    onBirthdateChange,
+    onSchoolChange,
+    onNotInSchoolChange,
+    onRemove,
+}: WalkInChildRowProps) {
+    const validBirthdate = isValidHolidayBirthdate(child.birthdate);
+    const displayedAge = validBirthdate ? calculateAge(child.birthdate, undefined, 120) : null;
+
+    return (
+        <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    Child {index + 1}
+                </span>
+                <div className="flex items-center gap-2">
+                    <span className="rounded-md bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-inset ring-slate-200">
+                        {displayedAge !== null ? `Age ${displayedAge}` : 'Age —'}
+                    </span>
+                    {canRemove && (
+                        <button
+                            type="button"
+                            onClick={() => onRemove(index)}
+                            className="text-slate-400 hover:text-rose-600 p-1"
+                            title="Remove child"
+                        >
+                            <X className="w-4 h-4" />
+                        </button>
+                    )}
+                </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input
+                    type="text"
+                    placeholder="Child Name"
+                    required
+                    value={child.name}
+                    onChange={(e) => onNameChange(index, e.target.value)}
+                    className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900"
+                />
+                <input
+                    type="date"
+                    title="Birthdate"
+                    aria-label={`Child ${index + 1} birthdate`}
+                    required
+                    max={maxBirthdate}
+                    value={child.birthdate}
+                    onChange={(e) => onBirthdateChange(index, e.target.value)}
+                    className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900"
+                />
+                <div className="sm:col-span-2 space-y-1">
+                    <input
+                        type="text"
+                        placeholder="School Name"
+                        required={!child.notInSchool}
+                        disabled={child.notInSchool}
+                        value={child.notInSchool ? '' : child.school}
+                        onChange={(e) => onSchoolChange(index, e.target.value)}
+                        className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
+                    />
+                    <label className="flex items-center gap-2 text-[11px] text-slate-600">
+                        <input
+                            type="checkbox"
+                            checked={child.notInSchool}
+                            onChange={(e) => onNotInSchoolChange(index, e.target.checked)}
+                            className="h-3.5 w-3.5 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600"
+                        />
+                        Not in school yet
+                    </label>
+                </div>
+            </div>
+        </div>
+    );
+});
+
+export interface HolidayCheckInModalProps {
+    registration: HolidayRegistration;
+    staffName: string;
+    onClose: () => void;
+    onCheckIn: (
+        id: string,
+        data: { groceryCards?: number; teenCards?: number; notes?: string; checkedInBy?: string }
+    ) => Promise<boolean>;
+}
+
+export const HolidayCheckInModal = memo(function HolidayCheckInModal({
+    registration,
+    staffName,
+    onClose,
+    onCheckIn,
+}: HolidayCheckInModalProps) {
+    const checkinGroceryCardsId = useId();
+    const checkinTeenCardsId = useId();
+    const checkinNotesId = useId();
+
+    const initialCards = useMemo(() => {
+        const rec = calculateRecommendedCards(registration.children || []);
+        return {
+            grocery:
+                registration.status === 'checked_in'
+                    ? registration.groceryCards
+                    : Math.max(registration.groceryCards || 0, rec.groceryCards),
+            teen:
+                registration.status === 'checked_in'
+                    ? registration.teenCards
+                    : Math.max(registration.teenCards ?? 0, rec.teenCards),
+        };
+    }, [registration]);
+
+    const [checkInGroceryCards, setCheckInGroceryCards] = useState<number>(initialCards.grocery);
+    const [checkInTeenCards, setCheckInTeenCards] = useState<number>(initialCards.teen);
+    const [checkInNotes, setCheckInNotes] = useState<string>(registration.notes || '');
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const checkInSuspicion = useMemo(
+        () => analyzeHolidayChildrenSuspicion(registration.children),
+        [registration.children]
+    );
+
+    const resolvedChildren = useMemo(
+        () =>
+            (registration.children || []).map((c, idx) => ({
+                key: c.id || String(idx),
+                name: c.name,
+                schoolLabel: c.school ? formatHolidaySchoolLabel(c.school) : '',
+                age: resolveHolidayChildAge(c),
+                ageGroupLabel: formatAgeGroupLabel(resolveHolidayChildAgeGroup(c)),
+            })),
+        [registration.children]
+    );
+
+    const handleConfirmCheckIn = async () => {
+        if (isSubmitting) return;
+        setIsSubmitting(true);
+        try {
+            const success = await onCheckIn(registration.id, {
+                groceryCards: checkInGroceryCards,
+                teenCards: checkInTeenCards,
+                notes: checkInNotes,
+                checkedInBy: staffName,
+            });
+
+            if (success) {
+                toast.success(`Checked in Ticket #${registration.ticketNumber} (${registration.parentName})`);
+                onClose();
+            } else {
+                toast.error('Failed to check in registration');
+            }
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    return (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className="holiday-panel-contain bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in duration-150">
+                <div className="bg-emerald-800 text-white p-6 flex items-center justify-between">
+                    <div>
+                        <div className="text-xs font-bold uppercase tracking-wider text-emerald-200">
+                            Event Day Check-In
+                        </div>
+                        <h2 className="text-xl font-black mt-0.5">
+                            Ticket #{registration.ticketNumber} – {registration.parentName}
+                        </h2>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="text-emerald-200 hover:text-white p-1 rounded-lg"
+                    >
+                        <X className="w-5 h-5" />
+                    </button>
+                </div>
+
+                <div className="p-6 space-y-5">
+                    <div className="space-y-2">
+                        <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block">
+                            Registered Children ({resolvedChildren.length})
+                        </span>
+                        {checkInSuspicion.isSuspicious && (
+                            <div
+                                role="status"
+                                className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950 space-y-1"
+                            >
+                                <div className="flex items-center gap-1.5 font-bold text-amber-900">
+                                    <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" aria-hidden="true" />
+                                    <span>Possible birthdate / age issue (review only)</span>
+                                </div>
+                                <ul className="list-disc pl-5 space-y-0.5 text-[11px] leading-snug text-amber-900">
+                                    {checkInSuspicion.reasons.map((reason, rIdx) => (
+                                        <li key={rIdx}>{reason.message}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                        <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl max-h-40 overflow-y-auto bg-slate-50">
+                            {resolvedChildren.map((c) => (
+                                <div key={c.key} className="p-2.5 flex items-center justify-between text-xs">
+                                    <div>
+                                        <span className="font-bold text-slate-800">{c.name}</span>
+                                        {c.schoolLabel && (
+                                            <span className="text-[10px] text-slate-500 block">{c.schoolLabel}</span>
+                                        )}
+                                    </div>
+                                    <div className="flex items-center gap-1.5">
+                                        <span className="bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded-full text-[10px]">
+                                            {c.ageGroupLabel}
+                                        </span>
+                                        <span className="text-slate-600 font-semibold">Age {c.age}</span>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-1.5">
+                            <label htmlFor={checkinGroceryCardsId} className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                                Grocery Cards
+                            </label>
+                            <div className="flex items-center gap-2">
+                                <input
+                                    id={checkinGroceryCardsId}
+                                    type="number"
+                                    min={0}
+                                    max={10}
+                                    value={checkInGroceryCards}
+                                    onChange={(e) => setCheckInGroceryCards(parseInt(e.target.value, 10) || 0)}
+                                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-center font-bold text-base text-slate-900 focus:ring-2 focus:ring-emerald-500"
+                                />
+                            </div>
+                            <span className="text-[10px] text-slate-500">1 per family</span>
+                        </div>
+
+                        <div className="space-y-1.5">
+                            <label htmlFor={checkinTeenCardsId} className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                                Teen 14+ Cards
+                            </label>
+                            <div className="flex items-center gap-2">
+                                <input
+                                    id={checkinTeenCardsId}
+                                    type="number"
+                                    min={0}
+                                    max={10}
+                                    value={checkInTeenCards}
+                                    onChange={(e) => setCheckInTeenCards(parseInt(e.target.value, 10) || 0)}
+                                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-center font-bold text-base text-slate-900 focus:ring-2 focus:ring-emerald-500"
+                                />
+                            </div>
+                            <span className="text-[10px] text-slate-500">1 per teen (ages 14-18)</span>
+                        </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                        <label htmlFor={checkinNotesId} className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                            Event Day Notes / Card Serial Numbers
+                        </label>
+                        <textarea
+                            id={checkinNotesId}
+                            rows={3}
+                            value={checkInNotes}
+                            onChange={(e) => setCheckInNotes(e.target.value)}
+                            placeholder="Enter notes, gift card numbers, jacket pickup, or proxy details..."
+                            className="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        />
+                    </div>
+
+                    <div className="flex items-center justify-end gap-2 pt-2">
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            className="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleConfirmCheckIn}
+                            disabled={isSubmitting}
+                            className="px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl shadow-md transition-all active:scale-95 flex items-center gap-2 disabled:opacity-50"
+                        >
+                            <CheckCircle2 className="w-4 h-4" />
+                            <span>{isSubmitting ? 'Checking In...' : 'Complete Check-In'}</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+});
+
+export interface HolidayWalkInModalProps {
+    onClose: () => void;
+    onAddWalkIn: (input: HolidayRegistrationInput) => Promise<HolidayRegistration | null>;
+}
+
+export const HolidayWalkInModal = memo(function HolidayWalkInModal({
+    onClose,
+    onAddWalkIn,
+}: HolidayWalkInModalProps) {
+    const walkinParentNameId = useId();
+    const walkinPhoneId = useId();
+    const walkinCityId = useId();
+    const walkinHousingId = useId();
+    const walkinIncomeId = useId();
+    const walkinTimeSlotId = useId();
+    const walkinLanguageId = useId();
+
+    const [walkInParentName, setWalkInParentName] = useState('');
+    const [walkInPhone, setWalkInPhone] = useState('');
+    const [walkInCity, setWalkInCity] = useState('Mountain View');
+    const [walkInHousing, setWalkInHousing] = useState<HolidayHousingStatus>('house_apartment');
+    const [walkInIncome, setWalkInIncome] = useState<HolidayIncomeRange>('0_40k');
+    const [walkInSlot, setWalkInSlot] = useState<string>(HOLIDAY_TIME_SLOTS[0].id);
+    const [walkInLanguage, setWalkInLanguage] = useState<HolidayLanguage>('en');
+    const [walkInChildren, setWalkInChildren] = useState<WalkInChildFormState[]>(() => [
+        createEmptyWalkInChild('1'),
+    ]);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const todayIso = todayPacificDateString();
+
+    const walkInSuspicion = useMemo(
+        () => analyzeHolidayChildrenSuspicion(walkInChildren),
+        [walkInChildren]
+    );
+
+    const handleAddWalkInChild = useCallback(() => {
+        setWalkInChildren((prev) => [...prev, createEmptyWalkInChild()]);
+    }, []);
+
+    const handleRemoveWalkInChild = useCallback((idx: number) => {
+        setWalkInChildren((prev) => (prev.length <= 1 ? prev : prev.filter((_, i) => i !== idx)));
+    }, []);
+
+    const handleChildNameChange = useCallback((idx: number, val: string) => {
+        setWalkInChildren((prev) => {
+            const current = prev[idx];
+            if (!current || current.name === val) return prev;
+            const next = [...prev];
+            next[idx] = { ...current, name: val };
+            return next;
+        });
+    }, []);
+
+    const handleChildBirthdateChange = useCallback((idx: number, val: string) => {
+        setWalkInChildren((prev) => {
+            const current = prev[idx];
+            if (!current || current.birthdate === val) return prev;
+            const next = [...prev];
+            next[idx] = {
+                ...current,
+                birthdate: val,
+                age: isValidHolidayBirthdate(val) ? calculateAge(val, undefined, 120) : 0,
+            };
+            return next;
+        });
+    }, []);
+
+    const handleChildSchoolChange = useCallback((idx: number, val: string) => {
+        setWalkInChildren((prev) => {
+            const current = prev[idx];
+            if (!current || current.school === val) return prev;
+            const next = [...prev];
+            next[idx] = { ...current, school: val };
+            return next;
+        });
+    }, []);
+
+    const handleChildNotInSchoolChange = useCallback((idx: number, checked: boolean) => {
+        setWalkInChildren((prev) => {
+            const current = prev[idx];
+            if (!current || current.notInSchool === checked) return prev;
+            const next = [...prev];
+            next[idx] = {
+                ...current,
+                notInSchool: checked,
+                school: checked ? HOLIDAY_NO_SCHOOL_VALUE : '',
+            };
+            return next;
+        });
+    }, []);
+
+    const handleWalkInSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (isSubmitting) return;
+        if (!walkInParentName.trim()) {
+            toast.error('Please enter parent name');
+            return;
+        }
+        const phoneDigits = normalizeHolidayPhoneDigits(walkInPhone);
+        if (!phoneDigits || phoneDigits.length !== 10) {
+            toast.error('Please enter a valid 10-digit phone number');
+            return;
+        }
+        for (const [index, child] of walkInChildren.entries()) {
+            if (!child.name.trim()) {
+                toast.error(`Please enter the name for child ${index + 1}`);
+                return;
+            }
+            if (!child.birthdate) {
+                toast.error(`Please enter the birthdate for child ${index + 1}`);
+                return;
+            }
+            if (!isValidHolidayBirthdate(child.birthdate) || isFutureHolidayBirthdate(child.birthdate)) {
+                toast.error(`Please enter a valid birthdate for child ${index + 1}`);
+                return;
+            }
+            if (!child.school.trim() && !child.notInSchool) {
+                toast.error(`Please enter the school name for child ${index + 1}`);
+                return;
+            }
+            const computedAge = calculateAge(child.birthdate, undefined, 120);
+            if (computedAge > 18) {
+                toast.error(`Child ${index + 1} is older than 18 and is not eligible`);
+                return;
+            }
+        }
+
+        const input: HolidayRegistrationInput = {
+            parentName: walkInParentName.trim(),
+            phone: walkInPhone.trim(),
+            city: walkInCity,
+            housingStatus: walkInHousing,
+            incomeRange: walkInIncome,
+            timeSlot: walkInSlot,
+            language: walkInLanguage,
+            children: walkInChildren.map((c) => ({
+                name: c.name.trim(),
+                birthdate: c.birthdate,
+                age: calculateAge(c.birthdate, undefined, 120),
+                school: c.notInSchool ? HOLIDAY_NO_SCHOOL_VALUE : c.school.trim(),
+            })),
+        };
+
+        setIsSubmitting(true);
+        try {
+            const res = await onAddWalkIn(input);
+            if (res) {
+                toast.success(`Registered Ticket #${res.ticketNumber} for ${res.parentName}`);
+                onClose();
+            } else {
+                toast.error('Failed to add walk-in registration');
+            }
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    return (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className="holiday-panel-contain bg-white rounded-3xl shadow-2xl max-w-xl w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in duration-150">
+                <div className="bg-emerald-900 text-white p-6 flex items-center justify-between">
+                    <div>
+                        <div className="text-xs font-bold uppercase tracking-wider text-emerald-200">
+                            In-Person Walk-In
+                        </div>
+                        <h2 className="text-xl font-black mt-0.5">Register Family On-Site</h2>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="text-emerald-200 hover:text-white p-1 rounded-lg"
+                    >
+                        <X className="w-5 h-5" />
+                    </button>
+                </div>
+
+                <form onSubmit={handleWalkInSubmit} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                            <label htmlFor={walkinParentNameId} className="block text-xs font-bold uppercase text-slate-600">
+                                Parent Name *
+                            </label>
+                            <input
+                                id={walkinParentNameId}
+                                type="text"
+                                required
+                                value={walkInParentName}
+                                onChange={(e) => setWalkInParentName(e.target.value)}
+                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
+                            />
+                        </div>
+                        <div className="space-y-1">
+                            <label htmlFor={walkinPhoneId} className="block text-xs font-bold uppercase text-slate-600">
+                                Phone *
+                            </label>
+                            <input
+                                id={walkinPhoneId}
+                                type="tel"
+                                inputMode="numeric"
+                                maxLength={20}
+                                required
+                                value={walkInPhone}
+                                onChange={(e) => setWalkInPhone(formatHolidayPhone(e.target.value))}
+                                placeholder="e.g. (650) 555-0123"
+                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                            <label htmlFor={walkinCityId} className="block text-xs font-bold uppercase text-slate-600">City</label>
+                            <select
+                                id={walkinCityId}
+                                value={walkInCity}
+                                onChange={(e) => setWalkInCity(e.target.value)}
+                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
+                            >
+                                {HOLIDAY_CITIES.map((c) => (
+                                    <option key={c} value={c}>
+                                        {c}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="space-y-1">
+                            <label htmlFor={walkinHousingId} className="block text-xs font-bold uppercase text-slate-600">Housing</label>
+                            <select
+                                id={walkinHousingId}
+                                value={walkInHousing}
+                                onChange={(e) => setWalkInHousing(e.target.value as HolidayHousingStatus)}
+                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
+                            >
+                                <option value="house_apartment">House / Apartment</option>
+                                <option value="vehicle_rv_camper">Vehicle / RV / Camper</option>
+                                <option value="temp_shelter_motel">Temp Shelter / Motel</option>
+                                <option value="outside">Outside / Unhoused</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                            <label htmlFor={walkinIncomeId} className="block text-xs font-bold uppercase text-slate-600">Income</label>
+                            <select
+                                id={walkinIncomeId}
+                                value={walkInIncome}
+                                onChange={(e) => setWalkInIncome(e.target.value as HolidayIncomeRange)}
+                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
+                            >
+                                <option value="0_40k">$0 - $40,000</option>
+                                <option value="41_65k">$41,000 - $65,000</option>
+                                <option value="66_90k">$66,000 - $90,000</option>
+                                <option value="over_90k">Over $90,000</option>
+                            </select>
+                        </div>
+                        <div className="space-y-1">
+                            <label htmlFor={walkinTimeSlotId} className="block text-xs font-bold uppercase text-slate-600">Time Slot</label>
+                            <select
+                                id={walkinTimeSlotId}
+                                value={walkInSlot}
+                                onChange={(e) => setWalkInSlot(e.target.value)}
+                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
+                            >
+                                {HOLIDAY_TIME_SLOTS.map((s) => (
+                                    <option key={s.id} value={s.id}>
+                                        {s.label}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="space-y-1">
+                            <label htmlFor={walkinLanguageId} className="block text-xs font-bold uppercase text-slate-600">Language</label>
+                            <select
+                                id={walkinLanguageId}
+                                value={walkInLanguage}
+                                onChange={(e) => setWalkInLanguage(e.target.value as HolidayLanguage)}
+                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
+                            >
+                                <option value="en">English</option>
+                                <option value="es">Español</option>
+                                <option value="zh">中文 (Mandarin)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div className="space-y-2 pt-2 border-t border-slate-100">
+                        <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold uppercase text-slate-700">Children</span>
+                            <button
+                                type="button"
+                                onClick={handleAddWalkInChild}
+                                className="text-xs font-bold text-emerald-700 hover:text-emerald-800"
+                            >
+                                + Add Child
+                            </button>
+                        </div>
+                        {walkInChildren.map((c, i) => (
+                            <WalkInChildRow
+                                key={c.id}
+                                child={c}
+                                index={i}
+                                canRemove={walkInChildren.length > 1}
+                                maxBirthdate={todayIso}
+                                onNameChange={handleChildNameChange}
+                                onBirthdateChange={handleChildBirthdateChange}
+                                onSchoolChange={handleChildSchoolChange}
+                                onNotInSchoolChange={handleChildNotInSchoolChange}
+                                onRemove={handleRemoveWalkInChild}
+                            />
+                        ))}
+                        {walkInSuspicion.isSuspicious && (
+                            <div
+                                role="status"
+                                className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950 space-y-1"
+                            >
+                                <div className="flex items-center gap-1.5 font-bold text-amber-900">
+                                    <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" aria-hidden="true" />
+                                    <span>Possible birthdate / age issue (review only — will not block saving)</span>
+                                </div>
+                                <ul className="list-disc pl-5 space-y-0.5 text-[11px] leading-snug text-amber-900">
+                                    {walkInSuspicion.reasons.map((reason, rIdx) => (
+                                        <li key={rIdx}>{reason.message}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            className="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            disabled={isSubmitting}
+                            className="px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl shadow-md disabled:opacity-50"
+                        >
+                            {isSubmitting ? 'Saving...' : 'Save Walk-In'}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    );
+});
+
+interface EditChildRowProps {
+    child: EditChildFormState;
+    index: number;
+    canRemove: boolean;
+    isFlagged: boolean;
+    maxBirthdate: string;
+    onNameChange: (index: number, value: string) => void;
+    onAgeChange: (index: number, value: string) => void;
+    onBirthdateChange: (index: number, value: string) => void;
+    onRemove: (index: number) => void;
+}
+
+const EditChildRow = memo(function EditChildRow({
+    child,
+    index,
+    canRemove,
+    isFlagged,
+    maxBirthdate,
+    onNameChange,
+    onAgeChange,
+    onBirthdateChange,
+    onRemove,
+}: EditChildRowProps) {
+    const hasBirthdate = isValidHolidayBirthdate(child.birthdate);
+    const displayedAge = hasBirthdate
+        ? calculateAge(child.birthdate, undefined, 120)
+        : child.age;
+
+    return (
+        <div className="flex items-center gap-2">
+            <input
+                type="text"
+                placeholder="Child Name"
+                required
+                value={child.name}
+                onChange={(e) => onNameChange(index, e.target.value)}
+                className="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900"
+            />
+            <input
+                type="number"
+                placeholder="Age"
+                min={0}
+                max={18}
+                required={!hasBirthdate}
+                readOnly={hasBirthdate}
+                tabIndex={hasBirthdate ? -1 : undefined}
+                title={
+                    hasBirthdate
+                        ? 'Calculated automatically from birthdate'
+                        : 'Child age (0–18)'
+                }
+                value={displayedAge}
+                onChange={(e) => {
+                    if (hasBirthdate) return;
+                    onAgeChange(index, e.target.value);
+                }}
+                className={`w-16 border rounded-lg px-2 py-1.5 text-xs text-center ${
+                    hasBirthdate
+                        ? 'border-slate-200 bg-slate-100 font-semibold text-slate-700 select-none cursor-not-allowed'
+                        : 'border-slate-300 text-slate-900'
+                }`}
+            />
+            <input
+                type="date"
+                title="Birthdate"
+                aria-label={`Child ${index + 1} birthdate`}
+                max={maxBirthdate}
+                value={child.birthdate}
+                onChange={(e) => onBirthdateChange(index, e.target.value)}
+                className={`border rounded-lg px-2 py-1.5 text-xs text-slate-900 ${
+                    isFlagged
+                        ? 'border-amber-400 bg-amber-50/60'
+                        : 'border-slate-300'
+                }`}
+            />
+            {canRemove && (
+                <button
+                    type="button"
+                    onClick={() => onRemove(index)}
+                    className="text-slate-400 hover:text-rose-600 p-1"
+                    title="Remove child"
+                >
+                    <X className="w-4 h-4" />
+                </button>
+            )}
+        </div>
+    );
+});
+
+export interface HolidayEditRegistrationModalProps {
+    registration: HolidayRegistration;
+    onClose: () => void;
+    onUpdateFamily: (id: string, input: HolidayRegistrationInput) => Promise<HolidayRegistration | null>;
+}
+
+export const HolidayEditRegistrationModal = memo(function HolidayEditRegistrationModal({
+    registration,
+    onClose,
+    onUpdateFamily,
+}: HolidayEditRegistrationModalProps) {
+    const editParentNameId = useId();
+    const editPhoneId = useId();
+    const editCityId = useId();
+    const editHousingId = useId();
+    const editIncomeId = useId();
+
+    const [editParentName, setEditParentName] = useState(registration.parentName);
+    const [editPhone, setEditPhone] = useState(registration.phone);
+    const [editCity, setEditCity] = useState(registration.city);
+    const [editHousing, setEditHousing] = useState<HolidayHousingStatus>(registration.housingStatus);
+    const [editIncome, setEditIncome] = useState<HolidayIncomeRange>(registration.incomeRange);
+    const [editChildren, setEditChildren] = useState<EditChildFormState[]>(() =>
+        (registration.children && registration.children.length > 0
+            ? registration.children
+            : [{ id: '1', name: '', age: 0, ageGroup: 'infant' as const }]
+        ).map((c, idx) => ({
+            id: c.id || String(idx + 1),
+            name: c.name,
+            age: resolveHolidayChildAge(c),
+            birthdate: c.birthdate || '',
+            school: c.school || '',
+        }))
+    );
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const todayIso = todayPacificDateString();
+
+    const editSuspicion = useMemo(
+        () => analyzeHolidayChildrenSuspicion(editChildren),
+        [editChildren]
+    );
+
+    const handleAddEditChild = useCallback(() => {
+        setEditChildren((prev) => [
+            ...prev,
+            { id: nextLocalId(), name: '', age: '', birthdate: '', school: '' },
+        ]);
+    }, []);
+
+    const handleRemoveEditChild = useCallback((idx: number) => {
+        setEditChildren((prev) => (prev.length <= 1 ? prev : prev.filter((_, i) => i !== idx)));
+    }, []);
+
+    const handleEditChildName = useCallback((idx: number, val: string) => {
+        setEditChildren((prev) => {
+            const current = prev[idx];
+            if (!current || current.name === val) return prev;
+            const next = [...prev];
+            next[idx] = { ...current, name: val };
+            return next;
+        });
+    }, []);
+
+    const handleEditChildAge = useCallback((idx: number, raw: string) => {
+        const parsed = raw === '' ? '' : parseInt(raw, 10);
+        const ageVal: number | '' = parsed === '' || Number.isNaN(parsed) ? '' : parsed;
+        setEditChildren((prev) => {
+            const current = prev[idx];
+            if (!current || current.age === ageVal) return prev;
+            const next = [...prev];
+            next[idx] = { ...current, age: ageVal };
+            return next;
+        });
+    }, []);
+
+    const handleEditChildBirthdate = useCallback((idx: number, val: string) => {
+        setEditChildren((prev) => {
+            const current = prev[idx];
+            if (!current || current.birthdate === val) return prev;
+            const next = [...prev];
+            next[idx] = {
+                ...current,
+                birthdate: val,
+                age: isValidHolidayBirthdate(val) ? calculateAge(val, undefined, 120) : '',
+            };
+            return next;
+        });
+    }, []);
+
+    const handleEditSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (isSubmitting) return;
+        if (!editParentName.trim()) {
+            toast.error('Please enter parent name');
+            return;
+        }
+        const phoneDigits = normalizeHolidayPhoneDigits(editPhone);
+        if (!phoneDigits || phoneDigits.length !== 10) {
+            toast.error('Please enter a valid 10-digit phone number');
+            return;
+        }
+
+        for (const [index, child] of editChildren.entries()) {
+            if (!child.name.trim()) {
+                toast.error(`Please enter the name for child ${index + 1}`);
+                return;
+            }
+            if (child.birthdate) {
+                if (!isValidHolidayBirthdate(child.birthdate) || isFutureHolidayBirthdate(child.birthdate)) {
+                    toast.error(`Please enter a valid birthdate for child ${index + 1}`);
+                    return;
+                }
+                const computedAge = calculateAge(child.birthdate, undefined, 120);
+                if (computedAge > 18) {
+                    toast.error(`Child ${index + 1} is older than 18 and is not eligible`);
+                    return;
+                }
+            } else if (
+                child.age === '' ||
+                !Number.isInteger(child.age) ||
+                child.age < 0 ||
+                child.age > 18
+            ) {
+                toast.error(`Please enter a valid age (0–18) or birthdate for child ${index + 1}`);
+                return;
+            }
+        }
+
+        const input: HolidayRegistrationInput = {
+            parentName: editParentName.trim(),
+            phone: editPhone.trim(),
+            city: editCity,
+            housingStatus: editHousing,
+            incomeRange: editIncome,
+            timeSlot: registration.timeSlot,
+            language: registration.language,
+            children: editChildren.map((c) => ({
+                name: c.name.trim(),
+                birthdate: c.birthdate || undefined,
+                age: c.birthdate ? calculateAge(c.birthdate, undefined, 120) : Number(c.age),
+                school: c.school.trim() || undefined,
+            })),
+        };
+
+        setIsSubmitting(true);
+        try {
+            const res = await onUpdateFamily(registration.id, input);
+            if (res) {
+                toast.success(`Updated Ticket #${res.ticketNumber} (${res.parentName})`);
+                onClose();
+            } else {
+                toast.error('Failed to update registration');
+            }
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    return (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className="holiday-panel-contain bg-white rounded-3xl shadow-2xl max-w-xl w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in duration-150">
+                <div className="bg-emerald-900 text-white p-6 flex items-center justify-between">
+                    <div>
+                        <div className="text-xs font-bold uppercase tracking-wider text-emerald-200">
+                            Edit Registration
+                        </div>
+                        <h2 className="text-xl font-black mt-0.5">
+                            Ticket #{registration.ticketNumber} – {registration.timeSlot}
+                        </h2>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="text-emerald-200 hover:text-white p-1 rounded-lg"
+                    >
+                        <X className="w-5 h-5" />
+                    </button>
+                </div>
+
+                <form onSubmit={handleEditSubmit} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                            <label htmlFor={editParentNameId} className="block text-xs font-bold uppercase text-slate-600">
+                                Parent Name *
+                            </label>
+                            <input
+                                id={editParentNameId}
+                                type="text"
+                                required
+                                value={editParentName}
+                                onChange={(e) => setEditParentName(e.target.value)}
+                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
+                            />
+                        </div>
+                        <div className="space-y-1">
+                            <label htmlFor={editPhoneId} className="block text-xs font-bold uppercase text-slate-600">
+                                Phone *
+                            </label>
+                            <input
+                                id={editPhoneId}
+                                type="tel"
+                                inputMode="numeric"
+                                maxLength={20}
+                                required
+                                value={editPhone}
+                                onChange={(e) => setEditPhone(formatHolidayPhone(e.target.value))}
+                                placeholder="e.g. (650) 555-0123"
+                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                            <label htmlFor={editCityId} className="block text-xs font-bold uppercase text-slate-600">City</label>
+                            <select
+                                id={editCityId}
+                                value={HOLIDAY_CITIES.includes(editCity as (typeof HOLIDAY_CITIES)[number]) ? editCity : 'Other'}
+                                onChange={(e) => setEditCity(e.target.value)}
+                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
+                            >
+                                {HOLIDAY_CITIES.map((c) => (
+                                    <option key={c} value={c}>
+                                        {c}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="space-y-1">
+                            <label htmlFor={editHousingId} className="block text-xs font-bold uppercase text-slate-600">Housing</label>
+                            <select
+                                id={editHousingId}
+                                value={editHousing}
+                                onChange={(e) => setEditHousing(e.target.value as HolidayHousingStatus)}
+                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
+                            >
+                                <option value="house_apartment">House / Apartment</option>
+                                <option value="vehicle_rv_camper">Vehicle / RV / Camper</option>
+                                <option value="temp_shelter_motel">Temp Shelter / Motel</option>
+                                <option value="outside">Outside / Unhoused</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3">
+                        <div className="space-y-1">
+                            <label htmlFor={editIncomeId} className="block text-xs font-bold uppercase text-slate-600">Income</label>
+                            <select
+                                id={editIncomeId}
+                                value={editIncome}
+                                onChange={(e) => setEditIncome(e.target.value as HolidayIncomeRange)}
+                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
+                            >
+                                <option value="0_40k">$0 - $40,000</option>
+                                <option value="41_65k">$41,000 - $65,000</option>
+                                <option value="66_90k">$66,000 - $90,000</option>
+                                <option value="over_90k">Over $90,000</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div className="space-y-2 pt-2 border-t border-slate-100">
+                        <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold uppercase text-slate-700">Children</span>
+                            <button
+                                type="button"
+                                onClick={handleAddEditChild}
+                                className="text-xs font-bold text-emerald-700 hover:text-emerald-800"
+                            >
+                                + Add Child
+                            </button>
+                        </div>
+                        {editChildren.map((c, i) => (
+                            <EditChildRow
+                                key={c.id}
+                                child={c}
+                                index={i}
+                                canRemove={editChildren.length > 1}
+                                isFlagged={editSuspicion.flaggedChildIndices.has(i)}
+                                maxBirthdate={todayIso}
+                                onNameChange={handleEditChildName}
+                                onAgeChange={handleEditChildAge}
+                                onBirthdateChange={handleEditChildBirthdate}
+                                onRemove={handleRemoveEditChild}
+                            />
+                        ))}
+                        {editSuspicion.isSuspicious && (
+                            <div
+                                role="status"
+                                className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950 space-y-1"
+                            >
+                                <div className="flex items-center gap-1.5 font-bold text-amber-900">
+                                    <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" aria-hidden="true" />
+                                    <span>Possible birthdate / age issue (review only — will not block saving)</span>
+                                </div>
+                                <ul className="list-disc pl-5 space-y-0.5 text-[11px] leading-snug text-amber-900">
+                                    {editSuspicion.reasons.map((reason, rIdx) => (
+                                        <li key={rIdx}>{reason.message}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                        <p className="text-[11px] text-slate-500">
+                            Ticket #{registration.ticketNumber} and the arrival time stay the same. Gift cards update automatically.
+                        </p>
+                    </div>
+
+                    <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            className="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            disabled={isSubmitting}
+                            className="px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl shadow-md disabled:opacity-50"
+                        >
+                            {isSubmitting ? 'Saving...' : 'Save Changes'}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    );
+});
+
+export interface HolidayShareModalProps {
+    onClose: () => void;
+}
+
+export const HolidayShareModal = memo(function HolidayShareModal({
+    onClose,
+}: HolidayShareModalProps) {
+    const publicUrl = typeof window !== 'undefined' ? `${window.location.origin}/holiday` : '/holiday';
+
+    return (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className="holiday-panel-contain bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 text-center space-y-4 border border-slate-200 animate-in fade-in zoom-in duration-150">
+                <div className="inline-flex p-3 bg-emerald-50 text-emerald-700 rounded-2xl">
+                    <QrCode className="w-8 h-8" />
+                </div>
+                <h2 className="text-xl font-bold text-slate-900">Public Registration Link</h2>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                    Share this link with parents or print it out. The registration form is available in English, Spanish, and Mandarin.
+                </p>
+                <div className="bg-slate-100 p-3 rounded-xl font-mono text-xs text-slate-800 break-all select-all border border-slate-200">
+                    {publicUrl}
+                </div>
+                <div className="flex gap-2">
+                    <button
+                        type="button"
+                        onClick={() => {
+                            if (typeof window !== 'undefined') {
+                                void navigator.clipboard.writeText(`${window.location.origin}/holiday`);
+                                toast.success('Registration link copied to clipboard!');
+                            }
+                        }}
+                        className="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-2.5 rounded-xl transition-all"
+                    >
+                        Copy Link
+                    </button>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl"
+                    >
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+});

@@ -2,16 +2,71 @@ import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
 import {
+    HolidayChild,
     HolidayRegistration,
     HolidayRegistrationInput,
     HolidaySummaryMetrics,
 } from '@/types/holiday';
 import {
-    calculateRecommendedCards,
+    getHolidayAgeGroup,
     isTeen14Plus,
     resolveHolidayChildAge,
-    resolveHolidayChildAgeGroup,
 } from '@/lib/holiday/ageGroups';
+
+function areHolidayChildrenEqual(
+    prevChildren: HolidayChild[] | undefined,
+    nextChildren: HolidayChild[] | undefined
+): boolean {
+    const a = prevChildren ?? [];
+    const b = nextChildren ?? [];
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) {
+        const ca = a[i];
+        const cb = b[i];
+        if (
+            ca.id !== cb.id ||
+            ca.name !== cb.name ||
+            (ca.birthdate ?? null) !== (cb.birthdate ?? null) ||
+            ca.age !== cb.age ||
+            (ca.school ?? null) !== (cb.school ?? null) ||
+            (ca.gender ?? null) !== (cb.gender ?? null) ||
+            ca.ageGroup !== cb.ageGroup
+        ) {
+            return false;
+        }
+    }
+    return true;
+}
+
+function isSameHolidayRegistrationData(
+    prev: HolidayRegistration,
+    next: HolidayRegistration
+): boolean {
+    return (
+        prev.id === next.id &&
+        prev.ticketNumber === next.ticketNumber &&
+        prev.eventYear === next.eventYear &&
+        prev.parentName === next.parentName &&
+        prev.phone === next.phone &&
+        prev.city === next.city &&
+        prev.housingStatus === next.housingStatus &&
+        prev.incomeRange === next.incomeRange &&
+        prev.timeSlot === next.timeSlot &&
+        prev.language === next.language &&
+        prev.status === next.status &&
+        prev.groceryCards === next.groceryCards &&
+        prev.teenCards === next.teenCards &&
+        (prev.notes ?? null) === (next.notes ?? null) &&
+        (prev.checkedInAt ?? null) === (next.checkedInAt ?? null) &&
+        (prev.checkedInBy ?? null) === (next.checkedInBy ?? null) &&
+        prev.updatedAt === next.updatedAt &&
+        Boolean(prev.shopperToken) === Boolean(next.shopperToken) &&
+        areHolidayChildrenEqual(prev.children, next.children)
+    );
+}
+
+let activeLoadPromise: Promise<void> | null = null;
+let mutationVersion = 0;
 
 
 
@@ -55,34 +110,90 @@ export const useHolidayStore = create<HolidayStoreState>()(
             },
 
             loadFromSupabase: async () => {
-                set((state) => {
-                    state.isLoading = true;
-                });
-                try {
-                    const res = await fetch('/api/holiday/staff/registrations');
-                    if (!res.ok) {
-                        console.error('[useHolidayStore] Error loading registrations:', res.statusText);
-                        set((state) => {
-                            state.isLoading = false;
-                        });
-                        return;
-                    }
+                if (activeLoadPromise) {
+                    return activeLoadPromise;
+                }
 
-                    const json = await res.json();
+                if (!get().isLoaded) {
                     set((state) => {
-                        state.registrations = json.registrations || [];
-                        state.isLoaded = true;
-                        state.isLoading = false;
-                    });
-                } catch (error) {
-                    console.error('[useHolidayStore] Exception loading data:', error);
-                    set((state) => {
-                        state.isLoading = false;
+                        state.isLoading = true;
                     });
                 }
+
+                const startMutationVersion = mutationVersion;
+                activeLoadPromise = (async () => {
+                    try {
+                        const res = await fetch('/api/holiday/staff/registrations');
+                        if (!res.ok) {
+                            console.error('[useHolidayStore] Error loading registrations:', res.statusText);
+                            if (get().isLoading) {
+                                set((state) => {
+                                    state.isLoading = false;
+                                });
+                            }
+                            return;
+                        }
+
+                        const json = await res.json();
+                        // Do not overwrite newer optimistic check-ins, walk-ins, edits, or deletions
+                        // that occurred while this refresh was in flight.
+                        if (startMutationVersion !== mutationVersion) {
+                            if (get().isLoading) {
+                                set((state) => {
+                                    state.isLoading = false;
+                                });
+                            }
+                            return;
+                        }
+
+                        const incoming: HolidayRegistration[] = json.registrations || [];
+                        const current = get();
+                        const existingById = new Map<string, HolidayRegistration>();
+                        for (const reg of current.registrations) {
+                            existingById.set(reg.id, reg);
+                        }
+
+                        let anyChanged = current.registrations.length !== incoming.length;
+                        const reconciled = incoming.map((nextReg, index) => {
+                            const existing = existingById.get(nextReg.id);
+                            if (existing && isSameHolidayRegistrationData(existing, nextReg)) {
+                                if (current.registrations[index] !== existing) {
+                                    anyChanged = true;
+                                }
+                                return existing;
+                            }
+                            anyChanged = true;
+                            return nextReg;
+                        });
+
+                        if (!anyChanged && current.isLoaded && !current.isLoading) {
+                            return;
+                        }
+
+                        set((state) => {
+                            if (anyChanged || !state.isLoaded) {
+                                state.registrations = reconciled;
+                            }
+                            state.isLoaded = true;
+                            state.isLoading = false;
+                        });
+                    } catch (error) {
+                        console.error('[useHolidayStore] Exception loading data:', error);
+                        if (get().isLoading) {
+                            set((state) => {
+                                state.isLoading = false;
+                            });
+                        }
+                    } finally {
+                        activeLoadPromise = null;
+                    }
+                })();
+
+                return activeLoadPromise;
             },
 
             checkInRegistration: async (id, data) => {
+                mutationVersion++;
                 const now = new Date().toISOString();
                 set((state) => {
                     const item = state.registrations.find((r) => r.id === id);
@@ -122,6 +233,7 @@ export const useHolidayStore = create<HolidayStoreState>()(
             },
 
             undoCheckIn: async (id) => {
+                mutationVersion++;
                 set((state) => {
                     const item = state.registrations.find((r) => r.id === id);
                     if (item) {
@@ -151,6 +263,7 @@ export const useHolidayStore = create<HolidayStoreState>()(
             },
 
             updateRegistration: async (id, updates) => {
+                mutationVersion++;
                 set((state) => {
                     const item = state.registrations.find((r) => r.id === id);
                     if (item) {
@@ -199,6 +312,7 @@ export const useHolidayStore = create<HolidayStoreState>()(
                     const updated = json.registration as HolidayRegistration;
                     if (!updated) return null;
 
+                    mutationVersion++;
                     set((state) => {
                         const idx = state.registrations.findIndex((r) => r.id === id);
                         if (idx >= 0) {
@@ -214,6 +328,7 @@ export const useHolidayStore = create<HolidayStoreState>()(
             },
 
             deleteRegistration: async (id) => {
+                mutationVersion++;
                 set((state) => {
                     state.registrations = state.registrations.filter((r) => r.id !== id);
                 });
@@ -253,6 +368,7 @@ export const useHolidayStore = create<HolidayStoreState>()(
                     const newReg = json.registration as HolidayRegistration;
                     if (!newReg) return null;
 
+                    mutationVersion++;
                     set((state) => {
                         const exists = state.registrations.some((r) => r.id === newReg.id);
                         if (!exists) {
@@ -312,22 +428,17 @@ export function selectHolidayMetrics(registrations: HolidayRegistration[]): Holi
         }
 
         const children = reg.children || [];
-        const effectiveTeenCards =
-            reg.status === 'checked_in'
-                ? reg.teenCards || 0
-                : Math.max(reg.teenCards || 0, calculateRecommendedCards(children).teenCards);
-
-        groceryCardsCount += reg.groceryCards || 0;
-        teenCardsCount += effectiveTeenCards;
+        let regTeen14Plus = 0;
 
         for (const child of children) {
             totalChildrenCount++;
             const age = resolveHolidayChildAge(child);
             if (isTeen14Plus(age)) {
                 teen14PlusCount++;
+                regTeen14Plus++;
             }
 
-            switch (resolveHolidayChildAgeGroup(child)) {
+            switch (getHolidayAgeGroup(age)) {
                 case 'infant':
                     infantsCount++;
                     break;
@@ -351,10 +462,18 @@ export function selectHolidayMetrics(registrations: HolidayRegistration[]): Holi
                     break;
             }
         }
+
+        const effectiveTeenCards =
+            reg.status === 'checked_in'
+                ? reg.teenCards || 0
+                : Math.max(reg.teenCards || 0, regTeen14Plus);
+
+        groceryCardsCount += reg.groceryCards || 0;
+        teenCardsCount += effectiveTeenCards;
     }
 
     return {
-        totalRegistrations: registrations.filter((r) => r.status !== 'cancelled').length,
+        totalRegistrations: checkedInCount + pendingCount,
         checkedInCount,
         pendingCount,
         infantsCount,

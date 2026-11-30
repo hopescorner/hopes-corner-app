@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useId } from 'react';
+import React, { memo, useDeferredValue, useEffect, useId, useMemo } from 'react';
 import {
     Gift,
     Clock,
@@ -32,6 +32,7 @@ import {
     Cell,
     Legend,
 } from 'recharts';
+import { useShallow } from 'zustand/react/shallow';
 import {
     useHolidayStore,
     selectHolidayMetrics,
@@ -45,9 +46,189 @@ import {
     resolveHolidayChildAge,
     resolveHolidayChildAgeGroup,
 } from '@/lib/holiday/ageGroups';
-import { analyzeHolidayChildrenSuspicion } from '@/lib/holiday/suspiciousEntries';
+import {
+    analyzeHolidayChildrenSuspicion,
+    type HolidaySuspicionReport,
+} from '@/lib/holiday/suspiciousEntries';
 import { todayPacificDateString } from '@/lib/utils/date';
 import toast from 'react-hot-toast';
+
+const REPORT_TIME_FORMATTER = new Intl.DateTimeFormat(undefined, {
+    hour: 'numeric',
+    minute: '2-digit',
+});
+
+interface ReportRowViewModel {
+    registration: HolidayRegistration;
+    isCheckedIn: boolean;
+    displayTeenCards: number;
+    checkedInTimeLabel: string;
+    suspicion: HolidaySuspicionReport;
+    childrenDisplay: Array<{ key: string; name: string; age: number; isFlagged: boolean }>;
+}
+
+const reportRowCache = new WeakMap<
+    HolidayRegistration,
+    { dateKey: string; vm: ReportRowViewModel }
+>();
+
+function getReportRowViewModel(reg: HolidayRegistration, todayIso: string): ReportRowViewModel {
+    const cached = reportRowCache.get(reg);
+    if (cached && cached.dateKey === todayIso) {
+        return cached.vm;
+    }
+
+    const isCheckedIn = reg.status === 'checked_in';
+    const children = reg.children || [];
+    const suspicion = analyzeHolidayChildrenSuspicion(children);
+    const displayTeenCards = isCheckedIn
+        ? reg.teenCards
+        : Math.max(reg.teenCards || 0, calculateRecommendedCards(children).teenCards);
+
+    let checkedInTimeLabel = '';
+    if (reg.checkedInAt) {
+        const d = new Date(reg.checkedInAt);
+        if (!Number.isNaN(d.getTime())) {
+            checkedInTimeLabel = REPORT_TIME_FORMATTER.format(d);
+        }
+    }
+
+    const vm: ReportRowViewModel = {
+        registration: reg,
+        isCheckedIn,
+        displayTeenCards,
+        checkedInTimeLabel,
+        suspicion,
+        childrenDisplay: children.map((c, idx) => ({
+            key: c.id || String(idx),
+            name: c.name,
+            age: resolveHolidayChildAge(c),
+            isFlagged: suspicion.flaggedChildIndices.has(idx),
+        })),
+    };
+
+    reportRowCache.set(reg, { dateKey: todayIso, vm });
+    return vm;
+}
+
+const HolidayReportRow = memo(function HolidayReportRow({ vm }: { vm: ReportRowViewModel }) {
+    const { registration: reg, isCheckedIn, displayTeenCards, checkedInTimeLabel, suspicion, childrenDisplay } = vm;
+
+    return (
+        <tr
+            className={`flex flex-col gap-2.5 rounded-2xl border p-4 shadow-2xs transition-colors lg:table-row lg:rounded-none lg:border-0 lg:p-0 lg:shadow-none lg:align-top ${
+                isCheckedIn
+                    ? 'bg-emerald-50/40 border-emerald-200/80 lg:bg-emerald-50/20'
+                    : suspicion.isSuspicious
+                        ? 'bg-white border-amber-300 lg:hover:bg-slate-50/80'
+                        : 'bg-white border-slate-200 lg:hover:bg-slate-50/80'
+            }`}
+        >
+            <td className="block lg:table-cell lg:py-3 lg:px-4 space-y-1">
+                <div className="flex items-center justify-between lg:justify-start gap-2">
+                    <span className="font-mono font-black text-sm text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
+                        #{reg.ticketNumber}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 bg-slate-100/90 px-2 py-0.5 rounded-md">
+                        <Clock className="w-3 h-3 text-slate-500 shrink-0" aria-hidden="true" />
+                        <span>{reg.timeSlot}</span>
+                    </span>
+                </div>
+            </td>
+            <td className="block lg:table-cell lg:py-3 lg:px-4 min-w-0 space-y-0.5">
+                <div className="font-bold text-slate-900 wrap-break-word">{reg.parentName}</div>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-600 lg:block">
+                    <div className="text-slate-700 wrap-break-word">{reg.city}</div>
+                    <div className="text-slate-500 text-[11px]">{reg.phone}</div>
+                </div>
+            </td>
+            <td className="block lg:table-cell lg:py-3 lg:px-4 text-xs min-w-0">
+                <div className="space-y-1.5">
+                    <div className="flex flex-wrap gap-1">
+                        {childrenDisplay.map((c) => (
+                            <span
+                                key={c.key}
+                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium border ${
+                                    c.isFlagged
+                                        ? 'bg-amber-50 text-amber-950 border-amber-300'
+                                        : 'bg-purple-50 text-purple-900 border-purple-200'
+                                }`}
+                            >
+                                {c.isFlagged && (
+                                    <AlertTriangle
+                                        className="w-3 h-3 text-amber-600 shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                )}
+                                <span>{c.name}</span>
+                                <span
+                                    className={`font-bold ${
+                                        c.isFlagged ? 'text-amber-700' : 'text-purple-600'
+                                    }`}
+                                >
+                                    ({c.age}y)
+                                </span>
+                            </span>
+                        ))}
+                    </div>
+                    {suspicion.isSuspicious && (
+                        <div className="rounded-md border border-amber-200 bg-amber-50/80 px-2 py-1 text-[11px] leading-snug text-amber-950 space-y-0.5 wrap-break-word">
+                            {suspicion.reasons.map((reason, rIdx) => (
+                                <div key={rIdx} className="flex items-start gap-1">
+                                    <AlertTriangle
+                                        className="w-3 h-3 text-amber-600 shrink-0 mt-0.5"
+                                        aria-hidden="true"
+                                    />
+                                    <span>{reason.message}</span>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                    {reg.notes && (
+                        <div className="rounded-md border border-slate-200/80 bg-slate-50 px-2 py-1 text-[11px] leading-snug text-slate-700 wrap-break-word">
+                            <span className="font-semibold text-slate-500">Note: </span>
+                            {reg.notes}
+                        </div>
+                    )}
+                </div>
+            </td>
+            <td className="block lg:table-cell lg:py-3 lg:px-3 text-xs">
+                <div className="flex flex-wrap lg:flex-col items-start gap-1">
+                    <span className="inline-block bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[11px]">
+                        {reg.groceryCards} Grocery
+                    </span>
+                    {displayTeenCards > 0 && (
+                        <span className="inline-block bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[11px]">
+                            {displayTeenCards} Teen
+                        </span>
+                    )}
+                </div>
+            </td>
+            <td className="block lg:table-cell lg:py-3 lg:px-4 text-xs pt-2 border-t border-slate-100 lg:pt-3 lg:border-0">
+                <div className="flex items-center justify-between lg:flex-col lg:items-start gap-1">
+                    {isCheckedIn ? (
+                        <span className="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 font-bold text-xs px-2.5 py-0.5 rounded-full">
+                            <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" aria-hidden="true" />
+                            <span>Checked In</span>
+                        </span>
+                    ) : (
+                        <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-600 font-semibold text-xs px-2.5 py-0.5 rounded-full">
+                            Registered
+                        </span>
+                    )}
+                    {checkedInTimeLabel && (
+                        <div className="text-[11px] text-slate-500">
+                            {checkedInTimeLabel}
+                            <span className="text-[10px] text-slate-400">
+                                {' '}by {reg.checkedInBy || 'Staff'}
+                            </span>
+                        </div>
+                    )}
+                </div>
+            </td>
+        </tr>
+    );
+});
 
 const CITY_COLORS = [
     '#10B981', // Emerald
@@ -87,7 +268,24 @@ export function HolidayReport() {
         setSelectedSlotFilter,
         setSearchQuery,
         setStatusFilter,
-    } = useHolidayStore();
+    } = useHolidayStore(
+        useShallow((s) => ({
+            registrations: s.registrations,
+            isLoading: s.isLoading,
+            isLoaded: s.isLoaded,
+            ensureLoaded: s.ensureLoaded,
+            loadFromSupabase: s.loadFromSupabase,
+            selectedSlotFilter: s.selectedSlotFilter,
+            searchQuery: s.searchQuery,
+            statusFilter: s.statusFilter,
+            setSelectedSlotFilter: s.setSelectedSlotFilter,
+            setSearchQuery: s.setSearchQuery,
+            setStatusFilter: s.setStatusFilter,
+        }))
+    );
+
+    const deferredSearchQuery = useDeferredValue(searchQuery);
+    const todayIso = todayPacificDateString();
 
     useEffect(() => {
         void ensureLoaded();
@@ -95,16 +293,15 @@ export function HolidayReport() {
 
     const metrics = useMemo(() => selectHolidayMetrics(registrations), [registrations]);
     const slotCounts = useMemo(() => selectSlotCounts(registrations), [registrations]);
-    const filteredRegistrations = useMemo(
-        () =>
-            selectFilteredHolidayRegistrations(
-                registrations,
-                searchQuery,
-                selectedSlotFilter,
-                statusFilter
-            ),
-        [registrations, searchQuery, selectedSlotFilter, statusFilter]
-    );
+    const filteredViewModels = useMemo(() => {
+        const filtered = selectFilteredHolidayRegistrations(
+            registrations,
+            deferredSearchQuery,
+            selectedSlotFilter,
+            statusFilter
+        );
+        return filtered.map((reg) => getReportRowViewModel(reg, todayIso));
+    }, [registrations, deferredSearchQuery, selectedSlotFilter, statusFilter, todayIso]);
 
     // Age Groups Chart Data
     const ageGroupData = useMemo(() => {
@@ -654,143 +851,16 @@ export function HolidayReport() {
                                         Loading holiday distribution records...
                                     </td>
                                 </tr>
-                            ) : filteredRegistrations.length === 0 ? (
+                            ) : filteredViewModels.length === 0 ? (
                                 <tr className="col-span-full block lg:table-row">
                                     <td colSpan={5} className="block lg:table-cell py-12 text-center text-slate-400 text-xs">
                                         No registration records match your filter criteria.
                                     </td>
                                 </tr>
                             ) : (
-                                filteredRegistrations.map((reg) => {
-                                    const isCheckedIn = reg.status === 'checked_in';
-                                    const children = reg.children || [];
-                                    const suspicion = analyzeHolidayChildrenSuspicion(children);
-                                    const displayTeenCards = isCheckedIn
-                                        ? reg.teenCards
-                                        : Math.max(reg.teenCards || 0, calculateRecommendedCards(children).teenCards);
-
-                                    return (
-                                        <tr
-                                            key={reg.id}
-                                            className={`flex flex-col gap-2.5 rounded-2xl border p-4 shadow-2xs transition-colors lg:table-row lg:rounded-none lg:border-0 lg:p-0 lg:shadow-none lg:align-top ${
-                                                isCheckedIn
-                                                    ? 'bg-emerald-50/40 border-emerald-200/80 lg:bg-emerald-50/20'
-                                                    : suspicion.isSuspicious
-                                                        ? 'bg-white border-amber-300 lg:hover:bg-slate-50/80'
-                                                        : 'bg-white border-slate-200 lg:hover:bg-slate-50/80'
-                                            }`}
-                                        >
-                                            <td className="block lg:table-cell lg:py-3 lg:px-4 space-y-1">
-                                                <div className="flex items-center justify-between lg:justify-start gap-2">
-                                                    <span className="font-mono font-black text-sm text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
-                                                        #{reg.ticketNumber}
-                                                    </span>
-                                                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 bg-slate-100/90 px-2 py-0.5 rounded-md">
-                                                        <Clock className="w-3 h-3 text-slate-500 shrink-0" aria-hidden="true" />
-                                                        <span>{reg.timeSlot}</span>
-                                                    </span>
-                                                </div>
-                                            </td>
-                                            <td className="block lg:table-cell lg:py-3 lg:px-4 min-w-0 space-y-0.5">
-                                                <div className="font-bold text-slate-900 wrap-break-word">{reg.parentName}</div>
-                                                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-600 lg:block">
-                                                    <div className="text-slate-700 wrap-break-word">{reg.city}</div>
-                                                    <div className="text-slate-500 text-[11px]">{reg.phone}</div>
-                                                </div>
-                                            </td>
-                                            <td className="block lg:table-cell lg:py-3 lg:px-4 text-xs min-w-0">
-                                                <div className="space-y-1.5">
-                                                    <div className="flex flex-wrap gap-1">
-                                                        {children.map((c, i) => {
-                                                            const isFlaggedChild = suspicion.flaggedChildIndices.has(i);
-                                                            return (
-                                                                <span
-                                                                    key={c.id || i}
-                                                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium border ${
-                                                                        isFlaggedChild
-                                                                            ? 'bg-amber-50 text-amber-950 border-amber-300'
-                                                                            : 'bg-purple-50 text-purple-900 border-purple-200'
-                                                                    }`}
-                                                                >
-                                                                    {isFlaggedChild && (
-                                                                        <AlertTriangle
-                                                                            className="w-3 h-3 text-amber-600 shrink-0"
-                                                                            aria-hidden="true"
-                                                                        />
-                                                                    )}
-                                                                    <span>{c.name}</span>
-                                                                    <span
-                                                                        className={`font-bold ${
-                                                                            isFlaggedChild ? 'text-amber-700' : 'text-purple-600'
-                                                                        }`}
-                                                                    >
-                                                                        ({resolveHolidayChildAge(c)}y)
-                                                                    </span>
-                                                                </span>
-                                                            );
-                                                        })}
-                                                    </div>
-                                                    {suspicion.isSuspicious && (
-                                                        <div className="rounded-md border border-amber-200 bg-amber-50/80 px-2 py-1 text-[11px] leading-snug text-amber-950 space-y-0.5 wrap-break-word">
-                                                            {suspicion.reasons.map((reason, rIdx) => (
-                                                                <div key={rIdx} className="flex items-start gap-1">
-                                                                    <AlertTriangle
-                                                                        className="w-3 h-3 text-amber-600 shrink-0 mt-0.5"
-                                                                        aria-hidden="true"
-                                                                    />
-                                                                    <span>{reason.message}</span>
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    )}
-                                                    {reg.notes && (
-                                                        <div className="rounded-md border border-slate-200/80 bg-slate-50 px-2 py-1 text-[11px] leading-snug text-slate-700 wrap-break-word">
-                                                            <span className="font-semibold text-slate-500">Note: </span>
-                                                            {reg.notes}
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </td>
-                                            <td className="block lg:table-cell lg:py-3 lg:px-3 text-xs">
-                                                <div className="flex flex-wrap lg:flex-col items-start gap-1">
-                                                    <span className="inline-block bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[11px]">
-                                                        {reg.groceryCards} Grocery
-                                                    </span>
-                                                    {displayTeenCards > 0 && (
-                                                        <span className="inline-block bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[11px]">
-                                                            {displayTeenCards} Teen
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            </td>
-                                            <td className="block lg:table-cell lg:py-3 lg:px-4 text-xs pt-2 border-t border-slate-100 lg:pt-3 lg:border-0">
-                                                <div className="flex items-center justify-between lg:flex-col lg:items-start gap-1">
-                                                    {isCheckedIn ? (
-                                                        <span className="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 font-bold text-xs px-2.5 py-0.5 rounded-full">
-                                                            <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" aria-hidden="true" />
-                                                            <span>Checked In</span>
-                                                        </span>
-                                                    ) : (
-                                                        <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-600 font-semibold text-xs px-2.5 py-0.5 rounded-full">
-                                                            Registered
-                                                        </span>
-                                                    )}
-                                                    {reg.checkedInAt && (
-                                                        <div className="text-[11px] text-slate-500">
-                                                            {new Date(reg.checkedInAt).toLocaleTimeString([], {
-                                                                hour: 'numeric',
-                                                                minute: '2-digit',
-                                                            })}
-                                                            <span className="text-[10px] text-slate-400">
-                                                                {' '}by {reg.checkedInBy || 'Staff'}
-                                                            </span>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    );
-                                })
+                                filteredViewModels.map((vm) => (
+                                    <HolidayReportRow key={vm.registration.id} vm={vm} />
+                                ))
                             )}
                         </tbody>
                     </table>

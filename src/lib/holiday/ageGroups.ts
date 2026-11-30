@@ -3,6 +3,9 @@ import { HolidayAgeGroup } from '@/types/holiday';
 
 export const MAX_HOLIDAY_CHILD_AGE = 18;
 
+let cachedRefDateStr = '';
+let cachedRefParts: { year: number; month: number; day: number } = { year: 0, month: 0, day: 0 };
+
 function getReferenceParts(referenceDate?: Date): { year: number; month: number; day: number } {
     if (referenceDate instanceof Date && !Number.isNaN(referenceDate.getTime())) {
         return {
@@ -11,10 +14,31 @@ function getReferenceParts(referenceDate?: Date): { year: number; month: number;
             day: referenceDate.getDate(),
         };
     }
-    const [year, month, day] = todayPacificDateString()
-        .split('-')
-        .map((part) => parseInt(part, 10));
-    return { year, month, day };
+    const todayStr = todayPacificDateString();
+    if (todayStr === cachedRefDateStr) {
+        return cachedRefParts;
+    }
+    cachedRefDateStr = todayStr;
+    cachedRefParts = {
+        year: parseInt(todayStr.slice(0, 4), 10),
+        month: parseInt(todayStr.slice(5, 7), 10),
+        day: parseInt(todayStr.slice(8, 10), 10),
+    };
+    return cachedRefParts;
+}
+
+function daysInCalendarMonth(year: number, month: number): number {
+    switch (month) {
+        case 2:
+            return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0 ? 29 : 28;
+        case 4:
+        case 6:
+        case 9:
+        case 11:
+            return 30;
+        default:
+            return 31;
+    }
 }
 
 function parseHolidayBirthdateParts(
@@ -22,19 +46,38 @@ function parseHolidayBirthdateParts(
 ): { year: number; month: number; day: number } | null {
     if (!birthdateStr || typeof birthdateStr !== 'string') return null;
     const trimmed = birthdateStr.trim();
+    if (trimmed.length !== 10 || trimmed[4] !== '-' || trimmed[7] !== '-') return null;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return null;
-    const parts = trimmed.split('-').map((part) => parseInt(part, 10));
-    const [year, month, day] = parts;
-    if (isNaN(year) || isNaN(month) || isNaN(day)) return null;
-    const probe = new Date(Date.UTC(year, month - 1, day));
-    if (
-        probe.getUTCFullYear() !== year ||
-        probe.getUTCMonth() !== month - 1 ||
-        probe.getUTCDate() !== day
-    ) {
+    const year = parseInt(trimmed.slice(0, 4), 10);
+    const month = parseInt(trimmed.slice(5, 7), 10);
+    const day = parseInt(trimmed.slice(8, 10), 10);
+    if (month < 1 || month > 12 || day < 1 || day > daysInCalendarMonth(year, month)) {
         return null;
     }
     return { year, month, day };
+}
+
+function isBirthAfterReference(
+    birth: { year: number; month: number; day: number },
+    ref: { year: number; month: number; day: number }
+): boolean {
+    return (
+        birth.year > ref.year ||
+        (birth.year === ref.year &&
+            (birth.month > ref.month || (birth.month === ref.month && birth.day > ref.day)))
+    );
+}
+
+function computeClampedAgeFromParts(
+    birth: { year: number; month: number; day: number },
+    ref: { year: number; month: number; day: number },
+    maxAge: number
+): number {
+    let age = ref.year - birth.year;
+    if (ref.month < birth.month || (ref.month === birth.month && ref.day < birth.day)) {
+        age--;
+    }
+    return Math.max(0, Math.min(maxAge, age));
 }
 
 /**
@@ -54,11 +97,7 @@ export function isFutureHolidayBirthdate(
     const birth = parseHolidayBirthdateParts(birthdateStr);
     if (!birth) return false;
     const ref = getReferenceParts(referenceDate);
-    return (
-        birth.year > ref.year ||
-        (birth.year === ref.year &&
-            (birth.month > ref.month || (birth.month === ref.month && birth.day > ref.day)))
-    );
+    return isBirthAfterReference(birth, ref);
 }
 
 export function calculateAge(
@@ -70,12 +109,7 @@ export function calculateAge(
     if (!birth) return 0;
 
     const ref = getReferenceParts(referenceDate);
-
-    let age = ref.year - birth.year;
-    if (ref.month < birth.month || (ref.month === birth.month && ref.day < birth.day)) {
-        age--;
-    }
-    return Math.max(0, Math.min(maxAge, age));
+    return computeClampedAgeFromParts(birth, ref, maxAge);
 }
 
 export interface HolidayChildAgeSource {
@@ -97,11 +131,12 @@ export function resolveHolidayChildAge(
 ): number {
     if (!child) return 0;
 
-    if (
-        isValidHolidayBirthdate(child.birthdate) &&
-        !isFutureHolidayBirthdate(child.birthdate, referenceDate)
-    ) {
-        return calculateAge(child.birthdate as string, referenceDate, MAX_HOLIDAY_CHILD_AGE);
+    const birth = parseHolidayBirthdateParts(child.birthdate);
+    if (birth) {
+        const ref = getReferenceParts(referenceDate);
+        if (!isBirthAfterReference(birth, ref)) {
+            return computeClampedAgeFromParts(birth, ref, MAX_HOLIDAY_CHILD_AGE);
+        }
     }
 
     const stored = child.age;

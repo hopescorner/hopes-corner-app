@@ -731,4 +731,30 @@ describe('HolidayRegistrationClient', () => {
         expect(screen.getByText(/Cómo Usamos Su Información/i)).toBeDefined();
         expect(screen.getByText(/No la vendemos ni la compartimos/i)).toBeDefined();
     });
+
+    it('debounces localStorage draft writes during rapid typing and flushes on unmount', () => {
+        vi.useFakeTimers();
+        try {
+            const view = render(<HolidayRegistrationClient />);
+            const setItemMock = localStorage.setItem as ReturnType<typeof vi.fn>;
+            setItemMock.mockClear();
+
+            const nameInput = screen.getByPlaceholderText(/ej\. María González/i);
+            fireEvent.change(nameInput, { target: { value: 'M' } });
+            fireEvent.change(nameInput, { target: { value: 'Ma' } });
+            fireEvent.change(nameInput, { target: { value: 'Mar' } });
+            fireEvent.change(nameInput, { target: { value: 'Mari' } });
+            fireEvent.change(nameInput, { target: { value: 'Maria' } });
+
+            // Not written synchronously on every keystroke
+            expect(setItemMock).not.toHaveBeenCalled();
+
+            // Unmounting before debounce expires still flushes the latest value
+            view.unmount();
+            expect(setItemMock).toHaveBeenCalledTimes(1);
+            expect(setItemMock.mock.calls[0][1]).toContain('"parentName":"Maria"');
+        } finally {
+            vi.useRealTimers();
+        }
+    });
 });

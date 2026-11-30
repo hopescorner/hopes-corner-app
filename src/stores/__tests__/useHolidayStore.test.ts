@@ -359,5 +359,96 @@ describe('useHolidayStore & Selectors', () => {
 
             expect(result).toBeNull();
         });
+
+        it('preserves registration object references across polls when only shopperToken rotates', async () => {
+            const initialReg: HolidayRegistration = {
+                ...mockRegistrations[0],
+                shopperToken: 'HCS1.payload-t1.sig1',
+            };
+            useHolidayStore.setState({
+                registrations: [initialReg],
+                isLoading: false,
+                isLoaded: true,
+            });
+
+            global.fetch = vi.fn().mockResolvedValueOnce({
+                ok: true,
+                json: async () => ({
+                    registrations: [
+                        {
+                            ...initialReg,
+                            children: initialReg.children.map((c) => ({ ...c })),
+                            shopperToken: 'HCS1.payload-t2.sig2',
+                        },
+                    ],
+                }),
+            } as any);
+
+            await useHolidayStore.getState().loadFromSupabase();
+
+            expect(useHolidayStore.getState().registrations[0]).toBe(initialReg);
+            expect(useHolidayStore.getState().isLoading).toBe(false);
+        });
+
+        it('does not overwrite a newer walk-in or check-in with a stale in-flight refresh', async () => {
+            let resolveRefresh: ((res: any) => void) | null = null;
+            const slowRefreshPromise = new Promise((resolve) => {
+                resolveRefresh = resolve;
+            });
+
+            const walkInReg: HolidayRegistration = {
+                id: 'walk-in-race-1',
+                ticketNumber: 99,
+                eventYear: 2026,
+                parentName: 'New Walk-In Family',
+                phone: '(650) 555-9999',
+                city: 'Mountain View',
+                housingStatus: 'house_apartment',
+                incomeRange: '0_40k',
+                timeSlot: '09:00 AM - 09:20 AM',
+                language: 'en',
+                status: 'registered',
+                groceryCards: 1,
+                teenCards: 0,
+                children: [{ id: 'cw-99', name: 'Child', age: 6, ageGroup: 'child' }],
+                createdAt: '2026-11-30T10:00:00Z',
+                updatedAt: '2026-11-30T10:00:00Z',
+            };
+
+            global.fetch = vi.fn().mockImplementation((url: string) => {
+                if (url === '/api/holiday/staff/registrations') {
+                    return slowRefreshPromise;
+                }
+                if (url === '/api/holiday/staff/walk-in') {
+                    return Promise.resolve({
+                        ok: true,
+                        json: async () => ({ registration: walkInReg }),
+                    });
+                }
+                return Promise.resolve({ ok: false });
+            });
+
+            const inFlightLoad = useHolidayStore.getState().loadFromSupabase();
+
+            await useHolidayStore.getState().addWalkInRegistration({
+                parentName: 'New Walk-In Family',
+                phone: '(650) 555-9999',
+                city: 'Mountain View',
+                housingStatus: 'house_apartment',
+                incomeRange: '0_40k',
+                language: 'en',
+                children: [{ name: 'Child', age: 6 }],
+            });
+
+            resolveRefresh!({
+                ok: true,
+                json: async () => ({ registrations: [...mockRegistrations] }),
+            });
+            await inFlightLoad;
+
+            expect(
+                useHolidayStore.getState().registrations.some((r) => r.id === 'walk-in-race-1')
+            ).toBe(true);
+        });
     });
 });

@@ -327,6 +327,48 @@ describe('HolidayProgramSection', () => {
 
         expect(reload).toHaveBeenCalledTimes(1);
     });
+
+    it('skips 30-second background polling while hidden in an inactive tab', async () => {
+        vi.useFakeTimers();
+        const reload = vi.fn().mockResolvedValue(undefined);
+        useHolidayStore.setState({ loadFromSupabase: reload });
+
+        render(
+            <div hidden>
+                <HolidayProgramSection />
+            </div>
+        );
+
+        await act(async () => {
+            vi.advanceTimersByTime(60_000);
+        });
+
+        expect(reload).not.toHaveBeenCalled();
+    });
+
+    it('does not recompute roster suspicion or re-render roster rows while typing in Walk-In modal', async () => {
+        const suspicionModule = await import('@/lib/holiday/suspiciousEntries');
+        const suspicionSpy = vi.spyOn(suspicionModule, 'analyzeHolidayChildrenSuspicion');
+
+        render(<HolidayProgramSection />);
+
+        fireEvent.click(screen.getByRole('button', { name: /Add Walk-In/i }));
+        await waitFor(() => {
+            expect(screen.getByText('Register Family On-Site')).toBeDefined();
+        });
+
+        suspicionSpy.mockClear();
+
+        const parentNameInput = screen.getByLabelText(/Parent Name/i);
+        fireEvent.change(parentNameInput, { target: { value: 'W' } });
+        fireEvent.change(parentNameInput, { target: { value: 'Wa' } });
+        fireEvent.change(parentNameInput, { target: { value: 'Wal' } });
+        fireEvent.change(parentNameInput, { target: { value: 'Walk-In' } });
+
+        // Typing parent fields in Walk-In modal triggers zero roster or child-suspicion recomputations
+        expect(suspicionSpy).not.toHaveBeenCalled();
+        suspicionSpy.mockRestore();
+    });
 });
 
 

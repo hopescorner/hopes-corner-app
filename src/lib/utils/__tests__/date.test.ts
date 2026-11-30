@@ -93,6 +93,25 @@ describe('date utilities', () => {
             const todayCall = todayPacificDateString();
             expect(todayCall).toBe(directCall);
         });
+
+        it('invalidates cached date immediately across Pacific midnight and backward clock jumps', () => {
+            vi.useFakeTimers();
+            try {
+                // 2026-11-30 23:59:59 PST = 2026-12-01T07:59:59.900Z
+                vi.setSystemTime(new Date('2026-12-01T07:59:59.900Z'));
+                expect(todayPacificDateString()).toBe('2026-11-30');
+
+                // Advance 200ms across Pacific midnight into 2026-12-01 00:00:00.100 PST
+                vi.setSystemTime(new Date('2026-12-01T08:00:00.100Z'));
+                expect(todayPacificDateString()).toBe('2026-12-01');
+
+                // Jump clock backward in time (e.g. another test setting system time)
+                vi.setSystemTime(new Date('2025-07-04T19:00:00.000Z'));
+                expect(todayPacificDateString()).toBe('2025-07-04');
+            } finally {
+                vi.useRealTimers();
+            }
+        });
     });
 
     describe('isoFromPacificDateString', () => {

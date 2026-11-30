@@ -3,9 +3,9 @@ import { getHolidayServiceClient } from '@/lib/holiday/server';
 import { requireHolidayStaff } from '@/lib/holiday/staffAuth';
 import { HOLIDAY_EVENT_YEAR } from '@/lib/holiday/constants';
 import {
-    calculateRecommendedCards,
+    getHolidayAgeGroup,
+    isTeen14Plus,
     resolveHolidayChildAge,
-    resolveHolidayChildAgeGroup,
 } from '@/lib/holiday/ageGroups';
 import { generateHolidayShopperToken } from '@/lib/holiday/shopperToken';
 
@@ -46,6 +46,7 @@ export async function GET() {
         }
 
         const childrenByReg: Record<string, any[]> = {};
+        const teenCountByReg: Record<string, number> = {};
         for (const child of childrenRows) {
             if (!childrenByReg[child.registration_id]) {
                 childrenByReg[child.registration_id] = [];
@@ -54,11 +55,10 @@ export async function GET() {
                 age: child.age,
                 birthdate: child.birthdate,
             });
-            const resolvedAgeGroup = resolveHolidayChildAgeGroup({
-                age: child.age,
-                birthdate: child.birthdate,
-                ageGroup: child.age_group,
-            });
+            const resolvedAgeGroup = getHolidayAgeGroup(resolvedAge);
+            if (isTeen14Plus(resolvedAge)) {
+                teenCountByReg[child.registration_id] = (teenCountByReg[child.registration_id] || 0) + 1;
+            }
             childrenByReg[child.registration_id].push({
                 id: child.id,
                 registrationId: child.registration_id,
@@ -74,11 +74,11 @@ export async function GET() {
 
         const registrations = (regRows || []).map((row) => {
             const children = childrenByReg[row.id] || [];
-            const recommendedCards = calculateRecommendedCards(children);
+            const recommendedTeenCards = teenCountByReg[row.id] || 0;
             const teenCards =
                 row.status === 'checked_in'
                     ? row.teen_cards
-                    : Math.max(row.teen_cards ?? 0, recommendedCards.teenCards);
+                    : Math.max(row.teen_cards ?? 0, recommendedTeenCards);
             const shopperToken = generateHolidayShopperToken({
                 ticketNumber: row.ticket_number,
                 timeSlot: row.time_slot,
