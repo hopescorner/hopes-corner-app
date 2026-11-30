@@ -140,13 +140,50 @@ describe('HolidayProgramSection', () => {
         const shopperQrButtons = screen.getAllByRole('button', { name: /Shopper QR/i });
         expect(shopperQrButtons.length).toBeGreaterThan(0);
 
+        // Default descending sort puts Ticket #2 first
         fireEvent.click(shopperQrButtons[0]);
 
         await waitFor(() => {
             expect(screen.getByText(/Volunteer Shopper QR/i)).toBeDefined();
-            expect(screen.getAllByText(/Ticket #1/i).length).toBeGreaterThan(0);
+            expect(screen.getAllByText(/Ticket #2/i).length).toBeGreaterThan(0);
             expect(screen.getByRole('button', { name: /Copy Link/i })).toBeDefined();
         });
+    });
+
+    it('sorts registrations by ticket number descending by default and allows toggling to ascending', () => {
+        const { container } = render(<HolidayProgramSection />);
+
+        const getDesktopTicketNumbers = () =>
+            Array.from(container.querySelectorAll('tbody tr')).map((row) =>
+                row.querySelector('td')?.textContent?.match(/#\d+/)?.[0]
+            );
+        const getMobileCardOrder = () =>
+            Array.from(container.querySelectorAll('[data-testid^="mobile-reg-card-"]')).map((el) =>
+                el.getAttribute('data-testid')
+            );
+
+        // Descending by default (newest ticket first)
+        const headerCell = container.querySelector('th[aria-sort]');
+        expect(headerCell?.getAttribute('aria-sort')).toBe('descending');
+        expect(getDesktopTicketNumbers()).toEqual(['#2', '#1']);
+        expect(getMobileCardOrder()).toEqual(['mobile-reg-card-2', 'mobile-reg-card-1']);
+
+        // Toggle to ascending via the toolbar button
+        const toolbarToggle = screen.getByTestId('holiday-ticket-sort-toggle');
+        expect(toolbarToggle.textContent).toContain('Ticket # ↓');
+        fireEvent.click(toolbarToggle);
+
+        expect(headerCell?.getAttribute('aria-sort')).toBe('ascending');
+        expect(toolbarToggle.textContent).toContain('Ticket # ↑');
+        expect(getDesktopTicketNumbers()).toEqual(['#1', '#2']);
+        expect(getMobileCardOrder()).toEqual(['mobile-reg-card-1', 'mobile-reg-card-2']);
+
+        // Toggle back to descending via the column header button
+        fireEvent.click(screen.getByRole('button', { name: /Ticket & Arrival/i }));
+
+        expect(headerCell?.getAttribute('aria-sort')).toBe('descending');
+        expect(getDesktopTicketNumbers()).toEqual(['#2', '#1']);
+        expect(getMobileCardOrder()).toEqual(['mobile-reg-card-2', 'mobile-reg-card-1']);
     });
 
     it('captures birthdate, auto-calculated age, and school name for walk-in children', async () => {

@@ -19,6 +19,9 @@ import {
     QrCode,
     ShoppingBag,
     AlertTriangle,
+    ArrowDown,
+    ArrowDownWideNarrow,
+    ArrowUpNarrowWide,
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useShallow } from 'zustand/react/shallow';
@@ -640,6 +643,8 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
     const [isScanModalOpen, setIsScanModalOpen] = useState(false);
     const [shopperQRModalReg, setShopperQRModalReg] = useState<HolidayRegistration | null>(null);
     const [flaggedOnly, setFlaggedOnly] = useState(false);
+    const [ticketSortDirection, setTicketSortDirection] = useState<'descending' | 'ascending'>('descending');
+    const [sortStatusAnnouncement, setSortStatusAnnouncement] = useState('');
 
     const todayIso = todayPacificDateString();
 
@@ -667,7 +672,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
         const q = deferredSearchQuery.trim().toLowerCase();
         const qNum = q ? parseInt(q.replace('#', ''), 10) : Number.NaN;
 
-        return activeViewModels.filter((vm) => {
+        const filtered = activeViewModels.filter((vm) => {
             const r = vm.registration;
             if (statusFilter !== 'all' && r.status !== statusFilter) {
                 return false;
@@ -689,7 +694,22 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             }
             return true;
         });
-    }, [activeViewModels, deferredSearchQuery, selectedSlotFilter, statusFilter, flaggedOnly]);
+
+        const factor = ticketSortDirection === 'ascending' ? 1 : -1;
+        return filtered.sort(
+            (a, b) => factor * (a.registration.ticketNumber - b.registration.ticketNumber)
+        );
+    }, [activeViewModels, deferredSearchQuery, selectedSlotFilter, statusFilter, flaggedOnly, ticketSortDirection]);
+
+    const toggleTicketSortDirection = useCallback(() => {
+        setTicketSortDirection((prev) => {
+            const next = prev === 'descending' ? 'ascending' : 'descending';
+            setSortStatusAnnouncement(
+                `Sorted by Ticket & Arrival, ${next}, ${filteredViewModels.length} rows`
+            );
+            return next;
+        });
+    }, [filteredViewModels.length]);
 
     const openCheckInModal = useCallback((reg: HolidayRegistration) => {
         setCheckInModalReg(reg);
@@ -1151,7 +1171,39 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                         <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>Flagged ({flaggedCount})</span>
                     </button>
+                    <button
+                        type="button"
+                        onClick={toggleTicketSortDirection}
+                        data-testid="holiday-ticket-sort-toggle"
+                        aria-label={
+                            ticketSortDirection === 'descending'
+                                ? 'Sorted by newest ticket first. Click to sort oldest first.'
+                                : 'Sorted by oldest ticket first. Click to sort newest first.'
+                        }
+                        title={
+                            ticketSortDirection === 'descending'
+                                ? 'Showing newest tickets first (descending). Click for ascending.'
+                                : 'Showing oldest tickets first (ascending). Click for descending.'
+                        }
+                        className="min-h-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors whitespace-nowrap"
+                    >
+                        {ticketSortDirection === 'descending' ? (
+                            <>
+                                <ArrowDownWideNarrow className="w-3.5 h-3.5 text-emerald-700 shrink-0" aria-hidden="true" />
+                                <span>Ticket # ↓</span>
+                            </>
+                        ) : (
+                            <>
+                                <ArrowUpNarrowWide className="w-3.5 h-3.5 text-emerald-700 shrink-0" aria-hidden="true" />
+                                <span>Ticket # ↑</span>
+                            </>
+                        )}
+                    </button>
                 </div>
+            </div>
+
+            <div role="status" aria-live="polite" className="sr-only">
+                {sortStatusAnnouncement}
             </div>
 
             {/* Registrations List / Table */}
@@ -1173,7 +1225,25 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                             <table className="w-full table-fixed text-left text-sm">
                                 <thead className="sticky top-0 z-10 bg-slate-50 text-slate-600 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
                                     <tr>
-                                        <th scope="col" className="py-3 px-4 w-44">Ticket &amp; Arrival</th>
+                                        <th
+                                            scope="col"
+                                            aria-sort={ticketSortDirection}
+                                            className="p-0 w-44"
+                                        >
+                                            <button
+                                                type="button"
+                                                // eslint-disable-next-line jsx-a11y/role-supports-aria-props
+                                                aria-description="Sortable"
+                                                onClick={toggleTicketSortDirection}
+                                                className="w-full min-h-9 py-3 px-4 inline-flex items-center gap-1.5 text-left uppercase font-bold tracking-wider hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-600 transition-colors cursor-pointer"
+                                            >
+                                                <span>Ticket &amp; Arrival</span>
+                                                <ArrowDown
+                                                    className="w-3.5 h-3.5 text-emerald-700 shrink-0 transition-transform [th[aria-sort=ascending]_&]:rotate-180"
+                                                    aria-hidden="true"
+                                                />
+                                            </button>
+                                        </th>
                                         <th scope="col" className="py-3 px-4 w-52">Family &amp; Contact</th>
                                         <th scope="col" className="py-3 px-4">Children &amp; Notes</th>
                                         <th scope="col" className="py-3 px-3 w-28">Cards</th>

@@ -96,9 +96,15 @@ test.describe('HolidayProgramSection responsive layout & touch UX', () => {
     const box140 = await card140.boundingBox();
     expect(box139).not.toBeNull();
     expect(box140).not.toBeNull();
-    // Side-by-side 2-column grid on iPad portrait
+    // Side-by-side 2-column grid on iPad portrait (descending default puts #140 on the left)
     expect(Math.abs(box139!.y - box140!.y)).toBeLessThan(12);
-    expect(box140!.x).toBeGreaterThan(box139!.x);
+    expect(box139!.x).toBeGreaterThan(box140!.x);
+
+    // Toggling sort to ascending swaps #139 to the left column
+    await component.getByTestId('holiday-ticket-sort-toggle').click();
+    const ascBox139 = await card139.boundingBox();
+    const ascBox140 = await card140.boundingBox();
+    expect(ascBox140!.x).toBeGreaterThan(ascBox139!.x);
 
     const ipadOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(ipadOverflow).toBe(false);
