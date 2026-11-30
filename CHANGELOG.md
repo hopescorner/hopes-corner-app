@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.62.9] - 2026-11-30
+
+### Fixed
+
+- **Cancel pending automatic ticket PNG download on manual download tap.** Tapping **Save / Download Image** or **Download PDF** on the `/holiday` confirmation screen now cancels any pending deferred automatic ticket image download so the ticket is never downloaded twice.
+- **Consistent Pacific service date in Holiday CSV exports.** Passed `todayIso` into `resolveHolidayChildAgeGroup` in both `HolidayProgramSection` and `HolidayReport` CSV exports so age-group columns stay aligned with teen-card totals and summary metrics across Pacific midnight.
+
 ## [0.62.8] - 2026-11-30
 
 ### Fixed

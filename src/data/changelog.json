@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.62.9",
+    "date": "November 30, 2026",
+    "highlights": [
+      {
+        "type": "fix",
+        "title": "Holiday Ticket Download & CSV Date Consistency",
+        "description": "Tapping Save Image or Download PDF on the /holiday confirmation page now cancels any pending automatic PNG download to prevent duplicate saves, and Holiday CSV age-group exports use the same Pacific service date snapshot as card totals."
+      }
+    ]
+  },
+  {
     "version": "0.62.8",
     "date": "November 30, 2026",
     "highlights": [
