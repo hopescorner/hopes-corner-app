@@ -407,7 +407,7 @@ export function HolidayReport() {
             let t16_18 = 0;
 
             for (const c of children) {
-                switch (resolveHolidayChildAgeGroup(c)) {
+                switch (resolveHolidayChildAgeGroup(c, todayIso)) {
                     case 'infant': infants++; break;
                     case 'toddler': toddlers++; break;
                     case 'child': childCount++; break;

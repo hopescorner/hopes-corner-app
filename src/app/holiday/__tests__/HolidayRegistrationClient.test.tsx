@@ -465,6 +465,51 @@ describe('HolidayRegistrationClient', () => {
         });
     });
 
+    it('cancels the pending automatic download when the user clicks Download Image first', async () => {
+        const { downloadTicketImage } = await import('@/lib/holiday/ticketImage');
+        (downloadTicketImage as any).mockClear();
+
+        render(<HolidayRegistrationClient />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'English' }));
+        fireEvent.change(screen.getByPlaceholderText(/e\.g\. Maria Gonzalez/i), {
+            target: { value: 'Quick Clicker' },
+        });
+        fireEvent.change(screen.getByPlaceholderText(/e\.g\. \(650\) 555-0123/i), {
+            target: { value: '650-555-1111' },
+        });
+        fireEvent.change(screen.getByPlaceholderText(/e\.g\. Alexander Gonzalez/i), {
+            target: { value: 'Child 1' },
+        });
+        const birthdateInput = document.querySelector('input[type="date"]') as HTMLInputElement;
+        fireEvent.change(birthdateInput, { target: { value: '2015-06-01' } });
+        fireEvent.change(screen.getByPlaceholderText(/e\.g\. Mountain View High/i), {
+            target: { value: 'Mountain View High' },
+        });
+
+        fireEvent.click(screen.getByRole('button', { name: /Complete Registration & Get Ticket/i }));
+
+        await waitFor(() => {
+            expect(screen.getByText('#88')).toBeDefined();
+        });
+
+        // Immediately tap manual Download Image before the 100ms auto-download fires
+        fireEvent.click(screen.getByRole('button', { name: /Save \/ Download Image/i }));
+
+        await waitFor(() => {
+            expect(downloadTicketImage).toHaveBeenCalledWith(
+                expect.objectContaining({ ticketNumber: 88 }),
+                { auto: false }
+            );
+        });
+
+        // Wait well past the 100ms deferred auto-download window
+        await new Promise((resolve) => setTimeout(resolve, 200));
+
+        // Automatic download was cancelled — only the single manual download ran
+        expect(downloadTicketImage).toHaveBeenCalledTimes(1);
+    });
+
     it('keeps the ticket in the language the family used on the form', async () => {
         const { downloadTicketImage } = await import('@/lib/holiday/ticketImage');
         render(<HolidayRegistrationClient />);

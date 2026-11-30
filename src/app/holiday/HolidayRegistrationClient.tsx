@@ -521,6 +521,7 @@ export default function HolidayRegistrationClient() {
 
     const errorRef = useRef<HTMLDivElement | null>(null);
     const lastDuplicateCheckRef = useRef('');
+    const cancelAutoDownloadRef = useRef<(() => void) | null>(null);
     const pendingDraftTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const pendingDraftPayloadRef = useRef<Record<string, unknown> | null>(null);
 
@@ -699,10 +700,30 @@ export default function HolidayRegistrationClient() {
         if (!confirmedRegistration) return;
         let cancelled = false;
         let timeoutId: number | null = null;
+        let rafId: number | null = null;
+
+        const cancelPendingAutoDownload = () => {
+            cancelled = true;
+            if (rafId !== null) {
+                window.cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+            if (timeoutId !== null) {
+                window.clearTimeout(timeoutId);
+                timeoutId = null;
+            }
+        };
+
+        cancelAutoDownloadRef.current = cancelPendingAutoDownload;
+
         // Let the confirmation ticket and QR code paint first before running canvas PNG encoding.
-        const rafId = window.requestAnimationFrame(() => {
+        rafId = window.requestAnimationFrame(() => {
+            rafId = null;
+            if (cancelled) return;
             timeoutId = window.setTimeout(() => {
+                timeoutId = null;
                 if (cancelled) return;
+                cancelAutoDownloadRef.current = null;
                 void downloadTicketImage(
                     {
                         ticketNumber: confirmedRegistration.ticketNumber,
@@ -719,16 +740,17 @@ export default function HolidayRegistrationClient() {
             }, 100);
         });
         return () => {
-            cancelled = true;
-            window.cancelAnimationFrame(rafId);
-            if (timeoutId !== null) {
-                window.clearTimeout(timeoutId);
+            cancelPendingAutoDownload();
+            if (cancelAutoDownloadRef.current === cancelPendingAutoDownload) {
+                cancelAutoDownloadRef.current = null;
             }
         };
     }, [confirmedRegistration]);
 
     const handleDownloadImage = async () => {
         if (!confirmedRegistration || isSavingImage) return;
+        cancelAutoDownloadRef.current?.();
+        cancelAutoDownloadRef.current = null;
         setIsSavingImage(true);
         try {
             await downloadTicketImage(
@@ -751,6 +773,8 @@ export default function HolidayRegistrationClient() {
 
     const handleDownloadPdf = async () => {
         if (!confirmedRegistration || isSavingPdf) return;
+        cancelAutoDownloadRef.current?.();
+        cancelAutoDownloadRef.current = null;
         setIsSavingPdf(true);
         try {
             await downloadTicketPdf({

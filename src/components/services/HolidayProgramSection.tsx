@@ -886,7 +886,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             let t16_18 = 0;
 
             for (const c of children) {
-                switch (resolveHolidayChildAgeGroup(c)) {
+                switch (resolveHolidayChildAgeGroup(c, todayIso)) {
                     case 'infant':
                         infants++;
                         break;
