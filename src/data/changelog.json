@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.62.6",
+    "date": "November 30, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Newest-First Holiday Ticket Sorting",
+        "description": "The Holiday registrations list now sorts by ticket number descending by default so newly registered walk-in families appear right at the top, with a one-tap toggle on the toolbar and Ticket & Arrival column header to switch to ascending order."
+      }
+    ]
+  },
+  {
     "version": "0.62.5",
     "date": "November 30, 2026",
     "highlights": [

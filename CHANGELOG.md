@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.62.6] - 2026-11-30
+
+### Improved
+
+- **Descending default ticket sort on the Holiday roster with ascending toggle.** The Staff Event Management Hub now sorts registrations by ticket number in descending order (newest ticket first) by default so walk-ins just registered appear immediately at the top of the list. Staff can toggle between descending (`Ticket # ↓`) and ascending (`Ticket # ↑`) order from either the filter toolbar (desktop, iPad, and mobile) or the sortable `Ticket & Arrival` column header.
+
 ## [0.62.5] - 2026-11-30
 
 ### Performance
