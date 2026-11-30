@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.62.7] - 2026-11-30
+
+### Improved
+
+- **Ticket number, live slot capacities, and post-submit confirmation in the Walk-In modal.** `Register Family On-Site` now displays the estimated next ticket number and live booked counts (`X/16 · Full`) directly in the header preview and `Time Slot` selector (auto-selecting the next available open slot). After saving a walk-in, the modal stays on-screen for 2 seconds showing the large assigned Ticket `#` and arrival window so staff can write it down—with **Keep Open**, **Register Another**, and **Done** actions.
+
 ## [0.62.6] - 2026-11-30
 
 ### Improved

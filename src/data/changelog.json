@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.62.7",
+    "date": "November 30, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Walk-In Ticket & Arrival Slot Confirmation",
+        "description": "The Walk-In registration modal now previews the next ticket number and live slot availability (auto-selecting the next open time slot), and stays on-screen for 2 seconds after saving with the assigned Ticket # and arrival time so staff can write it down."
+      }
+    ]
+  },
+  {
     "version": "0.62.6",
     "date": "November 30, 2026",
     "highlights": [
