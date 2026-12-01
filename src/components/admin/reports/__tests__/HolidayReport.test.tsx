@@ -88,6 +88,18 @@ vi.mock('@/stores/useHolidayStore', () => ({
         teen14PlusCount: 1,
         groceryCardsCount: 2,
         teenCardsCount: 1,
+        giftsHandedOutCount: 2,
+        toysHandedOutCount: 1,
+        teen14PlusCheckedInCount: 1,
+        checkedInGroceryCardsCount: 1,
+        checkedInTeenCardsCount: 1,
+        checkedInInfantsCount: 0,
+        checkedInToddlersCount: 1,
+        checkedInChildrenCount: 0,
+        checkedInTeen13Count: 0,
+        checkedInTeen14Count: 1,
+        checkedInTeen15Count: 0,
+        checkedInTeen16To18Count: 0,
     })),
     selectSlotCounts: vi.fn(() => ({
         '09:00 AM - 09:20 AM': 1,
@@ -111,6 +123,13 @@ describe('HolidayReport Component', () => {
         expect(screen.getByText('Grocery Cards')).toBeDefined();
         expect(screen.getByText('Teen Gift Cards')).toBeDefined();
         expect(screen.getByText('Attendance Rate')).toBeDefined();
+
+        const giftsSummary = screen.getByTestId('report-gifts-handed-out-summary');
+        expect(giftsSummary.textContent).toContain('Event-Day Gifts Handed Out');
+        expect(giftsSummary.textContent).toContain('2 / 3 (67%)');
+        expect(giftsSummary.textContent).toContain('Toys Handed Out (0–13)');
+        expect(giftsSummary.textContent).toContain('Teen Gift Cards Handed Out');
+        expect(giftsSummary.textContent).toContain('Grocery Cards Handed Out');
     });
 
     it('renders demographic breakdowns and slot capacity tiles', () => {

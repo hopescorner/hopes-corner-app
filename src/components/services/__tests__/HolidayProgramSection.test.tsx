@@ -104,6 +104,16 @@ describe('HolidayProgramSection', () => {
         expect(screen.getByText('Registered Families')).toBeDefined();
         expect(screen.getAllByText('Carlos Ramirez').length).toBeGreaterThan(0);
         expect(screen.getAllByText('Amy Tan').length).toBeGreaterThan(0);
+
+        // reg-2 (Amy Tan) is checked in with 1 child age 7 (toy) and 1 grocery card, 0 teen cards
+        const giftsCard = screen.getByTestId('holiday-gifts-handed-out-card');
+        expect(giftsCard.textContent).toContain('Gifts Handed Out');
+        expect(giftsCard.textContent).toContain('1');
+        expect(giftsCard.textContent).toContain('/ 2');
+        expect(giftsCard.textContent).toContain('50%');
+        expect(giftsCard.textContent).toContain('1 Toys (0–13) · 0 Teen Cards');
+        expect(screen.getByTestId('holiday-grocery-cards-card').textContent).toContain('1 Handed Out');
+        expect(screen.getByTestId('holiday-teen-cards-card').textContent).toContain('0 Handed Out');
     });
 
     it('filters registrations by searching parent or ticket', () => {

@@ -306,13 +306,13 @@ export function HolidayReport() {
     // Age Groups Chart Data
     const ageGroupData = useMemo(() => {
         return [
-            { group: 'Infants (0-1)', count: metrics.infantsCount, fill: '#10B981' },
-            { group: 'Toddlers (1-4)', count: metrics.toddlersCount, fill: '#059669' },
-            { group: 'Children (5-12)', count: metrics.childrenCount, fill: '#3B82F6' },
-            { group: 'Teen 13', count: metrics.teen13Count, fill: '#6366F1' },
-            { group: 'Teen 14', count: metrics.teen14Count, fill: '#8B5CF6' },
-            { group: 'Teen 15', count: metrics.teen15Count, fill: '#A855F7' },
-            { group: 'Teens 16-18', count: metrics.teen16To18Count, fill: '#EC4899' },
+            { group: 'Infants (0-1)', count: metrics.infantsCount, handedOut: metrics.checkedInInfantsCount ?? 0, fill: '#10B981' },
+            { group: 'Toddlers (1-4)', count: metrics.toddlersCount, handedOut: metrics.checkedInToddlersCount ?? 0, fill: '#059669' },
+            { group: 'Children (5-12)', count: metrics.childrenCount, handedOut: metrics.checkedInChildrenCount ?? 0, fill: '#3B82F6' },
+            { group: 'Teen 13', count: metrics.teen13Count, handedOut: metrics.checkedInTeen13Count ?? 0, fill: '#6366F1' },
+            { group: 'Teen 14', count: metrics.teen14Count, handedOut: metrics.checkedInTeen14Count ?? 0, fill: '#8B5CF6' },
+            { group: 'Teen 15', count: metrics.teen15Count, handedOut: metrics.checkedInTeen15Count ?? 0, fill: '#A855F7' },
+            { group: 'Teens 16-18', count: metrics.teen16To18Count, handedOut: metrics.checkedInTeen16To18Count ?? 0, fill: '#EC4899' },
         ];
     }, [metrics]);
 
@@ -394,6 +394,10 @@ export function HolidayReport() {
             'Checked-In Date & Time',
             'Checked-In Staff',
             'Notes',
+            'Gifts Handed Out',
+            'Toys Handed Out (0-13)',
+            'Teen Cards Handed Out',
+            'Grocery Cards Handed Out',
         ];
 
         const rows = registrations.map((r) => {
@@ -418,10 +422,14 @@ export function HolidayReport() {
                 }
             }
 
-            const effectiveTeenCards =
-                r.status === 'checked_in'
-                    ? r.teenCards || 0
-                    : Math.max(r.teenCards || 0, calculateRecommendedCards(children, todayIso).teenCards);
+            const isCheckedIn = r.status === 'checked_in';
+            const effectiveTeenCards = isCheckedIn
+                ? r.teenCards || 0
+                : Math.max(r.teenCards || 0, calculateRecommendedCards(children, todayIso).teenCards);
+            const giftsHandedOut = isCheckedIn ? children.length : 0;
+            const toysHandedOut = isCheckedIn ? infants + toddlers + childCount + t13 : 0;
+            const teenCardsHandedOut = isCheckedIn ? r.teenCards || 0 : 0;
+            const groceryCardsHandedOut = isCheckedIn ? r.groceryCards || 0 : 0;
 
             return [
                 r.ticketNumber,
@@ -445,6 +453,10 @@ export function HolidayReport() {
                 r.checkedInAt ? new Date(r.checkedInAt).toLocaleString() : '',
                 `"${(r.checkedInBy || '').replace(/"/g, '""')}"`,
                 `"${(r.notes || '').replace(/"/g, '""')}"`,
+                giftsHandedOut,
+                toysHandedOut,
+                teenCardsHandedOut,
+                groceryCardsHandedOut,
             ].join(',');
         });
 
@@ -499,6 +511,103 @@ export function HolidayReport() {
                 </div>
             </div>
 
+            {/* Event-Day Gifts Handed Out Summary */}
+            {(() => {
+                const giftsOut = metrics.giftsHandedOutCount ?? 0;
+                const toysOut = metrics.toysHandedOutCount ?? 0;
+                const teenCardsOut = metrics.checkedInTeenCardsCount ?? 0;
+                const groceryCardsOut = metrics.checkedInGroceryCardsCount ?? 0;
+                const giftFulfillmentRate =
+                    metrics.totalChildrenCount > 0
+                        ? Math.round((giftsOut / metrics.totalChildrenCount) * 100)
+                        : 0;
+
+                return (
+                    <div
+                        data-testid="report-gifts-handed-out-summary"
+                        className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-5 shadow-sm space-y-4"
+                    >
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div className="flex items-center gap-2.5">
+                                <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                                    <Gift className="w-5 h-5" aria-hidden="true" />
+                                </div>
+                                <div>
+                                    <h3 className="text-sm font-black uppercase tracking-wider text-emerald-950">
+                                        Event-Day Gifts Handed Out
+                                    </h3>
+                                    <p className="text-xs text-emerald-800/90">
+                                        Live fulfillment based on checked-in families (1 gift per checked-in child)
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="text-left sm:text-right">
+                                <span className="text-2xl font-black text-emerald-950">
+                                    {giftsOut}
+                                </span>
+                                <span className="text-sm font-bold text-emerald-700">
+                                    {' '}/ {metrics.totalChildrenCount} ({giftFulfillmentRate}%)
+                                </span>
+                            </div>
+                        </div>
+
+                        <div className="h-2.5 w-full rounded-full bg-emerald-200/80 overflow-hidden">
+                            <div
+                                className="h-full rounded-full bg-emerald-600 transition-all duration-300"
+                                style={{ width: `${giftFulfillmentRate}%` }}
+                            />
+                        </div>
+
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div className="bg-white rounded-xl border border-emerald-200/80 p-3">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                                    Total Gifts Handed Out
+                                </span>
+                                <span className="text-xl font-black text-emerald-950 mt-0.5 block">
+                                    {giftsOut}
+                                </span>
+                                <span className="text-[11px] font-semibold text-emerald-700">
+                                    Across {metrics.checkedInCount} checked-in families
+                                </span>
+                            </div>
+                            <div className="bg-white rounded-xl border border-emerald-200/80 p-3">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                                    Toys Handed Out (0–13)
+                                </span>
+                                <span className="text-xl font-black text-purple-900 mt-0.5 block">
+                                    {toysOut}
+                                </span>
+                                <span className="text-[11px] font-semibold text-purple-700">
+                                    Infants, Toddlers, Children &amp; Age 13
+                                </span>
+                            </div>
+                            <div className="bg-white rounded-xl border border-emerald-200/80 p-3">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                                    Teen Gift Cards Handed Out
+                                </span>
+                                <span className="text-xl font-black text-amber-900 mt-0.5 block">
+                                    {teenCardsOut}
+                                </span>
+                                <span className="text-[11px] font-semibold text-amber-700">
+                                    Of {metrics.teenCardsCount} allocated (ages 14–18)
+                                </span>
+                            </div>
+                            <div className="bg-white rounded-xl border border-emerald-200/80 p-3">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                                    Grocery Cards Handed Out
+                                </span>
+                                <span className="text-xl font-black text-emerald-900 mt-0.5 block">
+                                    {groceryCardsOut}
+                                </span>
+                                <span className="text-[11px] font-semibold text-emerald-700">
+                                    Of {metrics.groceryCardsCount} allocated
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                );
+            })()}
+
             {/* Core Metric Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
                 <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
@@ -532,7 +641,9 @@ export function HolidayReport() {
                     <div className="text-2xl font-black text-emerald-900 mt-1">
                         {metrics.groceryCardsCount}
                     </div>
-                    <span className="text-xs text-emerald-700 font-semibold">1 per Registered Family</span>
+                    <span className="text-xs text-emerald-700 font-semibold">
+                        {metrics.checkedInGroceryCardsCount ?? 0} Handed Out
+                    </span>
                 </div>
 
                 <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
@@ -542,7 +653,9 @@ export function HolidayReport() {
                     <div className="text-2xl font-black text-amber-900 mt-1">
                         {metrics.teenCardsCount}
                     </div>
-                    <span className="text-xs text-amber-700 font-semibold">For Teens Ages 14–18</span>
+                    <span className="text-xs text-amber-700 font-semibold">
+                        {metrics.checkedInTeenCardsCount ?? 0} Handed Out
+                    </span>
                 </div>
 
                 <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
@@ -588,10 +701,18 @@ export function HolidayReport() {
                                 />
                                 <YAxis tick={{ fontSize: 11, fill: '#64748B' }} allowDecimals={false} />
                                 <Tooltip
-                                    formatter={(value: any) => [`${value} Children`, 'Count']}
+                                    formatter={(value: any, name: any) => [
+                                        `${value} Children`,
+                                        name === 'handedOut' ? 'Handed Out' : 'Registered',
+                                    ]}
                                     contentStyle={{ borderRadius: '12px', border: '1px solid #E2E8F0' }}
                                 />
-                                <Bar dataKey="count" radius={[6, 6, 0, 0]} />
+                                <Legend
+                                    formatter={(value) => (value === 'handedOut' ? 'Handed Out' : 'Registered')}
+                                    wrapperStyle={{ fontSize: '11px' }}
+                                />
+                                <Bar dataKey="count" name="count" fill="#94A3B8" radius={[6, 6, 0, 0]} />
+                                <Bar dataKey="handedOut" name="handedOut" fill="#10B981" radius={[6, 6, 0, 0]} />
                             </BarChart>
                         </ResponsiveContainer>
                     </div>

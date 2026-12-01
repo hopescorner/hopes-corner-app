@@ -873,6 +873,10 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             'Checked In At',
             'Checked In By',
             'Notes',
+            'Gifts Handed Out',
+            'Toys Handed Out (0-13)',
+            'Teen Cards Handed Out',
+            'Grocery Cards Handed Out',
         ];
 
         const rows = registrations.map((r) => {
@@ -911,10 +915,14 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                 }
             }
 
-            const effectiveTeenCards =
-                r.status === 'checked_in'
-                    ? r.teenCards || 0
-                    : Math.max(r.teenCards || 0, calculateRecommendedCards(children, todayIso).teenCards);
+            const isCheckedIn = r.status === 'checked_in';
+            const effectiveTeenCards = isCheckedIn
+                ? r.teenCards || 0
+                : Math.max(r.teenCards || 0, calculateRecommendedCards(children, todayIso).teenCards);
+            const giftsHandedOut = isCheckedIn ? children.length : 0;
+            const toysHandedOut = isCheckedIn ? infants + toddlers + childCount + t13 : 0;
+            const teenCardsHandedOut = isCheckedIn ? r.teenCards || 0 : 0;
+            const groceryCardsHandedOut = isCheckedIn ? r.groceryCards || 0 : 0;
 
             return [
                 r.ticketNumber,
@@ -938,6 +946,10 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                 r.checkedInAt ? new Date(r.checkedInAt).toLocaleString() : '',
                 `"${(r.checkedInBy || '').replace(/"/g, '""')}"`,
                 `"${(r.notes || '').replace(/"/g, '""')}"`,
+                giftsHandedOut,
+                toysHandedOut,
+                teenCardsHandedOut,
+                groceryCardsHandedOut,
             ].join(',');
         });
 
@@ -1023,84 +1035,124 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             </div>
 
             {/* Live Stats Bar */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
-                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
-                        Registered Families
-                    </span>
-                    <div className="text-2xl font-black text-slate-900 mt-1">
-                        {metrics.totalRegistrations}
+            <div className="space-y-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                    <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                            Registered Families
+                        </span>
+                        <div className="text-2xl font-black text-slate-900 mt-1">
+                            {metrics.totalRegistrations}
+                        </div>
+                        <span className="text-xs text-emerald-600 font-semibold">
+                            {metrics.checkedInCount} Checked In ({metrics.pendingCount} Pending)
+                        </span>
                     </div>
-                    <span className="text-xs text-emerald-600 font-semibold">
-                        {metrics.checkedInCount} Checked In ({metrics.pendingCount} Pending)
-                    </span>
+
+                    <div
+                        data-testid="holiday-gifts-handed-out-card"
+                        className="bg-emerald-50/70 p-4 rounded-xl border border-emerald-200 shadow-sm col-span-2 sm:col-span-1"
+                    >
+                        <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 block">
+                                Gifts Handed Out
+                            </span>
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                {metrics.totalChildrenCount > 0
+                                    ? `${Math.round((metrics.giftsHandedOutCount / metrics.totalChildrenCount) * 100)}%`
+                                    : '0%'}
+                            </span>
+                        </div>
+                        <div className="mt-1 flex items-baseline gap-1.5">
+                            <span className="text-2xl font-black text-emerald-950">
+                                {metrics.giftsHandedOutCount}
+                            </span>
+                            <span className="text-xs font-semibold text-emerald-700/80">
+                                / {metrics.totalChildrenCount}
+                            </span>
+                        </div>
+                        <span className="text-xs text-emerald-800 font-semibold block">
+                            {metrics.toysHandedOutCount} Toys (0–13) · {metrics.checkedInTeenCardsCount} Teen Cards
+                        </span>
+                    </div>
+
+                    <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                            Total Children
+                        </span>
+                        <div className="text-2xl font-black text-purple-900 mt-1">
+                            {metrics.totalChildrenCount}
+                        </div>
+                        <span className="text-xs text-purple-600 font-semibold">
+                            {metrics.teen14PlusCount} Teens (14–18)
+                        </span>
+                    </div>
+
+                    <div
+                        data-testid="holiday-grocery-cards-card"
+                        className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"
+                    >
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                            Grocery Cards
+                        </span>
+                        <div className="text-2xl font-black text-emerald-900 mt-1">
+                            {metrics.groceryCardsCount}
+                        </div>
+                        <span className="text-xs text-emerald-700 font-semibold">
+                            {metrics.checkedInGroceryCardsCount} Handed Out
+                        </span>
+                    </div>
+
+                    <div
+                        data-testid="holiday-teen-cards-card"
+                        className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"
+                    >
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                            Teen 14+ Gift Cards
+                        </span>
+                        <div className="text-2xl font-black text-amber-900 mt-1">
+                            {metrics.teenCardsCount}
+                        </div>
+                        <span className="text-xs text-amber-700 font-semibold">
+                            {metrics.checkedInTeenCardsCount} Handed Out
+                        </span>
+                    </div>
                 </div>
 
-                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
-                        Total Children
-                    </span>
-                    <div className="text-2xl font-black text-purple-900 mt-1">
-                        {metrics.totalChildrenCount}
+                <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                            Children Age Breakdown
+                        </span>
+                        {metrics.checkedInCount > 0 && (
+                            <span className="text-[11px] font-semibold text-emerald-700">
+                                Showing handed out / registered per gift tier
+                            </span>
+                        )}
                     </div>
-                    <span className="text-xs text-purple-600 font-semibold">
-                        {metrics.teen14PlusCount} Teens (14–18)
-                    </span>
-                </div>
-
-                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
-                        Grocery Cards
-                    </span>
-                    <div className="text-2xl font-black text-emerald-900 mt-1">
-                        {metrics.groceryCardsCount}
-                    </div>
-                    <span className="text-xs text-emerald-700 font-semibold">Allocated / Logged</span>
-                </div>
-
-                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
-                        Teen 14+ Gift Cards
-                    </span>
-                    <div className="text-2xl font-black text-amber-900 mt-1">
-                        {metrics.teenCardsCount}
-                    </div>
-                    <span className="text-xs text-amber-700 font-semibold">Allocated / Logged</span>
-                </div>
-
-                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm col-span-2 sm:col-span-4 lg:col-span-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-1">
-                        Children Age Breakdown
-                    </span>
-                    <div className="grid grid-cols-4 sm:grid-cols-7 gap-1 text-center">
-                        <div className="bg-slate-50 p-1.5 rounded-lg border border-slate-100">
-                            <span className="text-[10px] text-slate-500 block">Infant (0-1)</span>
-                            <span className="font-bold text-xs text-slate-900">{metrics.infantsCount}</span>
-                        </div>
-                        <div className="bg-slate-50 p-1.5 rounded-lg border border-slate-100">
-                            <span className="text-[10px] text-slate-500 block">Toddler (1-4)</span>
-                            <span className="font-bold text-xs text-slate-900">{metrics.toddlersCount}</span>
-                        </div>
-                        <div className="bg-slate-50 p-1.5 rounded-lg border border-slate-100">
-                            <span className="text-[10px] text-slate-500 block">Child (5-12)</span>
-                            <span className="font-bold text-xs text-slate-900">{metrics.childrenCount}</span>
-                        </div>
-                        <div className="bg-slate-50 p-1.5 rounded-lg border border-slate-100">
-                            <span className="text-[10px] text-slate-500 block">Teen 13</span>
-                            <span className="font-bold text-xs text-slate-900">{metrics.teen13Count}</span>
-                        </div>
-                        <div className="bg-slate-50 p-1.5 rounded-lg border border-slate-100">
-                            <span className="text-[10px] text-slate-500 block">Teen 14</span>
-                            <span className="font-bold text-xs text-slate-900">{metrics.teen14Count}</span>
-                        </div>
-                        <div className="bg-slate-50 p-1.5 rounded-lg border border-slate-100">
-                            <span className="text-[10px] text-slate-500 block">Teen 15</span>
-                            <span className="font-bold text-xs text-slate-900">{metrics.teen15Count}</span>
-                        </div>
-                        <div className="bg-slate-50 p-1.5 rounded-lg border border-slate-100">
-                            <span className="text-[10px] text-slate-500 block">Teen 16-18</span>
-                            <span className="font-bold text-xs text-slate-900">{metrics.teen16To18Count}</span>
-                        </div>
+                    <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5 text-center">
+                        {[
+                            { label: 'Infant (0-1)', total: metrics.infantsCount, handedOut: metrics.checkedInInfantsCount },
+                            { label: 'Toddler (1-4)', total: metrics.toddlersCount, handedOut: metrics.checkedInToddlersCount },
+                            { label: 'Child (5-12)', total: metrics.childrenCount, handedOut: metrics.checkedInChildrenCount },
+                            { label: 'Teen 13', total: metrics.teen13Count, handedOut: metrics.checkedInTeen13Count },
+                            { label: 'Teen 14', total: metrics.teen14Count, handedOut: metrics.checkedInTeen14Count },
+                            { label: 'Teen 15', total: metrics.teen15Count, handedOut: metrics.checkedInTeen15Count },
+                            { label: 'Teen 16-18', total: metrics.teen16To18Count, handedOut: metrics.checkedInTeen16To18Count },
+                        ].map((tier) => (
+                            <div
+                                key={tier.label}
+                                className="bg-slate-50 p-1.5 rounded-lg border border-slate-100"
+                            >
+                                <span className="text-[10px] text-slate-500 block">{tier.label}</span>
+                                <span className="font-bold text-xs text-slate-900 block">{tier.total}</span>
+                                {metrics.checkedInCount > 0 && (
+                                    <span className="text-[10px] font-semibold text-emerald-700 block">
+                                        {tier.handedOut} out
+                                    </span>
+                                )}
+                            </div>
+                        ))}
                     </div>
                 </div>
             </div>

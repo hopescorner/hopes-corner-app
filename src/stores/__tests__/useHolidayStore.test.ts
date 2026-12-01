@@ -112,6 +112,18 @@ describe('useHolidayStore & Selectors', () => {
 
             expect(metrics.groceryCardsCount).toBe(3);
             expect(metrics.teenCardsCount).toBe(3);
+
+            // Only reg-1 is checked_in (1 infant + 1 teen_14, 1 grocery card, 1 teen card)
+            expect(metrics.giftsHandedOutCount).toBe(2);
+            expect(metrics.toysHandedOutCount).toBe(1);
+            expect(metrics.teen14PlusCheckedInCount).toBe(1);
+            expect(metrics.checkedInGroceryCardsCount).toBe(1);
+            expect(metrics.checkedInTeenCardsCount).toBe(1);
+            expect(metrics.checkedInInfantsCount).toBe(1);
+            expect(metrics.checkedInTeen14Count).toBe(1);
+            expect(metrics.checkedInChildrenCount).toBe(0);
+            expect(metrics.checkedInTeen15Count).toBe(0);
+            expect(metrics.checkedInTeen16To18Count).toBe(0);
         });
 
         it('recomputes child age breakdown and pending teen cards from birthdate when stored age is 0', () => {

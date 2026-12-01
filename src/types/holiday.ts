@@ -106,4 +106,21 @@ export interface HolidaySummaryMetrics {
     teen14PlusCount: number;
     groceryCardsCount: number;
     teenCardsCount: number;
+    /** Total gifts handed out to checked-in families (1 per checked-in child). */
+    giftsHandedOutCount: number;
+    /** Physical toys handed out to checked-in children ages 0–13. */
+    toysHandedOutCount: number;
+    /** Checked-in teens ages 14–18. */
+    teen14PlusCheckedInCount: number;
+    /** Grocery cards handed out to checked-in families. */
+    checkedInGroceryCardsCount: number;
+    /** Teen 14+ gift cards handed out to checked-in families. */
+    checkedInTeenCardsCount: number;
+    checkedInInfantsCount: number;
+    checkedInToddlersCount: number;
+    checkedInChildrenCount: number;
+    checkedInTeen13Count: number;
+    checkedInTeen14Count: number;
+    checkedInTeen15Count: number;
+    checkedInTeen16To18Count: number;
 }

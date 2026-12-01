@@ -486,10 +486,23 @@ export function selectHolidayMetrics(
     let teen14PlusCount = 0;
     let groceryCardsCount = 0;
     let teenCardsCount = 0;
+    let giftsHandedOutCount = 0;
+    let toysHandedOutCount = 0;
+    let teen14PlusCheckedInCount = 0;
+    let checkedInGroceryCardsCount = 0;
+    let checkedInTeenCardsCount = 0;
+    let checkedInInfantsCount = 0;
+    let checkedInToddlersCount = 0;
+    let checkedInChildrenCount = 0;
+    let checkedInTeen13Count = 0;
+    let checkedInTeen14Count = 0;
+    let checkedInTeen15Count = 0;
+    let checkedInTeen16To18Count = 0;
 
     for (const reg of registrations) {
         if (reg.status === 'cancelled') continue;
-        if (reg.status === 'checked_in') {
+        const isCheckedIn = reg.status === 'checked_in';
+        if (isCheckedIn) {
             checkedInCount++;
         } else {
             pendingCount++;
@@ -500,44 +513,65 @@ export function selectHolidayMetrics(
 
         for (const child of children) {
             totalChildrenCount++;
+            if (isCheckedIn) {
+                giftsHandedOutCount++;
+            }
+
             const age = resolveHolidayChildAge(child, referenceDate);
             if (isTeen14Plus(age)) {
                 teen14PlusCount++;
                 regTeen14Plus++;
+                if (isCheckedIn) {
+                    teen14PlusCheckedInCount++;
+                }
+            } else if (isCheckedIn) {
+                toysHandedOutCount++;
             }
 
             switch (getHolidayAgeGroup(age)) {
                 case 'infant':
                     infantsCount++;
+                    if (isCheckedIn) checkedInInfantsCount++;
                     break;
                 case 'toddler':
                     toddlersCount++;
+                    if (isCheckedIn) checkedInToddlersCount++;
                     break;
                 case 'child':
                     childrenCount++;
+                    if (isCheckedIn) checkedInChildrenCount++;
                     break;
                 case 'teen_13':
                     teen13Count++;
+                    if (isCheckedIn) checkedInTeen13Count++;
                     break;
                 case 'teen_14':
                     teen14Count++;
+                    if (isCheckedIn) checkedInTeen14Count++;
                     break;
                 case 'teen_15':
                     teen15Count++;
+                    if (isCheckedIn) checkedInTeen15Count++;
                     break;
                 case 'teen_16_18':
                     teen16To18Count++;
+                    if (isCheckedIn) checkedInTeen16To18Count++;
                     break;
             }
         }
 
-        const effectiveTeenCards =
-            reg.status === 'checked_in'
-                ? reg.teenCards || 0
-                : Math.max(reg.teenCards || 0, regTeen14Plus);
+        const effectiveTeenCards = isCheckedIn
+            ? reg.teenCards || 0
+            : Math.max(reg.teenCards || 0, regTeen14Plus);
 
-        groceryCardsCount += reg.groceryCards || 0;
+        const regGroceryCards = reg.groceryCards || 0;
+        groceryCardsCount += regGroceryCards;
         teenCardsCount += effectiveTeenCards;
+
+        if (isCheckedIn) {
+            checkedInGroceryCardsCount += regGroceryCards;
+            checkedInTeenCardsCount += reg.teenCards || 0;
+        }
     }
 
     return {
@@ -555,6 +589,18 @@ export function selectHolidayMetrics(
         teen14PlusCount,
         groceryCardsCount,
         teenCardsCount,
+        giftsHandedOutCount,
+        toysHandedOutCount,
+        teen14PlusCheckedInCount,
+        checkedInGroceryCardsCount,
+        checkedInTeenCardsCount,
+        checkedInInfantsCount,
+        checkedInToddlersCount,
+        checkedInChildrenCount,
+        checkedInTeen13Count,
+        checkedInTeen14Count,
+        checkedInTeen15Count,
+        checkedInTeen16To18Count,
     };
 }
 
