@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.63.0] - 2026-11-30
+
+### Added
+
+- **Event-day gifts handed-out tracking for the Holiday Toy & Gift Distribution program.** Live metrics now track gifts successfully handed out from checked-in families (1 gift per checked-in child), broken down into **Toys (ages 0–13)**, **Teen 14+ Gift Cards**, and **Grocery Cards**, plus per-age-group handed-out counts. Displayed in the Staff Event Management Hub stats bar, the Holiday Executive Report fulfillment summary banner and Registered vs. Handed Out age-group chart, and appended as 4 handed-out columns in both CSV exports.
+
 ## [0.62.9] - 2026-11-30
 
 ### Fixed

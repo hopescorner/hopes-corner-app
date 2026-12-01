@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.63.0",
+    "date": "November 30, 2026",
+    "highlights": [
+      {
+        "type": "feature",
+        "title": "Live Holiday Gifts Handed-Out Tracking",
+        "description": "Track how many gifts have been handed out on event day directly from family check-ins, with live counts for total gifts, toys (ages 0–13), teen gift cards, grocery cards, and per-age-tier fulfillment across the Staff Holiday Hub, Executive Report, and CSV exports."
+      }
+    ]
+  },
+  {
     "version": "0.62.9",
     "date": "November 30, 2026",
     "highlights": [
