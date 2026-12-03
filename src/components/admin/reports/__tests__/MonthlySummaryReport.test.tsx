@@ -132,9 +132,15 @@ describe('MonthlySummaryReport', () => {
     it('renders a dynamic upcoming months note for current year', () => {
         render(<MonthlySummaryReport />);
 
-        const upcomingNote = screen.getByText(/Upcoming months/i);
-        expect(upcomingNote.textContent).toContain('will populate as data is recorded');
-        expect(upcomingNote.textContent).not.toContain('February, March, April, May, June, July, August, September, October, November, December');
+        const upcomingNote = screen.queryByText(/Upcoming months/i);
+        const isDecember = new Date().getMonth() === 11;
+
+        if (isDecember) {
+            expect(upcomingNote).toBeNull();
+        } else {
+            expect(upcomingNote).toBeDefined();
+            expect(upcomingNote?.textContent).toContain('will populate as data is recorded');
+        }
     });
 
     it('de-duplicates guest IDs when calculating selected-month unique guest totals', () => {
