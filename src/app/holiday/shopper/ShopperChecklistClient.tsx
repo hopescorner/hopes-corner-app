@@ -145,17 +145,22 @@ export default function ShopperChecklistClient({ data }: ShopperChecklistClientP
             const resolvedAge = resolveHolidayChildAge(child);
             const resolvedAgeGroup = resolveHolidayChildAgeGroup(child);
             const isTeen = resolvedAge >= 13 && resolvedAge <= 18;
+            const hasTeenGiftCard = resolvedAge >= 14 && resolvedAge <= 18;
             const requiredToys = getToysForAgeGroup(resolvedAgeGroup) ?? 0;
-            const progress = getChildProgress(child.id, requiredToys, isTeen);
+            const progress = getChildProgress(child.id, requiredToys, hasTeenGiftCard);
             const isComplete = progress.toysCollected >= requiredToys
-                && (!isTeen || progress.teenGiftCardCollected);
+                && (!hasTeenGiftCard || progress.teenGiftCardCollected);
+            const displayAgeGroupLabel = isTeen
+                ? 'Teen (13-18)'
+                : formatAgeGroupLabel(resolvedAgeGroup);
 
             return {
                 child,
                 index,
                 resolvedAge,
-                resolvedAgeGroup,
                 isTeen,
+                hasTeenGiftCard,
+                displayAgeGroupLabel,
                 requiredToys,
                 progress,
                 isComplete,
@@ -261,8 +266,9 @@ export default function ShopperChecklistClient({ data }: ShopperChecklistClientP
                                 child,
                                 index,
                                 resolvedAge,
-                                resolvedAgeGroup,
                                 isTeen,
+                                hasTeenGiftCard,
+                                displayAgeGroupLabel,
                                 requiredToys,
                                 progress,
                                 isComplete: isChecked,
@@ -271,7 +277,7 @@ export default function ShopperChecklistClient({ data }: ShopperChecklistClientP
                             return (
                                 <div
                                     key={child.id || index}
-                                    aria-label={`Child ${index + 1}, Age ${resolvedAge}, ${isTeen ? 'Teen Gift Card + Toys' : formatAgeGroupLabel(resolvedAgeGroup)}. Status: ${isChecked ? 'complete' : 'in progress'}`}
+                                    aria-label={`Child ${index + 1}, Age ${resolvedAge}, ${hasTeenGiftCard ? 'Teen Gift Card + Toys' : displayAgeGroupLabel}. Status: ${isChecked ? 'complete' : 'in progress'}`}
                                     className={`w-full text-left rounded-2xl border p-4 transition-all flex items-start gap-3.5 shadow-2xs select-none ${
                                         isChecked
                                             ? 'border-emerald-300 bg-emerald-50/50 hover:bg-emerald-50'
@@ -298,7 +304,7 @@ export default function ShopperChecklistClient({ data }: ShopperChecklistClientP
                                                 <span className={`text-sm font-bold ${isChecked ? 'text-slate-600 line-through' : 'text-slate-950'}`}>
                                                     Child {index + 1}
                                                 </span>
-                                                {isTeen && (
+                                                {hasTeenGiftCard && (
                                                     <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900 border border-amber-300">
                                                         <CreditCard className="h-3 w-3 text-amber-700" />
                                                         <span>Teen Gift Card</span>
@@ -312,7 +318,7 @@ export default function ShopperChecklistClient({ data }: ShopperChecklistClientP
 
                                         <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                                             <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
-                                                {formatAgeGroupLabel(resolvedAgeGroup)}
+                                                {displayAgeGroupLabel}
                                             </span>
                                             {child.gender && (
                                                 <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 capitalize">
@@ -328,7 +334,7 @@ export default function ShopperChecklistClient({ data }: ShopperChecklistClientP
                                             <button
                                                 type="button"
                                                 aria-label={`Decrease toys for Child ${index + 1}`}
-                                                onClick={() => decrementToys(child.id, requiredToys, isTeen)}
+                                                onClick={() => decrementToys(child.id, requiredToys, hasTeenGiftCard)}
                                                 disabled={progress.toysCollected <= 0}
                                                 className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 text-slate-700 font-bold disabled:opacity-40 disabled:cursor-not-allowed"
                                             >
@@ -337,7 +343,7 @@ export default function ShopperChecklistClient({ data }: ShopperChecklistClientP
                                             <button
                                                 type="button"
                                                 aria-label={`Increase toys for Child ${index + 1}`}
-                                                onClick={() => incrementToys(child.id, requiredToys, isTeen)}
+                                                onClick={() => incrementToys(child.id, requiredToys, hasTeenGiftCard)}
                                                 disabled={progress.toysCollected >= requiredToys}
                                                 className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-emerald-300 bg-emerald-50 text-emerald-800 font-bold disabled:opacity-40 disabled:cursor-not-allowed"
                                             >
@@ -345,7 +351,7 @@ export default function ShopperChecklistClient({ data }: ShopperChecklistClientP
                                             </button>
                                         </div>
 
-                                        {isTeen && (
+                                        {hasTeenGiftCard && (
                                             <label className="mt-2 inline-flex items-center gap-2 text-xs font-semibold text-amber-900">
                                                 <input
                                                     type="checkbox"

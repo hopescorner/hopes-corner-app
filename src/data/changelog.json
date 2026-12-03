@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.63.4",
+    "date": "December 3, 2026",
+    "highlights": [
+      {
+        "type": "fix",
+        "title": "Teen Shopper Category & Gift Card Rule Alignment",
+        "description": "Volunteer shopper cards now use the unified Teen (13\u201318) category, with age 13 set to 3 toys only and gift-card collection shown and required only for ages 14\u201318."
+      }
+    ]
+  },
+  {
     "version": "0.63.3",
     "date": "December 3, 2026",
     "highlights": [

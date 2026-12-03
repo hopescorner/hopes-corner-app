@@ -38,7 +38,7 @@ describe('ShopperChecklistClient', () => {
 
         expect(screen.getByText('Toddler (1-4)')).toBeDefined();
         expect(screen.getByText('Child (5-12)')).toBeDefined();
-        expect(screen.getByText('Teen (16-18)')).toBeDefined();
+        expect(screen.getByText('Teen (13-18)')).toBeDefined();
 
         expect(screen.getByText('Teen Gift Card')).toBeDefined();
         expect(screen.getByLabelText('Gift card collected for Child 3')).toBeDefined();
@@ -72,6 +72,12 @@ describe('ShopperChecklistClient', () => {
         expect(screen.getAllByText('0/4 toys')).toHaveLength(2);
         // Teens 13-18 both start at 0/3 toys
         expect(screen.getAllByText('0/3 toys')).toHaveLength(2);
+        // All teen cards use the unified age category label
+        expect(screen.getAllByText('Teen (13-18)')).toHaveLength(2);
+        // Gift cards apply only to ages 14-18
+        expect(screen.queryByLabelText('Gift card collected for Child 4')).toBeNull();
+        expect(screen.getByLabelText('Gift card collected for Child 5')).toBeDefined();
+        expect(screen.getAllByText('Teen Gift Card')).toHaveLength(1);
     });
 
     it('tracks per-child toy progress and teen gift card completion', () => {

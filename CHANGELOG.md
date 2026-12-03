@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.63.4] - 2026-12-03
+
+### Fixed
+
+- **Standardized teen shopper category and gift-card eligibility rules.** `/holiday/shopper` now shows all teen children under **Teen (13–18)**, keeps age 13 at **3 toys only**, and limits the gift-card badge/checkbox requirement to ages **14–18** while preserving per-child toy counters and progress tracking.
+
 ## [0.63.3] - 2026-12-03
 
 ### Added
