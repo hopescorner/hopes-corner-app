@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.63.2",
+    "date": "December 3, 2026",
+    "highlights": [
+      {
+        "type": "fix",
+        "title": "Teen Shopper Gifts: 3 Toys + Gift Card (Ages 13–18)",
+        "description": "Volunteer shopper cards now show 3 toys plus the gift-card indicator for all teens ages 13–18, and no longer indicate that teens should skip toy gifts."
+      }
+    ]
+  },
+  {
     "version": "0.63.1",
     "date": "December 3, 2026",
     "highlights": [

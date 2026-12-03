@@ -16,7 +16,6 @@ import { HolidayShopperPayload } from '@/lib/holiday/shopperToken';
 import {
     formatAgeGroupLabel,
     getToysForAgeGroup,
-    isTeen14Plus,
     resolveHolidayChildAge,
     resolveHolidayChildAgeGroup,
 } from '@/lib/holiday/ageGroups';
@@ -167,14 +166,14 @@ export default function ShopperChecklistClient({ data }: ShopperChecklistClientP
                             const isChecked = Boolean(checkedMap[child.id]);
                             const resolvedAge = resolveHolidayChildAge(child);
                             const resolvedAgeGroup = resolveHolidayChildAgeGroup(child);
-                            const isTeen = isTeen14Plus(resolvedAge);
+                            const isTeen = resolvedAge >= 13 && resolvedAge <= 18;
 
                             return (
                                 <button
                                     key={child.id || index}
                                     type="button"
                                     onClick={() => toggleChild(child.id)}
-                                    aria-label={`Child ${index + 1}, Age ${resolvedAge}, ${isTeen ? 'Teen 14+ Gift Card' : formatAgeGroupLabel(resolvedAgeGroup)}. Status: ${isChecked ? 'shopped' : 'not shopped'}`}
+                                    aria-label={`Child ${index + 1}, Age ${resolvedAge}, ${isTeen ? 'Teen Gift Card + Toys' : formatAgeGroupLabel(resolvedAgeGroup)}. Status: ${isChecked ? 'shopped' : 'not shopped'}`}
                                     className={`w-full text-left rounded-2xl border p-4 transition-all flex items-start gap-3.5 shadow-2xs select-none ${
                                         isChecked
                                             ? 'border-emerald-300 bg-emerald-50/50 hover:bg-emerald-50'
@@ -204,7 +203,7 @@ export default function ShopperChecklistClient({ data }: ShopperChecklistClientP
                                                 {isTeen && (
                                                     <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900 border border-amber-300">
                                                         <CreditCard className="h-3 w-3 text-amber-700" />
-                                                        <span>Teen 14+ Gift Card</span>
+                                                        <span>Teen Gift Card</span>
                                                     </span>
                                                 )}
                                             </div>
@@ -222,20 +221,14 @@ export default function ShopperChecklistClient({ data }: ShopperChecklistClientP
                                                     {child.gender}
                                                 </span>
                                             )}
-                                            {isTeen ? (
-                                                <span className="text-xs font-medium text-amber-800">
-                                                    (Opt for Teen 14+ Gift Card — no toy gift)
-                                                </span>
-                                            ) : (
-                                                <span className="text-xs font-bold text-emerald-800">
-                                                    {(() => {
-                                                        const count = getToysForAgeGroup(resolvedAgeGroup);
-                                                        return count !== null
-                                                            ? `${count} ${count === 1 ? 'toy' : 'toys'}`
-                                                            : '(Toy gift selection)';
-                                                    })()}
-                                                </span>
-                                            )}
+                                            <span className="text-xs font-bold text-emerald-800">
+                                                {(() => {
+                                                    const count = getToysForAgeGroup(resolvedAgeGroup);
+                                                    return count !== null
+                                                        ? `${count} ${count === 1 ? 'toy' : 'toys'}`
+                                                        : '(Toy gift selection)';
+                                                })()}
+                                            </span>
                                         </div>
                                     </div>
                                 </button>

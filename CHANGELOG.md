@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.63.2] - 2026-12-03
+
+### Fixed
+
+- **Teen shopper checklist allocations now include both toys and gift cards for ages 13–18.** On `/holiday/shopper`, teen cards now show **3 toys** plus the gift-card indicator for all teens 13 through 18, and no longer show “no toy gift.”
+
 ## [0.63.1] - 2026-12-03
 
 ### Added

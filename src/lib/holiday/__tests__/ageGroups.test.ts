@@ -208,10 +208,10 @@ describe('Holiday ageGroups utilities', () => {
             expect(getToysForAgeGroup('teen_13')).toBe(3);
         });
 
-        it('returns null for teen 14+ (gift card, no toys)', () => {
-            expect(getToysForAgeGroup('teen_14')).toBeNull();
-            expect(getToysForAgeGroup('teen_15')).toBeNull();
-            expect(getToysForAgeGroup('teen_16_18')).toBeNull();
+        it('returns 3 toys for teens 14-18', () => {
+            expect(getToysForAgeGroup('teen_14')).toBe(3);
+            expect(getToysForAgeGroup('teen_15')).toBe(3);
+            expect(getToysForAgeGroup('teen_16_18')).toBe(3);
         });
     });
 

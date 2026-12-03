@@ -40,8 +40,8 @@ describe('ShopperChecklistClient', () => {
         expect(screen.getByText('Child (5-12)')).toBeDefined();
         expect(screen.getByText('Teen (16-18)')).toBeDefined();
 
-        expect(screen.getByText('Teen 14+ Gift Card')).toBeDefined();
-        expect(screen.getByText(/Opt for Teen 14\+ Gift Card/i)).toBeDefined();
+        expect(screen.getByText('Teen Gift Card')).toBeDefined();
+        expect(screen.queryByText(/no toy gift/i)).toBeNull();
 
         expect(screen.queryByText(/Carlos/i)).toBeNull();
         expect(screen.queryByText(/Ramirez/i)).toBeNull();
@@ -69,10 +69,8 @@ describe('ShopperChecklistClient', () => {
         expect(screen.getByText('2 toys')).toBeDefined();
         // Toddler (1-4) and child (5-12): 4 toys each — two cards show "4 toys"
         expect(screen.getAllByText('4 toys')).toHaveLength(2);
-        // Teen 13: 3 toys
-        expect(screen.getByText('3 toys')).toBeDefined();
-        // The teen 16 card should NOT show a toy count
-        expect(screen.queryByText('0 toys')).toBeNull();
+        // Teens 13-18 both receive 3 toys, in addition to the gift card
+        expect(screen.getAllByText('3 toys')).toHaveLength(2);
     });
 
     it('toggles child items and updates progress', () => {
