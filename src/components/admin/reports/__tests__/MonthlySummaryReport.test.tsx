@@ -130,16 +130,18 @@ describe('MonthlySummaryReport', () => {
     });
 
     it('renders a dynamic upcoming months note for current year', () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date('2026-01-15T12:00:00Z'));
+
         render(<MonthlySummaryReport />);
 
-        const upcomingNote = screen.queryByText(/Upcoming months/i);
-        const isDecember = new Date().getMonth() === 11;
-
-        if (isDecember) {
-            expect(upcomingNote).toBeNull();
-        } else {
-            expect(upcomingNote).toBeDefined();
-            expect(upcomingNote?.textContent).toContain('will populate as data is recorded');
+        try {
+            const upcomingNote = screen.getByText(/Upcoming months/i);
+            expect(upcomingNote.textContent).toContain('will populate as data is recorded');
+            expect(upcomingNote.textContent).toContain('February');
+            expect(upcomingNote.textContent).not.toContain('January');
+        } finally {
+            vi.useRealTimers();
         }
     });
 
