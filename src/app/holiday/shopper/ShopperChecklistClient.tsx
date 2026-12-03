@@ -15,13 +15,23 @@ import {
 import { HolidayShopperPayload } from '@/lib/holiday/shopperToken';
 import {
     formatAgeGroupLabel,
-    isTeen14Plus,
+    getToysForAgeGroup,
     resolveHolidayChildAge,
     resolveHolidayChildAgeGroup,
 } from '@/lib/holiday/ageGroups';
 
 interface ShopperChecklistClientProps {
     data: HolidayShopperPayload;
+}
+
+type ChildProgressMap = Record<string, boolean | {
+    toysCollected?: number;
+    teenGiftCardCollected?: boolean;
+}>;
+
+interface ChildProgress {
+    toysCollected: number;
+    teenGiftCardCollected: boolean;
 }
 
 function useChecklistStore(storageKey: string) {
@@ -41,7 +51,7 @@ function useChecklistStore(storageKey: string) {
     const getServerSnapshot = () => '{}';
 
     const raw = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-    const checkedMap: Record<string, boolean> = useMemo(() => {
+    const progressMap: ChildProgressMap = useMemo(() => {
         try {
             return JSON.parse(raw);
         } catch {
@@ -49,12 +59,56 @@ function useChecklistStore(storageKey: string) {
         }
     }, [raw]);
 
-    const toggleChild = (childId: string) => {
-        const next = { ...checkedMap, [childId]: !checkedMap[childId] };
+    const getChildProgress = (childId: string, requiredToys: number, isTeen: boolean): ChildProgress => {
+        const entry = progressMap[childId];
+
+        if (typeof entry === 'boolean') {
+            return entry
+                ? { toysCollected: requiredToys, teenGiftCardCollected: isTeen }
+                : { toysCollected: 0, teenGiftCardCollected: false };
+        }
+
+        const toysCollected = Math.max(0, Math.min(
+            requiredToys,
+            Math.floor(Number(entry?.toysCollected) || 0),
+        ));
+
+        return {
+            toysCollected,
+            teenGiftCardCollected: Boolean(entry?.teenGiftCardCollected),
+        };
+    };
+
+    const setChildProgress = (childId: string, progress: ChildProgress) => {
+        const next = { ...progressMap, [childId]: progress };
         try {
             localStorage.setItem(storageKey, JSON.stringify(next));
             window.dispatchEvent(new Event(`local_${storageKey}`));
         } catch {}
+    };
+
+    const incrementToys = (childId: string, requiredToys: number, isTeen: boolean) => {
+        const current = getChildProgress(childId, requiredToys, isTeen);
+        setChildProgress(childId, {
+            ...current,
+            toysCollected: Math.min(requiredToys, current.toysCollected + 1),
+        });
+    };
+
+    const decrementToys = (childId: string, requiredToys: number, isTeen: boolean) => {
+        const current = getChildProgress(childId, requiredToys, isTeen);
+        setChildProgress(childId, {
+            ...current,
+            toysCollected: Math.max(0, current.toysCollected - 1),
+        });
+    };
+
+    const toggleTeenGiftCard = (childId: string, requiredToys: number) => {
+        const current = getChildProgress(childId, requiredToys, true);
+        setChildProgress(childId, {
+            ...current,
+            teenGiftCardCollected: !current.teenGiftCardCollected,
+        });
     };
 
     const resetChecklist = () => {
@@ -64,17 +118,62 @@ function useChecklistStore(storageKey: string) {
         } catch {}
     };
 
-    return { checkedMap, toggleChild, resetChecklist };
+    return {
+        progressMap,
+        getChildProgress,
+        incrementToys,
+        decrementToys,
+        toggleTeenGiftCard,
+        resetChecklist,
+    };
 }
 
 export default function ShopperChecklistClient({ data }: ShopperChecklistClientProps) {
     const { ticketNumber, timeSlot, children } = data;
     const storageKey = `hopes_holiday_shopper_${ticketNumber}`;
-    const { checkedMap, toggleChild, resetChecklist } = useChecklistStore(storageKey);
+    const {
+        progressMap,
+        getChildProgress,
+        incrementToys,
+        decrementToys,
+        toggleTeenGiftCard,
+        resetChecklist,
+    } = useChecklistStore(storageKey);
 
-    const checkedCount = children.filter((c) => checkedMap[c.id]).length;
+    const childChecklistItems = useMemo(() => {
+        return children.map((child, index) => {
+            const resolvedAge = resolveHolidayChildAge(child);
+            const resolvedAgeGroup = resolveHolidayChildAgeGroup(child);
+            const isTeen = resolvedAge >= 13 && resolvedAge <= 18;
+            const hasTeenGiftCard = resolvedAge >= 14 && resolvedAge <= 18;
+            const requiredToys = getToysForAgeGroup(resolvedAgeGroup) ?? 0;
+            const progress = getChildProgress(child.id, requiredToys, hasTeenGiftCard);
+            const isComplete = progress.toysCollected >= requiredToys
+                && (!hasTeenGiftCard || progress.teenGiftCardCollected);
+            const displayAgeGroupLabel = isTeen
+                ? 'Teen (13-18)'
+                : formatAgeGroupLabel(resolvedAgeGroup);
+
+            return {
+                child,
+                index,
+                resolvedAge,
+                isTeen,
+                hasTeenGiftCard,
+                displayAgeGroupLabel,
+                requiredToys,
+                progress,
+                isComplete,
+            };
+        });
+    }, [children, getChildProgress, progressMap]);
+
+    const checkedCount = childChecklistItems.filter((item) => item.isComplete).length;
     const totalCount = children.length;
     const isComplete = totalCount > 0 && checkedCount === totalCount;
+    const hasAnyProgress = childChecklistItems.some((item) => {
+        return item.progress.toysCollected > 0 || item.progress.teenGiftCardCollected;
+    });
     const percent = totalCount > 0 ? Math.round((checkedCount / totalCount) * 100) : 0;
 
     return (
@@ -149,7 +248,7 @@ export default function ShopperChecklistClient({ data }: ShopperChecklistClientP
                         <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
                             Children Gift Checklist ({totalCount})
                         </h2>
-                        {checkedCount > 0 && (
+                        {hasAnyProgress && (
                             <button
                                 type="button"
                                 onClick={resetChecklist}
@@ -162,18 +261,23 @@ export default function ShopperChecklistClient({ data }: ShopperChecklistClientP
                     </div>
 
                     <div className="space-y-2.5">
-                        {children.map((child, index) => {
-                            const isChecked = Boolean(checkedMap[child.id]);
-                            const resolvedAge = resolveHolidayChildAge(child);
-                            const resolvedAgeGroup = resolveHolidayChildAgeGroup(child);
-                            const isTeen = isTeen14Plus(resolvedAge);
+                        {childChecklistItems.map((item) => {
+                            const {
+                                child,
+                                index,
+                                resolvedAge,
+                                isTeen,
+                                hasTeenGiftCard,
+                                displayAgeGroupLabel,
+                                requiredToys,
+                                progress,
+                                isComplete: isChecked,
+                            } = item;
 
                             return (
-                                <button
+                                <div
                                     key={child.id || index}
-                                    type="button"
-                                    onClick={() => toggleChild(child.id)}
-                                    aria-label={`Child ${index + 1}, Age ${resolvedAge}, ${isTeen ? 'Teen 14+ Gift Card' : formatAgeGroupLabel(resolvedAgeGroup)}. Status: ${isChecked ? 'shopped' : 'not shopped'}`}
+                                    aria-label={`Child ${index + 1}, Age ${resolvedAge}, ${hasTeenGiftCard ? 'Teen Gift Card + Toys' : displayAgeGroupLabel}. Status: ${isChecked ? 'complete' : 'in progress'}`}
                                     className={`w-full text-left rounded-2xl border p-4 transition-all flex items-start gap-3.5 shadow-2xs select-none ${
                                         isChecked
                                             ? 'border-emerald-300 bg-emerald-50/50 hover:bg-emerald-50'
@@ -200,10 +304,10 @@ export default function ShopperChecklistClient({ data }: ShopperChecklistClientP
                                                 <span className={`text-sm font-bold ${isChecked ? 'text-slate-600 line-through' : 'text-slate-950'}`}>
                                                     Child {index + 1}
                                                 </span>
-                                                {isTeen && (
+                                                {hasTeenGiftCard && (
                                                     <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900 border border-amber-300">
                                                         <CreditCard className="h-3 w-3 text-amber-700" />
-                                                        <span>Teen 14+ Gift Card</span>
+                                                        <span>Teen Gift Card</span>
                                                     </span>
                                                 )}
                                             </div>
@@ -214,25 +318,53 @@ export default function ShopperChecklistClient({ data }: ShopperChecklistClientP
 
                                         <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                                             <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
-                                                {formatAgeGroupLabel(resolvedAgeGroup)}
+                                                {displayAgeGroupLabel}
                                             </span>
                                             {child.gender && (
                                                 <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 capitalize">
                                                     {child.gender}
                                                 </span>
                                             )}
-                                            {isTeen ? (
-                                                <span className="text-xs font-medium text-amber-800">
-                                                    (Opt for Teen 14+ Gift Card — no toy gift)
-                                                </span>
-                                            ) : (
-                                                <span className="text-xs text-slate-500">
-                                                    (Toy gift selection)
-                                                </span>
-                                            )}
+                                            <span className="text-xs font-bold text-emerald-800">
+                                                {progress.toysCollected}/{requiredToys} toys
+                                            </span>
                                         </div>
+
+                                        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                                            <button
+                                                type="button"
+                                                aria-label={`Decrease toys for Child ${index + 1}`}
+                                                onClick={() => decrementToys(child.id, requiredToys, hasTeenGiftCard)}
+                                                disabled={progress.toysCollected <= 0}
+                                                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 text-slate-700 font-bold disabled:opacity-40 disabled:cursor-not-allowed"
+                                            >
+                                                −
+                                            </button>
+                                            <button
+                                                type="button"
+                                                aria-label={`Increase toys for Child ${index + 1}`}
+                                                onClick={() => incrementToys(child.id, requiredToys, hasTeenGiftCard)}
+                                                disabled={progress.toysCollected >= requiredToys}
+                                                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-emerald-300 bg-emerald-50 text-emerald-800 font-bold disabled:opacity-40 disabled:cursor-not-allowed"
+                                            >
+                                                +
+                                            </button>
+                                        </div>
+
+                                        {hasTeenGiftCard && (
+                                            <label className="mt-2 inline-flex items-center gap-2 text-xs font-semibold text-amber-900">
+                                                <input
+                                                    type="checkbox"
+                                                    aria-label={`Gift card collected for Child ${index + 1}`}
+                                                    checked={progress.teenGiftCardCollected}
+                                                    onChange={() => toggleTeenGiftCard(child.id, requiredToys)}
+                                                    className="h-4 w-4 rounded border-amber-300 text-amber-600 focus:ring-amber-500"
+                                                />
+                                                Gift card collected
+                                            </label>
+                                        )}
                                     </div>
-                                </button>
+                                </div>
                             );
                         })}
                     </div>

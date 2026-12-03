@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
     calculateAge,
     getHolidayAgeGroup,
+    getToysForAgeGroup,
     isTeen14Plus,
     calculateRecommendedCards,
     formatAgeGroupLabel,
@@ -187,6 +188,30 @@ describe('Holiday ageGroups utilities', () => {
             expect(resolveHolidayChildAge({ age: 99 }, ref)).toBe(18);
             expect(resolveHolidayChildAge({ age: -3 }, ref)).toBe(0);
             expect(resolveHolidayChildAge({ age: NaN as unknown as number }, ref)).toBe(0);
+        });
+    });
+
+    describe('getToysForAgeGroup', () => {
+        it('returns 2 toys for infants (0-1)', () => {
+            expect(getToysForAgeGroup('infant')).toBe(2);
+        });
+
+        it('returns 4 toys for toddlers (1-4)', () => {
+            expect(getToysForAgeGroup('toddler')).toBe(4);
+        });
+
+        it('returns 4 toys for children (5-12)', () => {
+            expect(getToysForAgeGroup('child')).toBe(4);
+        });
+
+        it('returns 3 toys for teen_13', () => {
+            expect(getToysForAgeGroup('teen_13')).toBe(3);
+        });
+
+        it('returns 3 toys for teens 14-18', () => {
+            expect(getToysForAgeGroup('teen_14')).toBe(3);
+            expect(getToysForAgeGroup('teen_15')).toBe(3);
+            expect(getToysForAgeGroup('teen_16_18')).toBe(3);
         });
     });
 

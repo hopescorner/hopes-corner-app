@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.63.4] - 2026-12-03
+
+### Fixed
+
+- **Standardized teen shopper category and gift-card eligibility rules.** `/holiday/shopper` now shows all teen children under **Teen (13–18)**, keeps age 13 at **3 toys only**, and limits the gift-card badge/checkbox requirement to ages **14–18** while preserving per-child toy counters and progress tracking.
+
+## [0.63.3] - 2026-12-03
+
+### Added
+
+- **Per-child toy collection progress and teen gift-card checkbox on the volunteer shopper checklist.** `/holiday/shopper` now lets volunteers increment or decrement each child’s collected toy count (for example `0/3` through `3/3`), track a separate gift-card checkbox for teens ages 13–18, and marks each child complete only when all required items are collected.
+
+## [0.63.2] - 2026-12-03
+
+### Fixed
+
+- **Teen shopper checklist allocations now include both toys and gift cards for ages 13–18.** On `/holiday/shopper`, teen cards now show **3 toys** plus the gift-card indicator for all teens 13 through 18, and no longer show “no toy gift.”
+
+## [0.63.1] - 2026-12-03
+
+### Added
+
+- **Toy quantities displayed on volunteer shopper checklist.** Each child card on the `/holiday/shopper` page now shows the number of toys to select in bold: Infant (0–1) → 2 toys, Toddler (1–4) → 4 toys, Child (5–12) → 4 toys, Teen 13 → 3 toys. Teen 14+ cards are unchanged and continue to show the Gift Card indicator.
+
 ## [0.63.0] - 2026-11-30
 
 ### Added

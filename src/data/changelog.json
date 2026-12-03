@@ -1,12 +1,56 @@
 [
   {
+    "version": "0.63.4",
+    "date": "December 3, 2026",
+    "highlights": [
+      {
+        "type": "fix",
+        "title": "Teen Shopper Category & Gift Card Rule Alignment",
+        "description": "Volunteer shopper cards now use the unified Teen (13\u201318) category, with age 13 set to 3 toys only and gift-card collection shown and required only for ages 14\u201318."
+      }
+    ]
+  },
+  {
+    "version": "0.63.3",
+    "date": "December 3, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Per-Child Shopper Progress Tracking",
+        "description": "Volunteer shoppers can now track each child\u2019s toy pickup as collected/allocated (for example 0/3 to 3/3), with a separate teen gift-card checkbox for ages 13\u201318 that is required for completion."
+      }
+    ]
+  },
+  {
+    "version": "0.63.2",
+    "date": "December 3, 2026",
+    "highlights": [
+      {
+        "type": "fix",
+        "title": "Teen Shopper Gifts: 3 Toys + Gift Card (Ages 13\u201318)",
+        "description": "Volunteer shopper cards now show 3 toys plus the gift-card indicator for all teens ages 13\u201318, and no longer indicate that teens should skip toy gifts."
+      }
+    ]
+  },
+  {
+    "version": "0.63.1",
+    "date": "December 3, 2026",
+    "highlights": [
+      {
+        "type": "feature",
+        "title": "Toy Quantities on Volunteer Shopper Checklist",
+        "description": "Each child card on the volunteer shopper page now shows how many toys to select in bold: Infant (0\u20131) 2 toys, Toddler (1\u20134) 4 toys, Child (5\u201312) 4 toys, Teen 13 3 toys. Teen 14+ cards are unchanged and continue to show the Gift Card indicator."
+      }
+    ]
+  },
+  {
     "version": "0.63.0",
     "date": "November 30, 2026",
     "highlights": [
       {
         "type": "feature",
         "title": "Live Holiday Gifts Handed-Out Tracking",
-        "description": "Track how many gifts have been handed out on event day directly from family check-ins, with live counts for total gifts, toys (ages 0–13), teen gift cards, grocery cards, and per-age-tier fulfillment across the Staff Holiday Hub, Executive Report, and CSV exports."
+        "description": "Track how many gifts have been handed out on event day directly from family check-ins, with live counts for total gifts, toys (ages 0\u201313), teen gift cards, grocery cards, and per-age-tier fulfillment across the Staff Holiday Hub, Executive Report, and CSV exports."
       }
     ]
   },
@@ -77,7 +121,7 @@
       {
         "type": "feature",
         "title": "Suspicious Birthdate Flags & Quick Filter",
-        "description": "Flags Holiday registrations where children have birthdates within the same year, an infant has a school listed, or a child name is duplicated—explaining why inline without blocking saves or check-ins, plus a one-tap Flagged filter."
+        "description": "Flags Holiday registrations where children have birthdates within the same year, an infant has a school listed, or a child name is duplicated\u2014explaining why inline without blocking saves or check-ins, plus a one-tap Flagged filter."
       },
       {
         "type": "improvement",
@@ -148,7 +192,7 @@
       {
         "type": "feature",
         "title": "Email-Ready Donation Summary",
-        "description": "The Copy Summary button on the Donations tab now copies a formatted summary — Hope's Corner heading with the day's date, a totals banner, and one table per donation type with donor names — that pastes straight into an email. A plain-text version is included for apps that can't show formatting."
+        "description": "The Copy Summary button on the Donations tab now copies a formatted summary \u2014 Hope's Corner heading with the day's date, a totals banner, and one table per donation type with donor names \u2014 that pastes straight into an email. A plain-text version is included for apps that can't show formatting."
       }
     ]
   },
@@ -203,7 +247,7 @@
       {
         "type": "improvement",
         "title": "Housing Status Icons",
-        "description": "Housing status now shows the icon that matches each category everywhere it appears — a tent for unhoused guests, a house for housed guests, a hotel for temporary shelter, and an RV for guests living in a vehicle. You will see the icons on the guest card, in the shower and laundry queues, and on the holiday registration form."
+        "description": "Housing status now shows the icon that matches each category everywhere it appears \u2014 a tent for unhoused guests, a house for housed guests, a hotel for temporary shelter, and an RV for guests living in a vehicle. You will see the icons on the guest card, in the shower and laundry queues, and on the holiday registration form."
       }
     ]
   },
@@ -322,7 +366,7 @@
       {
         "type": "feature",
         "title": "Block One Shower Spot at a Time",
-        "description": "When one bathroom is down, staff can now block just one of two shower spots — per time slot or for the rest of the day in one tap. Each time shows Open, 1 Open, or Blocked, and booking follows the reduced single-spot capacity without canceling existing bookings."
+        "description": "When one bathroom is down, staff can now block just one of two shower spots \u2014 per time slot or for the rest of the day in one tap. Each time shows Open, 1 Open, or Blocked, and booking follows the reduced single-spot capacity without canceling existing bookings."
       }
     ]
   },
@@ -679,7 +723,7 @@
       {
         "type": "fix",
         "title": "Bay Area Headlines No Longer Double Up",
-        "description": "The Daily Meals & Weather table sometimes showed each headline twice, growing with every reload. Repeat loads now replace each day’s list instead of stacking copies, and the table collapses any leftover duplicates so each of the top 5 stories appears once."
+        "description": "The Daily Meals & Weather table sometimes showed each headline twice, growing with every reload. Repeat loads now replace each day\u2019s list instead of stacking copies, and the table collapses any leftover duplicates so each of the top 5 stories appears once."
       },
       {
         "type": "feature",
@@ -846,7 +890,7 @@
       {
         "type": "fix",
         "title": "Daily Weather Now Saved on Service Days",
-        "description": "The check-in page now persists today’s Mountain View weather to the daily weather table on every load, so service days get attendance correlation data. Weather API routes also use the server database client instead of the browser client."
+        "description": "The check-in page now persists today\u2019s Mountain View weather to the daily weather table on every load, so service days get attendance correlation data. Weather API routes also use the server database client instead of the browser client."
       }
     ]
   },
@@ -1077,7 +1121,7 @@
       {
         "type": "fix",
         "title": "Refresh Counts After a Meal Limit Error",
-        "description": "Check-in now fetches the guest’s current meal counts after a daily meal limit error, so a stale screen can recover without logging out. Daily limits remain enforced."
+        "description": "Check-in now fetches the guest\u2019s current meal counts after a daily meal limit error, so a stale screen can recover without logging out. Daily limits remain enforced."
       }
     ]
   },
@@ -1115,7 +1159,7 @@
       {
         "type": "fix",
         "title": "Meal Undo Includes Lunch Bags",
-        "description": "Undoing the last meal now removes the guest’s automatic lunch bag even immediately after check-in. This also covers meals added with All ×1, All ×2, and Buddy buttons, including the primary guest’s bag after their last linked pickup is undone. Bags remain when another meal or pickup still qualifies; manually entered bags are preserved."
+        "description": "Undoing the last meal now removes the guest\u2019s automatic lunch bag even immediately after check-in. This also covers meals added with All \u00d71, All \u00d72, and Buddy buttons, including the primary guest\u2019s bag after their last linked pickup is undone. Bags remain when another meal or pickup still qualifies; manually entered bags are preserved."
       },
       {
         "type": "fix",
@@ -1131,12 +1175,12 @@
       {
         "type": "improvement",
         "title": "Linked Guest Meal Visibility",
-        "description": "Guest cards now show whether linked buddies have received meals and provide a one-tap \"+ Buddy ×1\" button when unserved, eliminating the need to expand cards."
+        "description": "Guest cards now show whether linked buddies have received meals and provide a one-tap \"+ Buddy \u00d71\" button when unserved, eliminating the need to expand cards."
       },
       {
         "type": "fix",
         "title": "Multi-Guest Meal Recording",
-        "description": "Fixed an issue in snapshot mode where linked guests were not loaded initially, preventing \"All ×1\" and \"All ×2\" meal actions from recording buddy meals."
+        "description": "Fixed an issue in snapshot mode where linked guests were not loaded initially, preventing \"All \u00d71\" and \"All \u00d72\" meal actions from recording buddy meals."
       }
     ]
   },
@@ -1216,7 +1260,7 @@
       {
         "type": "fix",
         "title": "Toy Drive Registration Includes Age 18",
-        "description": "Teens who are 18 can now register for the toy drive. Registration, staff check-in tools, shopper lists, gift-card counts, and reports all use the same ages 0–18 rule."
+        "description": "Teens who are 18 can now register for the toy drive. Registration, staff check-in tools, shopper lists, gift-card counts, and reports all use the same ages 0\u201318 rule."
       }
     ]
   },
@@ -1488,7 +1532,7 @@
       {
         "type": "fix",
         "title": "Preferred and Full Names on Check-In",
-        "description": "When a guest uses a preferred name, Check-In keeps that name first and now shows the guest’s full name underneath for identification. Staff can search by either name."
+        "description": "When a guest uses a preferred name, Check-In keeps that name first and now shows the guest\u2019s full name underneath for identification. Staff can search by either name."
       }
     ]
   },
@@ -1537,7 +1581,7 @@
       {
         "type": "feature",
         "title": "Month Range Filter for All Summary Reports",
-        "description": "The Meals Summary, Bicycle Services Summary, and Shower & Laundry Services Summary now include a shared month range filter. Select a start and end month to display and export only that range — totals are automatically recalculated."
+        "description": "The Meals Summary, Bicycle Services Summary, and Shower & Laundry Services Summary now include a shared month range filter. Select a start and end month to display and export only that range \u2014 totals are automatically recalculated."
       }
     ]
   },
@@ -1548,7 +1592,7 @@
       {
         "type": "feature",
         "title": "Month Filter for Meals Summary Export",
-        "description": "The Meals Summary CSV export now includes a month filter. Select which months to include before exporting — no more manually deleting rows for mid-year or custom-range reports."
+        "description": "The Meals Summary CSV export now includes a month filter. Select which months to include before exporting \u2014 no more manually deleting rows for mid-year or custom-range reports."
       }
     ]
   },
@@ -1581,7 +1625,7 @@
       {
         "type": "fix",
         "title": "Undoing a Check-In Removes Its Lunch Bag",
-        "description": "Undoing a meal left the automatically-added lunch bag behind, so every corrected entry quietly added one to the day's bag count. The bag now goes with the meal — unless the guest still has another meal, or still picked up for someone else, in which case they keep it."
+        "description": "Undoing a meal left the automatically-added lunch bag behind, so every corrected entry quietly added one to the day's bag count. The bag now goes with the meal \u2014 unless the guest still has another meal, or still picked up for someone else, in which case they keep it."
       },
       {
         "type": "fix",
@@ -1602,12 +1646,12 @@
       {
         "type": "fix",
         "title": "Every Guest Served Gets Exactly One Lunch Bag",
-        "description": "Some guests were missing a bag entirely — anyone whose only meal was an extra, or whose meal was already recorded by another device or an import — which is why bag counts ran slightly under the number of people served. Meanwhile a guest who picked up for a buddy and also ate could receive two. Every route now lands on exactly one bag per person per day."
+        "description": "Some guests were missing a bag entirely \u2014 anyone whose only meal was an extra, or whose meal was already recorded by another device or an import \u2014 which is why bag counts ran slightly under the number of people served. Meanwhile a guest who picked up for a buddy and also ate could receive two. Every route now lands on exactly one bag per person per day."
       },
       {
         "type": "feature",
         "title": "Guests Served at a Glance",
-        "description": "The Meals tab now shows the number of distinct guests served next to the meal counts, so you can read meals and people together — and spot any gap against lunch bags immediately."
+        "description": "The Meals tab now shows the number of distinct guests served next to the meal counts, so you can read meals and people together \u2014 and spot any gap against lunch bags immediately."
       }
     ]
   },
@@ -1618,7 +1662,7 @@
       {
         "type": "fix",
         "title": "Lunch Bags Now Match People Served",
-        "description": "Meals recorded through the Check-In page now auto-add a lunch bag like the Services flow always did, and auto-adds follow a strict one-bag-per-person-per-day rule — so daily lunch bag counts finally equal the number of people who got meals."
+        "description": "Meals recorded through the Check-In page now auto-add a lunch bag like the Services flow always did, and auto-adds follow a strict one-bag-per-person-per-day rule \u2014 so daily lunch bag counts finally equal the number of people who got meals."
       },
       {
         "type": "feature",
@@ -1628,12 +1672,12 @@
       {
         "type": "improvement",
         "title": "Safe Parallel Use Across Devices",
-        "description": "Daily meal limits, holiday visits, laundry slots, and the weekly laundry allowance are now enforced by the database itself, so multiple staff devices working at the same time can no longer double-book slots, duplicate records, or exceed guest limits — and the Check-In page automatically re-syncs when a device wakes up or regains connection."
+        "description": "Daily meal limits, holiday visits, laundry slots, and the weekly laundry allowance are now enforced by the database itself, so multiple staff devices working at the same time can no longer double-book slots, duplicate records, or exceed guest limits \u2014 and the Check-In page automatically re-syncs when a device wakes up or regains connection."
       },
       {
         "type": "improvement",
         "title": "Redesigned Meals Summary",
-        "description": "The Meals page now shows who picked up meals for whom (with times) in the Proxy Pickup Activity card, plus a lightweight \"Service Mix\" bar breakdown of the day's distribution — in a responsive layout that works equally well on laptops, tablets, and phones."
+        "description": "The Meals page now shows who picked up meals for whom (with times) in the Proxy Pickup Activity card, plus a lightweight \"Service Mix\" bar breakdown of the day's distribution \u2014 in a responsive layout that works equally well on laptops, tablets, and phones."
       }
     ]
   },
@@ -1655,7 +1699,7 @@
       {
         "type": "fix",
         "title": "Accurate Meal Times and Totals",
-        "description": "The Meals activity log no longer shows the same 5:00 AM time for every guest after visiting Check-In, and meal totals no longer double-count or miss RV, lunch bag, and day worker meals — the Services and Dashboard pages now always fetch the real records instead of reusing check-in placeholder data."
+        "description": "The Meals activity log no longer shows the same 5:00 AM time for every guest after visiting Check-In, and meal totals no longer double-count or miss RV, lunch bag, and day worker meals \u2014 the Services and Dashboard pages now always fetch the real records instead of reusing check-in placeholder data."
       },
       {
         "type": "fix",
@@ -1671,7 +1715,7 @@
       {
         "type": "fix",
         "title": "Service Center Loads Its Own Data",
-        "description": "The Services page no longer appears empty (no guests, meals, showers, or laundry) when opened directly — it previously only showed data if another page had loaded it first."
+        "description": "The Services page no longer appears empty (no guests, meals, showers, or laundry) when opened directly \u2014 it previously only showed data if another page had loaded it first."
       },
       {
         "type": "improvement",
@@ -1856,7 +1900,7 @@
       {
         "type": "feature",
         "title": "Proxy Pickup Activity Card",
-        "description": "The Meals service summary now shows how many people performed proxy pickups, the meals they collected for themselves, and the collective pickup total — replacing the previous percentage-only Proxy Share card with clearer per-person and per-meal breakdowns."
+        "description": "The Meals service summary now shows how many people performed proxy pickups, the meals they collected for themselves, and the collective pickup total \u2014 replacing the previous percentage-only Proxy Share card with clearer per-person and per-meal breakdowns."
       }
     ]
   },
@@ -1954,7 +1998,7 @@
       {
         "type": "fix",
         "title": "Laundry Weekly Limit Booking Fix",
-        "description": "Fixed a laundry booking bug that could incorrectly block valid onsite and offsite assignments when checking a guest’s weekly laundry limit."
+        "description": "Fixed a laundry booking bug that could incorrectly block valid onsite and offsite assignments when checking a guest\u2019s weekly laundry limit."
       }
     ]
   },
@@ -2602,7 +2646,7 @@
       {
         "type": "feature",
         "title": "Inline Status Changes in List View",
-        "description": "Shower and laundry list views now show quick-action buttons to advance, reopen, or cancel statuses directly — no need to open a detail modal."
+        "description": "Shower and laundry list views now show quick-action buttons to advance, reopen, or cancel statuses directly \u2014 no need to open a detail modal."
       },
       {
         "type": "feature",
@@ -2628,7 +2672,7 @@
       {
         "type": "feature",
         "title": "Keyboard Shortcuts",
-        "description": "Press ⌘K (or Ctrl+K) to quickly focus the search bar, and ⌘⌥G (or Ctrl+Alt+G) to open the new guest form."
+        "description": "Press \u2318K (or Ctrl+K) to quickly focus the search bar, and \u2318\u2325G (or Ctrl+Alt+G) to open the new guest form."
       }
     ]
   }
