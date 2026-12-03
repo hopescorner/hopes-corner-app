@@ -41,6 +41,7 @@ describe('ShopperChecklistClient', () => {
         expect(screen.getByText('Teen (16-18)')).toBeDefined();
 
         expect(screen.getByText('Teen Gift Card')).toBeDefined();
+        expect(screen.getByLabelText('Gift card collected for Child 3')).toBeDefined();
         expect(screen.queryByText(/no toy gift/i)).toBeNull();
 
         expect(screen.queryByText(/Carlos/i)).toBeNull();
@@ -48,7 +49,7 @@ describe('ShopperChecklistClient', () => {
         expect(screen.queryByText(/650-/i)).toBeNull();
     });
 
-    it('displays toy quantities in bold for non-teen children', () => {
+    it('displays per-child collected/allocated toy quantities', () => {
         const dataWithVariousAges: HolidayShopperPayload = {
             v: 1,
             ticketNumber: 200,
@@ -65,29 +66,44 @@ describe('ShopperChecklistClient', () => {
 
         render(<ShopperChecklistClient data={dataWithVariousAges} />);
 
-        // Infant (0-1): 2 toys
-        expect(screen.getByText('2 toys')).toBeDefined();
-        // Toddler (1-4) and child (5-12): 4 toys each — two cards show "4 toys"
-        expect(screen.getAllByText('4 toys')).toHaveLength(2);
-        // Teens 13-18 both receive 3 toys, in addition to the gift card
-        expect(screen.getAllByText('3 toys')).toHaveLength(2);
+        // Infant (0-1): 0/2 toys
+        expect(screen.getByText('0/2 toys')).toBeDefined();
+        // Toddler (1-4) and child (5-12): 0/4 toys each — two cards show "0/4 toys"
+        expect(screen.getAllByText('0/4 toys')).toHaveLength(2);
+        // Teens 13-18 both start at 0/3 toys
+        expect(screen.getAllByText('0/3 toys')).toHaveLength(2);
     });
 
-    it('toggles child items and updates progress', () => {
+    it('tracks per-child toy progress and teen gift card completion', () => {
         render(<ShopperChecklistClient data={mockData} />);
 
         expect(screen.getByText('0 of 3 Items (0%)')).toBeDefined();
+        expect(screen.getAllByText('0/4 toys')).toHaveLength(2);
 
-        const child1Btn = screen.getByRole('button', { name: /Child 1/i });
-        fireEvent.click(child1Btn);
+        const increaseChild1 = screen.getByRole('button', { name: 'Increase toys for Child 1' });
+        for (let i = 0; i < 4; i += 1) {
+            fireEvent.click(increaseChild1);
+        }
 
         expect(screen.getByText('1 of 3 Items (33%)')).toBeDefined();
 
-        const child2Btn = screen.getByRole('button', { name: /Child 2/i });
-        fireEvent.click(child2Btn);
+        const increaseChild2 = screen.getByRole('button', { name: 'Increase toys for Child 2' });
+        for (let i = 0; i < 4; i += 1) {
+            fireEvent.click(increaseChild2);
+        }
 
-        const child3Btn = screen.getByRole('button', { name: /Child 3/i });
-        fireEvent.click(child3Btn);
+        expect(screen.getByText('2 of 3 Items (67%)')).toBeDefined();
+
+        const increaseChild3 = screen.getByRole('button', { name: 'Increase toys for Child 3' });
+        for (let i = 0; i < 3; i += 1) {
+            fireEvent.click(increaseChild3);
+        }
+
+        // Teen child still requires gift card checkbox to be complete
+        expect(screen.getByText('2 of 3 Items (67%)')).toBeDefined();
+
+        const giftCardCheckbox = screen.getByLabelText('Gift card collected for Child 3');
+        fireEvent.click(giftCardCheckbox);
 
         expect(screen.getByText('3 of 3 Items (100%)')).toBeDefined();
         expect(screen.getByTestId('shopper-complete-card')).toBeDefined();
@@ -97,13 +113,16 @@ describe('ShopperChecklistClient', () => {
     it('allows resetting the checklist', () => {
         render(<ShopperChecklistClient data={mockData} />);
 
-        const child1Btn = screen.getByRole('button', { name: /Child 1/i });
-        fireEvent.click(child1Btn);
-        expect(screen.getByText('1 of 3 Items (33%)')).toBeDefined();
+        const increaseChild1 = screen.getByRole('button', { name: 'Increase toys for Child 1' });
+        fireEvent.click(increaseChild1);
+        expect(screen.getByText('1/4 toys')).toBeDefined();
+        // Child is not complete until all required toys are collected.
+        expect(screen.getByText('0 of 3 Items (0%)')).toBeDefined();
 
         const resetBtn = screen.getByRole('button', { name: /Reset/i });
         fireEvent.click(resetBtn);
 
+        expect(screen.getAllByText('0/4 toys')).toHaveLength(2);
         expect(screen.getByText('0 of 3 Items (0%)')).toBeDefined();
     });
 });

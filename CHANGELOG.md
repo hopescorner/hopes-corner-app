@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.63.3] - 2026-12-03
+
+### Added
+
+- **Per-child toy collection progress and teen gift-card checkbox on the volunteer shopper checklist.** `/holiday/shopper` now lets volunteers increment or decrement each child’s collected toy count (for example `0/3` through `3/3`), track a separate gift-card checkbox for teens ages 13–18, and marks each child complete only when all required items are collected.
+
 ## [0.63.2] - 2026-12-03
 
 ### Fixed
