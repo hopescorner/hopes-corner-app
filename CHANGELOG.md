@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.63.1] - 2026-12-03
+
+### Added
+
+- **Toy quantities displayed on volunteer shopper checklist.** Each child card on the `/holiday/shopper` page now shows the number of toys to select in bold: Infant (0–1) → 2 toys, Toddler (1–4) → 4 toys, Child (5–12) → 4 toys, Teen 13 → 3 toys. Teen 14+ cards are unchanged and continue to show the Gift Card indicator.
+
 ## [0.63.0] - 2026-11-30
 
 ### Added

@@ -15,6 +15,7 @@ import {
 import { HolidayShopperPayload } from '@/lib/holiday/shopperToken';
 import {
     formatAgeGroupLabel,
+    getToysForAgeGroup,
     isTeen14Plus,
     resolveHolidayChildAge,
     resolveHolidayChildAgeGroup,
@@ -226,8 +227,13 @@ export default function ShopperChecklistClient({ data }: ShopperChecklistClientP
                                                     (Opt for Teen 14+ Gift Card — no toy gift)
                                                 </span>
                                             ) : (
-                                                <span className="text-xs text-slate-500">
-                                                    (Toy gift selection)
+                                                <span className="text-xs font-bold text-emerald-800">
+                                                    {(() => {
+                                                        const count = getToysForAgeGroup(resolvedAgeGroup);
+                                                        return count !== null
+                                                            ? `${count} ${count === 1 ? 'toy' : 'toys'}`
+                                                            : '(Toy gift selection)';
+                                                    })()}
                                                 </span>
                                             )}
                                         </div>

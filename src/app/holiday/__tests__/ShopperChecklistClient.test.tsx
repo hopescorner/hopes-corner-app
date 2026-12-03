@@ -48,6 +48,33 @@ describe('ShopperChecklistClient', () => {
         expect(screen.queryByText(/650-/i)).toBeNull();
     });
 
+    it('displays toy quantities in bold for non-teen children', () => {
+        const dataWithVariousAges: HolidayShopperPayload = {
+            v: 1,
+            ticketNumber: 200,
+            timeSlot: '09:00 AM - 09:20 AM',
+            children: [
+                { id: 'c-infant', age: 1, ageGroup: 'infant' },
+                { id: 'c-toddler', age: 3, ageGroup: 'toddler' },
+                { id: 'c-child', age: 8, ageGroup: 'child' },
+                { id: 'c-teen13', age: 13, ageGroup: 'teen_13' },
+                { id: 'c-teen16', age: 16, ageGroup: 'teen_16_18' },
+            ],
+            iat: 1,
+        };
+
+        render(<ShopperChecklistClient data={dataWithVariousAges} />);
+
+        // Infant (0-1): 2 toys
+        expect(screen.getByText('2 toys')).toBeDefined();
+        // Toddler (1-4) and child (5-12): 4 toys each — two cards show "4 toys"
+        expect(screen.getAllByText('4 toys')).toHaveLength(2);
+        // Teen 13: 3 toys
+        expect(screen.getByText('3 toys')).toBeDefined();
+        // The teen 16 card should NOT show a toy count
+        expect(screen.queryByText('0 toys')).toBeNull();
+    });
+
     it('toggles child items and updates progress', () => {
         render(<ShopperChecklistClient data={mockData} />);
 

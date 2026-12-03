@@ -189,6 +189,35 @@ export function calculateRecommendedCards(
     };
 }
 
+/**
+ * Returns the number of toys a child in this age group should receive, or null
+ * for teen 14+ who receive a gift card instead of toys.
+ *
+ * Toy counts per age group:
+ *   Infant  (0–1)  → 2 toys
+ *   Toddler (1–4)  → 4 toys
+ *   Child   (5–12) → 4 toys
+ *   Teen 13        → 3 toys
+ *   Teen 14+       → null (gift card, no toys)
+ */
+export function getToysForAgeGroup(group: HolidayAgeGroup): number | null {
+    switch (group) {
+        case 'infant':
+            return 2;
+        case 'toddler':
+        case 'child':
+            return 4;
+        case 'teen_13':
+            return 3;
+        case 'teen_14':
+        case 'teen_15':
+        case 'teen_16_18':
+            return null;
+        default:
+            return null;
+    }
+}
+
 export function formatAgeGroupLabel(group: HolidayAgeGroup): string {
     switch (group) {
         case 'infant':

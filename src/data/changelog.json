@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.63.1",
+    "date": "December 3, 2026",
+    "highlights": [
+      {
+        "type": "feature",
+        "title": "Toy Quantities on Volunteer Shopper Checklist",
+        "description": "Each child card on the volunteer shopper page now shows how many toys to select in bold: Infant (0–1) 2 toys, Toddler (1–4) 4 toys, Child (5–12) 4 toys, Teen 13 3 toys. Teen 14+ cards are unchanged and continue to show the Gift Card indicator."
+      }
+    ]
+  },
+  {
     "version": "0.63.0",
     "date": "November 30, 2026",
     "highlights": [
