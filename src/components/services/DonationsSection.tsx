@@ -28,6 +28,7 @@ import {
     OrangeIcon,
     CarrotIcon,
     MixedVeggiesIcon,
+    MilkIcon,
     SchoolLunchIcon,
 } from '@/components/icons/DonationIcons';
 import {
@@ -101,6 +102,7 @@ export const LASD_QUICK_ADD_ITEMS: LasdQuickAddItem[] = [
     { itemName: 'Oranges', type: 'Fruit', Icon: OrangeIcon, tileClassName: 'border-orange-200 bg-orange-50 hover:bg-orange-100' },
     { itemName: 'Carrots', type: 'Fruit', Icon: CarrotIcon, tileClassName: 'border-orange-300 bg-[#FFF3E2] hover:bg-orange-100' },
     { itemName: 'Mixed Veggies', type: 'Vegetables', Icon: MixedVeggiesIcon, tileClassName: 'border-green-200 bg-green-50 hover:bg-green-100' },
+    { itemName: 'Milk', type: 'Protein', Icon: MilkIcon, tileClassName: 'border-blue-200 bg-blue-50 hover:bg-blue-100' },
     { itemName: 'School Lunches', type: 'School Lunch', Icon: SchoolLunchIcon, tileClassName: 'border-sky-200 bg-sky-50 hover:bg-sky-100' },
 ];
 

@@ -1,5 +1,21 @@
 [
   {
+    "version": "0.63.5",
+    "date": "December 3, 2026",
+    "highlights": [
+      {
+        "type": "feature",
+        "title": "LASD Milk Quick Add",
+        "description": "The Donations tab now has a one-tap Milk tile that fills the LASD donor and Protein type. Its custom icon shows a school milk carton."
+      },
+      {
+        "type": "improvement",
+        "title": "Carrot and Edamame Mixed Veggies Icon",
+        "description": "The Mixed Veggies quick-add tile now shows carrot and edamame instead of broccoli and edamame."
+      }
+    ]
+  },
+  {
     "version": "0.63.4",
     "date": "December 3, 2026",
     "highlights": [

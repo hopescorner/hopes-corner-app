@@ -246,16 +246,24 @@ export function MixedVeggiesIcon({ size = 24, className = '' }: DonationIconProp
             aria-hidden="true"
             data-testid="mixed-veggies-icon"
         >
-            {/* Broccoli floret cluster + stalk */}
-            <path
-                d="M9.7 11.9l-2.3 4.8a1 1 0 0 0 .9 1.35h2.65a1 1 0 0 0 .9-1.35l-2.15-4.8Z"
-                fill="#B4DE85"
-            />
-            <circle cx="3.7" cy="10" r="1.8" fill="#3E9C4C" />
-            <circle cx="6.9" cy="7.3" r="2.15" fill="#57A85B" />
-            <circle cx="10.1" cy="10" r="1.8" fill="#3E9C4C" />
-            <circle cx="5.35" cy="11.65" r="1.75" fill="#57A85B" />
-            <circle cx="8.45" cy="11.65" r="1.75" fill="#57A85B" />
+            {/* Carrot */}
+            <g transform="translate(-0.5 2) scale(0.68)">
+                <path
+                    d="M2.27 21.7s9.87-3.5 12.73-6.36a4.5 4.5 0 0 0-6.36-6.37C5.77 11.84 2.27 21.7 2.27 21.7z"
+                    fill="#F07C1E"
+                />
+                <path
+                    d="M6.6 13.2c1.9 1.1 3.6 2.6 4.9 4.3M8.64 14l-2.05-2.04M15.34 15l-2.46-2.46"
+                    stroke="#FFC98A"
+                    strokeWidth="1.4"
+                    strokeLinecap="round"
+                    fill="none"
+                />
+                <path
+                    d="M22 9s-1.33-2-3.5-2C16.86 7 15 9 15 9s1.33 2 3.5 2S22 9 22 9zM15 2s-2 1.33-2 3.5S15 9 15 9s2-1.84 2-3.5C17 3.33 15 2 15 2z"
+                    fill="#3E9C4C"
+                />
+            </g>
             {/* Edamame pod with three peas */}
             <path
                 d="M13.2 14.3l6-5.5a2.2 2.2 0 0 1 2.6 1.1 2.2 2.2 0 0 1-1.1 2.6l-6 5.5a2.2 2.2 0 0 1-2.6-1.1 2.2 2.2 0 0 1 1.1-2.6Z"
@@ -267,6 +275,57 @@ export function MixedVeggiesIcon({ size = 24, className = '' }: DonationIconProp
             <circle cx="14.6" cy="15.1" r="0.75" fill="#9BE18B" />
             <circle cx="16.9" cy="13.2" r="0.75" fill="#9BE18B" />
             <circle cx="19.2" cy="11.3" r="0.55" fill="#9BE18B" />
+        </svg>
+    );
+}
+
+export function MilkIcon({ size = 24, className = '' }: DonationIconProps) {
+    return (
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width={size}
+            height={size}
+            viewBox="0 0 24 24"
+            className={className}
+            aria-hidden="true"
+            data-testid="milk-icon"
+        >
+            {/* Half-pint school milk carton with a folded gable top */}
+            <path
+                d="M4.5 8.5 8 3h7.5l4 5.5V21h-15Z"
+                fill="#F8FCFF"
+                stroke="#397EAA"
+                strokeWidth="1.2"
+                strokeLinejoin="round"
+            />
+            <path d="M15.5 8.5h4V21h-4Z" fill="#B9DDF2" />
+            <path d="M15.5 3l4 5.5h-4Z" fill="#80BFE2" />
+            <path
+                d="M4.5 8.5h15M15.5 8.5V21M8 3l7.5 5.5"
+                stroke="#397EAA"
+                strokeWidth="1.2"
+                strokeLinejoin="round"
+                fill="none"
+            />
+            <path
+                d="M8 3V1.8h7.5V3"
+                fill="#DCEEF8"
+                stroke="#397EAA"
+                strokeWidth="1.2"
+                strokeLinejoin="round"
+            />
+            <path
+                d="M10 11.2c-.9 1.5-2.1 3.1-2.1 4.5a2.1 2.1 0 0 0 4.2 0c0-1.4-1.2-3-2.1-4.5Z"
+                fill="#4E8FD1"
+            />
+            <path
+                d="M8.7 15.6a1.3 1.3 0 0 0 1.3 1.3"
+                stroke="#FFFFFF"
+                strokeWidth="0.8"
+                strokeLinecap="round"
+                fill="none"
+                opacity="0.8"
+            />
         </svg>
     );
 }

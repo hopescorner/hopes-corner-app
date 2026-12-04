@@ -594,12 +594,12 @@ describe('DonationsSection Component', () => {
     });
 
     describe('LASD quick add', () => {
-        it('renders a tile for each fruit plus school lunches', async () => {
+        it('renders a tile for each LASD item', async () => {
             await act(async () => {
                 render(<DonationsSection />);
             });
 
-            for (const name of ['Apples', 'Bananas', 'Peaches', 'Pears', 'Oranges', 'Carrots', 'Mixed Veggies', 'School Lunches']) {
+            for (const name of ['Apples', 'Bananas', 'Peaches', 'Pears', 'Oranges', 'Carrots', 'Mixed Veggies', 'Milk', 'School Lunches']) {
                 expect(screen.getByRole('button', { name: `Quick add ${name} from LASD` })).toBeInTheDocument();
             }
             expect(screen.getByText('LASD Quick Add')).toBeInTheDocument();
@@ -637,6 +637,23 @@ describe('DonationsSection Component', () => {
             expect((screen.getByPlaceholderText('e.g. Chicken breast') as HTMLInputElement).value).toBe('Mixed Veggies');
             expect((screen.getByPlaceholderText('e.g., Waymo, LinkedIn, Anonymous') as HTMLInputElement).value).toBe('LASD');
             expect((screen.getByLabelText('Type') as HTMLSelectElement).value).toBe('Vegetables');
+        });
+
+        it('prefills milk under Protein with its custom carton icon', async () => {
+            await act(async () => {
+                render(<DonationsSection />);
+            });
+
+            const milkButton = screen.getByRole('button', { name: 'Quick add Milk from LASD' });
+            expect(milkButton.querySelector('[data-testid="milk-icon"]')).toBeInTheDocument();
+
+            await act(async () => {
+                fireEvent.click(milkButton);
+            });
+
+            expect((screen.getByPlaceholderText('e.g. Chicken breast') as HTMLInputElement).value).toBe('Milk');
+            expect((screen.getByPlaceholderText('e.g., Waymo, LinkedIn, Anonymous') as HTMLInputElement).value).toBe('LASD');
+            expect((screen.getByLabelText('Type') as HTMLSelectElement).value).toBe('Protein');
         });
 
         it('prefills school lunches under the School Lunch type', async () => {
