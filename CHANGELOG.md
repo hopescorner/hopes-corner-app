@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.63.6] - 2026-12-03
+
+### Improved
+
+- **Refreshed LASD donation artwork.** Apples, bananas, peaches, pears, oranges, carrots, mixed veggies, and school lunches now share polished icons. Richer colors, soft shading, and clear details keep each tile easy to recognize at small sizes.
+
 ## [0.63.5] - 2026-12-03
 
 ### Added

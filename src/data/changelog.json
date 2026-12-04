@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.63.6",
+    "date": "December 3, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Polished LASD Donation Icons",
+        "description": "Apples, bananas, peaches, pears, oranges, carrots, mixed veggies, and school lunches now share polished artwork. Richer colors, soft shading, and clear details keep each tile easy to recognize at small sizes."
+      }
+    ]
+  },
+  {
     "version": "0.63.5",
     "date": "December 3, 2026",
     "highlights": [
