@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useSyncExternalStore } from 'react';
-import Image from 'next/image';
+import { AppLogo } from '@/components/layouts/AppLogo';
 import {
     Gift,
     Circle,
@@ -180,13 +180,10 @@ export default function ShopperChecklistClient({ data }: ShopperChecklistClientP
         <div data-testid="shopper-checklist-page" className="min-h-screen bg-slate-50 text-slate-900 px-4 py-6 sm:px-6 sm:py-10">
             <div className="mx-auto max-w-lg space-y-5">
                 <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-                    <Image
-                        src="/hope-corner-logo-v2.svg"
-                        alt="Hope's Corner"
+                    <AppLogo
                         width={130}
                         height={75}
                         className="h-10 w-auto"
-                        priority
                     />
                     <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 border border-emerald-200">
                         <ShoppingBag className="w-3.5 h-3.5 text-emerald-600" />

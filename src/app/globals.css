@@ -200,6 +200,24 @@ select,
   animation: turkey-run-stride 0.48s steps(6) infinite;
 }
 
+@keyframes christmas-logo-twinkle {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+.christmas-logo-sprite {
+  width: 800%;
+  height: 100%;
+  max-width: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .christmas-logo-sprite[data-ready] {
+    animation: christmas-logo-twinkle 2.4s steps(8) 2;
+  }
+}
+
 /* Glassmorphism utilities */
 .glass {
   background: rgba(255, 255, 255, 0.8);

@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { ClipboardList, BarChart3, UserPlus, HelpCircle, LogOut } from 'lucide-react';
 import { getDefaultRoute, getRoleLabel, ROLE_ACCESS, type UserRole } from '@/lib/auth/types';
 import { AppVersion } from '@/components/pwa/AppVersion';
+import { AppLogo } from '@/components/layouts/AppLogo';
 import { isHalloweenSeason } from '@/lib/seasonal';
 import { useCheckInStore } from '@/stores/useCheckInStore';
 import { useServicesStore } from '@/stores/useServicesStore';
@@ -186,8 +187,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
                                 }}
                                 className="inline-flex items-center p-1 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200"
                             >
-                                <img
-                                    src="/hope-corner-logo-v2.svg"
+                                <AppLogo
                                     alt="Hope's Corner logo"
                                     className="h-8 md:h-10 w-auto"
                                 />

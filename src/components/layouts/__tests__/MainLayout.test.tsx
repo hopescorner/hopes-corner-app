@@ -58,6 +58,7 @@ describe('MainLayout', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         vi.useFakeTimers();
+        vi.setSystemTime(new Date('2026-09-01T12:00:00Z'));
         vi.mocked(usePathname).mockReturnValue('/check-in');
 
         // Mock matchMedia for touch detection
@@ -147,6 +148,55 @@ describe('MainLayout', () => {
         expect(keysSpy).not.toHaveBeenCalled();
         expect(deleteSpy).not.toHaveBeenCalled();
         vi.unstubAllGlobals();
+    });
+
+    it.each([
+        ['2026-12-05T07:59:59Z', '/hope-corner-logo-v2.svg'],
+        ['2026-12-05T08:00:00Z', '/hope-corner-christmas-sprites.webp'],
+        ['2026-12-27T19:00:00Z', '/hope-corner-christmas-sprites.webp'],
+        ['2026-12-28T08:00:00Z', '/hope-corner-logo-v2.svg'],
+        ['2027-12-25T12:00:00Z', '/hope-corner-logo-v2.svg'],
+    ])('uses the scheduled logo at %s', (time, src) => {
+        vi.setSystemTime(new Date(time));
+        vi.mocked(useSession).mockReturnValue({
+            data: { user: { role: 'checkin' } },
+            status: 'authenticated',
+        } as ReturnType<typeof useSession>);
+        render(<MainLayout>Content</MainLayout>);
+
+        expect(screen.getByRole('img', { name: "Hope's Corner logo" })).toHaveAttribute('src', src);
+    });
+
+    it('restores the regular logo after Pacific midnight in an open tab', () => {
+        vi.setSystemTime(new Date('2026-12-28T07:59:59Z'));
+        vi.mocked(useSession).mockReturnValue({
+            data: { user: { role: 'checkin' } },
+            status: 'authenticated',
+        } as ReturnType<typeof useSession>);
+        render(<MainLayout>Content</MainLayout>);
+
+        const logoLink = screen.getByRole('link', { name: "Hope's Corner logo" });
+        expect(screen.getByRole('img', { name: "Hope's Corner logo" })).toHaveAttribute('src', '/hope-corner-christmas-sprites.webp');
+
+        act(() => vi.advanceTimersByTime(60_000));
+
+        expect(screen.getByRole('img', { name: "Hope's Corner logo" })).toHaveAttribute('src', '/hope-corner-logo-v2.svg');
+        expect(screen.getByRole('link', { name: "Hope's Corner logo" })).toBe(logoLink);
+    });
+
+    it('falls back to the regular logo if the Christmas sprite cannot load', () => {
+        vi.setSystemTime(new Date('2026-12-25T12:00:00Z'));
+        vi.mocked(useSession).mockReturnValue({
+            data: { user: { role: 'checkin' } },
+            status: 'authenticated',
+        } as ReturnType<typeof useSession>);
+        render(<MainLayout>Content</MainLayout>);
+
+        const logo = screen.getByRole('img', { name: "Hope's Corner logo" });
+        expect(logo).toHaveAttribute('src', '/hope-corner-christmas-sprites.webp');
+        fireEvent.error(logo);
+
+        expect(screen.getByRole('img', { name: "Hope's Corner logo" })).toHaveAttribute('src', '/hope-corner-logo-v2.svg');
     });
 
     it('updates bottom padding based on fixed element height', async () => {

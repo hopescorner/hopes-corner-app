@@ -1,6 +1,5 @@
 /**
- * Seasonal UI helpers. Both seasons are year-over-year: the code ships
- * permanently but only activates inside its calendar window.
+ * Seasonal UI helpers. Halloween and the turkey Easter egg repeat yearly.
  *
  * Halloween special: during October the header brand swaps the "o" in
  * "Hope's" for a pumpkin. Automatically reverts on November 1st.
@@ -10,6 +9,13 @@
  * November 15 through the last Thursday of November inclusive, then
  * disappears the next day. The last Thursday is computed per year.
  */
+import { todayPacificDateString } from '@/lib/utils/date';
+
+export function isChristmasLogoSeason(): boolean {
+    const date = todayPacificDateString();
+    return date >= '2026-12-05' && date <= '2026-12-27';
+}
+
 export function isHalloweenSeason(date: Date = new Date()): boolean {
     // getMonth() is 0-indexed: 9 = October. November (10) returns false,
     // so the Halloween branding expires/reverts on Nov 1st with no cleanup.

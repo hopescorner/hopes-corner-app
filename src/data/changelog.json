@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.63.7",
+    "date": "December 5, 2026",
+    "highlights": [
+      {
+        "type": "feature",
+        "title": "Animated Christmas Logo",
+        "description": "A Christmas wreath with twinkling lights replaces the Hope’s Corner logo through December 27, Pacific time. The regular logo returns on December 28. The wreath stays still when reduced motion is enabled."
+      }
+    ]
+  },
+  {
     "version": "0.63.6",
     "date": "December 3, 2026",
     "highlights": [

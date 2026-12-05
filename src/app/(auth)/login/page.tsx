@@ -1,12 +1,12 @@
 'use client';
 
 import { useState, Suspense } from 'react';
-import Image from 'next/image';
 import { signIn } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Eye, EyeOff, LogIn, AlertCircle } from 'lucide-react';
 import AnimatedChef from '@/components/icons/AnimatedChef';
 import AnimatedGuest from '@/components/icons/AnimatedGuest';
+import { AppLogo } from '@/components/layouts/AppLogo';
 import { inferRole, getDefaultRoute } from '@/lib/auth/types';
 
 function LoginForm() {
@@ -169,9 +169,7 @@ export default function LoginPage() {
                             <AnimatedChef />
                         </div>
                         <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-emerald-100 shadow-sm border border-emerald-200">
-                            <Image
-                                src="/hope-corner-logo-v2.svg"
-                                alt="Hope's Corner"
+                            <AppLogo
                                 width={48}
                                 height={48}
                                 className="w-12 h-12"

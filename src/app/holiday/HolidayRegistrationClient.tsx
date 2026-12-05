@@ -2,6 +2,7 @@
 
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
+import { AppLogo } from '@/components/layouts/AppLogo';
 import {
     Clock,
     CheckCircle2,
@@ -1011,13 +1012,10 @@ export default function HolidayRegistrationClient() {
             <div data-testid="holiday-registration-page" className="min-h-screen bg-slate-50 text-slate-900 px-4 py-8 sm:py-12 print:bg-white print:py-0">
                 <div className="mx-auto w-full max-w-2xl">
                     <div className="mb-6 flex items-center justify-center print:hidden">
-                        <Image
-                            src="/hope-corner-logo-v2.svg"
-                            alt="Hope's Corner"
+                        <AppLogo
                             width={172}
                             height={100}
                             className="h-16 w-auto"
-                            priority
                         />
                     </div>
 
@@ -1209,13 +1207,10 @@ export default function HolidayRegistrationClient() {
         <div data-testid="holiday-registration-page" className="min-h-screen bg-slate-50 text-slate-900 px-4 py-6 sm:px-6 sm:py-10">
             <div className="mx-auto max-w-3xl space-y-5">
                 <div className="flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-center sm:justify-between">
-                    <Image
-                        src="/hope-corner-logo-v2.svg"
-                        alt="Hope's Corner"
+                    <AppLogo
                         width={155}
                         height={90}
                         className="h-14 w-auto"
-                        priority
                     />
                     <div className="flex flex-wrap items-center gap-3">
                         <button

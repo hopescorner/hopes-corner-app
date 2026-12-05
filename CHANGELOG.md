@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.63.7] - 2026-12-05
+
+### Added
+
+- An animated Christmas wreath replaces the Hope’s Corner logo in the staff header, on the sign-in page, and on the holiday screens. It appears December 5 through 27, Pacific time. The regular logo returns on December 28. The wreath stays still when reduced motion is enabled.
+
 ## [0.63.6] - 2026-12-03
 
 ### Improved
