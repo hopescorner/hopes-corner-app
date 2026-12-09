@@ -5,6 +5,8 @@ import { HolidayProgramSection } from '../HolidayProgramSection';
 import { useHolidayStore } from '@/stores/useHolidayStore';
 import { HolidayRegistration } from '@/types/holiday';
 
+const splitCsvRow = (row: string) => row.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/);
+
 vi.mock('next-auth/react', () => ({
     useSession: vi.fn(() => ({
         data: { user: { name: 'Staff Member', email: 'staff@hopescorner.org' } },
@@ -391,6 +393,48 @@ describe('HolidayProgramSection', () => {
                 ],
             }));
         });
+    });
+
+    it('exports child gender columns with saved values and blanks for missing values', () => {
+        const originalBlob = global.Blob;
+        const originalCreateObjectUrl = global.URL.createObjectURL;
+        let capturedCsv = '';
+        global.Blob = class extends originalBlob {
+            constructor(parts?: BlobPart[], options?: BlobPropertyBag) {
+                super(parts, options);
+                capturedCsv = (parts ?? []).join('');
+            }
+        } as typeof Blob;
+        global.URL.createObjectURL = vi.fn(() => 'blob:holiday-export');
+
+        const originalCreateElement = Document.prototype.createElement.bind(document);
+        const createElementSpy = vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
+            const element = originalCreateElement(tag);
+            if (tag === 'a') {
+                Object.defineProperty(element, 'click', { value: vi.fn(), writable: true });
+            }
+            return element;
+        });
+
+        render(<HolidayProgramSection />);
+        fireEvent.click(screen.getByRole('button', { name: /Export CSV/i }));
+
+        const [headerRow, ...dataRows] = capturedCsv.split('\n');
+        const headers = splitCsvRow(headerRow);
+        const child1GenderIndex = headers.indexOf('Child 1 Gender');
+        expect(child1GenderIndex).toBeGreaterThan(-1);
+        const rowForTicket1 = dataRows.find((row) => row.startsWith('1,'));
+        const rowForTicket2 = dataRows.find((row) => row.startsWith('2,'));
+        expect(rowForTicket1).toBeDefined();
+        expect(rowForTicket2).toBeDefined();
+        const ticket1Columns = splitCsvRow(rowForTicket1!);
+        const ticket2Columns = splitCsvRow(rowForTicket2!);
+        expect(ticket1Columns[child1GenderIndex]).toBe('"girl"');
+        expect(ticket2Columns[child1GenderIndex]).toBe('""');
+
+        createElementSpy.mockRestore();
+        global.Blob = originalBlob;
+        global.URL.createObjectURL = originalCreateObjectUrl;
     });
 
     it('refreshes registrations from the protected API every 30 seconds', async () => {

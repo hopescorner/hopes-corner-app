@@ -851,6 +851,15 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             return;
         }
 
+        const maxChildrenPerRegistration = registrations.reduce(
+            (maxCount, registration) => Math.max(maxCount, registration.children?.length || 0),
+            0
+        );
+        const childGenderHeaders = Array.from(
+            { length: maxChildrenPerRegistration },
+            (_, index) => `Child ${index + 1} Gender`
+        );
+
         const headers = [
             'Ticket #',
             'Parent / Guardian Name',
@@ -867,6 +876,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             '# of Teen (15)',
             '# of Teen (16-18)',
             'Total Children',
+            ...childGenderHeaders,
             'Grocery Card',
             'Teen 14+ Cards',
             'Status',
@@ -923,6 +933,10 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             const toysHandedOut = isCheckedIn ? infants + toddlers + childCount + t13 : 0;
             const teenCardsHandedOut = isCheckedIn ? r.teenCards || 0 : 0;
             const groceryCardsHandedOut = isCheckedIn ? r.groceryCards || 0 : 0;
+            const childGenderValues = Array.from({ length: maxChildrenPerRegistration }, (_, index) => {
+                const genderValue = children[index]?.gender || '';
+                return `"${genderValue.replace(/"/g, '""')}"`;
+            });
 
             return [
                 r.ticketNumber,
@@ -940,6 +954,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                 t15,
                 t16_18,
                 children.length,
+                ...childGenderValues,
                 r.groceryCards || 0,
                 effectiveTeenCards,
                 r.status,

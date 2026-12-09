@@ -372,6 +372,15 @@ export function HolidayReport() {
             return;
         }
 
+        const maxChildrenPerRegistration = registrations.reduce(
+            (maxCount, registration) => Math.max(maxCount, registration.children?.length || 0),
+            0
+        );
+        const childGenderHeaders = Array.from(
+            { length: maxChildrenPerRegistration },
+            (_, index) => `Child ${index + 1} Gender`
+        );
+
         const headers = [
             'Ticket Number',
             'Parent / Guardian Name',
@@ -388,6 +397,7 @@ export function HolidayReport() {
             'Teen 15',
             'Teens 16-18',
             'Total Children',
+            ...childGenderHeaders,
             'Grocery Cards',
             'Teen Gift Cards',
             'Status',
@@ -430,6 +440,10 @@ export function HolidayReport() {
             const toysHandedOut = isCheckedIn ? infants + toddlers + childCount + t13 : 0;
             const teenCardsHandedOut = isCheckedIn ? r.teenCards || 0 : 0;
             const groceryCardsHandedOut = isCheckedIn ? r.groceryCards || 0 : 0;
+            const childGenderValues = Array.from({ length: maxChildrenPerRegistration }, (_, index) => {
+                const genderValue = children[index]?.gender || '';
+                return `"${genderValue.replace(/"/g, '""')}"`;
+            });
 
             return [
                 r.ticketNumber,
@@ -447,6 +461,7 @@ export function HolidayReport() {
                 t15,
                 t16_18,
                 children.length,
+                ...childGenderValues,
                 r.groceryCards || 0,
                 effectiveTeenCards,
                 r.status,
