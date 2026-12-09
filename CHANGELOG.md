@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.63.9] - 2026-12-09
+
+### Fixed
+
+- **Holiday CSV exports now include child gender columns.** Holiday Event registration exports now add one gender column per child, use each child’s latest saved gender, and leave the gender cell blank when no gender is selected.
+
 ## [0.63.8] - 2026-12-09
 
 ### Fixed

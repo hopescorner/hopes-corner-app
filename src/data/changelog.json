@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.63.9",
+    "date": "December 9, 2026",
+    "highlights": [
+      {
+        "type": "fix",
+        "title": "Holiday CSV Child Gender Columns",
+        "description": "Holiday Event registration CSV exports now include one child gender column per child. Exports use each child’s latest saved gender and keep the field blank when no gender is selected."
+      }
+    ]
+  },
+  {
     "version": "0.63.8",
     "date": "December 9, 2026",
     "highlights": [
