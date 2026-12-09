@@ -53,7 +53,15 @@ interface EditChildFormState {
     age: number | '';
     birthdate: string;
     school: string;
+    gender: string;
 }
+
+const HOLIDAY_CHILD_GENDER_OPTIONS = [
+    { value: 'girl', label: 'Girl' },
+    { value: 'boy', label: 'Boy' },
+    { value: 'non-binary', label: 'Non-binary' },
+    { value: 'prefer_not_to_say', label: 'Prefer not to say' },
+] as const;
 
 function nextLocalId(): string {
     return typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -901,6 +909,7 @@ interface EditChildRowProps {
     onNameChange: (index: number, value: string) => void;
     onAgeChange: (index: number, value: string) => void;
     onBirthdateChange: (index: number, value: string) => void;
+    onGenderChange: (index: number, value: string) => void;
     onRemove: (index: number) => void;
 }
 
@@ -913,6 +922,7 @@ const EditChildRow = memo(function EditChildRow({
     onNameChange,
     onAgeChange,
     onBirthdateChange,
+    onGenderChange,
     onRemove,
 }: EditChildRowProps) {
     const hasBirthdate = isValidHolidayBirthdate(child.birthdate);
@@ -967,6 +977,23 @@ const EditChildRow = memo(function EditChildRow({
                         : 'border-slate-300'
                 }`}
             />
+            <select
+                aria-label={`Child ${index + 1} gender`}
+                value={child.gender}
+                onChange={(e) => onGenderChange(index, e.target.value)}
+                className="w-36 border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-slate-900"
+            >
+                <option value="">Select gender</option>
+                {HOLIDAY_CHILD_GENDER_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                        {option.label}
+                    </option>
+                ))}
+                {child.gender &&
+                    !HOLIDAY_CHILD_GENDER_OPTIONS.some((option) => option.value === child.gender) && (
+                        <option value={child.gender}>{child.gender}</option>
+                    )}
+            </select>
             {canRemove && (
                 <button
                     type="button"
@@ -1013,6 +1040,7 @@ export const HolidayEditRegistrationModal = memo(function HolidayEditRegistratio
             age: resolveHolidayChildAge(c),
             birthdate: c.birthdate || '',
             school: c.school || '',
+            gender: c.gender || '',
         }))
     );
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -1027,7 +1055,7 @@ export const HolidayEditRegistrationModal = memo(function HolidayEditRegistratio
     const handleAddEditChild = useCallback(() => {
         setEditChildren((prev) => [
             ...prev,
-            { id: nextLocalId(), name: '', age: '', birthdate: '', school: '' },
+            { id: nextLocalId(), name: '', age: '', birthdate: '', school: '', gender: '' },
         ]);
     }, []);
 
@@ -1067,6 +1095,16 @@ export const HolidayEditRegistrationModal = memo(function HolidayEditRegistratio
                 birthdate: val,
                 age: isValidHolidayBirthdate(val) ? calculateAge(val, undefined, 120) : '',
             };
+            return next;
+        });
+    }, []);
+
+    const handleEditChildGender = useCallback((idx: number, val: string) => {
+        setEditChildren((prev) => {
+            const current = prev[idx];
+            if (!current || current.gender === val) return prev;
+            const next = [...prev];
+            next[idx] = { ...current, gender: val };
             return next;
         });
     }, []);
@@ -1123,6 +1161,7 @@ export const HolidayEditRegistrationModal = memo(function HolidayEditRegistratio
                 birthdate: c.birthdate || undefined,
                 age: c.birthdate ? calculateAge(c.birthdate, undefined, 120) : Number(c.age),
                 school: c.school.trim() || undefined,
+                gender: c.gender.trim() || undefined,
             })),
         };
 
@@ -1265,6 +1304,7 @@ export const HolidayEditRegistrationModal = memo(function HolidayEditRegistratio
                                 onNameChange={handleEditChildName}
                                 onAgeChange={handleEditChildAge}
                                 onBirthdateChange={handleEditChildBirthdate}
+                                onGenderChange={handleEditChildGender}
                                 onRemove={handleRemoveEditChild}
                             />
                         ))}

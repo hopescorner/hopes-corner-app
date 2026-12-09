@@ -35,7 +35,7 @@ const mockRegistrations: HolidayRegistration[] = [
         teenCards: 1,
         notes: undefined,
         children: [
-            { id: 'c1', name: 'Sofia', age: 18, ageGroup: 'teen_16_18', school: 'Graham Middle' },
+            { id: 'c1', name: 'Sofia', age: 18, ageGroup: 'teen_16_18', school: 'Graham Middle', gender: 'girl' },
         ],
         createdAt: '2026-11-01T10:00:00Z',
         updatedAt: '2026-11-01T10:00:00Z',
@@ -370,6 +370,9 @@ describe('HolidayProgramSection', () => {
         });
 
         expect(screen.getByPlaceholderText('Age')).toHaveAttribute('max', '18');
+        const genderSelect = screen.getByLabelText('Child 1 gender') as HTMLSelectElement;
+        expect(genderSelect.value).toBe('girl');
+        fireEvent.change(genderSelect, { target: { value: 'boy' } });
 
         const nameInput = screen.getByDisplayValue('Carlos Ramirez');
         fireEvent.change(nameInput, { target: { value: 'Carlos R. Updated' } });
@@ -380,6 +383,12 @@ describe('HolidayProgramSection', () => {
             expect(updateSpy).toHaveBeenCalledWith('reg-1', expect.objectContaining({
                 parentName: 'Carlos R. Updated',
                 timeSlot: '09:00 AM - 09:20 AM',
+                children: [
+                    expect.objectContaining({
+                        name: 'Sofia',
+                        gender: 'boy',
+                    }),
+                ],
             }));
         });
     });
