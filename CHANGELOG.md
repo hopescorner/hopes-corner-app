@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.63.10] - 2026-12-09
+
+### Fixed
+
+- **Holiday gender categories updated in Edit Registration and CSV exports.** Edit Registration now offers only **Boy**, **Girl**, and **Prefer not to say**. Holiday CSV exports now report family-level totals in **Boy**, **Girl**, and **Prefer Not to Say** columns instead of per-child gender columns.
+
 ## [0.63.9] - 2026-12-09
 
 ### Fixed
