@@ -374,6 +374,8 @@ describe('HolidayProgramSection', () => {
         expect(screen.getByPlaceholderText('Age')).toHaveAttribute('max', '18');
         const genderSelect = screen.getByLabelText('Child 1 gender') as HTMLSelectElement;
         expect(genderSelect.value).toBe('girl');
+        const genderOptions = Array.from(genderSelect.options).map((option) => option.textContent);
+        expect(genderOptions).toEqual(['Select gender', 'Girl', 'Boy', 'Prefer not to say']);
         fireEvent.change(genderSelect, { target: { value: 'boy' } });
 
         const nameInput = screen.getByDisplayValue('Carlos Ramirez');
@@ -395,7 +397,7 @@ describe('HolidayProgramSection', () => {
         });
     });
 
-    it('exports child gender columns with saved values and blanks for missing values', () => {
+    it('exports boy/girl/prefer-not-to-say gender counts per family', () => {
         const originalBlob = global.Blob;
         const originalCreateObjectUrl = global.URL.createObjectURL;
         let capturedCsv = '';
@@ -421,16 +423,25 @@ describe('HolidayProgramSection', () => {
 
         const [headerRow, ...dataRows] = capturedCsv.split('\n');
         const headers = splitCsvRow(headerRow);
-        const child1GenderIndex = headers.indexOf('Child 1 Gender');
-        expect(child1GenderIndex).toBeGreaterThan(-1);
+        const boyIndex = headers.indexOf('Boy');
+        const girlIndex = headers.indexOf('Girl');
+        const preferNotToSayIndex = headers.indexOf('Prefer Not to Say');
+        expect(boyIndex).toBeGreaterThan(-1);
+        expect(girlIndex).toBeGreaterThan(-1);
+        expect(preferNotToSayIndex).toBeGreaterThan(-1);
+        expect(headers).not.toContain('Child 1 Gender');
         const rowForTicket1 = dataRows.find((row) => row.startsWith('1,'));
         const rowForTicket2 = dataRows.find((row) => row.startsWith('2,'));
         expect(rowForTicket1).toBeDefined();
         expect(rowForTicket2).toBeDefined();
         const ticket1Columns = splitCsvRow(rowForTicket1!);
         const ticket2Columns = splitCsvRow(rowForTicket2!);
-        expect(ticket1Columns[child1GenderIndex]).toBe('"girl"');
-        expect(ticket2Columns[child1GenderIndex]).toBe('""');
+        expect(ticket1Columns[boyIndex]).toBe('0');
+        expect(ticket1Columns[girlIndex]).toBe('1');
+        expect(ticket1Columns[preferNotToSayIndex]).toBe('0');
+        expect(ticket2Columns[boyIndex]).toBe('0');
+        expect(ticket2Columns[girlIndex]).toBe('0');
+        expect(ticket2Columns[preferNotToSayIndex]).toBe('0');
 
         createElementSpy.mockRestore();
         global.Blob = originalBlob;

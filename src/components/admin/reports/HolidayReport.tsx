@@ -372,15 +372,6 @@ export function HolidayReport() {
             return;
         }
 
-        const maxChildrenPerRegistration = registrations.reduce(
-            (maxCount, registration) => Math.max(maxCount, registration.children?.length || 0),
-            0
-        );
-        const childGenderHeaders = Array.from(
-            { length: maxChildrenPerRegistration },
-            (_, index) => `Child ${index + 1} Gender`
-        );
-
         const headers = [
             'Ticket Number',
             'Parent / Guardian Name',
@@ -397,7 +388,9 @@ export function HolidayReport() {
             'Teen 15',
             'Teens 16-18',
             'Total Children',
-            ...childGenderHeaders,
+            'Boy',
+            'Girl',
+            'Prefer Not to Say',
             'Grocery Cards',
             'Teen Gift Cards',
             'Status',
@@ -440,10 +433,16 @@ export function HolidayReport() {
             const toysHandedOut = isCheckedIn ? infants + toddlers + childCount + t13 : 0;
             const teenCardsHandedOut = isCheckedIn ? r.teenCards || 0 : 0;
             const groceryCardsHandedOut = isCheckedIn ? r.groceryCards || 0 : 0;
-            const childGenderValues = Array.from({ length: maxChildrenPerRegistration }, (_, index) => {
-                const genderValue = children[index]?.gender || '';
-                return `"${genderValue.replace(/"/g, '""')}"`;
-            });
+            let boyCount = 0;
+            let girlCount = 0;
+            let preferNotToSayCount = 0;
+
+            for (const child of children) {
+                const normalizedGender = (child.gender || '').trim().toLowerCase();
+                if (normalizedGender === 'boy') boyCount++;
+                else if (normalizedGender === 'girl') girlCount++;
+                else if (normalizedGender === 'prefer_not_to_say') preferNotToSayCount++;
+            }
 
             return [
                 r.ticketNumber,
@@ -461,7 +460,9 @@ export function HolidayReport() {
                 t15,
                 t16_18,
                 children.length,
-                ...childGenderValues,
+                boyCount,
+                girlCount,
+                preferNotToSayCount,
                 r.groceryCards || 0,
                 effectiveTeenCards,
                 r.status,

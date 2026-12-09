@@ -59,7 +59,6 @@ interface EditChildFormState {
 const HOLIDAY_CHILD_GENDER_OPTIONS = [
     { value: 'girl', label: 'Girl' },
     { value: 'boy', label: 'Boy' },
-    { value: 'non-binary', label: 'Non-binary' },
     { value: 'prefer_not_to_say', label: 'Prefer not to say' },
 ] as const;
 
