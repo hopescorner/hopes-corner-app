@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.63.10] - 2026-12-09
+
+### Fixed
+
+- **Holiday gender categories updated in Edit Registration and CSV exports.** Edit Registration now offers only **Boy**, **Girl**, and **Prefer not to say**. Holiday CSV exports now report family-level totals in **Boy**, **Girl**, and **Prefer Not to Say** columns instead of per-child gender columns.
+
+## [0.63.9] - 2026-12-09
+
+### Fixed
+
+- **Holiday CSV exports now include child gender columns.** Holiday Event registration exports now add one gender column per child, use each child’s latest saved gender, and leave the gender cell blank when no gender is selected.
+
+## [0.63.8] - 2026-12-09
+
+### Fixed
+
+- **Holiday staff can now edit each child’s gender in Edit Registration.** Existing child genders are prefilled, staff can update or add gender with a dropdown, and saving preserves the same ticket number, arrival window, and gift allocations.
+
 ## [0.63.7] - 2026-12-05
 
 ### Added

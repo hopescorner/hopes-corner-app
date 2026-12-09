@@ -3,6 +3,8 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import { HolidayReport } from '../HolidayReport';
 
+const splitCsvRow = (row: string) => row.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/);
+
 const mockEnsureLoaded = vi.fn();
 const mockLoadFromSupabase = vi.fn();
 const mockSetSelectedSlotFilter = vi.fn();
@@ -28,8 +30,8 @@ const mockRegistrations = [
         checkedInAt: '2026-12-15T17:15:00.000Z',
         checkedInBy: 'Staff Member',
         children: [
-            { id: 'c1', name: 'Child A', age: 4, ageGroup: 'toddler' as const },
-            { id: 'c2', name: 'Teen B', age: 14, ageGroup: 'teen_14' as const },
+            { id: 'c1', name: 'Child A', age: 4, ageGroup: 'toddler' as const, gender: 'girl' },
+            { id: 'c2', name: 'Teen B', age: 14, ageGroup: 'teen_14' as const, gender: 'boy' },
         ],
         createdAt: '2026-11-01T12:00:00Z',
         updatedAt: '2026-11-01T12:00:00Z',
@@ -152,12 +154,58 @@ describe('HolidayReport Component', () => {
         expect(screen.getByText('John Doe')).toBeDefined();
     });
 
-    it('handles CSV report download on button click', () => {
+    it('handles CSV report download on button click with gender category counts', () => {
+        const originalBlob = global.Blob;
+        const originalCreateObjectUrl = global.URL.createObjectURL;
+        let capturedCsv = '';
+        global.Blob = class extends originalBlob {
+            constructor(parts?: BlobPart[], options?: BlobPropertyBag) {
+                super(parts, options);
+                capturedCsv = (parts ?? []).join('');
+            }
+        } as typeof Blob;
+        global.URL.createObjectURL = vi.fn(() => 'blob:holiday-report-export');
+
+        const originalCreateElement = Document.prototype.createElement.bind(document);
+        const createElementSpy = vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
+            const element = originalCreateElement(tag);
+            if (tag === 'a') {
+                Object.defineProperty(element, 'click', { value: vi.fn(), writable: true });
+            }
+            return element;
+        });
+
         render(<HolidayReport />);
 
         const exportBtn = screen.getByRole('button', { name: /Export CSV Report/i });
         fireEvent.click(exportBtn);
 
-        expect(exportBtn).toBeDefined();
+        const [headerRow, ...dataRows] = capturedCsv.split('\n');
+        const headers = splitCsvRow(headerRow);
+        const boyIndex = headers.indexOf('Boy');
+        const girlIndex = headers.indexOf('Girl');
+        const preferNotToSayIndex = headers.indexOf('Prefer Not to Say');
+        expect(boyIndex).toBeGreaterThan(-1);
+        expect(girlIndex).toBeGreaterThan(-1);
+        expect(preferNotToSayIndex).toBeGreaterThan(-1);
+        expect(headers).not.toContain('Child 1 Gender');
+
+        const rowForTicket1 = dataRows.find((row) => row.startsWith('1,'));
+        const rowForTicket2 = dataRows.find((row) => row.startsWith('2,'));
+        expect(rowForTicket1).toBeDefined();
+        expect(rowForTicket2).toBeDefined();
+
+        const ticket1Columns = splitCsvRow(rowForTicket1!);
+        const ticket2Columns = splitCsvRow(rowForTicket2!);
+        expect(ticket1Columns[boyIndex]).toBe('1');
+        expect(ticket1Columns[girlIndex]).toBe('1');
+        expect(ticket1Columns[preferNotToSayIndex]).toBe('0');
+        expect(ticket2Columns[boyIndex]).toBe('0');
+        expect(ticket2Columns[girlIndex]).toBe('0');
+        expect(ticket2Columns[preferNotToSayIndex]).toBe('0');
+
+        createElementSpy.mockRestore();
+        global.Blob = originalBlob;
+        global.URL.createObjectURL = originalCreateObjectUrl;
     });
 });

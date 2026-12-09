@@ -5,6 +5,8 @@ import { HolidayProgramSection } from '../HolidayProgramSection';
 import { useHolidayStore } from '@/stores/useHolidayStore';
 import { HolidayRegistration } from '@/types/holiday';
 
+const splitCsvRow = (row: string) => row.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/);
+
 vi.mock('next-auth/react', () => ({
     useSession: vi.fn(() => ({
         data: { user: { name: 'Staff Member', email: 'staff@hopescorner.org' } },
@@ -35,7 +37,7 @@ const mockRegistrations: HolidayRegistration[] = [
         teenCards: 1,
         notes: undefined,
         children: [
-            { id: 'c1', name: 'Sofia', age: 18, ageGroup: 'teen_16_18', school: 'Graham Middle' },
+            { id: 'c1', name: 'Sofia', age: 18, ageGroup: 'teen_16_18', school: 'Graham Middle', gender: 'girl' },
         ],
         createdAt: '2026-11-01T10:00:00Z',
         updatedAt: '2026-11-01T10:00:00Z',
@@ -370,6 +372,11 @@ describe('HolidayProgramSection', () => {
         });
 
         expect(screen.getByPlaceholderText('Age')).toHaveAttribute('max', '18');
+        const genderSelect = screen.getByLabelText('Child 1 gender') as HTMLSelectElement;
+        expect(genderSelect.value).toBe('girl');
+        const genderOptions = Array.from(genderSelect.options).map((option) => option.textContent);
+        expect(genderOptions).toEqual(['Select gender', 'Girl', 'Boy', 'Prefer not to say']);
+        fireEvent.change(genderSelect, { target: { value: 'boy' } });
 
         const nameInput = screen.getByDisplayValue('Carlos Ramirez');
         fireEvent.change(nameInput, { target: { value: 'Carlos R. Updated' } });
@@ -380,8 +387,65 @@ describe('HolidayProgramSection', () => {
             expect(updateSpy).toHaveBeenCalledWith('reg-1', expect.objectContaining({
                 parentName: 'Carlos R. Updated',
                 timeSlot: '09:00 AM - 09:20 AM',
+                children: [
+                    expect.objectContaining({
+                        name: 'Sofia',
+                        gender: 'boy',
+                    }),
+                ],
             }));
         });
+    });
+
+    it('exports boy/girl/prefer-not-to-say gender counts per family', () => {
+        const originalBlob = global.Blob;
+        const originalCreateObjectUrl = global.URL.createObjectURL;
+        let capturedCsv = '';
+        global.Blob = class extends originalBlob {
+            constructor(parts?: BlobPart[], options?: BlobPropertyBag) {
+                super(parts, options);
+                capturedCsv = (parts ?? []).join('');
+            }
+        } as typeof Blob;
+        global.URL.createObjectURL = vi.fn(() => 'blob:holiday-export');
+
+        const originalCreateElement = Document.prototype.createElement.bind(document);
+        const createElementSpy = vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
+            const element = originalCreateElement(tag);
+            if (tag === 'a') {
+                Object.defineProperty(element, 'click', { value: vi.fn(), writable: true });
+            }
+            return element;
+        });
+
+        render(<HolidayProgramSection />);
+        fireEvent.click(screen.getByRole('button', { name: /Export CSV/i }));
+
+        const [headerRow, ...dataRows] = capturedCsv.split('\n');
+        const headers = splitCsvRow(headerRow);
+        const boyIndex = headers.indexOf('Boy');
+        const girlIndex = headers.indexOf('Girl');
+        const preferNotToSayIndex = headers.indexOf('Prefer Not to Say');
+        expect(boyIndex).toBeGreaterThan(-1);
+        expect(girlIndex).toBeGreaterThan(-1);
+        expect(preferNotToSayIndex).toBeGreaterThan(-1);
+        expect(headers).not.toContain('Child 1 Gender');
+        const rowForTicket1 = dataRows.find((row) => row.startsWith('1,'));
+        const rowForTicket2 = dataRows.find((row) => row.startsWith('2,'));
+        expect(rowForTicket1).toBeDefined();
+        expect(rowForTicket2).toBeDefined();
+        const ticket1Columns = splitCsvRow(rowForTicket1!);
+        const ticket2Columns = splitCsvRow(rowForTicket2!);
+        expect(ticket1Columns[boyIndex]).toBe('0');
+        expect(ticket1Columns[girlIndex]).toBe('1');
+        expect(ticket1Columns[preferNotToSayIndex]).toBe('0');
+        expect(ticket2Columns[boyIndex]).toBe('0');
+        expect(ticket2Columns[girlIndex]).toBe('0');
+        expect(ticket2Columns[preferNotToSayIndex]).toBe('0');
+
+        createElementSpy.mockRestore();
+        global.Blob = originalBlob;
+        global.URL.createObjectURL = originalCreateObjectUrl;
     });
 
     it('refreshes registrations from the protected API every 30 seconds', async () => {

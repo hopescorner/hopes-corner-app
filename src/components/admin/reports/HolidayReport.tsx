@@ -388,6 +388,9 @@ export function HolidayReport() {
             'Teen 15',
             'Teens 16-18',
             'Total Children',
+            'Boy',
+            'Girl',
+            'Prefer Not to Say',
             'Grocery Cards',
             'Teen Gift Cards',
             'Status',
@@ -430,6 +433,16 @@ export function HolidayReport() {
             const toysHandedOut = isCheckedIn ? infants + toddlers + childCount + t13 : 0;
             const teenCardsHandedOut = isCheckedIn ? r.teenCards || 0 : 0;
             const groceryCardsHandedOut = isCheckedIn ? r.groceryCards || 0 : 0;
+            let boyCount = 0;
+            let girlCount = 0;
+            let preferNotToSayCount = 0;
+
+            for (const child of children) {
+                const normalizedGender = (child.gender || '').trim().toLowerCase();
+                if (normalizedGender === 'boy') boyCount++;
+                else if (normalizedGender === 'girl') girlCount++;
+                else if (normalizedGender === 'prefer_not_to_say') preferNotToSayCount++;
+            }
 
             return [
                 r.ticketNumber,
@@ -447,6 +460,9 @@ export function HolidayReport() {
                 t15,
                 t16_18,
                 children.length,
+                boyCount,
+                girlCount,
+                preferNotToSayCount,
                 r.groceryCards || 0,
                 effectiveTeenCards,
                 r.status,
