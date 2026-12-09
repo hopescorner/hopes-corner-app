@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.63.8] - 2026-12-09
+
+### Fixed
+
+- **Holiday staff can now edit each child’s gender in Edit Registration.** Existing child genders are prefilled, staff can update or add gender with a dropdown, and saving preserves the same ticket number, arrival window, and gift allocations.
+
 ## [0.63.7] - 2026-12-05
 
 ### Added
