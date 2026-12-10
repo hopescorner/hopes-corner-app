@@ -92,6 +92,7 @@ interface HolidayStoreState {
     updateFamilyRegistration: (id: string, input: HolidayRegistrationInput) => Promise<HolidayRegistration | null>;
     deleteRegistration: (id: string) => Promise<boolean>;
     addWalkInRegistration: (input: HolidayRegistrationInput) => Promise<HolidayRegistration | null>;
+    addWaitlistRegistration: (input: HolidayRegistrationInput) => Promise<HolidayRegistration | null>;
     setSelectedSlotFilter: (slot: string | null) => void;
     setSearchQuery: (query: string) => void;
     setStatusFilter: (filter: 'all' | 'registered' | 'checked_in') => void;
@@ -448,6 +449,38 @@ export const useHolidayStore = create<HolidayStoreState>()(
                 }
             },
 
+            addWaitlistRegistration: async (input) => {
+                try {
+                    const res = await fetch('/api/holiday/staff/waitlist', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(input),
+                    });
+
+                    if (!res.ok) {
+                        console.error('[useHolidayStore] Error adding waitlist registration:', res.statusText);
+                        return null;
+                    }
+
+                    const json = await res.json();
+                    const newReg = json.registration as HolidayRegistration;
+                    if (!newReg) return null;
+
+                    mutationVersion++;
+                    set((state) => {
+                        const exists = state.registrations.some((r) => r.id === newReg.id);
+                        if (!exists) {
+                            state.registrations.push(newReg);
+                        }
+                    });
+
+                    return newReg;
+                } catch (error) {
+                    console.error('[useHolidayStore] Exception adding waitlist registration:', error);
+                    return null;
+                }
+            },
+
             setSelectedSlotFilter: (slot) => {
                 set((state) => {
                     state.selectedSlotFilter = slot;
@@ -500,7 +533,7 @@ export function selectHolidayMetrics(
     let checkedInTeen16To18Count = 0;
 
     for (const reg of registrations) {
-        if (reg.status === 'cancelled') continue;
+        if (reg.status === 'cancelled' || reg.status === 'waitlisted') continue;
         const isCheckedIn = reg.status === 'checked_in';
         if (isCheckedIn) {
             checkedInCount++;
@@ -607,7 +640,7 @@ export function selectHolidayMetrics(
 export function selectSlotCounts(registrations: HolidayRegistration[]): Record<string, number> {
     const map: Record<string, number> = {};
     for (const reg of registrations) {
-        if (reg.status !== 'cancelled' && reg.timeSlot) {
+        if (reg.status !== 'cancelled' && reg.status !== 'waitlisted' && reg.timeSlot) {
             map[reg.timeSlot] = (map[reg.timeSlot] || 0) + 1;
         }
     }
@@ -624,7 +657,7 @@ export function selectFilteredHolidayRegistrations(
     const qNum = parseInt(q.replace('#', ''), 10);
 
     return registrations.filter((r) => {
-        if (r.status === 'cancelled') return false;
+        if (r.status === 'cancelled' || r.status === 'waitlisted') return false;
 
         if (statusFilter !== 'all' && r.status !== statusFilter) {
             return false;

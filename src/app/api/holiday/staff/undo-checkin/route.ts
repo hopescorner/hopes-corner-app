@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getHolidayServiceClient } from '@/lib/holiday/server';
 import { requireHolidayStaff } from '@/lib/holiday/staffAuth';
+import { HOLIDAY_WAITLIST_TIME_SLOT } from '@/lib/holiday/constants';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,10 +19,21 @@ export async function POST(req: NextRequest) {
 
         const supabase = getHolidayServiceClient();
 
+        const { data: existing, error: existingError } = await supabase
+            .from('holiday_registrations')
+            .select('time_slot')
+            .eq('id', id)
+            .single();
+
+        if (existingError || !existing) {
+            console.error('[holiday-staff-undo] Error loading registration for undo:', existingError);
+            return NextResponse.json({ error: 'Registration not found' }, { status: 404 });
+        }
+
         const { error } = await supabase
             .from('holiday_registrations')
             .update({
-                status: 'registered',
+                status: existing.time_slot === HOLIDAY_WAITLIST_TIME_SLOT ? 'waitlisted' : 'registered',
                 checked_in_at: null,
                 checked_in_by: null,
             })

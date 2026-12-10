@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.63.11] - 2026-12-10
+
+### Added
+
+- **Holiday waitlist tools for staff.** Staff can now add families to a Holiday waitlist, edit or remove waitlist entries, check in waitlisted families without assigning arrival slots, and track waitlist family and child totals separately until check-in.
+
 ## [0.63.10] - 2026-12-09
 
 ### Fixed

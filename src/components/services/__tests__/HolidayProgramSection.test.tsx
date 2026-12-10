@@ -91,6 +91,8 @@ describe('HolidayProgramSection', () => {
             checkInRegistration: vi.fn().mockResolvedValue(true),
             undoCheckIn: vi.fn().mockResolvedValue(true),
             addWalkInRegistration: vi.fn().mockResolvedValue(mockRegistrations[0]),
+            addWaitlistRegistration: vi.fn().mockResolvedValue(mockRegistrations[0]),
+            deleteRegistration: vi.fn().mockResolvedValue(true),
         });
     });
 
@@ -272,6 +274,50 @@ describe('HolidayProgramSection', () => {
         });
     });
 
+    it('opens waitlist modal, captures child gender, and submits without an arrival slot', async () => {
+        const addWaitlistSpy = vi.fn().mockResolvedValue({
+            ...mockRegistrations[0],
+            id: 'waitlist-1',
+            ticketNumber: 241,
+            timeSlot: 'Waitlist',
+            status: 'waitlisted',
+        });
+        useHolidayStore.setState({ addWaitlistRegistration: addWaitlistSpy });
+
+        render(<HolidayProgramSection />);
+
+        fireEvent.click(screen.getByRole('button', { name: /Add to Waitlist/i }));
+
+        await waitFor(() => {
+            expect(screen.getByText('Add Family to Waitlist')).toBeDefined();
+        });
+
+        const currentYear = new Date().getFullYear();
+        const birthdate = `${currentYear - 10}-03-10`;
+        fireEvent.change(screen.getByLabelText(/Parent Name/i), { target: { value: 'Waitlist Parent' } });
+        fireEvent.change(screen.getByLabelText(/^Phone/i), { target: { value: '(650) 555-2410' } });
+        fireEvent.change(screen.getByPlaceholderText('Child Name'), { target: { value: 'Wait Kid' } });
+        fireEvent.change(screen.getByLabelText(/Child 1 birthdate/i), { target: { value: birthdate } });
+        fireEvent.change(screen.getByPlaceholderText('School Name'), { target: { value: 'Castro Elementary' } });
+        fireEvent.change(screen.getByLabelText(/Child 1 gender/i), { target: { value: 'girl' } });
+
+        fireEvent.submit(screen.getByRole('button', { name: /Save Waitlist Entry/i }).closest('form')!);
+
+        await waitFor(() => {
+            expect(addWaitlistSpy).toHaveBeenCalledWith(expect.objectContaining({
+                parentName: 'Waitlist Parent',
+                timeSlot: undefined,
+                children: [
+                    expect.objectContaining({
+                        name: 'Wait Kid',
+                        birthdate,
+                        gender: 'girl',
+                    }),
+                ],
+            }));
+        });
+    });
+
     it('blocks a walk-in submission until every child has a birthdate and school', async () => {
         const addSpy = vi.fn().mockResolvedValue(mockRegistrations[0]);
         useHolidayStore.setState({ addWalkInRegistration: addSpy });
@@ -300,6 +346,40 @@ describe('HolidayProgramSection', () => {
             expect(toast.default.error).toHaveBeenCalledWith('Please enter the birthdate for child 1');
         });
         expect(addSpy).not.toHaveBeenCalled();
+    });
+
+    it('shows waitlist tab totals and allows removing a waitlisted family', async () => {
+        const deleteSpy = vi.fn().mockResolvedValue(true);
+        const waitlistedReg: HolidayRegistration = {
+            ...mockRegistrations[0],
+            id: 'waitlist-reg',
+            ticketNumber: 241,
+            parentName: 'Waitlisted Family',
+            timeSlot: 'Waitlist',
+            status: 'waitlisted',
+        };
+        useHolidayStore.setState({
+            registrations: [...mockRegistrations, waitlistedReg],
+            deleteRegistration: deleteSpy,
+        });
+
+        const originalConfirm = window.confirm;
+        window.confirm = vi.fn(() => true);
+
+        render(<HolidayProgramSection />);
+
+        expect(screen.getByText(/Waitlisted Families:/i).textContent).toContain('1');
+
+        fireEvent.click(screen.getByRole('button', { name: /^Waitlist$/i }));
+        expect(screen.getAllByText('Waitlisted Family').length).toBeGreaterThan(0);
+
+        fireEvent.click(screen.getAllByRole('button', { name: /Remove waitlist entry/i })[0]);
+
+        await waitFor(() => {
+            expect(deleteSpy).toHaveBeenCalledWith('waitlist-reg');
+        });
+
+        window.confirm = originalConfirm;
     });
 
     it('records the family language and not-in-school marker for walk-ins', async () => {

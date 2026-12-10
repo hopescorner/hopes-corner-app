@@ -781,6 +781,7 @@ describe('Holiday API Routes', () => {
                         birthdate: '2016-04-01',
                         school: 'Castro Elementary',
                         age: calculateAge('2016-04-01'),
+                        gender: null,
                     })],
                 }));
             });
@@ -804,13 +805,87 @@ describe('Holiday API Routes', () => {
             });
         });
 
+        describe('POST /api/holiday/staff/waitlist', () => {
+            it('creates a waitlist registration with sequential ticketing and child gender', async () => {
+                mockRpc.mockResolvedValueOnce({
+                    data: {
+                        id: 'reg-waitlist',
+                        ticketNumber: 241,
+                        eventYear: 2026,
+                        parentName: 'Waitlist Parent',
+                        phone: '6505552410',
+                        city: 'Mountain View',
+                        housingStatus: 'outside',
+                        incomeRange: '0_40k',
+                        timeSlot: 'Waitlist',
+                        language: 'en',
+                        status: 'waitlisted',
+                        groceryCards: 1,
+                        teenCards: 1,
+                        children: [
+                            {
+                                id: 'c-waitlist',
+                                name: 'Wait Kid',
+                                birthdate: '2011-04-01',
+                                age: 15,
+                                school: 'MVHS',
+                                gender: 'girl',
+                                ageGroup: 'teen_15',
+                            },
+                        ],
+                        createdAt: '2026-11-01T12:00:00Z',
+                        updatedAt: '2026-11-01T12:00:00Z',
+                    },
+                    error: null,
+                });
+
+                const { POST } = await import('../staff/waitlist/route');
+                const req = new NextRequest('http://localhost:3000/api/holiday/staff/waitlist', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        parentName: 'Waitlist Parent',
+                        phone: '6505552410',
+                        city: 'Mountain View',
+                        children: [{
+                            name: 'Wait Kid',
+                            birthdate: '2011-04-01',
+                            age: 15,
+                            school: 'MVHS',
+                            gender: 'girl',
+                        }],
+                    }),
+                });
+
+                const res = await POST(req);
+
+                expect(res.status).toBe(200);
+                expect(mockRpc).toHaveBeenCalledWith('create_holiday_waitlist_family', expect.objectContaining({
+                    p_children: [expect.objectContaining({ gender: 'girl' })],
+                }));
+                const json = await res.json();
+                expect(json.registration.ticketNumber).toBe(241);
+                expect(json.registration.status).toBe('waitlisted');
+                expect(json.registration.shopperToken).toBeDefined();
+            });
+        });
+
         describe('POST /api/holiday/staff/undo-checkin', () => {
             it('reverts registration to registered', async () => {
-                mockFrom.mockImplementationOnce(() => ({
-                    update: () => ({
-                        eq: () => Promise.resolve({ error: null }),
-                    }),
-                }));
+                mockFrom.mockImplementation((table: string) => {
+                    if (table === 'holiday_registrations') {
+                        return {
+                            select: () => ({
+                                eq: () => ({
+                                    single: () => Promise.resolve({ data: { time_slot: '09:00 AM - 09:20 AM' }, error: null }),
+                                }),
+                            }),
+                            update: () => ({
+                                eq: () => Promise.resolve({ error: null }),
+                            }),
+                        };
+                    }
+                    return {};
+                });
 
                 const { POST } = await import('../staff/undo-checkin/route');
                 const req = new NextRequest('http://localhost:3000/api/holiday/staff/undo-checkin', {
@@ -822,6 +897,35 @@ describe('Holiday API Routes', () => {
                 expect(res.status).toBe(200);
                 const json = await res.json();
                 expect(json.success).toBe(true);
+            });
+
+            it('reverts waitlist check-in back to waitlisted status', async () => {
+                const updateSpy = vi.fn(() => ({
+                    eq: () => Promise.resolve({ error: null }),
+                }));
+                mockFrom.mockImplementation((table: string) => {
+                    if (table === 'holiday_registrations') {
+                        return {
+                            select: () => ({
+                                eq: () => ({
+                                    single: () => Promise.resolve({ data: { time_slot: 'Waitlist' }, error: null }),
+                                }),
+                            }),
+                            update: updateSpy,
+                        };
+                    }
+                    return {};
+                });
+
+                const { POST } = await import('../staff/undo-checkin/route');
+                const req = new NextRequest('http://localhost:3000/api/holiday/staff/undo-checkin', {
+                    method: 'POST',
+                    body: JSON.stringify({ id: 'reg-waitlist' }),
+                });
+
+                const res = await POST(req);
+                expect(res.status).toBe(200);
+                expect(updateSpy).toHaveBeenCalledWith(expect.objectContaining({ status: 'waitlisted' }));
             });
         });
 
@@ -1015,6 +1119,16 @@ describe('Holiday API Routes', () => {
                     body: JSON.stringify({
                         parentName: 'Parent', phone: '6505551234', city: 'Mountain View',
                         children: [{ name: 'Child', age: 7 }],
+                    }),
+                }));
+            }],
+            ['waitlist', async () => {
+                const { POST } = await import('../staff/waitlist/route');
+                return POST(new NextRequest('http://localhost/api/holiday/staff/waitlist', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        parentName: 'Parent', phone: '6505551234', city: 'Mountain View',
+                        children: [{ name: 'Child', birthdate: '2019-01-01', age: 7, school: 'School' }],
                     }),
                 }));
             }],

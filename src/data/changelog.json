@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.63.11",
+    "date": "December 10, 2026",
+    "highlights": [
+      {
+        "type": "feature",
+        "title": "Holiday Waitlist Management",
+        "description": "Staff can now add families to a Holiday waitlist, edit or remove waitlist entries, check in waitlisted families without assigning arrival slots, and track waitlist family and child totals separately until check-in."
+      }
+    ]
+  },
+  {
     "version": "0.63.10",
     "date": "December 9, 2026",
     "highlights": [
