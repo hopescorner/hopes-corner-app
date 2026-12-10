@@ -867,6 +867,106 @@ describe('Holiday API Routes', () => {
                 expect(json.registration.status).toBe('waitlisted');
                 expect(json.registration.shopperToken).toBeDefined();
             });
+
+            it('saves a waitlist family when the new RPC has not reached the shared preview database', async () => {
+                mockRpc.mockResolvedValueOnce({
+                    data: null,
+                    error: {
+                        code: 'PGRST202',
+                        message: 'Could not find the function public.create_holiday_waitlist_family in the schema cache',
+                    },
+                });
+
+                const insertRegistration = vi.fn(() => ({
+                    select: () => ({
+                        single: () => Promise.resolve({
+                            data: {
+                                id: 'reg-compatible',
+                                ticket_number: 241,
+                                event_year: 2026,
+                                parent_name: 'Preview Parent',
+                                phone: '6505552410',
+                                city: 'Mountain View',
+                                housing_status: 'outside',
+                                income_range: '0_40k',
+                                time_slot: 'Waitlist',
+                                language: 'en',
+                                status: 'waitlisted',
+                                grocery_cards: 1,
+                                teen_cards: 0,
+                                created_at: '2026-12-10T12:00:00Z',
+                                updated_at: '2026-12-10T12:00:00Z',
+                            },
+                            error: null,
+                        }),
+                    }),
+                }));
+                mockFrom.mockImplementation((table: string) => {
+                    if (table === 'holiday_registrations') {
+                        return {
+                            select: () => ({
+                                order: () => ({
+                                    limit: () => ({
+                                        maybeSingle: () => Promise.resolve({
+                                            data: { ticket_number: 240 },
+                                            error: null,
+                                        }),
+                                    }),
+                                }),
+                            }),
+                            insert: insertRegistration,
+                        };
+                    }
+                    if (table === 'holiday_children') {
+                        return {
+                            insert: (rows: any[]) => ({
+                                select: () => Promise.resolve({
+                                    data: rows.map((row, index) => ({
+                                        ...row,
+                                        id: `child-${index}`,
+                                        created_at: '2026-12-10T12:00:00Z',
+                                    })),
+                                    error: null,
+                                }),
+                            }),
+                        };
+                    }
+                    return {};
+                });
+
+                const { POST } = await import('../staff/waitlist/route');
+                const req = new NextRequest('http://localhost:3000/api/holiday/staff/waitlist', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        parentName: 'Preview Parent',
+                        phone: '6505552410',
+                        city: 'Mountain View',
+                        housingStatus: 'outside',
+                        incomeRange: '0_40k',
+                        language: 'en',
+                        children: [{
+                            name: 'Preview Child',
+                            birthdate: '2020-04-01',
+                            age: 6,
+                            school: 'Mountain View School',
+                        }],
+                    }),
+                });
+
+                const res = await POST(req);
+
+                expect(res.status).toBe(200);
+                expect(insertRegistration).toHaveBeenCalledWith(
+                    expect.objectContaining({
+                        ticket_number: 241,
+                        status: 'waitlisted',
+                        time_slot: 'Waitlist',
+                    })
+                );
+                const json = await res.json();
+                expect(json.registration.children[0].gender).toBeUndefined();
+                expect(json.registration.status).toBe('waitlisted');
+            });
         });
 
         describe('POST /api/holiday/staff/undo-checkin', () => {

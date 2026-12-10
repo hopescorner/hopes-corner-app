@@ -458,7 +458,13 @@ export const useHolidayStore = create<HolidayStoreState>()(
                     });
 
                     if (!res.ok) {
-                        console.error('[useHolidayStore] Error adding waitlist registration:', res.statusText);
+                        const body = await res.json().catch(() => null);
+                        console.error(
+                            '[useHolidayStore] Error adding waitlist registration:',
+                            res.status,
+                            res.statusText,
+                            body
+                        );
                         return null;
                     }
 

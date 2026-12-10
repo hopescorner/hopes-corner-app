@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.63.13] - 2026-12-10
+
+### Fixed
+
+- **Holiday waitlist saves reliably in preview deployments.** Staff can save and manage waitlisted families even before the latest database migration reaches the shared preview database, including entries with blank optional child details.
+
 ## [0.63.12] - 2026-12-10
 
 ### Fixed

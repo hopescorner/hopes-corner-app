@@ -6,6 +6,10 @@ import { requireHolidayStaff } from '@/lib/holiday/staffAuth';
 import { holidayRegistrationValidationError } from '@/lib/holiday/validation';
 import { resolveHolidayChildAge, resolveHolidayChildAgeGroup } from '@/lib/holiday/ageGroups';
 import { generateHolidayShopperToken } from '@/lib/holiday/shopperToken';
+import {
+    createWaitlistRegistrationCompatibility,
+    shouldUseWaitlistCompatibility,
+} from '@/lib/holiday/waitlistCompatibility';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,7 +27,7 @@ export async function POST(req: NextRequest) {
 
         const supabase = getHolidayServiceClient();
 
-        const { data, error } = await supabase.rpc('create_holiday_waitlist_family', {
+        const rpcResult = await supabase.rpc('create_holiday_waitlist_family', {
             p_parent_name: body.parentName.trim(),
             p_phone: body.phone.trim(),
             p_city: body.city.trim(),
@@ -42,9 +46,23 @@ export async function POST(req: NextRequest) {
             }),
         });
 
-        if (error) {
-            console.error('[holiday-staff-waitlist] Error in create_holiday_waitlist_family RPC:', error);
-            return NextResponse.json({ error: error.message || 'Failed to create waitlist record' }, { status: 500 });
+        let data = rpcResult.data;
+        if (rpcResult.error) {
+            console.error('[holiday-staff-waitlist] Error in create_holiday_waitlist_family RPC:', {
+                code: rpcResult.error.code,
+                message: rpcResult.error.message,
+                details: rpcResult.error.details,
+                hint: rpcResult.error.hint,
+            });
+            if (!shouldUseWaitlistCompatibility(rpcResult.error)) {
+                return NextResponse.json(
+                    { error: rpcResult.error.message || 'Failed to create waitlist record' },
+                    { status: 500 }
+                );
+            }
+
+            console.warn('[holiday-staff-waitlist] Using compatibility insert:', rpcResult.error.code);
+            data = await createWaitlistRegistrationCompatibility(supabase, body);
         }
 
         const shopperToken = generateHolidayShopperToken({

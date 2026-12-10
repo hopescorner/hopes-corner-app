@@ -5,6 +5,10 @@ import { HolidayRegistrationInput } from '@/types/holiday';
 import { holidayRegistrationValidationError } from '@/lib/holiday/validation';
 import { resolveHolidayChildAge, resolveHolidayChildAgeGroup } from '@/lib/holiday/ageGroups';
 import { generateHolidayShopperToken } from '@/lib/holiday/shopperToken';
+import {
+    shouldUseWaitlistEditCompatibility,
+    updateWaitlistRegistrationCompatibility,
+} from '@/lib/holiday/waitlistCompatibility';
 
 export const dynamic = 'force-dynamic';
 
@@ -59,7 +63,7 @@ export async function PATCH(
 
         const supabase = getHolidayServiceClient();
 
-        const { data, error } = await supabase.rpc('update_holiday_family', {
+        const rpcResult = await supabase.rpc('update_holiday_family', {
             p_registration_id: id,
             p_parent_name: body.parentName.trim(),
             p_phone: body.phone.trim(),
@@ -79,19 +83,45 @@ export async function PATCH(
             }),
         });
 
-        if (error) {
-            console.error('[holiday-staff-update] Error in update_holiday_family RPC:', error);
-            const msg = error.message || '';
-            if (msg.includes('REGISTRATION_NOT_FOUND')) {
-                return NextResponse.json({ error: 'Registration not found.' }, { status: 404 });
+        let data = rpcResult.data;
+        if (rpcResult.error) {
+            console.error('[holiday-staff-update] Error in update_holiday_family RPC:', {
+                code: rpcResult.error.code,
+                message: rpcResult.error.message,
+                details: rpcResult.error.details,
+                hint: rpcResult.error.hint,
+            });
+            const msg = rpcResult.error.message || '';
+            let currentStatus: string | undefined;
+            if (msg.includes('ALREADY_CHECKED_IN') || !rpcResult.data) {
+                const { data: current } = await supabase
+                    .from('holiday_registrations')
+                    .select('status')
+                    .eq('id', id)
+                    .single();
+                currentStatus = current?.status;
             }
-            if (msg.includes('ALREADY_CHECKED_IN')) {
-                return NextResponse.json(
-                    { error: 'This family already checked in and can no longer be edited.' },
-                    { status: 409 }
-                );
+            if (shouldUseWaitlistEditCompatibility(rpcResult.error, currentStatus)) {
+                console.warn('[holiday-staff-update] Using compatibility waitlist edit:', rpcResult.error.code);
+                data = await updateWaitlistRegistrationCompatibility(supabase, id, body);
+                if (!data) {
+                    return NextResponse.json(
+                        { error: 'This family already checked in and can no longer be edited.' },
+                        { status: 409 }
+                    );
+                }
+            } else {
+                if (msg.includes('REGISTRATION_NOT_FOUND')) {
+                    return NextResponse.json({ error: 'Registration not found.' }, { status: 404 });
+                }
+                if (msg.includes('ALREADY_CHECKED_IN')) {
+                    return NextResponse.json(
+                        { error: 'This family already checked in and can no longer be edited.' },
+                        { status: 409 }
+                    );
+                }
+                return NextResponse.json({ error: rpcResult.error.message || 'Failed to update registration' }, { status: 500 });
             }
-            return NextResponse.json({ error: error.message || 'Failed to update registration' }, { status: 500 });
         }
 
         const shopperToken = generateHolidayShopperToken({

@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.63.13",
+    "date": "December 10, 2026",
+    "highlights": [
+      {
+        "type": "fix",
+        "title": "Holiday Waitlist Preview Save Fix",
+        "description": "Waitlist families now save reliably even before the latest database migration reaches a preview deployment, including entries with blank optional child details."
+      }
+    ]
+  },
+  {
     "version": "0.63.12",
     "date": "December 10, 2026",
     "highlights": [
