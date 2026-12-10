@@ -2910,15 +2910,14 @@ begin
     raise exception 'Registration field is too long' using errcode = '22023';
   end if;
 
-  perform pg_advisory_xact_lock(hashtext('holiday_waitlist_ticket_' || c_event_year::text));
+  perform pg_advisory_xact_lock(hashtext('holiday_waitlist_ticket'));
 
   select greatest(
     c_waitlist_ticket_start,
     coalesce(max(ticket_number), 0) + 1
   )
   into v_ticket_number
-  from public.holiday_registrations
-  where event_year = c_event_year;
+  from public.holiday_registrations;
 
   if jsonb_array_length(p_children) > 0 then
     v_grocery_cards := 1;

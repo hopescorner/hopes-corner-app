@@ -609,7 +609,7 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                 setKeepConfirmationOpen(false);
                 setSavedRegistration(res);
             } else {
-                toast.error('Failed to add walk-in registration');
+                toast.error(isWaitlistMode ? 'Failed to add waitlist registration' : 'Failed to add walk-in registration');
             }
         } finally {
             setIsSubmitting(false);

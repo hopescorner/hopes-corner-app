@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.63.12] - 2026-12-10
+
+### Fixed
+
+- **Holiday waitlist now saves reliably when regular slots are full.** Waitlist tickets now always use the next unused number (starting at 241), avoiding conflicts with existing records so staff can keep adding and checking in waitlisted families without affecting arrival-slot capacity.
+
 ## [0.63.11] - 2026-12-10
 
 ### Added

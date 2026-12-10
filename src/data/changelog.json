@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.63.12",
+    "date": "December 10, 2026",
+    "highlights": [
+      {
+        "type": "fix",
+        "title": "Holiday Waitlist Ticket Conflict Fix",
+        "description": "Holiday waitlist entries now always pick the next unused ticket number without colliding with existing records, so staff can keep adding waitlist families even when all 240 regular slots are full."
+      }
+    ]
+  },
+  {
     "version": "0.63.11",
     "date": "December 10, 2026",
     "highlights": [
