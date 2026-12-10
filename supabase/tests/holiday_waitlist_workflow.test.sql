@@ -60,7 +60,7 @@ select is(
 );
 
 select is(
-    (select sum(booked_count) from public.get_holiday_slot_capacities(2026)),
+    (select sum(booked_count)::bigint from public.get_holiday_slot_capacities(2026)),
     240::bigint,
     'waitlist entry does not increase normal slot capacity'
 );
@@ -115,7 +115,7 @@ select is(
 );
 
 select is(
-    (select sum(booked_count) from public.get_holiday_slot_capacities(2026) where time_slot <> 'Waitlist'),
+    (select sum(booked_count)::bigint from public.get_holiday_slot_capacities(2026) where time_slot <> 'Waitlist'),
     240::bigint,
     'checking in waitlist family does not consume an existing arrival slot'
 );
