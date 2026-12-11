@@ -293,6 +293,7 @@ export function HolidayReport() {
 
     const metrics = useMemo(() => selectHolidayMetrics(registrations, todayIso), [registrations, todayIso]);
     const slotCounts = useMemo(() => selectSlotCounts(registrations), [registrations]);
+    const scheduledFamilies = HOLIDAY_TIME_SLOTS.reduce((total, slot) => total + (slotCounts[slot.id] || 0), 0);
     const filteredViewModels = useMemo(() => {
         const filtered = selectFilteredHolidayRegistrations(
             registrations,
@@ -689,7 +690,7 @@ export function HolidayReport() {
                         Slot Capacity
                     </span>
                     <div className="text-2xl font-black text-indigo-900 mt-1">
-                        {metrics.totalRegistrations} / {HOLIDAY_TIME_SLOTS.length * MAX_PARENTS_PER_HOLIDAY_SLOT}
+                        {scheduledFamilies} / {HOLIDAY_TIME_SLOTS.length * MAX_PARENTS_PER_HOLIDAY_SLOT}
                     </div>
                     <span className="text-xs text-indigo-700 font-semibold">Across 15 Time Windows</span>
                 </div>

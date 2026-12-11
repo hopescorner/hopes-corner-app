@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import { HolidayReport } from '../HolidayReport';
+import { selectHolidayMetrics } from '@/stores/useHolidayStore';
 
 const splitCsvRow = (row: string) => row.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/);
 
@@ -142,6 +143,18 @@ describe('HolidayReport Component', () => {
         expect(screen.getByText('Housing Status Overview')).toBeDefined();
         expect(screen.getByText('Annual Family Income Levels')).toBeDefined();
         expect(screen.getByText('Arrival Time Slot Capacities')).toBeDefined();
+    });
+
+    it('uses arrival-slot bookings for capacity even when more families checked in', () => {
+        vi.mocked(selectHolidayMetrics).mockReturnValueOnce({
+            ...selectHolidayMetrics(mockRegistrations),
+            totalRegistrations: 3,
+            checkedInCount: 2,
+        });
+
+        render(<HolidayReport />);
+
+        expect(screen.getByText('2 / 240')).toBeInTheDocument();
     });
 
     it('renders the family distribution roster table with participant details', () => {

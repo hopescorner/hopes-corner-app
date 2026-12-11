@@ -22,6 +22,7 @@ import {
     ArrowDown,
     ArrowDownWideNarrow,
     ArrowUpNarrowWide,
+    Trash2,
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useShallow } from 'zustand/react/shallow';
@@ -184,6 +185,7 @@ interface HolidayRosterRowActions {
     onOpenCheckIn: (reg: HolidayRegistration) => void;
     onOpenEdit: (reg: HolidayRegistration) => void;
     onUndoCheckIn: (reg: HolidayRegistration) => void;
+    onDeleteRegistration: (reg: HolidayRegistration) => void;
 }
 
 interface HolidayDesktopRowProps extends HolidayRosterRowActions {
@@ -196,6 +198,7 @@ const HolidayDesktopRow = memo(function HolidayDesktopRow({
     onOpenCheckIn,
     onOpenEdit,
     onUndoCheckIn,
+    onDeleteRegistration,
 }: HolidayDesktopRowProps) {
     const { registration: reg, isCheckedIn, displayTeenCards, checkedInTimeLabel, suspicion, childrenDisplay } = vm;
 
@@ -216,7 +219,7 @@ const HolidayDesktopRow = memo(function HolidayDesktopRow({
                         </span>
                     ) : (
                         <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-600 font-semibold text-[11px] px-2 py-0.5 rounded-full">
-                            Registered
+                            {reg.status === 'waitlisted' ? 'Waitlisted' : 'Registered'}
                         </span>
                     )}
                 </div>
@@ -382,6 +385,17 @@ const HolidayDesktopRow = memo(function HolidayDesktopRow({
                                 <UserCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                 <span>Check In</span>
                             </button>
+                            {reg.status === 'waitlisted' && (
+                                <button
+                                    type="button"
+                                    onClick={() => onDeleteRegistration(reg)}
+                                    aria-label={`Remove waitlist entry for Ticket #${reg.ticketNumber}`}
+                                    className="min-h-9 min-w-9 inline-flex items-center justify-center p-1.5 rounded-lg text-rose-600 border border-rose-200 hover:bg-rose-50 transition-colors"
+                                    title="Remove from waitlist"
+                                >
+                                    <Trash2 className="w-4 h-4" />
+                                </button>
+                            )}
                         </>
                     )}
                 </div>
@@ -402,6 +416,7 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
     onOpenCheckIn,
     onOpenEdit,
     onUndoCheckIn,
+    onDeleteRegistration,
 }: HolidayMobileCardProps) {
     const { registration: reg, isCheckedIn, displayTeenCards, checkedInTimeLabel, suspicion, childrenDisplay } = vm;
 
@@ -441,7 +456,7 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
                             </span>
                         ) : (
                             <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-600 font-semibold text-[11px] px-2.5 py-1 rounded-full">
-                                Registered
+                                {reg.status === 'waitlisted' ? 'Waitlisted' : 'Registered'}
                             </span>
                         )}
                         {isCheckedIn && checkedInTimeLabel && (
@@ -597,6 +612,17 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
                             <UserCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
                             <span>Check In</span>
                         </button>
+                        {reg.status === 'waitlisted' && (
+                            <button
+                                type="button"
+                                onClick={() => onDeleteRegistration(reg)}
+                                aria-label={`Remove waitlist entry for Ticket #${reg.ticketNumber}`}
+                                className="min-h-11 min-w-11 inline-flex items-center justify-center p-2.5 rounded-xl text-rose-600 border border-rose-200 hover:bg-rose-50 transition-colors"
+                                title="Remove from waitlist"
+                            >
+                                <Trash2 className="w-4 h-4" />
+                            </button>
+                        )}
                     </div>
                 )}
             </div>
@@ -626,6 +652,8 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
         checkInRegistration,
         undoCheckIn,
         addWalkInRegistration,
+        addWaitlistRegistration,
+        deleteRegistration,
         updateFamilyRegistration,
     } = useHolidayStore(
         useShallow((s) => ({
@@ -643,6 +671,8 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             checkInRegistration: s.checkInRegistration,
             undoCheckIn: s.undoCheckIn,
             addWalkInRegistration: s.addWalkInRegistration,
+            addWaitlistRegistration: s.addWaitlistRegistration,
+            deleteRegistration: s.deleteRegistration,
             updateFamilyRegistration: s.updateFamilyRegistration,
         }))
     );
@@ -676,6 +706,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
     const [checkInModalReg, setCheckInModalReg] = useState<HolidayRegistration | null>(null);
     const [editModalReg, setEditModalReg] = useState<HolidayRegistration | null>(null);
     const [isWalkInModalOpen, setIsWalkInModalOpen] = useState(false);
+    const [isWaitlistModalOpen, setIsWaitlistModalOpen] = useState(false);
     const [isShareModalOpen, setIsShareModalOpen] = useState(false);
     const [isScanModalOpen, setIsScanModalOpen] = useState(false);
     const [shopperQRModalReg, setShopperQRModalReg] = useState<HolidayRegistration | null>(null);
@@ -684,12 +715,24 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
     const [sortStatusAnnouncement, setSortStatusAnnouncement] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
     const [showAllRows, setShowAllRows] = useState(false);
+    const [activeRosterTab, setActiveRosterTab] = useState<'registrations' | 'waitlist'>('registrations');
 
     const todayIso = usePacificServiceDate();
     const isDesktopLg = useIsDesktopLg();
 
     const metrics = useMemo(() => selectHolidayMetrics(registrations, todayIso), [registrations, todayIso]);
     const slotCounts = useMemo(() => selectSlotCounts(registrations), [registrations]);
+    const waitlistFamiliesCount = useMemo(
+        () => registrations.filter((reg) => reg.status === 'waitlisted').length,
+        [registrations]
+    );
+    const waitlistChildrenCount = useMemo(
+        () =>
+            registrations.reduce((count, reg) => (
+                reg.status === 'waitlisted' ? count + (reg.children?.length || 0) : count
+            ), 0),
+        [registrations]
+    );
     const latestTicketNumber = useMemo(() => {
         let max = 0;
         for (const reg of registrations) {
@@ -702,10 +745,12 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
         const list: HolidayRegistrationViewModel[] = [];
         for (const reg of registrations) {
             if (reg.status === 'cancelled') continue;
+            if (activeRosterTab === 'waitlist' && reg.status !== 'waitlisted') continue;
+            if (activeRosterTab === 'registrations' && reg.status === 'waitlisted') continue;
             list.push(getRegistrationViewModel(reg, todayIso));
         }
         return list;
-    }, [registrations, todayIso]);
+    }, [activeRosterTab, registrations, todayIso]);
 
     const flaggedCount = useMemo(() => {
         let count = 0;
@@ -721,10 +766,10 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
 
         const filtered = activeViewModels.filter((vm) => {
             const r = vm.registration;
-            if (statusFilter !== 'all' && r.status !== statusFilter) {
+            if (activeRosterTab === 'registrations' && statusFilter !== 'all' && r.status !== statusFilter) {
                 return false;
             }
-            if (selectedSlotFilter && r.timeSlot !== selectedSlotFilter) {
+            if (activeRosterTab === 'registrations' && selectedSlotFilter && r.timeSlot !== selectedSlotFilter) {
                 return false;
             }
             if (flaggedOnly && !vm.suspicion.isSuspicious) {
@@ -746,7 +791,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
         return filtered.sort(
             (a, b) => factor * (a.registration.ticketNumber - b.registration.ticketNumber)
         );
-    }, [activeViewModels, deferredSearchQuery, selectedSlotFilter, statusFilter, flaggedOnly, ticketSortDirection]);
+    }, [activeRosterTab, activeViewModels, deferredSearchQuery, selectedSlotFilter, statusFilter, flaggedOnly, ticketSortDirection]);
 
     const totalPages = Math.max(1, Math.ceil(filteredViewModels.length / HOLIDAY_ROSTER_PAGE_SIZE));
     const activePage = Math.min(currentPage, totalPages);
@@ -787,8 +832,8 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
     }, []);
 
     const openEditModal = useCallback((reg: HolidayRegistration) => {
-        if (reg.status !== 'registered') {
-            toast.error('Only registrations waiting for check-in can be edited');
+        if (reg.status !== 'registered' && reg.status !== 'waitlisted') {
+            toast.error('Only pending registrations can be edited');
             return;
         }
         setEditModalReg(reg);
@@ -800,6 +845,10 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
 
     const closeWalkInModal = useCallback(() => {
         setIsWalkInModalOpen(false);
+    }, []);
+
+    const closeWaitlistModal = useCallback(() => {
+        setIsWaitlistModalOpen(false);
     }, []);
 
     const closeShareModal = useCallback(() => {
@@ -843,6 +892,23 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             }
         },
         [undoCheckIn]
+    );
+
+    const handleDeleteWaitlistRegistration = useCallback(
+        async (reg: HolidayRegistration) => {
+            const confirmed = window.confirm(
+                `Remove Ticket #${reg.ticketNumber} (${reg.parentName}) from the waitlist?`
+            );
+            if (!confirmed) return;
+
+            const success = await deleteRegistration(reg.id);
+            if (success) {
+                toast.success(`Removed Ticket #${reg.ticketNumber} from waitlist`);
+            } else {
+                toast.error('Failed to remove waitlist registration');
+            }
+        },
+        [deleteRegistration]
     );
 
     const handleExportCSV = useCallback(() => {
@@ -1026,6 +1092,14 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                             <Plus className="w-4 h-4" />
                             <span>Add Walk-In</span>
                         </button>
+                        <button
+                            type="button"
+                            onClick={() => setIsWaitlistModalOpen(true)}
+                            className="inline-flex items-center justify-center gap-2 bg-amber-400/15 hover:bg-amber-400/25 text-amber-100 border border-amber-300/20 text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors"
+                        >
+                            <Plus className="w-4 h-4" />
+                            <span>Add to Waitlist</span>
+                        </button>
                         <div className="hidden sm:block w-px h-6 bg-white/10 mx-1" aria-hidden="true" />
                         <button
                             type="button"
@@ -1173,8 +1247,47 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                 </div>
             </div>
 
+            <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setActiveRosterTab('registrations');
+                            setCurrentPage(1);
+                        }}
+                        className={`min-h-9 px-3 py-1.5 rounded-md text-xs font-bold transition-all ${
+                            activeRosterTab === 'registrations'
+                                ? 'bg-white text-slate-900 shadow-xs'
+                                : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                    >
+                        Registrations
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setActiveRosterTab('waitlist');
+                            setCurrentPage(1);
+                            setSelectedSlotFilter(null);
+                        }}
+                        className={`min-h-9 px-3 py-1.5 rounded-md text-xs font-bold transition-all ${
+                            activeRosterTab === 'waitlist'
+                                ? 'bg-white text-slate-900 shadow-xs'
+                                : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                    >
+                        Waitlist
+                    </button>
+                </div>
+                <div className="text-xs font-semibold text-slate-600">
+                    Waitlisted Families: <span className="font-bold text-slate-900">{waitlistFamiliesCount}</span> · Children:{' '}
+                    <span className="font-bold text-slate-900">{waitlistChildrenCount}</span>
+                </div>
+            </div>
+
             {/* Time Slot Filter Pills */}
-            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2">
+            {activeRosterTab === 'registrations' && (
+                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold text-slate-600 uppercase tracking-wider">
                     <span className="flex items-center gap-1.5">
                         <Clock className="w-3.5 h-3.5 text-slate-400" />
@@ -1243,6 +1356,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                     })}
                 </div>
             </div>
+            )}
 
             {/* Search & Filter Controls */}
             <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -1291,24 +1405,26 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
 
                 {/* Status Tabs & Suspicious Entry Filter */}
                 <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-between sm:justify-end">
-                    <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-lg">
-                        {(['all', 'registered', 'checked_in'] as const).map((st) => (
-                            <button
-                                key={st}
-                                type="button"
-                                onClick={() => {
-                                    setStatusFilter(st);
-                                    setCurrentPage(1);
-                                }}
-                                className={`min-h-9 px-3 py-1.5 rounded-md text-xs font-bold transition-all ${statusFilter === st
-                                    ? 'bg-white text-slate-900 shadow-xs'
-                                    : 'text-slate-600 hover:text-slate-900'
-                                    }`}
-                            >
-                                {st === 'all' ? 'All' : st === 'registered' ? 'Registered / Waiting' : 'Checked In'}
-                            </button>
-                        ))}
-                    </div>
+                    {activeRosterTab === 'registrations' && (
+                        <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-lg">
+                            {(['all', 'registered', 'checked_in'] as const).map((st) => (
+                                <button
+                                    key={st}
+                                    type="button"
+                                    onClick={() => {
+                                        setStatusFilter(st);
+                                        setCurrentPage(1);
+                                    }}
+                                    className={`min-h-9 px-3 py-1.5 rounded-md text-xs font-bold transition-all ${statusFilter === st
+                                        ? 'bg-white text-slate-900 shadow-xs'
+                                        : 'text-slate-600 hover:text-slate-900'
+                                        }`}
+                                >
+                                    {st === 'all' ? 'All' : st === 'registered' ? 'Registered / Waiting' : 'Checked In'}
+                                </button>
+                            ))}
+                        </div>
+                    )}
                     <button
                         type="button"
                         aria-pressed={flaggedOnly}
@@ -1371,8 +1487,16 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                 ) : filteredViewModels.length === 0 ? (
                     <div className="py-16 text-center text-slate-500 space-y-2 px-4">
                         <Users className="w-8 h-8 text-slate-300 mx-auto" />
-                        <p className="font-semibold text-sm">No registrations match your search / filter</p>
-                        <p className="text-xs text-slate-400">Try changing the time slot, status, or search terms.</p>
+                        <p className="font-semibold text-sm">
+                            {activeRosterTab === 'waitlist'
+                                ? 'No waitlist families match your search / filter'
+                                : 'No registrations match your search / filter'}
+                        </p>
+                        <p className="text-xs text-slate-400">
+                            {activeRosterTab === 'waitlist'
+                                ? 'Try changing your search terms.'
+                                : 'Try changing the time slot, status, or search terms.'}
+                        </p>
                     </div>
                 ) : isDesktopLg ? (
                     /* Desktop & iPad Landscape Consolidated Table — 5 columns, zero horizontal scroll */
@@ -1413,6 +1537,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                                         onOpenCheckIn={openCheckInModal}
                                         onOpenEdit={openEditModal}
                                         onUndoCheckIn={handleUndoCheckIn}
+                                        onDeleteRegistration={handleDeleteWaitlistRegistration}
                                     />
                                 ))}
                             </tbody>
@@ -1430,6 +1555,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                                 onOpenCheckIn={openCheckInModal}
                                 onOpenEdit={openEditModal}
                                 onUndoCheckIn={handleUndoCheckIn}
+                                onDeleteRegistration={handleDeleteWaitlistRegistration}
                             />
                         ))}
                     </div>
@@ -1497,10 +1623,21 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             {/* Walk-In Registration Modal */}
             {isWalkInModalOpen && (
                 <HolidayWalkInModal
+                    mode="walk_in"
                     slotCounts={slotCounts}
                     latestTicketNumber={latestTicketNumber}
                     onClose={closeWalkInModal}
                     onAddWalkIn={addWalkInRegistration}
+                />
+            )}
+
+            {isWaitlistModalOpen && (
+                <HolidayWalkInModal
+                    mode="waitlist"
+                    slotCounts={slotCounts}
+                    latestTicketNumber={latestTicketNumber}
+                    onClose={closeWaitlistModal}
+                    onAddWalkIn={addWaitlistRegistration}
                 />
             )}
 

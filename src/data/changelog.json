@@ -1,5 +1,38 @@
 [
   {
+    "version": "0.63.13",
+    "date": "December 10, 2026",
+    "highlights": [
+      {
+        "type": "fix",
+        "title": "Holiday Waitlist Fixes",
+        "description": "Waitlist tickets keep counting forward, and staff can only remove families still waiting. Undo puts families back on the waitlist immediately. Capacity counts scheduled arrivals, and Find My Ticket shows waitlist status when a family has no confirmed arrival time."
+      }
+    ]
+  },
+  {
+    "version": "0.63.12",
+    "date": "December 10, 2026",
+    "highlights": [
+      {
+        "type": "fix",
+        "title": "Holiday Waitlist Ticket Conflict Fix",
+        "description": "Holiday waitlist entries now always pick the next unused ticket number without colliding with existing records, so staff can keep adding waitlist families even when all 240 regular slots are full."
+      }
+    ]
+  },
+  {
+    "version": "0.63.11",
+    "date": "December 10, 2026",
+    "highlights": [
+      {
+        "type": "feature",
+        "title": "Holiday Waitlist Management",
+        "description": "Staff can now add families to a Holiday waitlist, edit or remove waitlist entries, check in waitlisted families without assigning arrival slots, and track waitlist family and child totals separately until check-in."
+      }
+    ]
+  },
+  {
     "version": "0.63.10",
     "date": "December 9, 2026",
     "highlights": [

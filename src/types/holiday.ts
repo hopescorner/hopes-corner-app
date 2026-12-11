@@ -23,6 +23,7 @@ export type HolidayAgeGroup =
 
 export type HolidayRegistrationStatus =
     | 'registered'
+    | 'waitlisted'
     | 'checked_in'
     | 'cancelled'
     | 'no_show';

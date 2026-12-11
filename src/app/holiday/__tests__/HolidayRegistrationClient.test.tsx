@@ -777,6 +777,26 @@ describe('HolidayRegistrationClient', () => {
         expect(screen.getByText(/No la vendemos ni la compartimos/i)).toBeDefined();
     });
 
+    it('shows waitlist status without ticket download actions', async () => {
+        vi.mocked(global.fetch).mockResolvedValue({
+            ok: true,
+            json: async () => ({
+                waitlistStatus: 'waitlisted',
+                message: 'Su familia está en la lista de espera.',
+            }),
+        } as Response);
+        render(<HolidayRegistrationClient />);
+        fireEvent.click(screen.getByRole('button', { name: /Buscar Mi Boleto/i }));
+
+        const dialog = within(screen.getByRole('dialog'));
+        fireEvent.change(dialog.getByLabelText(/Nombre del Padre \/ Tutor/i), { target: { value: 'Maria Lopez' } });
+        fireEvent.change(dialog.getByLabelText(/Número de Teléfono/i), { target: { value: '650-555-2222' } });
+        fireEvent.submit(dialog.getByRole('button', { name: /Buscar Boleto/i }).closest('form')!);
+
+        expect(await dialog.findByRole('status')).toHaveTextContent('Su familia está en la lista de espera.');
+        expect(dialog.queryByRole('button', { name: /Descargar/i })).not.toBeInTheDocument();
+    });
+
     it('debounces localStorage draft writes during rapid typing and flushes on unmount', () => {
         vi.useFakeTimers();
         try {

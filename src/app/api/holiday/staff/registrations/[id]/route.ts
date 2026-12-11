@@ -23,14 +23,20 @@ export async function DELETE(
 
         const supabase = getHolidayServiceClient();
 
-        const { error } = await supabase
+        const { data, error } = await supabase
             .from('holiday_registrations')
             .delete()
-            .eq('id', id);
+            .eq('id', id)
+            .eq('status', 'waitlisted')
+            .select('id')
+            .maybeSingle();
 
         if (error) {
             console.error('[holiday-staff-delete] Error deleting registration:', error);
             return NextResponse.json({ error: 'Failed to delete registration' }, { status: 500 });
+        }
+        if (!data) {
+            return NextResponse.json({ error: 'This family is no longer on the waitlist' }, { status: 409 });
         }
 
         return NextResponse.json({ success: true });
@@ -80,18 +86,21 @@ export async function PATCH(
         });
 
         if (error) {
-            console.error('[holiday-staff-update] Error in update_holiday_family RPC:', error);
+            console.error('[holiday-staff-update] Error in update_holiday_family RPC:', {
+                code: error.code,
+                message: error.message,
+            });
             const msg = error.message || '';
             if (msg.includes('REGISTRATION_NOT_FOUND')) {
                 return NextResponse.json({ error: 'Registration not found.' }, { status: 404 });
             }
             if (msg.includes('ALREADY_CHECKED_IN')) {
-                return NextResponse.json(
-                    { error: 'This family already checked in and can no longer be edited.' },
-                    { status: 409 }
-                );
+                return NextResponse.json({ error: 'This family is no longer pending and cannot be edited.' }, { status: 409 });
             }
-            return NextResponse.json({ error: error.message || 'Failed to update registration' }, { status: 500 });
+            if (error.code === 'PGRST202' || error.code === '42883') {
+                return NextResponse.json({ error: 'Registration editing is temporarily unavailable. Please try again later.' }, { status: 503 });
+            }
+            return NextResponse.json({ error: 'Failed to update registration' }, { status: 500 });
         }
 
         const shopperToken = generateHolidayShopperToken({

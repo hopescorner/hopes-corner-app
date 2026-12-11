@@ -160,6 +160,35 @@ describe('useHolidayStore & Selectors', () => {
             expect(metrics.teen14PlusCount).toBe(1);
             expect(metrics.teenCardsCount).toBe(1);
         });
+
+        it('excludes waitlisted families from registration and gift totals until check-in', () => {
+            const metrics = selectHolidayMetrics([
+                ...mockRegistrations,
+                {
+                    id: 'reg-waitlist',
+                    ticketNumber: 241,
+                    eventYear: 2026,
+                    parentName: 'Waitlist Parent',
+                    phone: '650-555-2410',
+                    city: 'Mountain View',
+                    housingStatus: 'outside',
+                    incomeRange: '0_40k',
+                    timeSlot: 'Waitlist',
+                    language: 'en',
+                    status: 'waitlisted',
+                    groceryCards: 1,
+                    teenCards: 1,
+                    children: [{ id: 'cw', name: 'Wait Kid', age: 15, ageGroup: 'teen_15' }],
+                    createdAt: '2026-11-01T10:20:00Z',
+                    updatedAt: '2026-11-01T10:20:00Z',
+                },
+            ]);
+
+            expect(metrics.totalRegistrations).toBe(3);
+            expect(metrics.totalChildrenCount).toBe(5);
+            expect(metrics.groceryCardsCount).toBe(3);
+            expect(metrics.teenCardsCount).toBe(3);
+        });
     });
 
     describe('selectSlotCounts', () => {
@@ -167,6 +196,17 @@ describe('useHolidayStore & Selectors', () => {
             const slotCounts = selectSlotCounts(mockRegistrations);
             expect(slotCounts['09:00 AM - 09:20 AM']).toBe(2);
             expect(slotCounts['10:00 AM - 10:20 AM']).toBe(1);
+        });
+
+        it('excludes a checked-in waitlist family from arrival-slot counts', () => {
+            const slotCounts = selectSlotCounts([
+                ...mockRegistrations,
+                { ...mockRegistrations[0], id: 'waitlist-id', ticketNumber: 241, timeSlot: 'Waitlist' },
+            ]);
+            expect(slotCounts).toEqual({
+                '09:00 AM - 09:20 AM': 2,
+                '10:00 AM - 10:20 AM': 1,
+            });
         });
     });
 
@@ -272,6 +312,27 @@ describe('useHolidayStore & Selectors', () => {
             expect(updated?.status).toBe('checked_in');
         });
 
+        it('returns a checked-in waitlist family to the waitlist immediately on undo', async () => {
+            useHolidayStore.setState({
+                registrations: [{
+                    ...mockRegistrations[0],
+                    timeSlot: 'Waitlist',
+                    checkedInAt: '2026-12-20T18:00:00Z',
+                    checkedInBy: 'Staff',
+                }],
+            });
+            global.fetch = vi.fn().mockResolvedValueOnce({ ok: true });
+
+            const undo = useHolidayStore.getState().undoCheckIn('reg-1');
+
+            expect(useHolidayStore.getState().registrations[0]).toMatchObject({
+                status: 'waitlisted',
+                checkedInAt: undefined,
+                checkedInBy: undefined,
+            });
+            expect(await undo).toBe(true);
+        });
+
         it('adds a walk-in registration via staff walk-in endpoint', async () => {
             global.fetch = vi.fn().mockResolvedValueOnce({
                 ok: true,
@@ -310,6 +371,49 @@ describe('useHolidayStore & Selectors', () => {
             expect(result).toBeDefined();
             expect(result?.ticketNumber).toBe(50);
             expect(useHolidayStore.getState().registrations.some((r) => r.id === 'walk-in-id-1')).toBe(true);
+        });
+
+        it('adds a waitlist registration via staff waitlist endpoint', async () => {
+            global.fetch = vi.fn().mockResolvedValueOnce({
+                ok: true,
+                json: async () => ({
+                    registration: {
+                        id: 'waitlist-id-1',
+                        ticketNumber: 241,
+                        eventYear: 2026,
+                        parentName: 'Waitlist Parent',
+                        phone: '650-555-2410',
+                        city: 'Mountain View',
+                        housingStatus: 'outside',
+                        incomeRange: '0_40k',
+                        timeSlot: 'Waitlist',
+                        language: 'en',
+                        status: 'waitlisted',
+                        groceryCards: 1,
+                        teenCards: 0,
+                        children: [{ id: 'cw-1', name: 'Kid 1', age: 8, ageGroup: 'child' }],
+                        createdAt: '2026-11-01T12:00:00Z',
+                        updatedAt: '2026-11-01T12:00:00Z',
+                    },
+                }),
+            } as any);
+
+            const result = await useHolidayStore.getState().addWaitlistRegistration({
+                parentName: 'Waitlist Parent',
+                phone: '650-555-2410',
+                city: 'Mountain View',
+                housingStatus: 'outside',
+                incomeRange: '0_40k',
+                language: 'en',
+                children: [{ name: 'Kid 1', age: 8 }],
+            });
+
+            expect(global.fetch).toHaveBeenCalledWith(
+                '/api/holiday/staff/waitlist',
+                expect.objectContaining({ method: 'POST' })
+            );
+            expect(result?.ticketNumber).toBe(241);
+            expect(useHolidayStore.getState().registrations.some((r) => r.id === 'waitlist-id-1')).toBe(true);
         });
 
         it('updates a family registration via PATCH and replaces it in state', async () => {

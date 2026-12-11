@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.63.13] - 2026-12-10
+
+### Fixed
+
+- **Holiday waitlist fixes.** Ticket numbers keep counting forward after removals. Staff can only remove families still on the waitlist, and undo returns families to that roster immediately. Slot capacity counts scheduled arrivals. Find My Ticket shows a confirmed ticket when one exists and displays waitlist status otherwise. Preview deployments need the latest Holiday database migration to save waitlist entries.
+
+## [0.63.12] - 2026-12-10
+
+### Fixed
+
+- **Holiday waitlist now saves reliably when regular slots are full.** Waitlist tickets now always use the next unused number (starting at 241), avoiding conflicts with existing records so staff can keep adding and checking in waitlisted families without affecting arrival-slot capacity.
+
+## [0.63.11] - 2026-12-10
+
+### Added
+
+- **Holiday waitlist tools for staff.** Staff can now add families to a Holiday waitlist, edit or remove waitlist entries, check in waitlisted families without assigning arrival slots, and track waitlist family and child totals separately until check-in.
+
 ## [0.63.10] - 2026-12-09
 
 ### Fixed

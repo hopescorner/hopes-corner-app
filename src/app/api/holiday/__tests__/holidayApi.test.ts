@@ -7,6 +7,41 @@ const mockRpc = vi.fn();
 const mockFrom = vi.fn();
 const mockAuth = vi.fn();
 
+function mockRegistrationMutation(status: string, timeSlot = 'Waitlist') {
+    let row: { id: string; status: string; time_slot: string } | null = {
+        id: 'reg-1', status, time_slot: timeSlot,
+    };
+    mockFrom.mockImplementation(() => {
+        let matches = true;
+        let updates: Partial<NonNullable<typeof row>> | null = null;
+        let deleting = false;
+        function execute() {
+            if (!matches || !row) return { data: null, error: null };
+            const data = { ...row, ...updates };
+            row = deleting ? null : data;
+            return { data, error: null };
+        }
+        const query = {
+            update: (values: Partial<NonNullable<typeof row>>) => { updates = values; return query; },
+            delete: () => { deleting = true; return query; },
+            eq: (key: keyof NonNullable<typeof row>, value: string) => {
+                matches = matches && row?.[key] === value;
+                return query;
+            },
+            in: (key: keyof NonNullable<typeof row>, values: string[]) => {
+                matches = matches && !!row && values.includes(row[key]);
+                return query;
+            },
+            select: () => query,
+            single: async () => execute(),
+            maybeSingle: async () => execute(),
+            then: (resolve: (result: ReturnType<typeof execute>) => void) => resolve(execute()),
+        };
+        return query;
+    });
+    return () => row?.status;
+}
+
 vi.mock('@/lib/holiday/server', () => ({
     getHolidayServiceClient: vi.fn(() => ({
         rpc: mockRpc,
@@ -359,6 +394,7 @@ describe('Holiday API Routes', () => {
             city: 'Mountain View',
             time_slot: '10:00 AM - 10:20 AM',
             language: 'es',
+            status: 'registered',
         };
 
         function mockLookupSources(rows: any[] = [lookupRow]) {
@@ -429,6 +465,41 @@ describe('Holiday API Routes', () => {
             expect(res.status).toBe(404);
             const json = await res.json();
             expect(json.error).toMatch(/No encontramos un boleto/i);
+        });
+
+        it('prefers a confirmed ticket over a newer waitlist entry', async () => {
+            mockLookupSources([
+                { ...lookupRow, id: 'waitlist', ticket_number: 241, time_slot: 'Waitlist', status: 'waitlisted' },
+                lookupRow,
+            ]);
+
+            const { POST } = await import('../lookup/route');
+            const res = await POST(new NextRequest('http://localhost/api/holiday/lookup', {
+                method: 'POST',
+                body: JSON.stringify({ phone: lookupRow.phone, parentName: lookupRow.parent_name }),
+            }));
+
+            expect(res.status).toBe(200);
+            expect((await res.json()).registration.ticketNumber).toBe(77);
+        });
+
+        it.each(['waitlisted', 'checked_in'])('shows %s waitlist status without issuing a ticket', async (status) => {
+            mockLookupSources([
+                { ...lookupRow, id: 'waitlist', ticket_number: 241, time_slot: 'Waitlist', status },
+            ]);
+
+            const { POST } = await import('../lookup/route');
+            const res = await POST(new NextRequest('http://localhost/api/holiday/lookup', {
+                method: 'POST',
+                body: JSON.stringify({ phone: lookupRow.phone, parentName: lookupRow.parent_name, language: 'es' }),
+            }));
+
+            expect(res.status).toBe(200);
+            const json = await res.json();
+            expect(json.waitlistStatus).toBe(status);
+            expect(json.message).toMatch(/lista de espera/i);
+            expect(json.registration).toBeUndefined();
+            expect(mockFrom).not.toHaveBeenCalledWith('holiday_children');
         });
 
         it('returns 429 when the lookup limiter rejects the client', async () => {
@@ -693,18 +764,7 @@ describe('Holiday API Routes', () => {
             });
 
             it('updates registration to checked_in', async () => {
-                mockFrom.mockImplementationOnce(() => ({
-                    update: (updates: any) => ({
-                        eq: () => ({
-                            select: () => ({
-                                single: () => Promise.resolve({
-                                    data: { id: 'reg-1', status: 'checked_in', ...updates },
-                                    error: null,
-                                }),
-                            }),
-                        }),
-                    }),
-                }));
+                const getStatus = mockRegistrationMutation('waitlisted');
 
                 const { POST } = await import('../staff/check-in/route');
                 const req = new NextRequest('http://localhost:3000/api/holiday/staff/check-in', {
@@ -721,6 +781,19 @@ describe('Holiday API Routes', () => {
                 expect(res.status).toBe(200);
                 const json = await res.json();
                 expect(json.success).toBe(true);
+                expect(getStatus()).toBe('checked_in');
+            });
+
+            it.each(['checked_in', 'cancelled'])('rejects check-in when the row is already %s', async (status) => {
+                const getStatus = mockRegistrationMutation(status);
+                const { POST } = await import('../staff/check-in/route');
+                const res = await POST(new NextRequest('http://localhost/api/holiday/staff/check-in', {
+                    method: 'POST',
+                    body: JSON.stringify({ id: 'reg-1' }),
+                }));
+
+                expect(res.status).toBe(409);
+                expect(getStatus()).toBe(status);
             });
         });
 
@@ -781,6 +854,7 @@ describe('Holiday API Routes', () => {
                         birthdate: '2016-04-01',
                         school: 'Castro Elementary',
                         age: calculateAge('2016-04-01'),
+                        gender: null,
                     })],
                 }));
             });
@@ -804,34 +878,125 @@ describe('Holiday API Routes', () => {
             });
         });
 
-        describe('POST /api/holiday/staff/undo-checkin', () => {
-            it('reverts registration to registered', async () => {
-                mockFrom.mockImplementationOnce(() => ({
-                    update: () => ({
-                        eq: () => Promise.resolve({ error: null }),
-                    }),
-                }));
+        describe('POST /api/holiday/staff/waitlist', () => {
+            it('creates a waitlist registration with sequential ticketing and child gender', async () => {
+                mockRpc.mockResolvedValueOnce({
+                    data: {
+                        id: 'reg-waitlist',
+                        ticketNumber: 241,
+                        eventYear: 2026,
+                        parentName: 'Waitlist Parent',
+                        phone: '6505552410',
+                        city: 'Mountain View',
+                        housingStatus: 'outside',
+                        incomeRange: '0_40k',
+                        timeSlot: 'Waitlist',
+                        language: 'en',
+                        status: 'waitlisted',
+                        groceryCards: 1,
+                        teenCards: 1,
+                        children: [
+                            {
+                                id: 'c-waitlist',
+                                name: 'Wait Kid',
+                                birthdate: '2011-04-01',
+                                age: 15,
+                                school: 'MVHS',
+                                gender: 'girl',
+                                ageGroup: 'teen_15',
+                            },
+                        ],
+                        createdAt: '2026-11-01T12:00:00Z',
+                        updatedAt: '2026-11-01T12:00:00Z',
+                    },
+                    error: null,
+                });
 
-                const { POST } = await import('../staff/undo-checkin/route');
-                const req = new NextRequest('http://localhost:3000/api/holiday/staff/undo-checkin', {
+                const { POST } = await import('../staff/waitlist/route');
+                const req = new NextRequest('http://localhost:3000/api/holiday/staff/waitlist', {
                     method: 'POST',
-                    body: JSON.stringify({ id: 'reg-1' }),
+                    body: JSON.stringify({
+                        parentName: 'Waitlist Parent',
+                        phone: '6505552410',
+                        city: 'Mountain View',
+                        children: [{
+                            name: 'Wait Kid',
+                            birthdate: '2011-04-01',
+                            age: 15,
+                            school: 'MVHS',
+                            gender: 'girl',
+                        }],
+                    }),
                 });
 
                 const res = await POST(req);
+
                 expect(res.status).toBe(200);
+                expect(mockRpc).toHaveBeenCalledWith('create_holiday_waitlist_family', expect.objectContaining({
+                    p_children: [expect.objectContaining({ gender: 'girl' })],
+                }));
                 const json = await res.json();
-                expect(json.success).toBe(true);
+                expect(json.registration.ticketNumber).toBe(241);
+                expect(json.registration.status).toBe('waitlisted');
+                expect(json.registration.shopperToken).toBeDefined();
+            });
+
+            it('returns a retryable error when the database does not have the waitlist function', async () => {
+                mockRpc.mockResolvedValueOnce({ data: null, error: { code: 'PGRST202' } });
+
+                const { POST } = await import('../staff/waitlist/route');
+                const res = await POST(new NextRequest('http://localhost/api/holiday/staff/waitlist', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        parentName: 'Preview Parent',
+                        phone: '6505552410',
+                        city: 'Mountain View',
+                        children: [{
+                            name: 'Preview Child',
+                            birthdate: '2020-04-01',
+                            age: 6,
+                            school: 'Mountain View School',
+                        }],
+                    }),
+                }));
+
+                expect(res.status).toBe(503);
+                expect(mockFrom).not.toHaveBeenCalled();
+            });
+        });
+
+        describe('POST /api/holiday/staff/undo-checkin', () => {
+            it.each([
+                ['09:00 AM - 09:20 AM', 'registered'],
+                ['Waitlist', 'waitlisted'],
+            ])('restores a checked-in family from %s to %s', async (timeSlot, status) => {
+                const getStatus = mockRegistrationMutation('checked_in', timeSlot);
+                const { POST } = await import('../staff/undo-checkin/route');
+                const res = await POST(new NextRequest('http://localhost/api/holiday/staff/undo-checkin', {
+                    method: 'POST',
+                    body: JSON.stringify({ id: 'reg-1' }),
+                }));
+
+                expect(res.status).toBe(200);
+                expect(getStatus()).toBe(status);
+            });
+
+            it('rejects undo when the family was not checked in', async () => {
+                const getStatus = mockRegistrationMutation('cancelled');
+                const { POST } = await import('../staff/undo-checkin/route');
+                const res = await POST(new NextRequest('http://localhost/api/holiday/staff/undo-checkin', {
+                    method: 'POST',
+                    body: JSON.stringify({ id: 'reg-1' }),
+                }));
+
+                expect(res.status).toBe(409);
+                expect(getStatus()).toBe('cancelled');
             });
         });
 
         describe('DELETE /api/holiday/staff/registrations/[id]', () => {
-            it('deletes a registration', async () => {
-                mockFrom.mockImplementationOnce(() => ({
-                    delete: () => ({
-                        eq: () => Promise.resolve({ error: null }),
-                    }),
-                }));
+            it('deletes a pending waitlist entry', async () => {
+                const getStatus = mockRegistrationMutation('waitlisted');
 
                 const { DELETE } = await import('../staff/registrations/[id]/route');
                 const req = new NextRequest('http://localhost:3000/api/holiday/staff/registrations/reg-1', {
@@ -842,6 +1007,18 @@ describe('Holiday API Routes', () => {
                 expect(res.status).toBe(200);
                 const json = await res.json();
                 expect(json.success).toBe(true);
+                expect(getStatus()).toBeUndefined();
+            });
+
+            it.each(['checked_in', 'registered'])('preserves a %s family when removal is stale', async (status) => {
+                const getStatus = mockRegistrationMutation(status);
+                const { DELETE } = await import('../staff/registrations/[id]/route');
+                const res = await DELETE(new NextRequest('http://localhost/api/holiday/staff/registrations/reg-1', {
+                    method: 'DELETE',
+                }), { params: Promise.resolve({ id: 'reg-1' }) });
+
+                expect(res.status).toBe(409);
+                expect(getStatus()).toBe(status);
             });
         });
 
@@ -983,6 +1160,23 @@ describe('Holiday API Routes', () => {
                 const res = await PATCH(req, { params: Promise.resolve({ id: 'reg-1' }) });
                 expect(res.status).toBe(409);
             });
+
+            it.each([
+                [{ code: 'PGRST202' }, 503],
+                [{ code: 'P0001', message: 'ALREADY_CHECKED_IN' }, 409],
+            ])('never writes family details outside the transaction when the RPC rejects the edit', async (error, status) => {
+                mockRpc.mockResolvedValueOnce({ data: null, error });
+                mockRegistrationMutation('waitlisted');
+
+                const { PATCH } = await import('../staff/registrations/[id]/route');
+                const res = await PATCH(new NextRequest('http://localhost/api/holiday/staff/registrations/reg-1', {
+                    method: 'PATCH',
+                    body: JSON.stringify(validBody),
+                }), { params: Promise.resolve({ id: 'reg-1' }) });
+
+                expect(res.status).toBe(status);
+                expect(mockFrom).not.toHaveBeenCalled();
+            });
         });
 
         it.each([
@@ -1015,6 +1209,16 @@ describe('Holiday API Routes', () => {
                     body: JSON.stringify({
                         parentName: 'Parent', phone: '6505551234', city: 'Mountain View',
                         children: [{ name: 'Child', age: 7 }],
+                    }),
+                }));
+            }],
+            ['waitlist', async () => {
+                const { POST } = await import('../staff/waitlist/route');
+                return POST(new NextRequest('http://localhost/api/holiday/staff/waitlist', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        parentName: 'Parent', phone: '6505551234', city: 'Mountain View',
+                        children: [{ name: 'Child', birthdate: '2019-01-01', age: 7, school: 'School' }],
                     }),
                 }));
             }],

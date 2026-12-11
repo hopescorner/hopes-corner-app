@@ -45,6 +45,7 @@ interface WalkInChildFormState {
     age: number;
     school: string;
     notInSchool: boolean;
+    gender: string;
 }
 
 interface EditChildFormState {
@@ -69,7 +70,7 @@ function nextLocalId(): string {
 }
 
 function createEmptyWalkInChild(id = nextLocalId()): WalkInChildFormState {
-    return { id, name: '', birthdate: '', age: 0, school: '', notInSchool: false };
+    return { id, name: '', birthdate: '', age: 0, school: '', notInSchool: false, gender: '' };
 }
 
 interface WalkInChildRowProps {
@@ -81,6 +82,7 @@ interface WalkInChildRowProps {
     onBirthdateChange: (index: number, value: string) => void;
     onSchoolChange: (index: number, value: string) => void;
     onNotInSchoolChange: (index: number, checked: boolean) => void;
+    onGenderChange: (index: number, value: string) => void;
     onRemove: (index: number) => void;
 }
 
@@ -93,6 +95,7 @@ const WalkInChildRow = memo(function WalkInChildRow({
     onBirthdateChange,
     onSchoolChange,
     onNotInSchoolChange,
+    onGenderChange,
     onRemove,
 }: WalkInChildRowProps) {
     const validBirthdate = isValidHolidayBirthdate(child.birthdate);
@@ -159,6 +162,23 @@ const WalkInChildRow = memo(function WalkInChildRow({
                         Not in school yet
                     </label>
                 </div>
+                <select
+                    aria-label={`Child ${index + 1} gender`}
+                    value={child.gender}
+                    onChange={(e) => onGenderChange(index, e.target.value)}
+                    className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900"
+                >
+                    <option value="">Select gender</option>
+                    {HOLIDAY_CHILD_GENDER_OPTIONS.map((option) => (
+                        <option key={option.value} value={option.value}>
+                            {option.label}
+                        </option>
+                    ))}
+                    {child.gender &&
+                        !HOLIDAY_CHILD_GENDER_OPTIONS.some((option) => option.value === child.gender) && (
+                            <option value={child.gender}>{child.gender}</option>
+                        )}
+                </select>
             </div>
         </div>
     );
@@ -383,6 +403,7 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
 export const WALK_IN_CONFIRMATION_AUTO_CLOSE_MS = 2_000;
 
 export interface HolidayWalkInModalProps {
+    mode?: 'walk_in' | 'waitlist';
     slotCounts: Record<string, number>;
     latestTicketNumber: number;
     onClose: () => void;
@@ -390,6 +411,7 @@ export interface HolidayWalkInModalProps {
 }
 
 export const HolidayWalkInModal = memo(function HolidayWalkInModal({
+    mode = 'walk_in',
     slotCounts,
     latestTicketNumber,
     onClose,
@@ -407,6 +429,7 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
         () => getNextAvailableHolidaySlot(slotCounts),
         [slotCounts]
     );
+    const isWaitlistMode = mode === 'waitlist';
     const hasOpenSlot = nextAvailableSlot !== null;
 
     const [walkInParentName, setWalkInParentName] = useState('');
@@ -447,7 +470,7 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
     }, [slotCounts]);
 
     const selectedSlotBooked = slotCounts[walkInSlot] || 0;
-    const selectedSlotFull = selectedSlotBooked >= MAX_PARENTS_PER_HOLIDAY_SLOT;
+    const selectedSlotFull = !isWaitlistMode && selectedSlotBooked >= MAX_PARENTS_PER_HOLIDAY_SLOT;
 
     const todayIso = todayPacificDateString();
 
@@ -512,6 +535,16 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
         });
     }, []);
 
+    const handleChildGenderChange = useCallback((idx: number, val: string) => {
+        setWalkInChildren((prev) => {
+            const current = prev[idx];
+            if (!current || current.gender === val) return prev;
+            const next = [...prev];
+            next[idx] = { ...current, gender: val };
+            return next;
+        });
+    }, []);
+
     const handleWalkInSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (isSubmitting || selectedSlotFull) return;
@@ -554,13 +587,14 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
             city: walkInCity,
             housingStatus: walkInHousing,
             incomeRange: walkInIncome,
-            timeSlot: walkInSlot,
+            timeSlot: isWaitlistMode ? undefined : walkInSlot,
             language: walkInLanguage,
             children: walkInChildren.map((c) => ({
                 name: c.name.trim(),
                 birthdate: c.birthdate,
                 age: calculateAge(c.birthdate, undefined, 120),
                 school: c.notInSchool ? HOLIDAY_NO_SCHOOL_VALUE : c.school.trim(),
+                gender: c.gender.trim() || undefined,
             })),
         };
 
@@ -569,13 +603,13 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
             const res = await onAddWalkIn(input);
             if (res) {
                 toast.success(
-                    `Registered Ticket #${res.ticketNumber} (${res.timeSlot}) for ${res.parentName}`,
+                    `${isWaitlistMode ? 'Waitlisted' : 'Registered'} Ticket #${res.ticketNumber} (${res.timeSlot}) for ${res.parentName}`,
                     { duration: 5000 }
                 );
                 setKeepConfirmationOpen(false);
                 setSavedRegistration(res);
             } else {
-                toast.error('Failed to add walk-in registration');
+                toast.error(isWaitlistMode ? 'Failed to add waitlist registration' : 'Failed to add walk-in registration');
             }
         } finally {
             setIsSubmitting(false);
@@ -588,12 +622,14 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                 <div className="bg-emerald-900 text-white p-6 flex items-center justify-between">
                     <div>
                         <div className="text-xs font-bold uppercase tracking-wider text-emerald-200">
-                            {savedRegistration ? 'Walk-In Registered' : 'In-Person Walk-In'}
+                            {savedRegistration
+                                ? (isWaitlistMode ? 'Waitlist Entry Saved' : 'Walk-In Registered')
+                                : (isWaitlistMode ? 'Holiday Waitlist' : 'In-Person Walk-In')}
                         </div>
                         <h2 className="text-xl font-black mt-0.5">
                             {savedRegistration
                                 ? `Ticket #${savedRegistration.ticketNumber} – ${savedRegistration.parentName}`
-                                : 'Register Family On-Site'}
+                                : (isWaitlistMode ? 'Add Family to Waitlist' : 'Register Family On-Site')}
                         </h2>
                     </div>
                     <button
@@ -691,17 +727,19 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                                 </span>
                             )}
                         </div>
-                        <div
-                            className={`inline-flex items-center gap-1.5 font-bold ${
-                                selectedSlotFull ? 'text-rose-700' : 'text-emerald-900'
-                            }`}
-                        >
-                            <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                            <span>
-                                {walkInSlot} ({selectedSlotBooked}/{MAX_PARENTS_PER_HOLIDAY_SLOT}
-                                {selectedSlotFull ? ' · Full' : ''})
-                            </span>
-                        </div>
+                        {!isWaitlistMode && (
+                            <div
+                                className={`inline-flex items-center gap-1.5 font-bold ${
+                                    selectedSlotFull ? 'text-rose-700' : 'text-emerald-900'
+                                }`}
+                            >
+                                <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                <span>
+                                    {walkInSlot} ({selectedSlotBooked}/{MAX_PARENTS_PER_HOLIDAY_SLOT}
+                                    {selectedSlotFull ? ' · Full' : ''})
+                                </span>
+                            </div>
+                        )}
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -783,26 +821,28 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                                 <option value="over_90k">Over $90,000</option>
                             </select>
                         </div>
-                        <div className="space-y-1">
-                            <label htmlFor={walkinTimeSlotId} className="block text-xs font-bold uppercase text-slate-600">Time Slot</label>
-                            <select
-                                id={walkinTimeSlotId}
-                                value={walkInSlot}
-                                onChange={(e) => setWalkInSlot(e.target.value)}
-                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
-                            >
-                                {HOLIDAY_TIME_SLOTS.map((s) => {
-                                    const booked = slotCounts[s.id] || 0;
-                                    const isFull = booked >= MAX_PARENTS_PER_HOLIDAY_SLOT;
-                                    return (
-                                        <option key={s.id} value={s.id} disabled={isFull && hasOpenSlot}>
-                                            {s.label} ({booked}/{MAX_PARENTS_PER_HOLIDAY_SLOT}
-                                            {isFull ? ' · Full' : ''})
-                                        </option>
-                                    );
-                                })}
-                            </select>
-                        </div>
+                        {!isWaitlistMode && (
+                            <div className="space-y-1">
+                                <label htmlFor={walkinTimeSlotId} className="block text-xs font-bold uppercase text-slate-600">Time Slot</label>
+                                <select
+                                    id={walkinTimeSlotId}
+                                    value={walkInSlot}
+                                    onChange={(e) => setWalkInSlot(e.target.value)}
+                                    className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
+                                >
+                                    {HOLIDAY_TIME_SLOTS.map((s) => {
+                                        const booked = slotCounts[s.id] || 0;
+                                        const isFull = booked >= MAX_PARENTS_PER_HOLIDAY_SLOT;
+                                        return (
+                                            <option key={s.id} value={s.id} disabled={isFull && hasOpenSlot}>
+                                                {s.label} ({booked}/{MAX_PARENTS_PER_HOLIDAY_SLOT}
+                                                {isFull ? ' · Full' : ''})
+                                            </option>
+                                        );
+                                    })}
+                                </select>
+                            </div>
+                        )}
                         <div className="space-y-1">
                             <label htmlFor={walkinLanguageId} className="block text-xs font-bold uppercase text-slate-600">Language</label>
                             <select
@@ -840,6 +880,7 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                                 onBirthdateChange={handleChildBirthdateChange}
                                 onSchoolChange={handleChildSchoolChange}
                                 onNotInSchoolChange={handleChildNotInSchoolChange}
+                                onGenderChange={handleChildGenderChange}
                                 onRemove={handleRemoveWalkInChild}
                             />
                         ))}
@@ -861,7 +902,7 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                         )}
                     </div>
 
-                    {selectedSlotFull && (
+                    {!isWaitlistMode && selectedSlotFull && (
                         <div
                             role="alert"
                             data-testid="walkin-slot-full-warning"
@@ -889,7 +930,9 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                             disabled={isSubmitting || selectedSlotFull}
                             className="px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            {isSubmitting ? 'Saving...' : 'Save Walk-In'}
+                            {isSubmitting
+                                ? (isWaitlistMode ? 'Saving Waitlist...' : 'Saving...')
+                                : (isWaitlistMode ? 'Save Waitlist Entry' : 'Save Walk-In')}
                         </button>
                     </div>
                 </form>
@@ -1187,7 +1230,7 @@ export const HolidayEditRegistrationModal = memo(function HolidayEditRegistratio
                             Edit Registration
                         </div>
                         <h2 className="text-xl font-black mt-0.5">
-                            Ticket #{registration.ticketNumber} – {registration.timeSlot}
+                            Ticket #{registration.ticketNumber} – {registration.timeSlot || 'Waitlist'}
                         </h2>
                     </div>
                     <button
@@ -1324,7 +1367,9 @@ export const HolidayEditRegistrationModal = memo(function HolidayEditRegistratio
                             </div>
                         )}
                         <p className="text-[11px] text-slate-500">
-                            Ticket #{registration.ticketNumber} and the arrival time stay the same. Gift cards update automatically.
+                            {registration.status === 'waitlisted'
+                                ? `Ticket #${registration.ticketNumber} stays on the waitlist. Gift cards update automatically.`
+                                : `Ticket #${registration.ticketNumber} and the arrival time stay the same. Gift cards update automatically.`}
                         </p>
                     </div>
 

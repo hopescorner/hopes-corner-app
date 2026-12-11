@@ -41,12 +41,16 @@ export async function POST(req: NextRequest) {
                 checked_in_by: staffIdentifier,
             })
             .eq('id', id)
+            .in('status', ['registered', 'waitlisted'])
             .select()
-            .single();
+            .maybeSingle();
 
-        if (error || !data) {
+        if (error) {
             console.error('[holiday-staff-checkin] Error checking in:', error);
             return NextResponse.json({ error: 'Failed to complete check-in' }, { status: 500 });
+        }
+        if (!data) {
+            return NextResponse.json({ error: 'This family is no longer waiting for check-in' }, { status: 409 });
         }
 
         return NextResponse.json({ success: true, registration: data });
