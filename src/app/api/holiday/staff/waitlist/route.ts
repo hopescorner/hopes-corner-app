@@ -6,10 +6,6 @@ import { requireHolidayStaff } from '@/lib/holiday/staffAuth';
 import { holidayRegistrationValidationError } from '@/lib/holiday/validation';
 import { resolveHolidayChildAge, resolveHolidayChildAgeGroup } from '@/lib/holiday/ageGroups';
 import { generateHolidayShopperToken } from '@/lib/holiday/shopperToken';
-import {
-    createWaitlistRegistrationCompatibility,
-    shouldUseWaitlistCompatibility,
-} from '@/lib/holiday/waitlistCompatibility';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,7 +23,7 @@ export async function POST(req: NextRequest) {
 
         const supabase = getHolidayServiceClient();
 
-        const rpcResult = await supabase.rpc('create_holiday_waitlist_family', {
+        const { data, error } = await supabase.rpc('create_holiday_waitlist_family', {
             p_parent_name: body.parentName.trim(),
             p_phone: body.phone.trim(),
             p_city: body.city.trim(),
@@ -46,23 +42,18 @@ export async function POST(req: NextRequest) {
             }),
         });
 
-        let data = rpcResult.data;
-        if (rpcResult.error) {
+        if (error) {
             console.error('[holiday-staff-waitlist] Error in create_holiday_waitlist_family RPC:', {
-                code: rpcResult.error.code,
-                message: rpcResult.error.message,
-                details: rpcResult.error.details,
-                hint: rpcResult.error.hint,
+                code: error.code,
+                message: error.message,
             });
-            if (!shouldUseWaitlistCompatibility(rpcResult.error)) {
+            if (error.code === 'PGRST202' || error.code === '42883') {
                 return NextResponse.json(
-                    { error: rpcResult.error.message || 'Failed to create waitlist record' },
-                    { status: 500 }
+                    { error: 'The waitlist is temporarily unavailable. Please try again later.' },
+                    { status: 503 }
                 );
             }
-
-            console.warn('[holiday-staff-waitlist] Using compatibility insert:', rpcResult.error.code);
-            data = await createWaitlistRegistrationCompatibility(supabase, body);
+            return NextResponse.json({ error: 'Failed to create waitlist record' }, { status: 500 });
         }
 
         const shopperToken = generateHolidayShopperToken({

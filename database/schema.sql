@@ -2554,6 +2554,7 @@ as $$
   where event_year = coalesce(p_event_year, 2026)
     and status != 'cancelled'
     and status != 'waitlisted'
+    and time_slot != 'Waitlist'
   group by time_slot;
 $$;
 
@@ -2877,7 +2878,6 @@ declare
   c_event_year constant integer := 2026;
   c_waitlist_slot constant text := 'Waitlist';
   c_waitlist_ticket_start constant integer := 241;
-  v_seq_name text;
   v_ticket_number integer;
   v_grocery_cards integer := 0;
   v_teen_cards integer := 0;
@@ -2910,15 +2910,6 @@ begin
     raise exception 'Registration field is too long' using errcode = '22023';
   end if;
 
-  perform pg_advisory_xact_lock(hashtext('holiday_waitlist_ticket'));
-
-  select greatest(
-    c_waitlist_ticket_start,
-    coalesce(max(ticket_number), 0) + 1
-  )
-  into v_ticket_number
-  from public.holiday_registrations;
-
   if jsonb_array_length(p_children) > 0 then
     v_grocery_cards := 1;
   end if;
@@ -2931,6 +2922,12 @@ begin
     if v_child_age >= 14 and v_child_age <= 18 then
       v_teen_cards := v_teen_cards + 1;
     end if;
+  end loop;
+
+  -- The same sequence also backs the default for regular registrations.
+  loop
+    v_ticket_number := nextval('public.holiday_registrations_ticket_number_seq');
+    exit when v_ticket_number >= c_waitlist_ticket_start;
   end loop;
 
   insert into public.holiday_registrations (
@@ -2962,11 +2959,6 @@ begin
   )
   returning id, created_at, updated_at
   into v_reg_id, v_created_at, v_updated_at;
-
-  v_seq_name := pg_get_serial_sequence('public.holiday_registrations', 'ticket_number');
-  if v_seq_name is not null then
-    perform setval(v_seq_name, v_ticket_number, true);
-  end if;
 
   for v_child in select * from jsonb_array_elements(p_children) loop
     v_child_name := trim(v_child->>'name');

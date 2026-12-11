@@ -1,6 +1,5 @@
 export const HOLIDAY_EVENT_YEAR = new Date().getFullYear();
 export const MAX_PARENTS_PER_HOLIDAY_SLOT = 16;
-export const HOLIDAY_WAITLIST_TICKET_START = 241;
 export const HOLIDAY_WAITLIST_TIME_SLOT = 'Waitlist';
 /** Families with more children than this must register in person at the table. */
 export const MAX_PUBLIC_HOLIDAY_CHILDREN = 3;

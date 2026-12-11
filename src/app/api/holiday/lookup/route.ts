@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getHolidayServiceClient } from '@/lib/holiday/server';
 import { HolidayLanguage } from '@/types/holiday';
-import { HOLIDAY_EVENT_YEAR } from '@/lib/holiday/constants';
+import { HOLIDAY_EVENT_YEAR, HOLIDAY_WAITLIST_TIME_SLOT } from '@/lib/holiday/constants';
 import { normalizeHolidayPhoneDigits } from '@/lib/holiday/phone';
 import { HOLIDAY_TRANSLATIONS } from '@/lib/holiday/translations';
 import { getHolidayClientIp, hashHolidayClientIp } from '@/lib/holiday/rateLimit';
@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
 
         const { data: registrations, error } = await supabase
             .from('holiday_registrations')
-            .select('*')
+            .select('id, event_year, ticket_number, parent_name, phone, city, time_slot, language, status')
             .eq('event_year', HOLIDAY_EVENT_YEAR)
             .order('ticket_number', { ascending: false });
 
@@ -57,13 +57,23 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: t.findTicketError }, { status: 500 });
         }
 
-        const match = (registrations || []).find(
-            (row: any) =>
+        const matches = (registrations || []).filter(
+            (row) =>
+                (row.status === 'registered' || row.status === 'checked_in' || row.status === 'waitlisted') &&
                 normalizeHolidayPhoneDigits(row.phone) === phoneDigits &&
                 String(row.parent_name || '').trim().toLowerCase() === parentName.toLowerCase()
         );
+        const match = matches.find((row) => row.status !== 'waitlisted' && row.time_slot !== HOLIDAY_WAITLIST_TIME_SLOT);
 
         if (!match) {
+            const waitlistEntry = matches[0];
+            if (waitlistEntry) {
+                const checkedIn = waitlistEntry.status === 'checked_in';
+                return NextResponse.json({
+                    waitlistStatus: checkedIn ? 'checked_in' : 'waitlisted',
+                    message: checkedIn ? t.findTicketWaitlistCheckedIn : t.findTicketWaitlisted,
+                });
+            }
             return NextResponse.json({ error: t.findTicketNotFound }, { status: 404 });
         }
 

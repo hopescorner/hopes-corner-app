@@ -12,6 +12,7 @@ import {
     isTeen14Plus,
     resolveHolidayChildAge,
 } from '@/lib/holiday/ageGroups';
+import { HOLIDAY_WAITLIST_TIME_SLOT } from '@/lib/holiday/constants';
 
 function areHolidayChildrenEqual(
     prevChildren: HolidayChild[] | undefined,
@@ -259,9 +260,10 @@ export const useHolidayStore = create<HolidayStoreState>()(
                 mutationVersion++;
                 set((state) => {
                     const item = state.registrations.find((r) => r.id === id);
-                    if (item) {
-                        item.status = 'registered';
+                    if (item?.status === 'checked_in') {
+                        item.status = item.timeSlot === HOLIDAY_WAITLIST_TIME_SLOT ? 'waitlisted' : 'registered';
                         item.checkedInAt = undefined;
+                        item.checkedInBy = undefined;
                     }
                 });
 
@@ -646,7 +648,8 @@ export function selectHolidayMetrics(
 export function selectSlotCounts(registrations: HolidayRegistration[]): Record<string, number> {
     const map: Record<string, number> = {};
     for (const reg of registrations) {
-        if (reg.status !== 'cancelled' && reg.status !== 'waitlisted' && reg.timeSlot) {
+        if (reg.status !== 'cancelled' && reg.status !== 'waitlisted' &&
+            reg.timeSlot && reg.timeSlot !== HOLIDAY_WAITLIST_TIME_SLOT) {
             map[reg.timeSlot] = (map[reg.timeSlot] || 0) + 1;
         }
     }

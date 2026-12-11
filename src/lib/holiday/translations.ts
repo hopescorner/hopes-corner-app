@@ -108,6 +108,8 @@ export interface HolidayTranslation {
     findTicketSubmitButton: string;
     findTicketSearchingButton: string;
     findTicketNotFound: string;
+    findTicketWaitlisted: string;
+    findTicketWaitlistCheckedIn: string;
     findTicketMissingFields: string;
     findTicketError: string;
     findTicketResultTitle: string;
@@ -251,6 +253,8 @@ export const HOLIDAY_TRANSLATIONS: Record<HolidayLanguage, HolidayTranslation> =
         findTicketSubmitButton: "Find Ticket",
         findTicketSearchingButton: "Searching...",
         findTicketNotFound: "We could not find a ticket with that phone number and parent name. Check the spelling and try again.",
+        findTicketWaitlisted: "Your family is on the waitlist. You do not have a confirmed arrival time.",
+        findTicketWaitlistCheckedIn: "Your family has already checked in from the waitlist.",
         findTicketMissingFields: "Please enter both the phone number and the parent/guardian name.",
         findTicketError: "We could not look up your ticket right now. Please try again.",
         findTicketResultTitle: "Your Ticket",
@@ -393,6 +397,8 @@ export const HOLIDAY_TRANSLATIONS: Record<HolidayLanguage, HolidayTranslation> =
         findTicketSubmitButton: "Buscar Boleto",
         findTicketSearchingButton: "Buscando...",
         findTicketNotFound: "No encontramos un boleto con ese teléfono y nombre. Revise la información e intente de nuevo.",
+        findTicketWaitlisted: "Su familia está en la lista de espera. Aún no tiene un horario de llegada confirmado.",
+        findTicketWaitlistCheckedIn: "Su familia ya registró su llegada desde la lista de espera.",
         findTicketMissingFields: "Por favor ingrese el número de teléfono y el nombre del padre o tutor.",
         findTicketError: "No pudimos buscar su boleto en este momento. Por favor intente de nuevo.",
         findTicketResultTitle: "Su Boleto",
@@ -535,6 +541,8 @@ export const HOLIDAY_TRANSLATIONS: Record<HolidayLanguage, HolidayTranslation> =
         findTicketSubmitButton: "查找票号",
         findTicketSearchingButton: "正在查找...",
         findTicketNotFound: "未找到与该电话号码和家长姓名匹配的票号。请检查后重试。",
+        findTicketWaitlisted: "您的家庭在候补名单上，尚未确认到达时间。",
+        findTicketWaitlistCheckedIn: "您的家庭已从候补名单办理签到。",
         findTicketMissingFields: "请输入电话号码和家长/监护人姓名。",
         findTicketError: "目前无法查找您的票号。请重试。",
         findTicketResultTitle: "您的票号",

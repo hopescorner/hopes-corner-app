@@ -1,6 +1,9 @@
 begin;
 
-select plan(13);
+select plan(18);
+
+-- Reset the disposable fixture sequence for both the fresh and migrated test runs.
+select setval('public.holiday_registrations_ticket_number_seq', 1, false);
 
 insert into public.holiday_registrations (
   ticket_number,
@@ -17,7 +20,8 @@ select
   'Existing Family ' || n,
   '650555' || lpad(n::text, 4, '0'),
   'Mountain View',
-  '09:00 AM - 09:20 AM',
+  to_char(time '09:00' + interval '20 minutes' * ((n - 1) / 16), 'HH12:MI AM')
+    || ' - ' || to_char(time '09:00' + interval '20 minutes' * ((n - 1) / 16 + 1), 'HH12:MI AM'),
   'registered'
 from generate_series(1, 240) as n;
 
@@ -115,7 +119,7 @@ select is(
 );
 
 select is(
-    (select sum(booked_count)::bigint from public.get_holiday_slot_capacities(2026) where time_slot <> 'Waitlist'),
+    (select sum(booked_count)::bigint from public.get_holiday_slot_capacities(2026)),
     240::bigint,
     'checking in waitlist family does not consume an existing arrival slot'
 );
@@ -137,6 +141,51 @@ select is(
     (select count(*) from public.holiday_children where name = 'Edited Child'),
     0::bigint,
     'removing waitlist registration cascades to children'
+);
+
+create temp table next_waitlist as
+select public.create_holiday_waitlist_family(
+  'Next Family', '6505559997', 'Mountain View',
+  p_children => '[{"name":"Next Child","age":8}]'
+) as payload;
+
+select is((payload->>'ticketNumber')::integer, 242, 'a removed waitlist ticket is never reissued')
+from next_waitlist;
+
+delete from public.holiday_registrations where ticket_number = 17;
+
+select is(
+  (public.register_holiday_family(
+    'Regular Family', '6505559996', 'Mountain View',
+    p_time_slot => '09:20 AM - 09:40 AM',
+    p_children => '[{"name":"Regular Child","age":8}]'
+  )->>'ticketNumber')::integer,
+  243,
+  'normal registrations share the waitlist ticket sequence'
+);
+
+select throws_ok(
+  format(
+    'select public.update_holiday_family(%L, %L, %L, %L, p_children => %L)',
+    (select payload->>'id' from next_waitlist),
+    'Edited Parent', '6505559997', 'Mountain View',
+    '[{"name":"Replacement Child","age":8},{"name":"","age":7}]'
+  ),
+  '22023',
+  'Child name is required',
+  'an invalid replacement child aborts the edit'
+);
+
+select is(
+  (select parent_name from public.holiday_registrations where id = (select payload->>'id' from next_waitlist)::uuid),
+  'Next Family',
+  'a failed edit preserves the original parent information'
+);
+
+select results_eq(
+  format('select name from public.holiday_children where registration_id = %L', (select payload->>'id' from next_waitlist)),
+  array['Next Child'],
+  'a failed edit preserves the original child list'
 );
 
 select * from finish();

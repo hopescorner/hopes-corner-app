@@ -74,7 +74,7 @@ interface HolidayTicketLookupResult {
     qrCodeDataUrl?: string;
 }
 
-type LookupStatus = 'idle' | 'searching' | 'not_found' | 'error';
+type LookupStatus = 'idle' | 'searching' | 'not_found' | 'waitlist' | 'error';
 
 // Icons matching the four main housing categories, mirroring HOUSING_STATUS_ICONS.
 const HOUSING_OPTION_ICONS: Record<HolidayHousingStatus, LucideIcon> = {
@@ -312,6 +312,11 @@ const HolidayTicketLookupModal = memo(function HolidayTicketLookupModal({
                 setLookupMessage(data.error || t.findTicketError);
                 return;
             }
+            if (data.waitlistStatus) {
+                setLookupStatus('waitlist');
+                setLookupMessage(data.message);
+                return;
+            }
             setLookupResult(data.registration as HolidayTicketLookupResult);
             setLookupStatus('idle');
         } catch {
@@ -426,7 +431,12 @@ const HolidayTicketLookupModal = memo(function HolidayTicketLookupModal({
                     <form onSubmit={handleLookup} className="space-y-4 p-5" noValidate>
                         <p className="text-sm leading-6 text-slate-600">{t.findTicketDescription}</p>
 
-                        {lookupMessage && (
+                        {lookupMessage && lookupStatus === 'waitlist' && (
+                            <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                                {lookupMessage}
+                            </p>
+                        )}
+                        {lookupMessage && lookupStatus !== 'waitlist' && (
                             <div role="alert" className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
                                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                                 <span>{lookupMessage}</span>

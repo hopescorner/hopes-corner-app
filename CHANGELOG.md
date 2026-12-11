@@ -4,7 +4,7 @@
 
 ### Fixed
 
-- **Holiday waitlist saves reliably in preview deployments.** Staff can save and manage waitlisted families even before the latest database migration reaches the shared preview database, including entries with blank optional child details.
+- **Holiday waitlist fixes.** Ticket numbers keep counting forward after removals. Staff can only remove families still on the waitlist, and undo returns families to that roster immediately. Slot capacity counts scheduled arrivals. Find My Ticket shows a confirmed ticket when one exists and displays waitlist status otherwise. Preview deployments need the latest Holiday database migration to save waitlist entries.
 
 ## [0.63.12] - 2026-12-10
 

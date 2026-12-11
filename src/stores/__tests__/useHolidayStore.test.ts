@@ -197,6 +197,17 @@ describe('useHolidayStore & Selectors', () => {
             expect(slotCounts['09:00 AM - 09:20 AM']).toBe(2);
             expect(slotCounts['10:00 AM - 10:20 AM']).toBe(1);
         });
+
+        it('excludes a checked-in waitlist family from arrival-slot counts', () => {
+            const slotCounts = selectSlotCounts([
+                ...mockRegistrations,
+                { ...mockRegistrations[0], id: 'waitlist-id', ticketNumber: 241, timeSlot: 'Waitlist' },
+            ]);
+            expect(slotCounts).toEqual({
+                '09:00 AM - 09:20 AM': 2,
+                '10:00 AM - 10:20 AM': 1,
+            });
+        });
     });
 
     describe('selectFilteredHolidayRegistrations', () => {
@@ -299,6 +310,27 @@ describe('useHolidayStore & Selectors', () => {
             }));
             const updated = useHolidayStore.getState().registrations.find((r) => r.id === 'reg-2');
             expect(updated?.status).toBe('checked_in');
+        });
+
+        it('returns a checked-in waitlist family to the waitlist immediately on undo', async () => {
+            useHolidayStore.setState({
+                registrations: [{
+                    ...mockRegistrations[0],
+                    timeSlot: 'Waitlist',
+                    checkedInAt: '2026-12-20T18:00:00Z',
+                    checkedInBy: 'Staff',
+                }],
+            });
+            global.fetch = vi.fn().mockResolvedValueOnce({ ok: true });
+
+            const undo = useHolidayStore.getState().undoCheckIn('reg-1');
+
+            expect(useHolidayStore.getState().registrations[0]).toMatchObject({
+                status: 'waitlisted',
+                checkedInAt: undefined,
+                checkedInBy: undefined,
+            });
+            expect(await undo).toBe(true);
         });
 
         it('adds a walk-in registration via staff walk-in endpoint', async () => {

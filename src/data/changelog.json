@@ -5,8 +5,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Holiday Waitlist Preview Save Fix",
-        "description": "Waitlist families now save reliably even before the latest database migration reaches a preview deployment, including entries with blank optional child details."
+        "title": "Holiday Waitlist Fixes",
+        "description": "Waitlist tickets keep counting forward, and staff can only remove families still waiting. Undo puts families back on the waitlist immediately. Capacity counts scheduled arrivals, and Find My Ticket shows waitlist status when a family has no confirmed arrival time."
       }
     ]
   },
