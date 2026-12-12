@@ -11,7 +11,7 @@
       {
         "type": "improvement",
         "title": "Clearer service status and search reset",
-        "description": "Logged items show booked, waitlist, or done status pills with inline Undo. Tap Clear selection or Done & Clear to reset and jump back to the search box."
+        "description": "Logged items show booked, waitlist, or done status pills with inline Undo. Tap Clear selection or Complete check-in to reset and jump back to the search box."
       },
       {
         "type": "improvement",

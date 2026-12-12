@@ -719,7 +719,7 @@ describe('GuestCard Component', () => {
     });
 
     describe('Complete Check-in Button Separation', () => {
-        it('shows Done & Clear in header separately from the quick action Undo button when service is present', () => {
+        it('shows Complete check-in in header separately from the quick action Undo button when service is present', () => {
             const mealStatusMap = new Map([
                 ['g1', {
                     hasMeal: true,
@@ -742,18 +742,18 @@ describe('GuestCard Component', () => {
                 />
             );
 
-            const doneClearBtn = screen.getByRole('button', { name: /Done & Clear/i });
+            const completeCheckinBtn = screen.getByRole('button', { name: /Complete check-in/i });
             const undoBtn = screen.getByRole('button', { name: 'Undo meal' });
             const quickActionBar = screen.getByRole('group', { name: 'Quick check-in actions for Johnny' });
 
-            expect(doneClearBtn).toBeDefined();
-            expect(within(quickActionBar).queryByRole('button', { name: /Done & Clear/i })).toBeNull();
+            expect(completeCheckinBtn).toBeDefined();
+            expect(within(quickActionBar).queryByRole('button', { name: /Complete check-in/i })).toBeNull();
             expect(within(quickActionBar).getByRole('button', { name: 'Undo meal' })).toBe(undoBtn);
         });
 
-        it('does not show Done & Clear when no service today', () => {
+        it('does not show Complete check-in when no service today', () => {
             render(<GuestCard guest={baseGuest} />);
-            expect(screen.queryByRole('button', { name: /Done & Clear/i })).toBeNull();
+            expect(screen.queryByRole('button', { name: /Complete check-in/i })).toBeNull();
         });
     });
 
@@ -1385,7 +1385,7 @@ describe('GuestCard Component', () => {
         });
     });
 
-    describe('Clear Selection and Done & Clear', () => {
+    describe('Clear Selection and Complete check-in', () => {
         const mealStatusMap = new Map([
             ['g1', {
                 hasMeal: true,
@@ -1413,7 +1413,7 @@ describe('GuestCard Component', () => {
             expect(screen.queryByRole('button', { name: 'Clear selection' })).toBeNull();
         });
 
-        it('shows Done & Clear instead of Clear selection when a service is logged, and clears search with a toast', async () => {
+        it('shows Complete check-in instead of Clear selection when a service is logged, and clears search with a toast', async () => {
             const toast = (await import('react-hot-toast')).default;
             const onClear = vi.fn();
             render(
@@ -1425,7 +1425,7 @@ describe('GuestCard Component', () => {
             );
 
             expect(screen.queryByRole('button', { name: 'Clear selection' })).toBeNull();
-            fireEvent.click(screen.getByRole('button', { name: /Done & Clear/i }));
+            fireEvent.click(screen.getByRole('button', { name: /Complete check-in/i }));
 
             expect(toast.success).toHaveBeenCalledWith('1 meal completed');
             expect(onClear).toHaveBeenCalledTimes(1);

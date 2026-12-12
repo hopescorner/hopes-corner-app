@@ -68,14 +68,14 @@ test.describe('GuestCard Redesigned UI', () => {
     expect(overflow).toBe(false);
   });
 
-  test('logs meals, shower, and laundry with unmistakable completed pills, undo, and Done & Clear', async ({ mount, page }) => {
+  test('logs meals, shower, and laundry with unmistakable completed pills, undo, and Complete check-in', async ({ mount, page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     const component = await mount(<GuestCardStory guest={standardGuest} />);
 
     await component.getByRole('button', { name: 'Log 2 meals' }).click();
     await expect(component.getByText('2 meals logged')).toBeVisible();
     await expect(component.getByRole('button', { name: 'Undo meal' })).toBeVisible();
-    await expect(component.getByRole('button', { name: /Done & Clear/i })).toBeVisible();
+    await expect(component.getByRole('button', { name: /Complete check-in/i })).toBeVisible();
 
     await component.getByRole('button', { name: /Shower/i }).click();
     await expect(component.getByText('Shower booked')).toBeVisible();
@@ -86,13 +86,13 @@ test.describe('GuestCard Redesigned UI', () => {
     await expect(component.getByRole('button', { name: 'Undo laundry' })).toBeVisible();
 
     await expectReadableText(component.getByText('2 meals logged'));
-    await expectReadableText(component.getByRole('button', { name: /Done & Clear/i }));
+    await expectReadableText(component.getByRole('button', { name: /Complete check-in/i }));
 
-    await component.getByRole('button', { name: /Done & Clear/i }).click();
+    await component.getByRole('button', { name: /Complete check-in/i }).click();
     await expect(component.getByTestId('ct-cleared-search')).toHaveText('1');
   });
 
-  test('Clear selection and Done & Clear clear the search box and return focus to search', async ({ mount, page }) => {
+  test('Clear selection and Complete check-in clear the search box and return focus to search', async ({ mount, page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     const component = await mount(<GuestCardStory guest={standardGuest} withSearchInput={true} />);
 
@@ -106,7 +106,7 @@ test.describe('GuestCard Redesigned UI', () => {
 
     await searchInput.fill('William');
     await component.getByRole('button', { name: 'Log 1 meal' }).click();
-    await component.getByRole('button', { name: /Done & Clear/i }).click();
+    await component.getByRole('button', { name: /Complete check-in/i }).click();
 
     await expect(searchInput).toHaveValue('');
     await expect(searchInput).toBeFocused();

@@ -9,7 +9,7 @@ import {
     Bell,
     History,
     AlertTriangle,
-    Check,
+    UserCheck,
     X,
     Mars,
     Venus,
@@ -751,14 +751,14 @@ function PureGuestCard({
     const headerAction = !compact ? (
         hasAnyActivityToday ? (
             <button
-                key="done-clear"
+                key="complete-checkin"
                 type="button"
                 onClick={handleCompleteCheckIn}
                 className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs sm:text-sm font-bold text-white shadow-xs transition-transform hover:bg-emerald-800 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
                 title="Complete check-in and clear selection"
             >
-                <Check size={15} aria-hidden="true" />
-                <span>Done &amp; Clear</span>
+                <UserCheck size={15} aria-hidden="true" />
+                <span>Complete check-in</span>
             </button>
         ) : onClearSearch ? (
             <button
