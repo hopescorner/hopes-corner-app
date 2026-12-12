@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { X, Copy, ExternalLink, ShoppingBag, Check } from 'lucide-react';
 import { HolidayRegistration } from '@/types/holiday';
@@ -18,34 +18,38 @@ export function HolidayShopperQRModal({
     onClose,
     registration,
 }: HolidayShopperQRModalProps) {
-    const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string | null>(null);
-    const [copied, setCopied] = useState(false);
+    if (!isOpen || !registration) return null;
 
-    const shopperUrl = useMemo(() => {
-        if (!registration?.shopperToken) return '';
-        const origin = typeof window !== 'undefined' ? window.location.origin : '';
-        const token = registration.shopperToken;
-        return `${origin}/holiday/shopper?token=${encodeURIComponent(token)}`;
-    }, [registration]);
+    // Remount when the link changes so a previous family's QR is never displayed.
+    return <ShopperCode key={registration.shopperToken} registration={registration} onClose={onClose} />;
+}
+
+function ShopperCode({ registration, onClose }: {
+    registration: HolidayRegistration;
+    onClose: () => void;
+}) {
+    const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string | null>(null);
+    const [failed, setFailed] = useState(false);
+    const [copied, setCopied] = useState(false);
+    const shopperUrl = registration.shopperToken && typeof window !== 'undefined'
+        ? window.location.origin + '/holiday/shopper?token=' + encodeURIComponent(registration.shopperToken)
+        : '';
 
     useEffect(() => {
-        if (!isOpen || !shopperUrl) {
-            return;
-        }
-
+        if (!shopperUrl) return;
         let cancelled = false;
         void generateShopperQRCodeDataUrl(shopperUrl).then((dataUrl) => {
             if (!cancelled) {
                 setQrCodeDataUrl(dataUrl);
             }
+        }).catch(() => {
+            if (!cancelled) setFailed(true);
         });
 
         return () => {
             cancelled = true;
         };
-    }, [isOpen, shopperUrl]);
-
-    if (!isOpen || !registration) return null;
+    }, [shopperUrl]);
 
     const childrenCount = registration.children?.length || 0;
 
@@ -63,7 +67,7 @@ export function HolidayShopperQRModal({
 
     return (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl shadow-2xl max-w-sm w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in duration-150">
+            <div className="bg-white rounded-3xl shadow-2xl max-w-sm w-full max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain border border-slate-200 animate-in fade-in zoom-in duration-150">
                 <div className="bg-emerald-900 text-white p-5 flex items-center justify-between">
                     <div className="flex items-center gap-2">
                         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-800 text-emerald-300">
@@ -81,32 +85,35 @@ export function HolidayShopperQRModal({
                     <button
                         type="button"
                         onClick={onClose}
+                        aria-label="Close shopper QR"
                         className="text-emerald-300 hover:text-white p-1 rounded-lg transition-colors"
                     >
                         <X className="w-5 h-5" />
                     </button>
                 </div>
 
-                <div className="p-6 text-center space-y-4">
+                <div className="p-4 text-center space-y-3">
                     <div className="space-y-1">
                         <p className="text-xs font-semibold text-slate-700">
                             {childrenCount} {childrenCount === 1 ? 'Child' : 'Children'} • {registration.timeSlot}
                         </p>
-                        <p className="text-[11px] text-slate-500">
-                            Shopper scans with their phone camera to view the non-PII gift checklist.
+                        <p className="text-sm text-slate-700">
+                            Scan with your phone camera, then check that the ticket numbers match.
                         </p>
                     </div>
 
                     <div className="flex justify-center">
-                        <div className="relative h-56 w-56 overflow-hidden rounded-2xl border-2 border-emerald-100 bg-white p-2 shadow-xs flex items-center justify-center">
+                        <div className="relative aspect-square w-full max-w-xs bg-white flex items-center justify-center">
                             {!shopperUrl ? (
                                 <p role="alert" className="text-sm text-red-700">Reload registrations to get the shopper link.</p>
+                            ) : failed ? (
+                                <p role="alert" className="text-sm text-red-700">QR unavailable. Use Copy Link or Open View below.</p>
                             ) : qrCodeDataUrl ? (
                                 <Image
                                     src={qrCodeDataUrl}
                                     alt={`Shopper QR Code for Ticket #${registration.ticketNumber}`}
-                                    width={210}
-                                    height={210}
+                                    width={320}
+                                    height={320}
                                     className="h-full w-full object-contain"
                                     unoptimized
                                 />
@@ -121,7 +128,7 @@ export function HolidayShopperQRModal({
                             type="button"
                             onClick={handleCopy}
                             disabled={!shopperUrl}
-                            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs"
+                            className="min-h-11 flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs"
                         >
                             {copied ? (
                                 <>
@@ -140,7 +147,7 @@ export function HolidayShopperQRModal({
                                 href={shopperUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2.5 text-xs font-bold transition-colors shadow-sm"
+                                className="min-h-11 flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2.5 text-xs font-bold transition-colors shadow-sm"
                             >
                                 <ExternalLink className="w-3.5 h-3.5" />
                                 <span>Open View</span>

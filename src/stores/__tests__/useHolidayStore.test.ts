@@ -292,13 +292,28 @@ describe('useHolidayStore & Selectors', () => {
             expect(useHolidayStore.getState().isLoaded).toBe(true);
         });
 
+        it('keeps the previous roster visible and clears the warning after an unchanged retry', async () => {
+            global.fetch = vi.fn().mockResolvedValueOnce({ ok: false, status: 503 })
+                .mockResolvedValueOnce({ ok: true, json: async () => ({ registrations: mockRegistrations }) });
+            await useHolidayStore.getState().loadFromSupabase();
+            expect(useHolidayStore.getState().loadFailed).toBe(true);
+            expect(useHolidayStore.getState().registrations).toEqual(mockRegistrations);
+            await useHolidayStore.getState().loadFromSupabase();
+            expect(useHolidayStore.getState().loadFailed).toBe(false);
+        });
+
         it('checks in a registration via staff check-in endpoint', async () => {
             global.fetch = vi.fn().mockResolvedValueOnce({
                 ok: true,
-                json: async () => ({ success: true }),
+                json: async () => ({ success: true, registration: {
+                    checked_in_by: 'Staff', checked_in_at: '2026-12-20T18:00:00Z',
+                    updated_at: '2026-12-20T18:00:01Z', grocery_cards: 1, teen_cards: 0,
+                    notes: 'Checked in by staff',
+                } }),
             } as any);
 
             const result = await useHolidayStore.getState().checkInRegistration('reg-2', {
+                expectedUpdatedAt: mockRegistrations[1].updatedAt,
                 groceryCards: 1,
                 teenCards: 0,
                 notes: 'Checked in by staff',
@@ -309,7 +324,9 @@ describe('useHolidayStore & Selectors', () => {
                 method: 'POST',
             }));
             const updated = useHolidayStore.getState().registrations.find((r) => r.id === 'reg-2');
-            expect(updated?.status).toBe('checked_in');
+            expect(updated).toMatchObject({
+                status: 'checked_in', checkedInBy: 'Staff', updatedAt: '2026-12-20T18:00:01Z',
+            });
         });
 
         it('returns a checked-in waitlist family to the waitlist immediately on undo', async () => {
@@ -321,7 +338,7 @@ describe('useHolidayStore & Selectors', () => {
                     checkedInBy: 'Staff',
                 }],
             });
-            global.fetch = vi.fn().mockResolvedValueOnce({ ok: true });
+            global.fetch = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => ({ updatedAt: '2026-12-20T18:01:00Z' }) });
 
             const undo = useHolidayStore.getState().undoCheckIn('reg-1');
 
@@ -603,6 +620,7 @@ describe('useHolidayStore & Selectors', () => {
 
             // 2. Optimistic check-in runs and fails on the server
             const checkInResult = await useHolidayStore.getState().checkInRegistration('reg-2', {
+                expectedUpdatedAt: mockRegistrations[1].updatedAt,
                 groceryCards: 1,
                 teenCards: 0,
                 notes: 'Should not stick',

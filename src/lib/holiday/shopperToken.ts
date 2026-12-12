@@ -1,3 +1,5 @@
+import { deflateRawSync, inflateRawSync } from 'node:zlib';
+import { holidayTokenSecret } from './tokenSecret';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { HolidayAgeGroup } from '@/types/holiday';
 
@@ -14,10 +16,6 @@ export interface HolidayShopperPayload {
     timeSlot: string;
     children: HolidayShopperChild[];
     iat: number;
-}
-
-function getSecretKey(): string {
-    return process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || 'hopes-corner-holiday-token-secret-2026';
 }
 
 export function generateHolidayShopperToken(payload: {
@@ -37,11 +35,11 @@ export function generateHolidayShopperToken(payload: {
         })),
         iat: Math.floor(Date.now() / 1000),
     };
-    const jsonStr = JSON.stringify(fullPayload);
-    const encodedPayload = Buffer.from(jsonStr, 'utf-8').toString('base64url');
-    const secret = getSecretKey();
-    const signature = createHmac('sha256', secret).update(encodedPayload).digest('hex');
-    return `HCS1.${encodedPayload}.${signature}`;
+    // Compress the same checklist schema, keeping child IDs stable for saved progress.
+    const encoded = deflateRawSync(JSON.stringify(fullPayload)).toString('base64url');
+    const signed = 'HCS2.' + encoded;
+    const signature = createHmac('sha256', holidayTokenSecret()).update(signed).digest('base64url');
+    return signed + '.' + signature;
 }
 
 export function verifyHolidayShopperToken(
@@ -51,12 +49,15 @@ export function verifyHolidayShopperToken(
         return { valid: false, error: 'Empty or invalid token format' };
     }
     const parts = token.trim().split('.');
-    if (parts.length !== 3 || parts[0] !== 'HCS1') {
+    if (parts.length !== 3 || !['HCS1', 'HCS2'].includes(parts[0])) {
         return { valid: false, error: 'Invalid shopper token header' };
     }
     const [, encodedPayload, providedSignature] = parts;
-    const secret = getSecretKey();
-    const expectedSignature = createHmac('sha256', secret).update(encodedPayload).digest('hex');
+    const secret = holidayTokenSecret();
+    const compressed = parts[0] === 'HCS2';
+    const expectedSignature = createHmac('sha256', secret)
+        .update(compressed ? 'HCS2.' + encodedPayload : encodedPayload)
+        .digest(compressed ? 'base64url' : 'hex');
 
     const expectedBuf = Buffer.from(expectedSignature, 'utf-8');
     const providedBuf = Buffer.from(providedSignature, 'utf-8');
@@ -65,9 +66,10 @@ export function verifyHolidayShopperToken(
     }
 
     try {
-        const decoded = Buffer.from(encodedPayload, 'base64url').toString('utf-8');
-        const payload = JSON.parse(decoded) as HolidayShopperPayload;
-        if (!payload.ticketNumber || !Array.isArray(payload.children)) {
+        const raw = Buffer.from(encodedPayload, 'base64url');
+        const decoded = compressed ? inflateRawSync(raw, { maxOutputLength: 32_768 }) : raw;
+        const payload = JSON.parse(decoded.toString('utf8')) as HolidayShopperPayload;
+        if (payload.v !== 1 || !payload.ticketNumber || !Array.isArray(payload.children)) {
             return { valid: false, error: 'Malformed shopper token payload' };
         }
         return { valid: true, payload };

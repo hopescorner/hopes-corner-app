@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import ShopperChecklistClient from '../shopper/ShopperChecklistClient';
@@ -25,6 +25,8 @@ describe('ShopperChecklistClient', () => {
         render(<ShopperChecklistClient data={mockData} />);
 
         expect(screen.getByText('#104')).toBeDefined();
+        expect(screen.getByText('3 children')).toBeInTheDocument();
+        expect(screen.getByText('11 toys · 1 gift card left')).toBeInTheDocument();
         expect(screen.getByText('10:00 AM - 10:20 AM')).toBeDefined();
         expect(screen.getByText(/Volunteer Shopper/i)).toBeDefined();
 
@@ -36,7 +38,7 @@ describe('ShopperChecklistClient', () => {
         expect(screen.getByText(/Age 8/i)).toBeDefined();
         expect(screen.getByText(/Age 18/i)).toBeDefined();
 
-        expect(screen.getByText('Toddler (1-4)')).toBeDefined();
+        expect(screen.getByText('Toddler (2-4)')).toBeDefined();
         expect(screen.getByText('Child (5-12)')).toBeDefined();
         expect(screen.getByText('Teen (13-18)')).toBeDefined();
 
@@ -68,7 +70,7 @@ describe('ShopperChecklistClient', () => {
 
         // Infant (0-1): 0/2 toys
         expect(screen.getByText('0/2 toys')).toBeDefined();
-        // Toddler (1-4) and child (5-12): 0/4 toys each — two cards show "0/4 toys"
+        // Toddler (2-4) and child (5-12): 0/4 toys each — two cards show "0/4 toys"
         expect(screen.getAllByText('0/4 toys')).toHaveLength(2);
         // Teens 13-18 both start at 0/3 toys
         expect(screen.getAllByText('0/3 toys')).toHaveLength(2);
@@ -83,7 +85,7 @@ describe('ShopperChecklistClient', () => {
     it('tracks per-child toy progress and teen gift card completion', () => {
         render(<ShopperChecklistClient data={mockData} />);
 
-        expect(screen.getByText('0 of 3 Items (0%)')).toBeDefined();
+        expect(screen.getByText('0 of 3 done')).toBeDefined();
         expect(screen.getAllByText('0/4 toys')).toHaveLength(2);
 
         const increaseChild1 = screen.getByRole('button', { name: 'Increase toys for Child 1' });
@@ -91,29 +93,53 @@ describe('ShopperChecklistClient', () => {
             fireEvent.click(increaseChild1);
         }
 
-        expect(screen.getByText('1 of 3 Items (33%)')).toBeDefined();
+        expect(screen.getByText('1 of 3 done')).toBeDefined();
 
         const increaseChild2 = screen.getByRole('button', { name: 'Increase toys for Child 2' });
         for (let i = 0; i < 4; i += 1) {
             fireEvent.click(increaseChild2);
         }
 
-        expect(screen.getByText('2 of 3 Items (67%)')).toBeDefined();
+        expect(screen.getByText('2 of 3 done')).toBeDefined();
 
         const increaseChild3 = screen.getByRole('button', { name: 'Increase toys for Child 3' });
         for (let i = 0; i < 3; i += 1) {
             fireEvent.click(increaseChild3);
         }
 
+        expect(screen.getByText('1 gift card left')).toBeInTheDocument();
+        expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '11');
         // Teen child still requires gift card checkbox to be complete
-        expect(screen.getByText('2 of 3 Items (67%)')).toBeDefined();
+        expect(screen.getByText('2 of 3 done')).toBeDefined();
 
         const giftCardCheckbox = screen.getByLabelText('Gift card collected for Child 3');
         fireEvent.click(giftCardCheckbox);
 
-        expect(screen.getByText('3 of 3 Items (100%)')).toBeDefined();
+        expect(screen.getByText('3 of 3 done')).toBeDefined();
         expect(screen.getByTestId('shopper-complete-card')).toBeDefined();
-        expect(screen.getByText(/All Gifts Selected for Ticket #104!/i)).toBeDefined();
+        expect(screen.getByText('All gifts collected')).toBeVisible();
+        expect(screen.getByText(/wrapping and checkout/i)).toBeVisible();
+    });
+
+    it('counts individual toys, resumes on this device and keeps siblings separate', () => {
+        const view = render(<ShopperChecklistClient data={mockData} />);
+        fireEvent.click(screen.getByLabelText('Increase toys for Child 2'));
+        expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
+        view.unmount();
+        render(<ShopperChecklistClient data={mockData} />);
+        expect(screen.getByText('10 toys · 1 gift card left')).toBeInTheDocument();
+        expect(screen.getByLabelText('Decrease toys for Child 1')).toBeDisabled();
+        fireEvent.click(screen.getByLabelText('Decrease toys for Child 2'));
+        expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
+    });
+
+    it('works even when the browser refuses storage', () => {
+        vi.mocked(localStorage.setItem).mockImplementationOnce(() => { throw new Error('Quota exceeded'); });
+        render(<ShopperChecklistClient data={{ ...mockData, children: [mockData.children[0]] }} />);
+        expect(screen.getByText('1 child')).toBeInTheDocument();
+        fireEvent.click(screen.getByLabelText('Increase toys for Child 1'));
+        expect(screen.getByText('3 toys left')).toBeInTheDocument();
+        expect(screen.getByText(/keep this page open/i)).toBeInTheDocument();
     });
 
     it('allows resetting the checklist', () => {
@@ -123,12 +149,16 @@ describe('ShopperChecklistClient', () => {
         fireEvent.click(increaseChild1);
         expect(screen.getByText('1/4 toys')).toBeDefined();
         // Child is not complete until all required toys are collected.
-        expect(screen.getByText('0 of 3 Items (0%)')).toBeDefined();
+        expect(screen.getByText('0 of 3 done')).toBeDefined();
 
         const resetBtn = screen.getByRole('button', { name: /Reset/i });
+        const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
         fireEvent.click(resetBtn);
+        expect(screen.getByText('1/4 toys')).toBeInTheDocument();
+        fireEvent.click(resetBtn);
+        confirm.mockRestore();
 
         expect(screen.getAllByText('0/4 toys')).toHaveLength(2);
-        expect(screen.getByText('0 of 3 Items (0%)')).toBeDefined();
+        expect(screen.getByText('0 of 3 done')).toBeDefined();
     });
 });

@@ -8,8 +8,9 @@ const mockFrom = vi.fn();
 const mockAuth = vi.fn();
 
 function mockRegistrationMutation(status: string, timeSlot = 'Waitlist') {
-    let row: { id: string; status: string; time_slot: string } | null = {
-        id: 'reg-1', status, time_slot: timeSlot,
+    let row: { id: string; status: string; time_slot: string; updated_at: string; checked_in_by: string; checked_in_at: string } | null = {
+        id: 'reg-1', status, time_slot: timeSlot, updated_at: '2026-12-20T18:01:00Z',
+        checked_in_by: 'Original staff', checked_in_at: '2026-12-20T18:00:00Z',
     };
     mockFrom.mockImplementation(() => {
         let matches = true;
@@ -635,28 +636,17 @@ describe('Holiday API Routes', () => {
                                                 status: 'registered',
                                                 grocery_cards: 1,
                                                 teen_cards: 0,
+                                                holiday_children: [{
+                                                    id: 'child-1',
+                                                    registration_id: 'reg-1',
+                                                    name: 'Kid A',
+                                                    age: 6,
+                                                    age_group: 'child',
+                                                }],
                                             },
                                         ],
                                         error: null,
                                     }),
-                                }),
-                            }),
-                        };
-                    }
-                    if (table === 'holiday_children') {
-                        return {
-                            select: () => ({
-                                in: () => Promise.resolve({
-                                    data: [
-                                        {
-                                            id: 'child-1',
-                                            registration_id: 'reg-1',
-                                            name: 'Kid A',
-                                            age: 6,
-                                            age_group: 'child',
-                                        },
-                                    ],
-                                    error: null,
                                 }),
                             }),
                         };
@@ -698,31 +688,19 @@ describe('Holiday API Routes', () => {
                                                     status: 'registered',
                                                     grocery_cards: 1,
                                                     teen_cards: 0,
+                                                    holiday_children: [{
+                                                        id: 'child-maya',
+                                                        registration_id: 'reg-9',
+                                                        name: 'Maya Delgado',
+                                                        birthdate: bday15,
+                                                        age: 0,
+                                                        age_group: 'infant',
+                                                    }],
                                                 },
                                             ],
                                             error: null,
                                         }),
                                 }),
-                            }),
-                        };
-                    }
-                    if (table === 'holiday_children') {
-                        return {
-                            select: () => ({
-                                in: () =>
-                                    Promise.resolve({
-                                        data: [
-                                            {
-                                                id: 'child-maya',
-                                                registration_id: 'reg-9',
-                                                name: 'Maya Delgado',
-                                                birthdate: bday15,
-                                                age: 0,
-                                                age_group: 'infant',
-                                            },
-                                        ],
-                                        error: null,
-                                    }),
                             }),
                         };
                     }
@@ -761,6 +739,38 @@ describe('Holiday API Routes', () => {
                 const res = await POST(req);
 
                 expect(res.status).toBe(400);
+            });
+
+            it.each([
+                ['checked_in', '2026-12-20T18:01:00Z', 200],
+                ['registered', '2026-12-20T18:01:00Z', 409],
+                ['checked_in', '2026-12-20T17:00:00Z', 409],
+            ] as const)('edits only an unchanged check-in (%s, %s)', async (status, expectedUpdatedAt, code) => {
+                const getStatus = mockRegistrationMutation(status);
+                const { PATCH } = await import('../staff/check-in/route');
+                const res = await PATCH(new NextRequest('http://localhost/api/holiday/staff/check-in', {
+                    method: 'PATCH',
+                    body: JSON.stringify({ id: 'reg-1', expectedUpdatedAt, notes: 'Correction', groceryCards: 2, teenCards: 0 }),
+                }));
+                expect(res.status).toBe(code);
+                expect(getStatus()).toBe(status);
+                if (code === 200) {
+                    expect((await res.json()).registration).toMatchObject({
+                        grocery_cards: 2, teen_cards: 0, notes: 'Correction',
+                        checked_in_by: 'Original staff', checked_in_at: '2026-12-20T18:00:00Z',
+                    });
+                }
+            });
+
+            it('rejects a check-in if the family has changed since staff opened it', async () => {
+                const getStatus = mockRegistrationMutation('waitlisted');
+                const { POST } = await import('../staff/check-in/route');
+                const res = await POST(new NextRequest('http://localhost/api/holiday/staff/check-in', {
+                    method: 'POST',
+                    body: JSON.stringify({ id: 'reg-1', expectedUpdatedAt: '2026-12-20T17:00:00Z' }),
+                }));
+                expect(res.status).toBe(409);
+                expect(getStatus()).toBe('waitlisted');
             });
 
             it('updates registration to checked_in', async () => {

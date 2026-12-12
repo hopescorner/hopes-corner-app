@@ -1,3 +1,5 @@
+import { verifyHolidayShopperToken } from '@/lib/holiday/shopperToken';
+import { HOLIDAY_EVENT_YEAR } from '@/lib/holiday/constants';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
 import { generateHolidayTicketToken } from '@/lib/holiday/ticketToken';
@@ -67,7 +69,7 @@ describe('POST /api/holiday/staff/scan-ticket', () => {
         const validToken = generateHolidayTicketToken({
             id: 'reg-1',
             ticketNumber: 5,
-            eventYear: 2026,
+            eventYear: HOLIDAY_EVENT_YEAR,
             parentName: 'Alice',
             timeSlot: '09:00 AM - 09:20 AM',
             childrenCount: 1,
@@ -91,7 +93,7 @@ describe('POST /api/holiday/staff/scan-ticket', () => {
         const validToken = generateHolidayTicketToken({
             id: 'reg-valid-1',
             ticketNumber: 10,
-            eventYear: 2026,
+            eventYear: HOLIDAY_EVENT_YEAR,
             parentName: 'Bob Smith',
             timeSlot: '10:00 AM - 10:20 AM',
             childrenCount: 1,
@@ -106,7 +108,7 @@ describe('POST /api/holiday/staff/scan-ticket', () => {
                                 data: {
                                     id: 'reg-valid-1',
                                     ticket_number: 10,
-                                    event_year: 2026,
+                                    event_year: HOLIDAY_EVENT_YEAR,
                                     parent_name: 'Bob Smith',
                                     phone: '650-555-9999',
                                     city: 'Mountain View',
@@ -122,20 +124,7 @@ describe('POST /api/holiday/staff/scan-ticket', () => {
                                     checked_in_by: null,
                                     created_at: '2026-11-01T12:00:00Z',
                                     updated_at: '2026-11-01T12:00:00Z',
-                                },
-                                error: null,
-                            }),
-                        }),
-                    }),
-                };
-            }
-            if (table === 'holiday_children') {
-                return {
-                    select: () => ({
-                        eq: () => ({
-                            order: () => Promise.resolve({
-                                data: [
-                                    {
+                                    holiday_children: [{
                                         id: 'c-1',
                                         registration_id: 'reg-valid-1',
                                         name: 'Child B',
@@ -145,8 +134,8 @@ describe('POST /api/holiday/staff/scan-ticket', () => {
                                         gender: null,
                                         age_group: 'child',
                                         created_at: '2026-11-01T12:00:00Z',
-                                    },
-                                ],
+                                    }],
+                                },
                                 error: null,
                             }),
                         }),
@@ -170,13 +159,39 @@ describe('POST /api/holiday/staff/scan-ticket', () => {
         expect(json.registration.ticketNumber).toBe(10);
         expect(json.registration.parentName).toBe('Bob Smith');
         expect(json.registration.children).toHaveLength(1);
+        const result = verifyHolidayShopperToken(json.registration.shopperToken);
+        expect(result).toMatchObject({ valid: true, payload: { ticketNumber: 10, children: [{ id: 'c-1', age: 8 }] } });
+        expect(JSON.stringify(result)).not.toMatch(/Child B|Bob Smith|650-555/);
+    });
+
+    it.each([
+        ['registered', HOLIDAY_EVENT_YEAR - 1, 409],
+        ['cancelled', HOLIDAY_EVENT_YEAR, 409],
+        ['registered', HOLIDAY_EVENT_YEAR, 503],
+    ] as const)('blocks %s tickets for year %i or missing child details', async (status, eventYear, expected) => {
+        const token = generateHolidayTicketToken({
+            id: 'reg-1', ticketNumber: 10, eventYear, parentName: 'Parent', timeSlot: '09:00 AM', childrenCount: 1,
+        });
+        mockFrom.mockImplementation(() => ({
+            select: () => ({
+                eq: () => ({
+                    single: async () => ({ data: { id: 'reg-1', ticket_number: 10, event_year: eventYear, status, holiday_children: [] } }),
+                }),
+            }),
+        }));
+        const { POST } = await import('../staff/scan-ticket/route');
+        const res = await POST(new NextRequest('http://localhost/api/holiday/staff/scan-ticket', {
+            method: 'POST', body: JSON.stringify({ token }),
+        }));
+        expect(res.status).toBe(expected);
+        expect((await res.json()).registration).toBeUndefined();
     });
 
     it('returns 404 when validly signed token is not found in database', async () => {
         const validToken = generateHolidayTicketToken({
             id: 'reg-nonexistent',
             ticketNumber: 999,
-            eventYear: 2026,
+            eventYear: HOLIDAY_EVENT_YEAR,
             parentName: 'Ghost User',
             timeSlot: '11:00 AM - 11:20 AM',
             childrenCount: 1,
@@ -189,7 +204,7 @@ describe('POST /api/holiday/staff/scan-ticket', () => {
                         eq: () => ({
                             single: () => Promise.resolve({
                                 data: null,
-                                error: { message: 'Not found' },
+                                error: { code: 'PGRST116', message: 'Not found' },
                             }),
                         }),
                     }),

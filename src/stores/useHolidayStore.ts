@@ -1,8 +1,10 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
+import { holidayRosterQuery, normalizeHolidayPhoneDigits } from '@/lib/holiday/phone';
 import {
     HolidayChild,
+    HolidayCheckInDetails,
     HolidayRegistration,
     HolidayRegistrationInput,
     HolidaySummaryMetrics,
@@ -78,6 +80,7 @@ interface HolidayStoreState {
     registrations: HolidayRegistration[];
     isLoading: boolean;
     isLoaded: boolean;
+    loadFailed: boolean;
     selectedSlotFilter: string | null;
     searchQuery: string;
     statusFilter: 'all' | 'registered' | 'checked_in';
@@ -86,7 +89,7 @@ interface HolidayStoreState {
     loadFromSupabase: (options?: LoadFromSupabaseOptions) => Promise<void>;
     checkInRegistration: (
         id: string,
-        data: { groceryCards?: number; teenCards?: number; notes?: string; checkedInBy?: string }
+        data: HolidayCheckInDetails
     ) => Promise<boolean>;
     undoCheckIn: (id: string) => Promise<boolean>;
     updateRegistration: (id: string, updates: Partial<HolidayRegistration>) => Promise<boolean>;
@@ -105,6 +108,7 @@ export const useHolidayStore = create<HolidayStoreState>()(
             registrations: [],
             isLoading: false,
             isLoaded: false,
+            loadFailed: false,
             selectedSlotFilter: null,
             searchQuery: '',
             statusFilter: 'all',
@@ -131,17 +135,11 @@ export const useHolidayStore = create<HolidayStoreState>()(
                     try {
                         const res = await fetch('/api/holiday/staff/registrations');
                         if (!res.ok) {
-                            console.error('[useHolidayStore] Error loading registrations:', res.statusText);
-                            if (mySeq === latestLoadSeq && get().isLoading) {
-                                set((state) => {
-                                    state.isLoading = false;
-                                });
-                            }
-                            return;
+                            throw new Error('Registration request failed (' + res.status + ')');
                         }
 
                         const json = await res.json();
-                        // Do not overwrite newer optimistic check-ins, walk-ins, edits, deletions,
+                        // Do not overwrite newer check-ins, walk-ins, edits, deletions,
                         // or a newer forced reconciliation load that started after this fetch.
                         if (mySeq !== latestLoadSeq || startMutationVersion !== mutationVersion) {
                             if (mySeq === latestLoadSeq && get().isLoading) {
@@ -172,7 +170,7 @@ export const useHolidayStore = create<HolidayStoreState>()(
                             return nextReg;
                         });
 
-                        if (!anyChanged && current.isLoaded && !current.isLoading) {
+                        if (!anyChanged && current.isLoaded && !current.isLoading && !current.loadFailed) {
                             return;
                         }
 
@@ -180,14 +178,16 @@ export const useHolidayStore = create<HolidayStoreState>()(
                             if (anyChanged || !state.isLoaded) {
                                 state.registrations = reconciled;
                             }
+                            state.loadFailed = false;
                             state.isLoaded = true;
                             state.isLoading = false;
                         });
                     } catch (error) {
                         console.error('[useHolidayStore] Exception loading data:', error);
-                        if (mySeq === latestLoadSeq && get().isLoading) {
+                        if (mySeq === latestLoadSeq) {
                             set((state) => {
                                 state.isLoading = false;
+                                state.loadFailed = true;
                             });
                         }
                     } finally {
@@ -202,55 +202,48 @@ export const useHolidayStore = create<HolidayStoreState>()(
             },
 
             checkInRegistration: async (id, data) => {
-                const previousReg = get().registrations.find((r) => r.id === id);
-                mutationVersion++;
-                const now = new Date().toISOString();
-                set((state) => {
-                    const item = state.registrations.find((r) => r.id === id);
-                    if (item) {
-                        item.status = 'checked_in';
-                        item.checkedInAt = now;
-                        if (data.checkedInBy) item.checkedInBy = data.checkedInBy;
-                        if (typeof data.groceryCards === 'number') item.groceryCards = data.groceryCards;
-                        if (typeof data.teenCards === 'number') item.teenCards = data.teenCards;
-                        if (typeof data.notes === 'string') item.notes = data.notes;
-                    }
-                });
-
-                const rollbackAndReconcile = async () => {
-                    if (previousReg) {
-                        mutationVersion++;
-                        set((state) => {
-                            const idx = state.registrations.findIndex((r) => r.id === id);
-                            if (idx >= 0) {
-                                state.registrations[idx] = previousReg;
-                            }
-                        });
-                    }
-                    await get().loadFromSupabase({ force: true });
-                };
-
                 try {
                     const res = await fetch('/api/holiday/staff/check-in', {
-                        method: 'POST',
+                        method: data.editing ? 'PATCH' : 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                             id,
                             groceryCards: data.groceryCards,
                             teenCards: data.teenCards,
                             notes: data.notes,
+                            expectedUpdatedAt: data.expectedUpdatedAt,
                         }),
                     });
-
                     if (!res.ok) {
-                        console.error('[useHolidayStore] Error checking in:', res.statusText);
-                        await rollbackAndReconcile();
+                        await get().loadFromSupabase({ force: true });
                         return false;
                     }
+
+                    // Only show a completed check-in after the server confirms it.
+                    const { registration } = await res.json();
+                    mutationVersion++;
+                    // A scan may be newer than the roster, or another station may
+                    // already have edited this check-in. Don't combine snapshots.
+                    const current = get().registrations.find((r) => r.id === id);
+                    if (!current || current.updatedAt !== data.expectedUpdatedAt) {
+                        void get().loadFromSupabase({ force: true });
+                        return true;
+                    }
+                    set((state) => {
+                        const item = state.registrations.find((r) => r.id === id);
+                        if (!item) return;
+                        item.status = 'checked_in';
+                        item.checkedInAt = registration.checked_in_at;
+                        item.checkedInBy = registration.checked_in_by;
+                        item.groceryCards = registration.grocery_cards;
+                        item.teenCards = registration.teen_cards;
+                        item.notes = registration.notes;
+                        item.updatedAt = registration.updated_at;
+                    });
                     return true;
                 } catch (error) {
                     console.error('[useHolidayStore] Exception updating checkin:', error);
-                    await rollbackAndReconcile();
+                    await get().loadFromSupabase({ force: true });
                     return false;
                 }
             },
@@ -284,7 +277,7 @@ export const useHolidayStore = create<HolidayStoreState>()(
                     const res = await fetch('/api/holiday/staff/undo-checkin', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ id }),
+                        body: JSON.stringify({ id, expectedUpdatedAt: previousReg?.updatedAt }),
                     });
 
                     if (!res.ok) {
@@ -292,6 +285,12 @@ export const useHolidayStore = create<HolidayStoreState>()(
                         await rollbackAndReconcile();
                         return false;
                     }
+                    const { updatedAt } = await res.json();
+                    mutationVersion++;
+                    set((state) => {
+                        const item = state.registrations.find((r) => r.id === id);
+                        if (item && item.updatedAt === previousReg?.updatedAt) item.updatedAt = updatedAt;
+                    });
                     return true;
                 } catch (error) {
                     console.error('[useHolidayStore] Exception undoing checkin:', error);
@@ -662,8 +661,7 @@ export function selectFilteredHolidayRegistrations(
     slotFilter: string | null,
     statusFilter: 'all' | 'registered' | 'checked_in'
 ): HolidayRegistration[] {
-    const q = searchQuery.trim().toLowerCase();
-    const qNum = parseInt(q.replace('#', ''), 10);
+    const { text: q, ticket, phoneDigits } = holidayRosterQuery(searchQuery);
 
     return registrations.filter((r) => {
         if (r.status === 'cancelled' || r.status === 'waitlisted') return false;
@@ -677,9 +675,9 @@ export function selectFilteredHolidayRegistrations(
         }
 
         if (q) {
-            if (!isNaN(qNum) && r.ticketNumber === qNum) return true;
+            if (ticket !== null && r.ticketNumber === ticket) return true;
             if (r.parentName.toLowerCase().includes(q)) return true;
-            if (r.phone.includes(q)) return true;
+            if (phoneDigits && normalizeHolidayPhoneDigits(r.phone).includes(phoneDigits)) return true;
             if (r.city.toLowerCase().includes(q)) return true;
             if (r.notes && r.notes.toLowerCase().includes(q)) return true;
             if (r.children && r.children.some((c) => c.name.toLowerCase().includes(q) || (c.school && c.school.toLowerCase().includes(q)))) {

@@ -134,7 +134,7 @@ describe('HolidayQRScannerModal', () => {
         fireEvent.click(verifyBtn);
 
         await waitFor(() => {
-            expect(screen.getByText(/Security Warning: Ticket Verification Failed/i)).toBeDefined();
+            expect(screen.getByText(/Couldn’t confirm ticket status/i)).toBeDefined();
             expect(screen.getByText(/tampered/i)).toBeDefined();
         });
     });
@@ -170,7 +170,34 @@ describe('HolidayQRScannerModal', () => {
 
         await waitFor(() => {
             expect(mockOnFastCheckIn).toHaveBeenCalledWith(mockVerifiedReg);
+            expect(screen.getByText('Checked In')).toBeVisible();
+            expect(screen.queryByText('Complete Check-In')).toBeNull();
         });
+    });
+
+    it('does not check in a late verification after the scanner closes', async () => {
+        let finish!: (value: Response) => void;
+        vi.mocked(global.fetch).mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+        const props = { onClose: mockOnClose, onSelectRegistration: mockOnSelectRegistration, onFastCheckIn: mockOnFastCheckIn };
+        const view = render(<HolidayQRScannerModal isOpen {...props} />);
+        fireEvent.click(screen.getByLabelText('Auto Check-In'));
+        fireEvent.change(screen.getByRole('textbox'), { target: { value: 'HCT1.late.signature' } });
+        fireEvent.click(screen.getByText('Verify'));
+        view.rerender(<HolidayQRScannerModal isOpen={false} {...props} />);
+        await act(async () => finish(Response.json({ success: true, registration: mockVerifiedReg })));
+        expect(mockOnFastCheckIn).not.toHaveBeenCalled();
+    });
+
+    it('keeps a failed auto check-in out of the success state', async () => {
+        mockOnFastCheckIn.mockResolvedValueOnce(false);
+        vi.mocked(global.fetch).mockResolvedValueOnce(Response.json({ success: true, registration: mockVerifiedReg }));
+        render(<HolidayQRScannerModal isOpen onClose={mockOnClose}
+            onSelectRegistration={mockOnSelectRegistration} onFastCheckIn={mockOnFastCheckIn} />);
+        fireEvent.click(screen.getByLabelText('Auto Check-In'));
+        fireEvent.change(screen.getByRole('textbox'), { target: { value: 'HCT1.failed.signature' } });
+        fireEvent.click(screen.getByText('Verify'));
+        expect(await screen.findByText(/Could not confirm check-in/)).toBeVisible();
+        expect(screen.queryByText('Verified Official Ticket')).toBeNull();
     });
 
     it('reuses a single BarcodeDetector directly on the video element and throttles scan cadence', async () => {

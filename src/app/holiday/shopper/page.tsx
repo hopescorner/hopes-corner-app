@@ -1,10 +1,11 @@
 import { Metadata } from 'next';
-import Image from 'next/image';
 import { AlertCircle, QrCode } from 'lucide-react';
 import { verifyHolidayShopperToken } from '@/lib/holiday/shopperToken';
 import ShopperChecklistClient from './ShopperChecklistClient';
 
 export const metadata: Metadata = {
+    robots: { index: false, follow: false },
+    referrer: 'no-referrer',
     title: "Volunteer Shopper Checklist | Hope's Corner",
     description: "Confidential gift shopping checklist for Hope's Corner Holiday Toy Distribution volunteers.",
 };

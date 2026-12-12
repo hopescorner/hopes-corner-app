@@ -1,3 +1,4 @@
+import { holidayTokenSecret } from './tokenSecret';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import QRCode from 'qrcode';
 
@@ -10,10 +11,6 @@ export interface HolidayTicketPayload {
     timeSlot: string;
     childrenCount: number;
     iat: number;
-}
-
-function getSecretKey(): string {
-    return process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || 'hopes-corner-holiday-token-secret-2026';
 }
 
 export function generateHolidayTicketToken(payload: {
@@ -36,7 +33,7 @@ export function generateHolidayTicketToken(payload: {
     };
     const jsonStr = JSON.stringify(fullPayload);
     const encodedPayload = Buffer.from(jsonStr, 'utf-8').toString('base64url');
-    const secret = getSecretKey();
+    const secret = holidayTokenSecret();
     const signature = createHmac('sha256', secret).update(encodedPayload).digest('hex');
     return `HCT1.${encodedPayload}.${signature}`;
 }
@@ -50,7 +47,7 @@ export function verifyHolidayTicketToken(token: string): { valid: true; payload:
         return { valid: false, error: 'Invalid ticket header' };
     }
     const [, encodedPayload, providedSignature] = parts;
-    const secret = getSecretKey();
+    const secret = holidayTokenSecret();
     const expectedSignature = createHmac('sha256', secret).update(encodedPayload).digest('hex');
 
     const expectedBuf = Buffer.from(expectedSignature, 'utf-8');

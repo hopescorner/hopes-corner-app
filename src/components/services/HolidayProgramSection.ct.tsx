@@ -1,3 +1,4 @@
+import jsQR from 'jsqr';
 import { test, expect } from '@playwright/experimental-ct-react';
 import { HolidayProgramSectionStory } from '../__ct__/stories';
 import type { HolidayRegistration } from '@/types/holiday';
@@ -124,6 +125,41 @@ test.describe('HolidayProgramSection responsive layout & touch UX', () => {
 
     const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(mobileOverflow).toBe(false);
+  });
+
+  test('hands off a readable shopper QR after check-in on a small phone', async ({ mount, page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    const registration = {
+      ...sampleRegistrations[0],
+      shopperToken: 'HCS2.' + 'qr-fixture-1234567890abcdef'.repeat(14) + '.signature',
+    };
+    await page.route('**/api/holiday/staff/check-in', async (route) => {
+      expect(route.request().postDataJSON().id).toBe(registration.id);
+      await route.fulfill({ json: { success: true, registration: {
+        checked_in_at: '2026-12-20T17:15:00Z', checked_in_by: 'Staff', updated_at: '2026-12-20T17:15:00Z',
+        grocery_cards: 1, teen_cards: 1, notes: registration.notes,
+      } } });
+    });
+    const component = await mount(<HolidayProgramSectionStory registrations={[registration]} />);
+    await component.getByRole('button', { name: 'Check In' }).click();
+    await component.getByLabel('Show Shopper QR after check-in').check();
+    await component.getByRole('button', { name: 'Complete Check-In' }).click();
+    const image = component.getByAltText('Shopper QR Code for Ticket #139');
+    await expect(image).toBeVisible();
+    const { pixels, size } = await image.evaluate(async (img: HTMLImageElement) => {
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      const size = img.clientWidth;
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext('2d')!;
+      ctx.drawImage(img, 0, 0, size, size);
+      return { pixels: Array.from(ctx.getImageData(0, 0, size, size).data), size };
+    });
+    expect(size).toBeGreaterThan(250);
+    const decoded = jsQR(new Uint8ClampedArray(pixels), size, size);
+    expect(decoded?.data).toBe(new URL('/holiday/shopper?token=' + registration.shopperToken, page.url()).href);
+    await component.getByLabel('Close shopper QR').click();
+    await expect(component.getByLabel('Edit cards or notes for Ticket #139')).toBeVisible();
   });
 
   test('renders and filters a full 240-family (~720 children) roster smoothly with single-breakpoint pagination', async ({

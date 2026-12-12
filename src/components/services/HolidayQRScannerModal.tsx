@@ -8,7 +8,7 @@ import {
     AlertCircle,
     CheckCircle2,
     RotateCcw,
-    Sparkles,
+    ShoppingBag,
     UserCheck,
     Keyboard,
 } from 'lucide-react';
@@ -27,6 +27,7 @@ interface HolidayQRScannerModalProps {
     isOpen: boolean;
     onClose: () => void;
     onSelectRegistration: (reg: HolidayRegistration) => void;
+    onShowShopperQR?: (reg: HolidayRegistration) => void;
     onFastCheckIn?: (reg: HolidayRegistration) => Promise<boolean>;
 }
 
@@ -35,6 +36,7 @@ export function HolidayQRScannerModal({
     onClose,
     onSelectRegistration,
     onFastCheckIn,
+    onShowShopperQR,
 }: HolidayQRScannerModalProps) {
     const videoRef = useRef<HTMLVideoElement | null>(null);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -46,14 +48,13 @@ export function HolidayQRScannerModal({
     const detectorRef = useRef<NativeBarcodeDetector | null>(null);
     const detectorFailedRef = useRef<boolean>(false);
 
-    const [hasCamera, setHasCamera] = useState<boolean>(true);
     const [cameraError, setCameraError] = useState<string | null>(null);
-    const [isScanning, setIsScanning] = useState<boolean>(true);
+    const [autoSaved, setAutoSaved] = useState(false);
     const [manualCode, setManualCode] = useState<string>('');
     const [isVerifying, setIsVerifying] = useState<boolean>(false);
     const [scannedResult, setScannedResult] = useState<HolidayRegistration | null>(null);
     const [verificationError, setVerificationError] = useState<string | null>(null);
-    const [fastCheckInMode, setFastCheckInMode] = useState<boolean>(false);
+    const autoCheckInRef = useRef<HTMLInputElement>(null);
 
     const playSuccessChime = () => {
         try {
@@ -67,6 +68,7 @@ export function HolidayQRScannerModal({
             gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
             osc.connect(gain);
             gain.connect(ctx.destination);
+            osc.onended = () => { void ctx.close(); };
             osc.start();
             osc.stop(ctx.currentTime + 0.25);
             navigator.vibrate?.([60, 40, 60]);
@@ -74,48 +76,6 @@ export function HolidayQRScannerModal({
             // AudioContext not supported
         }
     };
-
-    const handleVerifyToken = useCallback(
-        async (token: string) => {
-            if (!token.trim()) return;
-            setIsVerifying(true);
-            setVerificationError(null);
-
-            try {
-                const res = await fetch('/api/holiday/staff/scan-ticket', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ token: token.trim() }),
-                });
-
-                const data = await res.json();
-
-                if (!res.ok || !data.success) {
-                    setVerificationError(data.error || 'Invalid or tampered ticket QR code');
-                    toast.error(data.error || 'Invalid ticket QR code');
-                    setIsVerifying(false);
-                    return;
-                }
-
-                playSuccessChime();
-                const reg: HolidayRegistration = data.registration;
-                setScannedResult(reg);
-
-                if (fastCheckInMode && onFastCheckIn && reg.status !== 'checked_in') {
-                    const success = await onFastCheckIn(reg);
-                    if (success) {
-                        toast.success(`Fast checked-in Ticket #${reg.ticketNumber} (${reg.parentName})`);
-                    }
-                }
-            } catch (err) {
-                console.error('QR verification error:', err);
-                setVerificationError('Network error while verifying ticket');
-            } finally {
-                setIsVerifying(false);
-            }
-        },
-        [fastCheckInMode, onFastCheckIn]
-    );
 
     const stopCamera = useCallback(() => {
         scanSessionRef.current++;
@@ -134,17 +94,71 @@ export function HolidayQRScannerModal({
         }
     }, []);
 
+    const handleVerifyToken = useCallback(
+        async (token: string) => {
+            if (!token.trim()) return;
+            // Manual input and camera scans share one session. Closing the scanner
+            // invalidates pending verification before it can trigger auto check-in.
+            const fastCheckInMode = autoCheckInRef.current?.checked;
+            stopCamera();
+            const session = scanSessionRef.current;
+            setIsVerifying(true);
+            setVerificationError(null);
+            setScannedResult(null);
+            setAutoSaved(false);
+            setManualCode('');
+
+            try {
+                const res = await fetch('/api/holiday/staff/scan-ticket', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token: token.trim() }),
+                });
+                const data = await res.json();
+                if (session !== scanSessionRef.current) return;
+                if (!res.ok || !data.success) {
+                    setVerificationError(data.error || 'Invalid ticket QR code');
+                    return;
+                }
+
+                const reg: HolidayRegistration = data.registration;
+                if (fastCheckInMode && onFastCheckIn && reg.status === 'registered') {
+                    const success = await onFastCheckIn(reg);
+                    if (session !== scanSessionRef.current) return;
+                    if (!success) {
+                        setVerificationError('Could not confirm check-in. Check the roster or scan again.');
+                        return;
+                    }
+                    setAutoSaved(true);
+                    setScannedResult({ ...reg, status: 'checked_in' });
+                    toast.success(`Checked in Ticket #${reg.ticketNumber}`);
+                } else {
+                    setScannedResult(reg);
+                }
+                playSuccessChime();
+            } catch {
+                if (session === scanSessionRef.current) {
+                    setVerificationError('Could not confirm ticket status. Check the roster or scan again.');
+                }
+            } finally {
+                if (session === scanSessionRef.current) setIsVerifying(false);
+            }
+        },
+        [onFastCheckIn, stopCamera]
+    );
+
     const startCamera = useCallback(async () => {
         stopCamera();
         const sessionId = ++scanSessionRef.current;
 
         setCameraError(null);
-        setIsScanning(true);
+        setIsVerifying(false);
+        setManualCode('');
+        setAutoSaved(false);
         setScannedResult(null);
         setVerificationError(null);
 
         if (!navigator.mediaDevices?.getUserMedia) {
-            setHasCamera(false);
             setCameraError('Camera access not supported on this browser/device.');
             return;
         }
@@ -263,8 +277,6 @@ export function HolidayQRScannerModal({
                     if (sessionId !== scanSessionRef.current) return;
 
                     if (decodedText && decodedText.startsWith('HCT1.')) {
-                        setIsScanning(false);
-                        stopCamera();
                         void handleVerifyToken(decodedText);
                         return;
                     }
@@ -279,8 +291,7 @@ export function HolidayQRScannerModal({
             });
         } catch (err: any) {
             if (sessionId !== scanSessionRef.current) return;
-            console.error('Camera startup error:', err);
-            setHasCamera(false);
+            stopCamera();
             setCameraError(
                 err?.name === 'NotAllowedError'
                     ? 'Camera permission denied. Please allow camera access in browser settings.'
@@ -307,7 +318,7 @@ export function HolidayQRScannerModal({
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs">
-            <div className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+            <div className="relative w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white shadow-2xl">
                 {/* Header */}
                 <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-4">
                     <div className="flex items-center gap-2.5">
@@ -331,9 +342,9 @@ export function HolidayQRScannerModal({
 
                 <div className="p-5 space-y-4">
                     {/* Viewfinder / Camera Screen */}
-                    {!scannedResult && (
+                    <div hidden={Boolean(scannedResult || verificationError)}>
                         <div className="relative overflow-hidden rounded-xl border border-slate-800 bg-slate-950 aspect-4/3 flex items-center justify-center">
-                            {hasCamera && !cameraError ? (
+                            {!cameraError ? (
                                 <>
                                     <video
                                         ref={videoRef}
@@ -370,20 +381,20 @@ export function HolidayQRScannerModal({
                             {isVerifying && (
                                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/80 text-white backdrop-blur-xs space-y-2">
                                     <div className="h-8 w-8 animate-spin rounded-full border-3 border-emerald-400 border-t-transparent" />
-                                    <span className="text-xs font-bold uppercase tracking-wider text-emerald-300">
-                                        Verifying Signature...
+                                    <span role="status" className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                                        Checking ticket…
                                     </span>
                                 </div>
                             )}
                         </div>
-                    )}
+                    </div>
 
                     {/* Verification Error Banner */}
                     {verificationError && (
                         <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800 text-sm space-y-2">
                             <div className="flex items-center gap-2 font-bold text-rose-900">
                                 <AlertCircle className="h-5 w-5 text-rose-600 shrink-0" />
-                                <span>Security Warning: Ticket Verification Failed</span>
+                                <span>Couldn’t confirm ticket status</span>
                             </div>
                             <p className="text-xs">{verificationError}</p>
                             <button
@@ -411,7 +422,7 @@ export function HolidayQRScannerModal({
                                         : 'bg-emerald-200 text-emerald-900'
                                         }`}
                                 >
-                                    {scannedResult.status === 'checked_in' ? 'Already Checked In' : 'Ready for Check-In'}
+                                    {autoSaved ? 'Checked In' : scannedResult.status === 'checked_in' ? 'Already Checked In' : 'Ready for Check-In'}
                                 </span>
                             </div>
 
@@ -454,7 +465,15 @@ export function HolidayQRScannerModal({
                             </div>
 
                             <div className="flex flex-col sm:flex-row gap-2 pt-1">
-                                <button
+                                {scannedResult.status === 'checked_in' && scannedResult.shopperToken && onShowShopperQR && (
+                                    <button type="button" onClick={() => {
+                                        onShowShopperQR(scannedResult);
+                                        onClose();
+                                    }} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-3 py-3 text-sm font-bold text-white">
+                                        <ShoppingBag className="size-4" /> Shopper QR
+                                    </button>
+                                )}
+                                {!autoSaved && <button
                                     type="button"
                                     onClick={() => {
                                         onSelectRegistration(scannedResult);
@@ -465,10 +484,10 @@ export function HolidayQRScannerModal({
                                     <UserCheck className="h-4 w-4" />
                                     <span>
                                         {scannedResult.status === 'checked_in'
-                                            ? 'View / Edit Check-In'
+                                            ? 'Edit Check-In'
                                             : 'Complete Check-In'}
                                     </span>
-                                </button>
+                                </button>}
                                 <button
                                     type="button"
                                     onClick={() => void startCamera()}
@@ -483,7 +502,7 @@ export function HolidayQRScannerModal({
 
                     {/* Manual Code / USB Barcode Scanner Input */}
                     <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2">
-                        <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                        <div className="flex flex-wrap gap-2 items-center justify-between text-xs font-semibold text-slate-700">
                             <span className="flex items-center gap-1.5">
                                 <Keyboard className="h-3.5 w-3.5 text-slate-500" />
                                 <span>USB Barcode Scanner / Manual Token</span>
@@ -491,8 +510,8 @@ export function HolidayQRScannerModal({
                             <label className="flex items-center gap-1.5 text-slate-600 cursor-pointer">
                                 <input
                                     type="checkbox"
-                                    checked={fastCheckInMode}
-                                    onChange={(e) => setFastCheckInMode(e.target.checked)}
+                                    disabled={isVerifying}
+                                    ref={autoCheckInRef}
                                     className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
                                 />
                                 <span className="text-[11px]">Auto Check-In</span>
@@ -501,16 +520,17 @@ export function HolidayQRScannerModal({
                         <form
                             onSubmit={(e) => {
                                 e.preventDefault();
-                                void handleVerifyToken(manualCode);
+                                if (!isVerifying) void handleVerifyToken(manualCode);
                             }}
                             className="flex gap-2"
                         >
                             <input
                                 type="text"
+                                disabled={isVerifying}
                                 value={manualCode}
                                 onChange={(e) => setManualCode(e.target.value)}
                                 placeholder="Scan with USB reader or paste token..."
-                                className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                                className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
                             />
                             <button
                                 type="submit"

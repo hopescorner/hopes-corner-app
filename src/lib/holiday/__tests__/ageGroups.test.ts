@@ -123,7 +123,7 @@ describe('Holiday ageGroups utilities', () => {
     describe('formatAgeGroupLabel', () => {
         it('formats all age group keys nicely', () => {
             expect(formatAgeGroupLabel('infant')).toBe('Infant (0-1)');
-            expect(formatAgeGroupLabel('toddler')).toBe('Toddler (1-4)');
+            expect(formatAgeGroupLabel('toddler')).toBe('Toddler (2-4)');
             expect(formatAgeGroupLabel('child')).toBe('Child (5-12)');
             expect(formatAgeGroupLabel('teen_13')).toBe('Teen (13)');
             expect(formatAgeGroupLabel('teen_14')).toBe('Teen (14)');
@@ -196,7 +196,7 @@ describe('Holiday ageGroups utilities', () => {
             expect(getToysForAgeGroup('infant')).toBe(2);
         });
 
-        it('returns 4 toys for toddlers (1-4)', () => {
+        it('returns 4 toys for toddlers (2-4)', () => {
             expect(getToysForAgeGroup('toddler')).toBe(4);
         });
 

@@ -65,6 +65,14 @@ export interface HolidayRegistration {
     updatedAt: string;
 }
 
+export interface HolidayCheckInDetails {
+    groceryCards?: number;
+    teenCards?: number;
+    notes?: string;
+    editing?: boolean;
+    expectedUpdatedAt: string;
+}
+
 export interface HolidayRegistrationInput {
     parentName: string;
     phone: string;

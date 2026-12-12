@@ -10,6 +10,7 @@ import {
     X,
 } from 'lucide-react';
 import {
+    HolidayCheckInDetails,
     HolidayHousingStatus,
     HolidayIncomeRange,
     HolidayLanguage,
@@ -32,6 +33,7 @@ import {
     resolveHolidayChildAge,
     resolveHolidayChildAgeGroup,
 } from '@/lib/holiday/ageGroups';
+import { MAX_HOLIDAY_CARD_COUNT, MAX_HOLIDAY_NOTES_LENGTH } from '@/lib/holiday/validation';
 import { formatHolidayPhone, normalizeHolidayPhoneDigits } from '@/lib/holiday/phone';
 import { formatHolidaySchoolLabel } from '@/lib/holiday/display';
 import { analyzeHolidayChildrenSuspicion } from '@/lib/holiday/suspiciousEntries';
@@ -186,20 +188,23 @@ const WalkInChildRow = memo(function WalkInChildRow({
 
 export interface HolidayCheckInModalProps {
     registration: HolidayRegistration;
-    staffName: string;
+    onShowShopperQR: (registration: HolidayRegistration) => void;
     onClose: () => void;
     onCheckIn: (
         id: string,
-        data: { groceryCards?: number; teenCards?: number; notes?: string; checkedInBy?: string }
+        data: HolidayCheckInDetails
     ) => Promise<boolean>;
 }
 
 export const HolidayCheckInModal = memo(function HolidayCheckInModal({
     registration,
-    staffName,
+    onShowShopperQR,
     onClose,
     onCheckIn,
 }: HolidayCheckInModalProps) {
+    const editing = registration.status === 'checked_in';
+    const [showShopperQR, setShowShopperQR] = useState(false);
+    const [saveFailed, setSaveFailed] = useState(false);
     const checkinGroceryCardsId = useId();
     const checkinTeenCardsId = useId();
     const checkinNotesId = useId();
@@ -218,8 +223,8 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
         };
     }, [registration]);
 
-    const [checkInGroceryCards, setCheckInGroceryCards] = useState<number>(initialCards.grocery);
-    const [checkInTeenCards, setCheckInTeenCards] = useState<number>(initialCards.teen);
+    const [checkInGroceryCards, setCheckInGroceryCards] = useState(String(initialCards.grocery));
+    const [checkInTeenCards, setCheckInTeenCards] = useState(String(initialCards.teen));
     const [checkInNotes, setCheckInNotes] = useState<string>(registration.notes || '');
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -243,19 +248,24 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
     const handleConfirmCheckIn = async () => {
         if (isSubmitting) return;
         setIsSubmitting(true);
+        setSaveFailed(false);
         try {
             const success = await onCheckIn(registration.id, {
-                groceryCards: checkInGroceryCards,
-                teenCards: checkInTeenCards,
+                groceryCards: Number(checkInGroceryCards),
+                teenCards: Number(checkInTeenCards),
                 notes: checkInNotes,
-                checkedInBy: staffName,
+                editing,
+                expectedUpdatedAt: registration.updatedAt,
             });
 
             if (success) {
-                toast.success(`Checked in Ticket #${registration.ticketNumber} (${registration.parentName})`);
+                toast.success(editing
+                    ? `Saved changes for Ticket #${registration.ticketNumber}`
+                    : `Checked in Ticket #${registration.ticketNumber} (${registration.parentName})`);
                 onClose();
+                if (showShopperQR) onShowShopperQR(registration);
             } else {
-                toast.error('Failed to check in registration');
+                setSaveFailed(true);
             }
         } finally {
             setIsSubmitting(false);
@@ -264,11 +274,17 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
 
     return (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="holiday-panel-contain bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in duration-150">
+            <form
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    void handleConfirmCheckIn();
+                }}
+                className="holiday-panel-contain bg-white rounded-3xl shadow-2xl max-w-lg w-full max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain border border-slate-200 animate-in fade-in zoom-in duration-150"
+            >
                 <div className="bg-emerald-800 text-white p-6 flex items-center justify-between">
                     <div>
                         <div className="text-xs font-bold uppercase tracking-wider text-emerald-200">
-                            Event Day Check-In
+                            {editing ? 'Edit Cards and Notes' : 'Event Day Check-In'}
                         </div>
                         <h2 className="text-xl font-black mt-0.5">
                             Ticket #{registration.ticketNumber} – {registration.parentName}
@@ -277,13 +293,15 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                     <button
                         type="button"
                         onClick={onClose}
+                        disabled={isSubmitting}
+                        aria-label="Close check-in"
                         className="text-emerald-200 hover:text-white p-1 rounded-lg"
                     >
                         <X className="w-5 h-5" />
                     </button>
                 </div>
 
-                <div className="p-6 space-y-5">
+                <fieldset disabled={isSubmitting} className="min-w-0 p-4 sm:p-6 space-y-4">
                     <div className="space-y-2">
                         <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block">
                             Registered Children ({resolvedChildren.length})
@@ -334,9 +352,11 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                                     id={checkinGroceryCardsId}
                                     type="number"
                                     min={0}
-                                    max={10}
+                                    required
+                                    inputMode="numeric"
+                                    max={MAX_HOLIDAY_CARD_COUNT}
                                     value={checkInGroceryCards}
-                                    onChange={(e) => setCheckInGroceryCards(parseInt(e.target.value, 10) || 0)}
+                                    onChange={(e) => setCheckInGroceryCards(e.target.value)}
                                     className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-center font-bold text-base text-slate-900 focus:ring-2 focus:ring-emerald-500"
                                 />
                             </div>
@@ -352,9 +372,11 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                                     id={checkinTeenCardsId}
                                     type="number"
                                     min={0}
-                                    max={10}
+                                    required
+                                    inputMode="numeric"
+                                    max={MAX_HOLIDAY_CARD_COUNT}
                                     value={checkInTeenCards}
-                                    onChange={(e) => setCheckInTeenCards(parseInt(e.target.value, 10) || 0)}
+                                    onChange={(e) => setCheckInTeenCards(e.target.value)}
                                     className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-center font-bold text-base text-slate-900 focus:ring-2 focus:ring-emerald-500"
                                 />
                             </div>
@@ -369,6 +391,7 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                         <textarea
                             id={checkinNotesId}
                             rows={3}
+                            maxLength={MAX_HOLIDAY_NOTES_LENGTH}
                             value={checkInNotes}
                             onChange={(e) => setCheckInNotes(e.target.value)}
                             placeholder="Enter notes, gift card numbers, jacket pickup, or proxy details..."
@@ -376,7 +399,19 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                         />
                     </div>
 
-                    <div className="flex items-center justify-end gap-2 pt-2">
+                    {!editing && registration.shopperToken && (
+                        <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-emerald-50 px-3 text-sm font-semibold text-emerald-900">
+                            <input type="checkbox" checked={showShopperQR}
+                                onChange={(e) => setShowShopperQR(e.target.checked)} className="size-5 accent-emerald-700" />
+                            Show Shopper QR after check-in
+                        </label>
+                    )}
+                    {saveFailed && (
+                        <p role="alert" className="text-sm text-rose-800">
+                            Couldn’t confirm the save. Check the roster and reopen this ticket before trying again.
+                        </p>
+                    )}
+                    <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
                         <button
                             type="button"
                             onClick={onClose}
@@ -385,17 +420,16 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                             Cancel
                         </button>
                         <button
-                            type="button"
-                            onClick={handleConfirmCheckIn}
+                            type="submit"
                             disabled={isSubmitting}
                             className="px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl shadow-md transition-all active:scale-95 flex items-center gap-2 disabled:opacity-50"
                         >
                             <CheckCircle2 className="w-4 h-4" />
-                            <span>{isSubmitting ? 'Checking In...' : 'Complete Check-In'}</span>
+                            <span>{isSubmitting ? 'Saving…' : editing ? 'Save Changes' : 'Complete Check-In'}</span>
                         </button>
                     </div>
-                </div>
-            </div>
+                </fieldset>
+            </form>
         </div>
     );
 });

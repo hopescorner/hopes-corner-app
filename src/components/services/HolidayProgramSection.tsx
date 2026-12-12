@@ -1,6 +1,7 @@
 'use client';
 
 import { memo, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { holidayRosterQuery, normalizeHolidayPhoneDigits } from '@/lib/holiday/phone';
 import {
     Gift,
     Clock,
@@ -24,7 +25,6 @@ import {
     ArrowUpNarrowWide,
     Trash2,
 } from 'lucide-react';
-import { useSession } from 'next-auth/react';
 import { useShallow } from 'zustand/react/shallow';
 import {
     useHolidayStore,
@@ -634,13 +634,11 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
     const searchInputId = useId();
     const rootRef = useRef<HTMLDivElement | null>(null);
 
-    const { data: session } = useSession();
-    const staffName = session?.user?.name || session?.user?.email || 'Staff';
-
     const {
         registrations,
         isLoading,
         isLoaded,
+        loadFailed,
         ensureLoaded,
         loadFromSupabase,
         selectedSlotFilter,
@@ -660,6 +658,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             registrations: s.registrations,
             isLoading: s.isLoading,
             isLoaded: s.isLoaded,
+            loadFailed: s.loadFailed,
             ensureLoaded: s.ensureLoaded,
             loadFromSupabase: s.loadFromSupabase,
             selectedSlotFilter: s.selectedSlotFilter,
@@ -761,8 +760,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
     }, [activeViewModels]);
 
     const filteredViewModels = useMemo(() => {
-        const q = deferredSearchQuery.trim().toLowerCase();
-        const qNum = q ? parseInt(q.replace('#', ''), 10) : Number.NaN;
+        const { text: q, ticket, phoneDigits } = holidayRosterQuery(deferredSearchQuery);
 
         const filtered = activeViewModels.filter((vm) => {
             const r = vm.registration;
@@ -776,9 +774,9 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                 return false;
             }
             if (q) {
-                if (!Number.isNaN(qNum) && r.ticketNumber === qNum) return true;
+                if (ticket !== null && r.ticketNumber === ticket) return true;
                 if (vm.parentNameLower.includes(q)) return true;
-                if (r.phone.includes(q)) return true;
+                if (phoneDigits && normalizeHolidayPhoneDigits(r.phone).includes(phoneDigits)) return true;
                 if (vm.cityLower.includes(q)) return true;
                 if (vm.notesLower && vm.notesLower.includes(q)) return true;
                 if (vm.childSearchTerms.some((term) => term.includes(q))) return true;
@@ -876,10 +874,10 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                 groceryCards: grocery,
                 teenCards: teen,
                 notes: reg.notes || '',
-                checkedInBy: staffName,
+                expectedUpdatedAt: reg.updatedAt,
             });
         },
-        [checkInRegistration, staffName]
+        [checkInRegistration]
     );
 
     const handleUndoCheckIn = useCallback(
@@ -926,7 +924,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             'Income Range',
             'Time Slot',
             '# of Infant (0-1)',
-            '# of Toddler (1-4)',
+            '# of Toddler (2-4)',
             '# of child (5-12)',
             '# of Teen (13)',
             '# of Teen (14)',
@@ -1223,7 +1221,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                     <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5 text-center">
                         {[
                             { label: 'Infant (0-1)', total: metrics.infantsCount, handedOut: metrics.checkedInInfantsCount },
-                            { label: 'Toddler (1-4)', total: metrics.toddlersCount, handedOut: metrics.checkedInToddlersCount },
+                            { label: 'Toddler (2-4)', total: metrics.toddlersCount, handedOut: metrics.checkedInToddlersCount },
                             { label: 'Child (5-12)', total: metrics.childrenCount, handedOut: metrics.checkedInChildrenCount },
                             { label: 'Teen 13', total: metrics.teen13Count, handedOut: metrics.checkedInTeen13Count },
                             { label: 'Teen 14', total: metrics.teen14Count, handedOut: metrics.checkedInTeen14Count },
@@ -1478,13 +1476,23 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                 {sortStatusAnnouncement}
             </div>
 
+            {loadFailed && (
+                <div role="alert" className="flex items-center justify-between gap-3 rounded-xl bg-amber-50 px-4 py-2 text-sm text-amber-950">
+                    {isLoaded ? 'Couldn’t refresh the roster. These details may be out of date.' : 'Couldn’t load the roster.'}
+                    <button type="button" className="min-h-11 shrink-0 font-bold underline"
+                        onClick={() => void loadFromSupabase({ force: true })}>
+                        Retry
+                    </button>
+                </div>
+            )}
+
             {/* Registrations List / Table */}
             <div className="holiday-panel-contain bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 {isLoading && !isLoaded ? (
                     <div className="py-12 text-center text-slate-400 text-sm animate-pulse">
                         Loading registrations...
                     </div>
-                ) : filteredViewModels.length === 0 ? (
+                ) : loadFailed && !isLoaded ? null : filteredViewModels.length === 0 ? (
                     <div className="py-16 text-center text-slate-500 space-y-2 px-4">
                         <Users className="w-8 h-8 text-slate-300 mx-auto" />
                         <p className="font-semibold text-sm">
@@ -1614,7 +1622,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                 <HolidayCheckInModal
                     key={checkInModalReg.id}
                     registration={checkInModalReg}
-                    staffName={staffName}
+                    onShowShopperQR={openShopperQRModal}
                     onClose={closeCheckInModal}
                     onCheckIn={checkInRegistration}
                 />
@@ -1660,6 +1668,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                 onClose={closeScanModal}
                 onSelectRegistration={openCheckInModal}
                 onFastCheckIn={handleFastCheckIn}
+                onShowShopperQR={openShopperQRModal}
             />
 
             {/* Volunteer Shopper QR Modal */}

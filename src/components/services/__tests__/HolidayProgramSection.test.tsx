@@ -130,6 +130,58 @@ describe('HolidayProgramSection', () => {
         expect(screen.queryAllByText('Amy Tan').length).toBe(0);
     });
 
+    it('finds a formatted phone number with or without punctuation and country code', () => {
+        render(<HolidayProgramSection />);
+        const search = screen.getByPlaceholderText(/Search by ticket #/i);
+        for (const value of ['6505550101', '+1 (650) 555-0101', '0101', '#1']) {
+            fireEvent.change(search, { target: { value } });
+            expect(screen.getByText('Carlos Ramirez')).toBeVisible();
+            expect(screen.queryByText('Amy Tan')).toBeNull();
+        }
+    });
+
+    it('only shows the requested shopper QR once check-in succeeds', async () => {
+        const save = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+        useHolidayStore.setState({
+            checkInRegistration: save,
+            registrations: [{ ...mockRegistrations[0], shopperToken: 'HCS2.example.sig' }],
+        });
+        render(<HolidayProgramSection />);
+        fireEvent.click(screen.getByRole('button', { name: 'Check In' }));
+        const checkbox = screen.getByLabelText('Show Shopper QR after check-in');
+        expect(checkbox).not.toBeChecked();
+        fireEvent.click(checkbox);
+        fireEvent.click(screen.getByText('Complete Check-In'));
+        expect(await screen.findByRole('alert')).toHaveTextContent(/reopen this ticket/i);
+        expect(screen.queryByText('Open View')).toBeNull();
+        fireEvent.click(screen.getByText('Complete Check-In'));
+        expect(await screen.findByRole('link', { name: 'Open View' })).toHaveAttribute('href', expect.stringContaining('HCS2.example.sig'));
+        expect(screen.queryByText('Event Day Check-In')).toBeNull();
+    });
+
+    it('does not silently round a fractional card count or save a blank as zero', () => {
+        render(<HolidayProgramSection />);
+        fireEvent.click(screen.getByRole('button', { name: 'Check In' }));
+        for (const value of ['', '1.5', '-1', '101']) {
+            fireEvent.change(screen.getByLabelText('Grocery Cards'), { target: { value } });
+            fireEvent.click(screen.getByText('Complete Check-In'));
+        }
+        expect(useHolidayStore.getState().checkInRegistration).not.toHaveBeenCalled();
+    });
+
+    it('edits an existing check-in with the version staff reviewed', async () => {
+        render(<HolidayProgramSection />);
+        fireEvent.click(screen.getByLabelText('Edit cards or notes for Ticket #2'));
+        expect(screen.queryByText('Complete Check-In')).toBeNull();
+        fireEvent.change(screen.getByPlaceholderText(/Enter notes/i), { target: { value: 'Updated' } });
+        fireEvent.click(screen.getByText('Save Changes'));
+        expect(useHolidayStore.getState().checkInRegistration).toHaveBeenCalledWith('reg-2', {
+            editing: true, groceryCards: 1, teenCards: 0, notes: 'Updated',
+            expectedUpdatedAt: mockRegistrations[1].updatedAt,
+        });
+        await waitFor(() => expect(screen.queryByText('Save Changes')).toBeNull());
+    });
+
     it('opens check-in modal and completes check-in with notes', async () => {
         const checkInSpy = vi.fn().mockResolvedValue(true);
         useHolidayStore.setState({ checkInRegistration: checkInSpy });

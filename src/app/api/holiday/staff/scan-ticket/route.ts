@@ -1,13 +1,9 @@
+import { HOLIDAY_EVENT_YEAR } from '@/lib/holiday/constants';
+import { STAFF_REGISTRATION_SELECT, staffRegistration } from '@/lib/holiday/staffRegistration';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireHolidayStaff } from '@/lib/holiday/staffAuth';
 import { verifyHolidayTicketToken } from '@/lib/holiday/ticketToken';
 import { getHolidayServiceClient } from '@/lib/holiday/server';
-import {
-    calculateRecommendedCards,
-    resolveHolidayChildAge,
-    resolveHolidayChildAgeGroup,
-} from '@/lib/holiday/ageGroups';
-import { HolidayRegistration, HolidayChild } from '@/types/holiday';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,67 +32,31 @@ export async function POST(req: NextRequest) {
 
         const { data: regData, error: regError } = await supabase
             .from('holiday_registrations')
-            .select('*')
+            .select(STAFF_REGISTRATION_SELECT)
             .eq('id', payload.id)
             .single();
 
-        if (regError || !regData) {
+        if (regError && regError.code !== 'PGRST116') {
+            return NextResponse.json({ error: 'Could not load this ticket. Scan again.' }, { status: 503 });
+        }
+        if (!regData) {
             return NextResponse.json({
                 error: `Ticket #${payload.ticketNumber} is validly signed but record was not found in database.`,
                 payload,
             }, { status: 404 });
         }
 
-        const { data: childrenData } = await supabase
-            .from('holiday_children')
-            .select('*')
-            .eq('registration_id', regData.id)
-            .order('created_at', { ascending: true });
+        if (regData.event_year !== HOLIDAY_EVENT_YEAR || payload.eventYear !== regData.event_year ||
+            payload.ticketNumber !== regData.ticket_number ||
+            !['registered', 'waitlisted', 'checked_in'].includes(regData.status)) {
+            return NextResponse.json({ error: 'Ticket is not active for this event. Check the roster.' }, { status: 409 });
+        }
 
-        const mappedChildren: HolidayChild[] = (childrenData || []).map((c: any) => ({
-            id: c.id,
-            registrationId: c.registration_id,
-            name: c.name,
-            birthdate: c.birthdate,
-            age: resolveHolidayChildAge({ age: c.age, birthdate: c.birthdate }),
-            school: c.school,
-            gender: c.gender,
-            ageGroup: resolveHolidayChildAgeGroup({
-                age: c.age,
-                birthdate: c.birthdate,
-                ageGroup: c.age_group,
-            }),
-            createdAt: c.created_at,
-        }));
+        if (!regData.holiday_children?.length) {
+            return NextResponse.json({ error: 'Could not load the children for this ticket. Scan again.' }, { status: 503 });
+        }
 
-        const recommendedCards = calculateRecommendedCards(mappedChildren);
-        const teenCards =
-            regData.status === 'checked_in'
-                ? regData.teen_cards
-                : Math.max(regData.teen_cards ?? 0, recommendedCards.teenCards);
-
-        const registration: HolidayRegistration = {
-            id: regData.id,
-            ticketNumber: regData.ticket_number,
-            eventYear: regData.event_year,
-            parentName: regData.parent_name,
-            phone: regData.phone,
-            city: regData.city,
-            housingStatus: regData.housing_status,
-            incomeRange: regData.income_range,
-            timeSlot: regData.time_slot,
-            language: regData.language,
-            status: regData.status,
-            groceryCards: regData.grocery_cards,
-            teenCards,
-            notes: regData.notes,
-            checkedInAt: regData.checked_in_at,
-            checkedInBy: regData.checked_in_by,
-            children: mappedChildren,
-            createdAt: regData.created_at,
-            updatedAt: regData.updated_at,
-        };
-
+        const registration = staffRegistration(regData);
         return NextResponse.json({
             success: true,
             verified: true,

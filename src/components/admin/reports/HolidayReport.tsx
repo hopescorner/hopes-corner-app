@@ -308,7 +308,7 @@ export function HolidayReport() {
     const ageGroupData = useMemo(() => {
         return [
             { group: 'Infants (0-1)', count: metrics.infantsCount, handedOut: metrics.checkedInInfantsCount ?? 0, fill: '#10B981' },
-            { group: 'Toddlers (1-4)', count: metrics.toddlersCount, handedOut: metrics.checkedInToddlersCount ?? 0, fill: '#059669' },
+            { group: 'Toddlers (2-4)', count: metrics.toddlersCount, handedOut: metrics.checkedInToddlersCount ?? 0, fill: '#059669' },
             { group: 'Children (5-12)', count: metrics.childrenCount, handedOut: metrics.checkedInChildrenCount ?? 0, fill: '#3B82F6' },
             { group: 'Teen 13', count: metrics.teen13Count, handedOut: metrics.checkedInTeen13Count ?? 0, fill: '#6366F1' },
             { group: 'Teen 14', count: metrics.teen14Count, handedOut: metrics.checkedInTeen14Count ?? 0, fill: '#8B5CF6' },
@@ -382,7 +382,7 @@ export function HolidayReport() {
             'Annual Family Income',
             'Time Slot',
             'Infants (0-1)',
-            'Toddlers (1-4)',
+            'Toddlers (2-4)',
             'Children (5-12)',
             'Teen 13',
             'Teen 14',

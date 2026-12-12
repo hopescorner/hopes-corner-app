@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
         if (!authorization.authorized) return authorization.response;
 
         const body = await req.json();
-        const { id } = body;
+        const { id, expectedUpdatedAt } = body;
 
         if (!id) {
             return NextResponse.json({ error: 'Registration ID is required' }, { status: 400 });
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: 'Registration not found' }, { status: 404 });
         }
 
-        const { data, error } = await supabase
+        const query = supabase
             .from('holiday_registrations')
             .update({
                 status: existing.time_slot === HOLIDAY_WAITLIST_TIME_SLOT ? 'waitlisted' : 'registered',
@@ -38,8 +38,9 @@ export async function POST(req: NextRequest) {
                 checked_in_by: null,
             })
             .eq('id', id)
-            .eq('status', 'checked_in')
-            .select('id')
+            .eq('status', 'checked_in');
+        if (expectedUpdatedAt) query.eq('updated_at', expectedUpdatedAt);
+        const { data, error } = await query.select('id, updated_at')
             .maybeSingle();
 
         if (error) {
@@ -50,7 +51,7 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: 'This family is no longer checked in' }, { status: 409 });
         }
 
-        return NextResponse.json({ success: true });
+        return NextResponse.json({ success: true, updatedAt: data.updated_at });
     } catch (error) {
         console.error('[holiday-staff-undo] Unexpected error:', error);
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

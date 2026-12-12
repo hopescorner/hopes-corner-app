@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest';
+import { createHmac, randomUUID } from 'node:crypto';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
     generateHolidayShopperToken,
     verifyHolidayShopperToken,
@@ -6,6 +7,11 @@ import {
 import { generateShopperQRCodeDataUrl } from '../shopperQRCode';
 
 describe('shopperToken', () => {
+    beforeEach(() => {
+        vi.stubEnv('AUTH_SECRET', 'holiday-test-key');
+    });
+    afterEach(() => { vi.unstubAllEnvs(); });
+
     const mockPayload = {
         ticketNumber: 42,
         timeSlot: '09:00 AM - 09:20 AM',
@@ -15,10 +21,10 @@ describe('shopperToken', () => {
         ],
     };
 
-    it('generates a signed shopper token starting with HCS1', () => {
+    it('generates a signed shopper token starting with HCS2', () => {
         const token = generateHolidayShopperToken(mockPayload);
         expect(typeof token).toBe('string');
-        expect(token.startsWith('HCS1.')).toBe(true);
+        expect(token.startsWith('HCS2.')).toBe(true);
         expect(token.split('.').length).toBe(3);
     });
 
@@ -37,6 +43,24 @@ describe('shopperToken', () => {
             expect((result.payload as any).parentName).toBeUndefined();
             expect((result.payload as any).phone).toBeUndefined();
         }
+    });
+
+    it('still reads previously issued HCS1 links', () => {
+        const payload = { ...mockPayload, v: 1, iat: 12345 };
+        const encoded = Buffer.from(JSON.stringify(payload)).toString('base64url');
+        const signature = createHmac('sha256', 'holiday-test-key').update(encoded).digest('hex');
+        expect(verifyHolidayShopperToken(['HCS1', encoded, signature].join('.'))).toEqual({ valid: true, payload });
+    });
+
+    it('fits the largest staff registration in a QR and preserves each child ID', async () => {
+        const children = Array.from({ length: 20 }, () => ({
+            ...mockPayload.children[0], id: randomUUID(), gender: 'prefer_not_to_say',
+        }));
+        const token = generateHolidayShopperToken({ ...mockPayload, children });
+        expect(token.length).toBeLessThan(1200);
+        expect(verifyHolidayShopperToken(token)).toMatchObject({ valid: true, payload: { children } });
+        expect(await generateShopperQRCodeDataUrl('https://app.hopescorner.org/holiday/shopper?token=' + token))
+            .toMatch(/^data:image/);
     });
 
     it('rejects tampered tokens', () => {

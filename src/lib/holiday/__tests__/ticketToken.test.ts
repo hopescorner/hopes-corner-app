@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
     generateHolidayTicketToken,
     verifyHolidayTicketToken,
@@ -6,6 +6,11 @@ import {
 } from '../ticketToken';
 
 describe('ticketToken cryptographic utilities', () => {
+    beforeEach(() => {
+        vi.stubEnv('AUTH_SECRET', 'holiday-test-key');
+    });
+    afterEach(() => { vi.unstubAllEnvs(); });
+
     const mockPayload = {
         id: 'reg-uuid-123',
         ticketNumber: 42,
@@ -64,6 +69,12 @@ describe('ticketToken cryptographic utilities', () => {
 
         const result = verifyHolidayTicketToken(tamperedToken);
         expect(result.valid).toBe(false);
+    });
+
+    it('refuses to issue tickets without a configured signing key', () => {
+        vi.stubEnv('AUTH_SECRET', undefined);
+        vi.stubEnv('NEXTAUTH_SECRET', undefined);
+        expect(() => generateHolidayTicketToken(mockPayload)).toThrow(/AUTH_SECRET/);
     });
 
     it('rejects invalid or empty token inputs', () => {

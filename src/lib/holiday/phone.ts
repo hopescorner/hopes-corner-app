@@ -19,3 +19,15 @@ export function formatHolidayPhone(value: string): string {
     if (digits.length <= 6) return `(${digits.slice(0, 3)}) ${digits.slice(3)}`;
     return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
 }
+
+/** Allow a pasted phone number or its last four digits without matching a ticket prefix. */
+export function holidayRosterQuery(query: string) {
+    const text = query.trim().toLowerCase();
+    const ticket = /^#?\s*\d+$/.test(text) ? Number(text.replace('#', '')) : null;
+    const digits = /^[+()\d .-]+$/.test(text) ? normalizeHolidayPhoneDigits(text) : '';
+    return {
+        text,
+        ticket,
+        phoneDigits: digits.length >= 4 ? digits : '',
+    };
+}

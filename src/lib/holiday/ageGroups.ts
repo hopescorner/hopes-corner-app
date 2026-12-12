@@ -194,7 +194,7 @@ export function calculateRecommendedCards(
  *
  * Toy counts per age group:
  *   Infant  (0–1)  → 2 toys
- *   Toddler (1–4)  → 4 toys
+ *   Toddler (2–4)  → 4 toys
  *   Child   (5–12) → 4 toys
  *   Teen 13–18     → 3 toys
  */
@@ -220,7 +220,7 @@ export function formatAgeGroupLabel(group: HolidayAgeGroup): string {
         case 'infant':
             return 'Infant (0-1)';
         case 'toddler':
-            return 'Toddler (1-4)';
+            return 'Toddler (2-4)';
         case 'child':
             return 'Child (5-12)';
         case 'teen_13':

@@ -200,7 +200,7 @@ export const HOLIDAY_TRANSLATIONS: Record<HolidayLanguage, HolidayTranslation> =
         childNotInSchoolLabel: "Not in school yet",
         ageGroupLabels: {
             infant: "Infant (0-1)",
-            toddler: "Toddler (1-4)",
+            toddler: "Toddler (2-4)",
             child: "Child (5-12)",
             teen_13: "Teen (13)",
             teen_14: "Teen (14)",
@@ -344,7 +344,7 @@ export const HOLIDAY_TRANSLATIONS: Record<HolidayLanguage, HolidayTranslation> =
         childNotInSchoolLabel: "Aún no asiste a la escuela",
         ageGroupLabels: {
             infant: "Bebé (0-1)",
-            toddler: "Niño pequeño (1-4)",
+            toddler: "Niño pequeño (2-4)",
             child: "Niño/a (5-12)",
             teen_13: "Adolescente (13)",
             teen_14: "Adolescente (14)",
@@ -488,7 +488,7 @@ export const HOLIDAY_TRANSLATIONS: Record<HolidayLanguage, HolidayTranslation> =
         childNotInSchoolLabel: "尚未入学",
         ageGroupLabels: {
             infant: "婴儿 (0-1)",
-            toddler: "幼儿 (1-4)",
+            toddler: "幼儿 (2-4)",
             child: "儿童 (5-12)",
             teen_13: "青少年 (13)",
             teen_14: "青少年 (14)",
