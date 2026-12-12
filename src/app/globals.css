@@ -212,7 +212,19 @@ select,
   max-width: none;
 }
 
+/* A half-second shiver, followed by a long rest. Keep the base planted. */
+@keyframes snowman-shiver {
+  0%, 12%, 20%, 100% { transform: rotate(0deg); }
+  13%, 15%, 17%, 19% { transform: rotate(-2.5deg); }
+  14%, 16%, 18% { transform: rotate(2.5deg); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .snowman-shiver {
+    transform-origin: 16px 29px;
+    animation: snowman-shiver 7s ease-in-out infinite;
+  }
+
   .christmas-logo-sprite[data-ready] {
     animation: christmas-logo-twinkle 2.4s steps(8) 2;
   }

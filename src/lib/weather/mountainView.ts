@@ -2,9 +2,9 @@ import { createClient } from '@/lib/supabase/client';
 import { todayPacificDateString } from '@/lib/utils/date';
 import { mapDailyWeatherRow } from '@/lib/utils/mappers';
 import type { DailyWeather, WeatherConditionCategory } from '@/types/database';
+import { MOUNTAIN_VIEW_WEATHER_LOCATION, WEATHER_REVALIDATE_SECONDS } from './constants';
 
-export const MOUNTAIN_VIEW_WEATHER_LOCATION = 'Mountain View, CA';
-export const WEATHER_REVALIDATE_SECONDS = 900;
+export { MOUNTAIN_VIEW_WEATHER_LOCATION, WEATHER_REVALIDATE_SECONDS };
 
 export const MOUNTAIN_VIEW = {
     latitude: 37.3861,

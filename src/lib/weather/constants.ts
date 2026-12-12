@@ -1,0 +1,2 @@
+export const MOUNTAIN_VIEW_WEATHER_LOCATION = 'Mountain View, CA';
+export const WEATHER_REVALIDATE_SECONDS = 900;

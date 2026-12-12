@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { getWeatherCondition, WeatherBadge } from '@/components/checkin/WeatherBadge';
 
 describe('getWeatherCondition', () => {
@@ -15,7 +15,59 @@ describe('getWeatherCondition', () => {
 });
 
 describe('WeatherBadge', () => {
-    afterEach(() => vi.unstubAllGlobals());
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.unstubAllGlobals();
+        vi.restoreAllMocks();
+    });
+
+    const snowman = () => screen.queryByTestId('shivering-snowman');
+
+    it('shows a decorative snowman strictly below 44°F, independent of the condition and daily low', () => {
+        const reading = { location: 'Mountain View, CA', temperatureF: 41, weatherCode: 0, tempLow: 32 };
+        const view = render(<WeatherBadge initialWeather={reading} />);
+        expect(screen.getByText('41°F')).toBeVisible();
+        expect(screen.getByText('Clear')).toBeVisible();
+        expect(snowman()).toHaveAttribute('aria-hidden', 'true');
+
+        view.rerender(<WeatherBadge initialWeather={{ ...reading, temperatureF: 44 }} />);
+        expect(snowman()).toBeNull();
+        view.rerender(<WeatherBadge initialWeather={{ ...reading, temperatureF: 43.9 }} />);
+        expect(screen.getByText('43.9°F')).toBeVisible();
+        expect(snowman()).toBeInTheDocument();
+    });
+
+    it('follows a cold snap and warm-up during an open shift, skipping hidden tabs', async () => {
+        vi.useFakeTimers();
+        const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+        const fetchWeather = vi.fn()
+            .mockResolvedValueOnce(Response.json({ temperatureF: 40, weatherCode: 61 }))
+            .mockResolvedValueOnce(Response.json({ temperatureF: 45, weatherCode: 0 }));
+        vi.stubGlobal('fetch', fetchWeather);
+        const view = render(<WeatherBadge initialWeather={{ location: 'Mountain View, CA', temperatureF: 48, weatherCode: 0 }} />);
+        expect(snowman()).toBeNull();
+        hidden.mockReturnValue(true);
+        await act(async () => { await vi.advanceTimersByTimeAsync(15 * 60_000); });
+        expect(fetchWeather).not.toHaveBeenCalled();
+        hidden.mockReturnValue(false);
+        await act(async () => { document.dispatchEvent(new Event('visibilitychange')); });
+        expect(screen.getByText('Rain')).toBeVisible();
+        expect(snowman()).toBeInTheDocument();
+        await act(async () => { await vi.advanceTimersByTimeAsync(15 * 60_000); });
+        expect(screen.getByText('45°F')).toBeVisible();
+        expect(snowman()).toBeNull();
+        view.unmount();
+        await vi.advanceTimersByTimeAsync(15 * 60_000);
+        expect(fetchWeather).toHaveBeenCalledTimes(2);
+    });
+
+    it('never interprets a missing reading as freezing weather', async () => {
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ temperatureF: null, weatherCode: 0 })));
+        render(<WeatherBadge />);
+        expect(snowman()).toBeNull();
+        await waitFor(() => expect(screen.queryByTestId('weather-badge')).toBeNull());
+        expect(snowman()).toBeNull();
+    });
 
     it('renders the temperature in Fahrenheit with an icon and condition', async () => {
         vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({
