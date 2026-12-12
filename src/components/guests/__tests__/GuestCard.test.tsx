@@ -719,7 +719,7 @@ describe('GuestCard Component', () => {
     });
 
     describe('Complete Check-in Button Separation', () => {
-        it('shows Done & Next in header separately from the quick action Undo button when service is present', () => {
+        it('shows Done & Clear in header separately from the quick action Undo button when service is present', () => {
             const mealStatusMap = new Map([
                 ['g1', {
                     hasMeal: true,
@@ -742,18 +742,18 @@ describe('GuestCard Component', () => {
                 />
             );
 
-            const doneNextBtn = screen.getByRole('button', { name: /Done & Next/i });
+            const doneClearBtn = screen.getByRole('button', { name: /Done & Clear/i });
             const undoBtn = screen.getByRole('button', { name: 'Undo meal' });
             const quickActionBar = screen.getByRole('group', { name: 'Quick check-in actions for Johnny' });
 
-            expect(doneNextBtn).toBeDefined();
-            expect(within(quickActionBar).queryByRole('button', { name: /Done & Next/i })).toBeNull();
+            expect(doneClearBtn).toBeDefined();
+            expect(within(quickActionBar).queryByRole('button', { name: /Done & Clear/i })).toBeNull();
             expect(within(quickActionBar).getByRole('button', { name: 'Undo meal' })).toBe(undoBtn);
         });
 
-        it('does not show Done & Next when no service today', () => {
+        it('does not show Done & Clear when no service today', () => {
             render(<GuestCard guest={baseGuest} />);
-            expect(screen.queryByRole('button', { name: /Done & Next/i })).toBeNull();
+            expect(screen.queryByRole('button', { name: /Done & Clear/i })).toBeNull();
         });
     });
 
@@ -1283,22 +1283,22 @@ describe('GuestCard Component', () => {
 
     describe('Mobile Meal Controls', () => {
         it('keeps the guest identity separate from the mobile action dock', () => {
-            render(<GuestCard guest={baseGuest} onAdvanceToNext={vi.fn()} />);
+            render(<GuestCard guest={baseGuest} onClearSearch={vi.fn()} />);
 
             const identity = screen.getByRole('group', { name: 'Guest identity' });
             expect(within(identity).getByRole('heading', { name: 'Johnny' })).toBeDefined();
             expect(within(identity).queryByRole('button', { name: 'Log 1 meal' })).toBeNull();
         });
 
-        it('shows clear text labels for every quick action and Next Guest header button', () => {
-            render(<GuestCard guest={baseGuest} onAdvanceToNext={vi.fn()} />);
+        it('shows clear text labels for every quick action and Clear selection header button', () => {
+            render(<GuestCard guest={baseGuest} onClearSearch={vi.fn()} />);
 
             const actions = screen.getByRole('group', { name: 'Quick check-in actions for Johnny' });
             expect(within(actions).getByRole('button', { name: 'Log 1 meal' })).toHaveTextContent('1 Meal');
             expect(within(actions).getByRole('button', { name: 'Log 2 meals' })).toHaveTextContent('2 Meals');
             expect(within(actions).getByRole('button', { name: 'Quick add services' })).toHaveTextContent('Services');
             expect(within(actions).getByRole('button', { name: /Details/i })).toHaveTextContent('Details');
-            expect(screen.getByRole('button', { name: 'Next guest' })).toHaveTextContent('Next Guest');
+            expect(screen.getByRole('button', { name: 'Clear selection' })).toHaveTextContent('Clear selection');
         });
 
         it('renders one-tap meal buttons for 1 and 2 meals', () => {
@@ -1385,7 +1385,7 @@ describe('GuestCard Component', () => {
         });
     });
 
-    describe('Auto-Advance on Complete Check-in', () => {
+    describe('Clear Selection and Done & Clear', () => {
         const mealStatusMap = new Map([
             ['g1', {
                 hasMeal: true,
@@ -1396,70 +1396,39 @@ describe('GuestCard Component', () => {
             }],
         ]);
 
-        it('calls onAdvanceToNext instead of clearing search when provided', () => {
-            const onAdvance = vi.fn();
+        it('shows Clear selection when no service is logged and onClearSearch is provided', () => {
             const onClear = vi.fn();
-            render(
-                <GuestCard
-                    guest={baseGuest}
-                    mealStatusMap={mealStatusMap}
-                    onAdvanceToNext={onAdvance}
-                    onClearSearch={onClear}
-                />
-            );
+            render(<GuestCard guest={baseGuest} onClearSearch={onClear} />);
 
-            fireEvent.click(screen.getByRole('button', { name: /Done & Next/i }));
+            const clearBtn = screen.getByRole('button', { name: 'Clear selection' });
+            expect(clearBtn).toHaveTextContent('Clear selection');
 
-            expect(onAdvance).toHaveBeenCalledWith('g1');
-            expect(onClear).not.toHaveBeenCalled();
+            fireEvent.click(clearBtn);
+            expect(onClear).toHaveBeenCalledTimes(1);
+            expect(screen.getByRole('button', { name: /Details/i })).toHaveAttribute('aria-expanded', 'false');
         });
 
-        it('falls back to clearing search when onAdvanceToNext is not provided', () => {
-            const onClear = vi.fn();
-            render(
-                <GuestCard
-                    guest={baseGuest}
-                    mealStatusMap={mealStatusMap}
-                    onClearSearch={onClear}
-                />
-            );
-
-            fireEvent.click(screen.getByRole('button', { name: /Done & Next/i }));
-
-            expect(onClear).toHaveBeenCalled();
-        });
-    });
-
-    describe('Next Guest Button', () => {
-        it('shows a next-guest button when the guest has no service and onAdvanceToNext is provided', () => {
-            render(<GuestCard guest={baseGuest} onAdvanceToNext={vi.fn()} />);
-            expect(screen.getByRole('button', { name: 'Next guest' })).toBeDefined();
-        });
-
-        it('does not show the next-guest button when onAdvanceToNext is not provided', () => {
+        it('does not show Clear selection when onClearSearch is not provided', () => {
             render(<GuestCard guest={baseGuest} />);
-            expect(screen.queryByRole('button', { name: 'Next guest' })).toBeNull();
+            expect(screen.queryByRole('button', { name: 'Clear selection' })).toBeNull();
         });
 
-        it('calls onAdvanceToNext with the guest id when next-guest is clicked', () => {
-            const onAdvance = vi.fn();
-            render(<GuestCard guest={baseGuest} onAdvanceToNext={onAdvance} />);
-            fireEvent.click(screen.getByRole('button', { name: 'Next guest' }));
-            expect(onAdvance).toHaveBeenCalledWith('g1');
-        });
+        it('shows Done & Clear instead of Clear selection when a service is logged, and clears search with a toast', async () => {
+            const toast = (await import('react-hot-toast')).default;
+            const onClear = vi.fn();
+            render(
+                <GuestCard
+                    guest={baseGuest}
+                    mealStatusMap={mealStatusMap}
+                    onClearSearch={onClear}
+                />
+            );
 
-        it('shows the complete button instead of next-guest when a service is present', () => {
-            const mealStatusMap = new Map([
-                ['g1', {
-                    hasMeal: true,
-                    mealRecord: { id: 'meal-1', count: 1 },
-                    mealCount: 1,
-                    extraMealCount: 0,
-                    totalMeals: 1,
-                }],
-            ]);
-            render(<GuestCard guest={baseGuest} mealStatusMap={mealStatusMap} onAdvanceToNext={vi.fn()} />);
-            expect(screen.queryByRole('button', { name: 'Next guest' })).toBeNull();
+            expect(screen.queryByRole('button', { name: 'Clear selection' })).toBeNull();
+            fireEvent.click(screen.getByRole('button', { name: /Done & Clear/i }));
+
+            expect(toast.success).toHaveBeenCalledWith('1 meal completed');
+            expect(onClear).toHaveBeenCalledTimes(1);
         });
     });
 

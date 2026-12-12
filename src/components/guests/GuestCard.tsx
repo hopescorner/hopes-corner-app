@@ -9,7 +9,8 @@ import {
     Bell,
     History,
     AlertTriangle,
-    ArrowRight,
+    Check,
+    X,
     Mars,
     Venus,
     CircleHelp,
@@ -83,7 +84,6 @@ interface GuestCardProps {
     linkedGuestsCount?: number;
     activeRemindersCount?: number;
     onExpandedChange?: (guestId: string, expanded: boolean) => void;
-    onAdvanceToNext?: (guestId: string) => void;
     loadGuestContext?: () => Promise<void>;
     guestContext?: CheckInGuestContext | null;
 }
@@ -176,7 +176,6 @@ function PureGuestCard({
     linkedGuestsCount,
     activeRemindersCount,
     onExpandedChange,
-    onAdvanceToNext,
     mealRecords,
     extraMealRecords,
     showerRecords,
@@ -744,9 +743,7 @@ function PureGuestCard({
         const servicesSummary = servicesParts.join(' + ');
 
         toast.success(`${servicesSummary} completed`);
-        if (onAdvanceToNext) {
-            onAdvanceToNext(guest.id);
-        } else if (onClearSearch) {
+        if (onClearSearch) {
             onClearSearch();
         }
     };
@@ -754,29 +751,29 @@ function PureGuestCard({
     const headerAction = !compact ? (
         hasAnyActivityToday ? (
             <button
-                key="done-next"
+                key="done-clear"
                 type="button"
                 onClick={handleCompleteCheckIn}
                 className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs sm:text-sm font-bold text-white shadow-xs transition-transform hover:bg-emerald-800 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
-                title="Complete check-in and search for next guest"
+                title="Complete check-in and clear selection"
             >
-                <span>Done &amp; Next</span>
-                <ArrowRight size={15} aria-hidden="true" />
+                <Check size={15} aria-hidden="true" />
+                <span>Done &amp; Clear</span>
             </button>
-        ) : onAdvanceToNext ? (
+        ) : onClearSearch ? (
             <button
-                key="next-guest"
+                key="clear-selection"
                 type="button"
                 onClick={(e) => {
                     e.stopPropagation();
-                    onAdvanceToNext(guest.id);
+                    onClearSearch();
                 }}
                 className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-gray-700 shadow-xs transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-700 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-200"
-                title="Next guest"
-                aria-label="Next guest"
+                title="Clear selection and return to search"
+                aria-label="Clear selection"
             >
-                <span>Next Guest</span>
-                <ArrowRight size={15} aria-hidden="true" />
+                <X size={15} aria-hidden="true" />
+                <span>Clear selection</span>
             </button>
         ) : null
     ) : null;
@@ -1493,6 +1490,7 @@ export const GuestCard = memo(GuestCardImpl, (prev, next) => {
         laundrySlotEqual &&
         prev.isSelected === next.isSelected &&
         prev.compact === next.compact &&
+        Boolean(prev.onClearSearch) === Boolean(next.onClearSearch) &&
         prev.disableLayoutAnimation === next.disableLayoutAnimation &&
         (prev.warningsCount || 0) === (next.warningsCount || 0) &&
         (prev.linkedGuestsCount || 0) === (next.linkedGuestsCount || 0) &&

@@ -51,7 +51,8 @@ test.describe('GuestCard Redesigned UI', () => {
     await expect(component.getByText('Adult 18-59')).toBeVisible();
     await expect(component.getByText('Last visit yesterday')).toBeVisible();
 
-    await expect(component.getByRole('button', { name: 'Next guest' })).toHaveText('Next Guest');
+    await expect(component.getByRole('button', { name: 'Clear selection' })).toHaveText('Clear selection');
+    await expectReadableText(component.getByRole('button', { name: 'Clear selection' }));
     await expect(component.getByRole('button', { name: 'Log 1 meal' })).toHaveText('1 Meal');
     await expect(component.getByRole('button', { name: 'Log 2 meals' })).toHaveText('2 Meals');
     await expect(component.getByRole('button', { name: /Details/i })).toHaveAttribute('aria-expanded', 'false');
@@ -67,14 +68,14 @@ test.describe('GuestCard Redesigned UI', () => {
     expect(overflow).toBe(false);
   });
 
-  test('logs meals, shower, and laundry with unmistakable completed pills, undo, and Done & Next', async ({ mount, page }) => {
+  test('logs meals, shower, and laundry with unmistakable completed pills, undo, and Done & Clear', async ({ mount, page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     const component = await mount(<GuestCardStory guest={standardGuest} />);
 
     await component.getByRole('button', { name: 'Log 2 meals' }).click();
     await expect(component.getByText('2 meals logged')).toBeVisible();
     await expect(component.getByRole('button', { name: 'Undo meal' })).toBeVisible();
-    await expect(component.getByRole('button', { name: /Done & Next/i })).toBeVisible();
+    await expect(component.getByRole('button', { name: /Done & Clear/i })).toBeVisible();
 
     await component.getByRole('button', { name: /Shower/i }).click();
     await expect(component.getByText('Shower booked')).toBeVisible();
@@ -85,10 +86,31 @@ test.describe('GuestCard Redesigned UI', () => {
     await expect(component.getByRole('button', { name: 'Undo laundry' })).toBeVisible();
 
     await expectReadableText(component.getByText('2 meals logged'));
-    await expectReadableText(component.getByRole('button', { name: /Done & Next/i }));
+    await expectReadableText(component.getByRole('button', { name: /Done & Clear/i }));
 
-    await component.getByRole('button', { name: /Done & Next/i }).click();
-    await expect(component.getByTestId('ct-advanced-to')).toHaveText('guest-william');
+    await component.getByRole('button', { name: /Done & Clear/i }).click();
+    await expect(component.getByTestId('ct-cleared-search')).toHaveText('1');
+  });
+
+  test('Clear selection and Done & Clear clear the search box and return focus to search', async ({ mount, page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const component = await mount(<GuestCardStory guest={standardGuest} withSearchInput={true} />);
+
+    const searchInput = component.getByLabel('Search guests');
+    await expect(searchInput).toHaveValue('William');
+
+    await component.getByRole('button', { name: 'Clear selection' }).click();
+    await expect(searchInput).toHaveValue('');
+    await expect(searchInput).toBeFocused();
+    await expect(component.getByTestId('ct-cleared-search')).toHaveText('1');
+
+    await searchInput.fill('William');
+    await component.getByRole('button', { name: 'Log 1 meal' }).click();
+    await component.getByRole('button', { name: /Done & Clear/i }).click();
+
+    await expect(searchInput).toHaveValue('');
+    await expect(searchInput).toBeFocused();
+    await expect(component.getByTestId('ct-cleared-search')).toHaveText('2');
   });
 
   test('shows amber waitlist pill when shower slots are full and joins waitlist', async ({ mount, page }) => {

@@ -1017,7 +1017,8 @@ interface GuestCardStoryProps {
   nextAvailableShowerSlot?: { slotTime: string; label: string; count: number } | null;
   nextAvailableLaundrySlot?: { slotLabel: string; label: string } | null;
   darkMode?: boolean;
-  withAdvanceToNext?: boolean;
+  withClearSearch?: boolean;
+  withSearchInput?: boolean;
   initialWaitlistOnQuickShower?: boolean;
 }
 
@@ -1042,11 +1043,20 @@ export function GuestCardStory({
   nextAvailableShowerSlot = DEFAULT_SHOWER_SLOT,
   nextAvailableLaundrySlot = DEFAULT_LAUNDRY_SLOT,
   darkMode = false,
-  withAdvanceToNext = true,
+  withClearSearch = true,
+  withSearchInput = false,
   initialWaitlistOnQuickShower = false,
 }: GuestCardStoryProps) {
-  const [advancedTo, setAdvancedTo] = React.useState('');
+  const [clearedCount, setClearedCount] = React.useState(0);
+  const [searchValue, setSearchValue] = React.useState('William');
   const [openedPicker, setOpenedPicker] = React.useState('');
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
+
+  const handleClearSearch = React.useCallback(() => {
+    setClearedCount((prev) => prev + 1);
+    setSearchValue('');
+    searchInputRef.current?.focus();
+  }, []);
 
   useLayoutEffect(() => {
     (__setMockSession as any)({
@@ -1199,6 +1209,18 @@ export function GuestCardStory({
   return (
     <div className={darkMode ? 'dark bg-slate-950 p-4 min-h-screen' : 'bg-emerald-50 p-4 min-h-screen'}>
       <div className="max-w-4xl mx-auto">
+        {withSearchInput && (
+          <div className="mb-4">
+            <input
+              ref={searchInputRef}
+              type="text"
+              aria-label="Search guests"
+              value={searchValue}
+              onChange={(e) => setSearchValue(e.target.value)}
+              className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900"
+            />
+          </div>
+        )}
         <GuestCard
           guest={currentGuest}
           recentGuestsMap={recentGuestsMap}
@@ -1208,9 +1230,9 @@ export function GuestCardStory({
           warningsCount={warnings.filter((w) => w.guestId === guest.id && w.active !== false).length}
           linkedGuestsCount={linkedGuests.length}
           activeRemindersCount={reminders.filter((r) => r.guestId === guest.id && !r.dismissedAt).length}
-          onAdvanceToNext={withAdvanceToNext ? (id) => setAdvancedTo(id) : undefined}
+          onClearSearch={withClearSearch ? handleClearSearch : undefined}
         />
-        {advancedTo && <div data-testid="ct-advanced-to">{advancedTo}</div>}
+        {clearedCount > 0 && <div data-testid="ct-cleared-search">{clearedCount}</div>}
         {openedPicker && <div data-testid="ct-opened-picker">{openedPicker}</div>}
       </div>
     </div>
