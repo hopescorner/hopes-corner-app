@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.64.0] - 2026-12-12
+
+### Improved
+
+- **Guest check-in card layout.** The collapsed card places guest details and **Clear selection** on the top row, followed by labeled **1 Meal**, **2 Meals**, **Shower**, **Laundry**, and **Details** buttons. Slot times use consistent 12-hour formatting (such as `8:30 AM`) on both the card and the mobile service sheet, while active warnings and restrictions remain visible when collapsed.
+- **Clearer completed states and instant search reset.** Logged actions show unmistakable status pills (**Shower booked**, **Laundry booked**, **On waitlist**, or **Done**) with inline **Undo**, and the header button updates to **Done & Clear** once a service is logged. Tapping **Clear selection** or **Done & Clear** clears the search box, resets selection, and returns focus to search.
+- **Organized Details sections and contrast.** Expanding **Details** separates **More Services** (independent **Choose shower time**, **Laundry options**, **Bicycle**, **Haircut** with attached Today date picker, and **Holiday Service** buttons) from **Guest Information** (**History**, **Reminders**, **Warnings**, **Link Guest**, and a keyboard-accessible **More** menu for **Edit Guest** and **Ban / Manage Ban**), with improved light and dark mode contrast.
+
 ## [0.63.15] - 2026-12-12
 
 ### Added

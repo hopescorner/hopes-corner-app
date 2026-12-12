@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.64.0",
+    "date": "December 12, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Cleaner guest check-in card",
+        "description": "Quick actions now show clear labels for 1 Meal, 2 Meals, Shower, Laundry, and Details, with consistent times like 8:30 AM and active alerts kept visible."
+      },
+      {
+        "type": "improvement",
+        "title": "Clearer service status and search reset",
+        "description": "Logged items show booked, waitlist, or done status pills with inline Undo. Tap Clear selection or Done & Clear to reset and jump back to the search box."
+      },
+      {
+        "type": "improvement",
+        "title": "Better Details grouping",
+        "description": "Details now separates More Services (Choose shower time, Laundry options, Bicycle, Haircut date picker, and Holiday Service) from Guest Information and the More menu for Edit and Ban."
+      }
+    ]
+  },
+  {
     "version": "0.63.15",
     "date": "December 12, 2026",
     "highlights": [
