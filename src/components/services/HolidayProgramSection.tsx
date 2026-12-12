@@ -10,6 +10,7 @@ import {
     Users,
     Download,
     Plus,
+    ClipboardClock,
     CheckCircle2,
     RotateCcw,
     MapPin,
@@ -1095,7 +1096,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                             onClick={() => setIsWaitlistModalOpen(true)}
                             className="inline-flex items-center justify-center gap-2 bg-amber-400/15 hover:bg-amber-400/25 text-amber-100 border border-amber-300/20 text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors"
                         >
-                            <Plus className="w-4 h-4" />
+                            <ClipboardClock className="w-4 h-4" aria-hidden="true" />
                             <span>Add to Waitlist</span>
                         </button>
                         <div className="hidden sm:block w-px h-6 bg-white/10 mx-1" aria-hidden="true" />
