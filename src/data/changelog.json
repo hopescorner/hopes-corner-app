@@ -1,5 +1,21 @@
 [
   {
+    "version": "0.63.15",
+    "date": "December 12, 2026",
+    "highlights": [
+      {
+        "type": "feature",
+        "title": "A chilly Check-In visitor",
+        "description": "Below 44°F, a little snowman shivers beside the temperature. It stays still if you use reduced motion."
+      },
+      {
+        "type": "improvement",
+        "title": "Spot the Holiday waitlist button",
+        "description": "Look for the clipboard with a clock on Add to Waitlist. Add Walk-In still uses the plus sign."
+      }
+    ]
+  },
+  {
     "version": "0.63.14",
     "date": "December 11, 2026",
     "highlights": [

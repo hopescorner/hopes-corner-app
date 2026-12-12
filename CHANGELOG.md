@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.63.15] - 2026-12-12
+
+### Added
+
+- A small snowman shivers beside the Check-In weather badge below 44°F. It stays still with reduced motion enabled. The weather refreshes every 15 minutes while Check-In is visible.
+
+### Improved
+
+- In Holiday check-in, **Add to Waitlist** now shows a clipboard with a clock. **Add Walk-In** keeps the plus sign so staff can tell the buttons apart at a glance.
+
 ## [0.63.14] - 2026-12-11
 
 ### Improved
