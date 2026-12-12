@@ -689,14 +689,24 @@ export default function CheckInClient({
                 }
 
                 // Enter - expand first card or current selection
-                if (e.key === 'Enter' && selectedIndex < 0 && sortedGuests.length > 0) {
-                    e.preventDefault();
-                    setSelectedIndex(0);
-                    const firstGuest = sortedGuests[0];
-                    if (firstGuest) {
-                        guestCardRefs.current[firstGuest.id]?.focus();
+                if (e.key === 'Enter' && sortedGuests.length > 0) {
+                    if (selectedIndex < 0) {
+                        e.preventDefault();
+                        setSelectedIndex(0);
+                        const firstGuest = sortedGuests[0];
+                        if (firstGuest) {
+                            guestCardRefs.current[firstGuest.id]?.focus();
+                        }
+                        return;
                     }
-                    return;
+                    const currentGuest = sortedGuests[selectedIndex];
+                    const cardEl = currentGuest ? guestCardRefs.current[currentGuest.id] : null;
+                    if (cardEl && document.activeElement === cardEl) {
+                        e.preventDefault();
+                        const detailsBtn = cardEl.querySelector('button[aria-expanded]') as HTMLButtonElement | null;
+                        detailsBtn?.click();
+                        return;
+                    }
                 }
 
                 // R - reset selection and focus search
