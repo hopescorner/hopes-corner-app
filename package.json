@@ -1,6 +1,6 @@
 {
   "name": "hopes-corner-nextjs",
-  "version": "0.63.13",
+  "version": "0.63.14",
   "private": true,
   "overrides": {
     "eslint-plugin-react-hooks": "7.0.1"

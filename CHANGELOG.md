@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.63.14] - 2026-12-11
+
+### Improved
+
+- **Holiday check-in.** Find a family by ticket number, phone number or the last four digits. Select **Show Shopper QR after check-in** to open the checklist code as soon as the save succeeds. Auto Check-In shows **Shopper QR** and **Scan Next** after a successful check-in.
+- **Volunteer shopping.** The ticket number, family size, children finished, and remaining toys and gift cards stay visible while scrolling. Tap **+** for each toy, use **−** to correct a count, and check the gift card box when it appears. Progress stays in the same browser. Reset asks first.
+- **Shopper QR.** Larger, higher-contrast codes use shorter signed links. Existing signed links still work. Scanning and roster refreshes now fetch families and children together.
+
+### Fixed
+
+- Editing cards or notes preserves the original check-in time and staff member. The app warns staff about refresh failures and rejects stale saves. A previous family’s code no longer appears while a new one loads.
+- Toddler labels now read ages 2–4, matching the existing gift rules. Gift quantities and eligibility are unchanged.
+
 ## [0.63.13] - 2026-12-10
 
 ### Fixed

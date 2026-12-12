@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.63.14",
+    "date": "December 11, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Hand off the shopper QR at check-in",
+        "description": "Select “Show Shopper QR after check-in” to open the code once the save succeeds. With Auto Check-In, tap Shopper QR or Scan Next. You can also find families by the last four digits of their phone number."
+      },
+      {
+        "type": "improvement",
+        "title": "See what’s left for the family",
+        "description": "The ticket number, number of children and remaining gifts stay at the top. Tap + for each toy or − to correct a count. Check the gift card box when it appears. Progress stays in the same browser."
+      },
+      {
+        "type": "fix",
+        "title": "Correct cards and notes after check-in",
+        "description": "Use the pencil beside a checked-in family and tap Save Changes. The original staff member and check-in time stay on the record."
+      }
+    ]
+  },
+  {
     "version": "0.63.13",
     "date": "December 10, 2026",
     "highlights": [
