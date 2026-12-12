@@ -22,6 +22,8 @@ import { ShowersSection } from '@/components/services/ShowersSection';
 import { LaundrySection } from '@/components/services/LaundrySection';
 import { HolidayProgramSection } from '@/components/services/HolidayProgramSection';
 import { SlotBlockManager } from '@/components/admin/SlotBlockManager';
+import { GuestCard } from '@/components/guests/GuestCard';
+import { useCheckInStore } from '@/stores/useCheckInStore';
 import { useMealsStore } from '@/stores/useMealsStore';
 import { useGuestsStore } from '@/stores/useGuestsStore';
 import { useModalStore } from '@/stores/useModalStore';
@@ -34,6 +36,7 @@ import { useItemsStore } from '@/stores/useItemsStore';
 import { useWaiverStore } from '@/stores/useWaiverStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import { useHolidayStore } from '@/stores/useHolidayStore';
+import { todayPacificDateString } from '@/lib/utils/date';
 import type { HolidayRegistration } from '@/types/holiday';
 // The mock for next-auth/react is resolved via Vite alias in playwright-ct.config.ts
 // @ts-expect-error __setMockSession is exported by our mock, not the real next-auth/react
@@ -968,6 +971,289 @@ export function HolidayProgramSectionStory({ registrations }: HolidayProgramSect
   return (
     <div className="max-w-7xl mx-auto px-4 md:px-6 py-4">
       <HolidayProgramSection />
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// GuestCard wrappers
+// ---------------------------------------------------------------------------
+
+interface GuestCardStoryGuest {
+  id: string;
+  firstName: string;
+  lastName: string;
+  name?: string;
+  preferredName?: string;
+  housingStatus?: string;
+  location?: string;
+  gender?: string;
+  age?: string;
+  isBanned?: boolean;
+  bannedUntil?: string | null;
+  banReason?: string | null;
+  bannedFromMeals?: boolean;
+  bannedFromShower?: boolean;
+  bannedFromLaundry?: boolean;
+  bannedFromBicycle?: boolean;
+  shelterGuest?: boolean;
+  createdAt?: string;
+}
+
+interface GuestCardStoryProps {
+  guest: GuestCardStoryGuest;
+  linkedGuests?: GuestCardStoryGuest[];
+  warnings?: Array<{ id: string; guestId: string; message: string; severity?: number; active?: boolean; createdAt?: string }>;
+  reminders?: Array<{ id: string; guestId: string; message: string; dismissedAt?: string | null; appliesTo?: string[] }>;
+  mealRecords?: Array<{ id: string; guestId: string; count: number; date: string; dateKey?: string }>;
+  extraMealRecords?: Array<{ id: string; guestId: string; count: number; date: string; dateKey?: string }>;
+  showerRecords?: Array<{ id: string; guestId: string; time?: string | null; date: string; dateKey?: string; status: string }>;
+  laundryRecords?: Array<{ id: string; guestId: string; time?: string | null; date: string; dateKey?: string; status: string }>;
+  bicycleRecords?: Array<{ id: string; guestId: string; date: string; dateKey?: string; status: string }>;
+  haircutRecords?: Array<{ id: string; guestId: string; date: string; dateKey?: string }>;
+  holidayRecords?: Array<{ id: string; guestId: string; date: string; dateKey?: string }>;
+  recentGuestIds?: string[];
+  lastVisitDate?: string | null;
+  nextAvailableShowerSlot?: { slotTime: string; label: string; count: number } | null;
+  nextAvailableLaundrySlot?: { slotLabel: string; label: string } | null;
+  darkMode?: boolean;
+  withAdvanceToNext?: boolean;
+  initialWaitlistOnQuickShower?: boolean;
+}
+
+const EMPTY_CT_ARRAY: any[] = [];
+const DEFAULT_SHOWER_SLOT = { slotTime: '08:30', label: '8:30 AM', count: 0 };
+const DEFAULT_LAUNDRY_SLOT = { slotLabel: '08:30 - 09:45', label: '8:30 AM - 9:45 AM' };
+
+export function GuestCardStory({
+  guest,
+  linkedGuests = EMPTY_CT_ARRAY,
+  warnings = EMPTY_CT_ARRAY,
+  reminders = EMPTY_CT_ARRAY,
+  mealRecords = EMPTY_CT_ARRAY,
+  extraMealRecords = EMPTY_CT_ARRAY,
+  showerRecords = EMPTY_CT_ARRAY,
+  laundryRecords = EMPTY_CT_ARRAY,
+  bicycleRecords = EMPTY_CT_ARRAY,
+  haircutRecords = EMPTY_CT_ARRAY,
+  holidayRecords = EMPTY_CT_ARRAY,
+  recentGuestIds = EMPTY_CT_ARRAY,
+  lastVisitDate = null,
+  nextAvailableShowerSlot = DEFAULT_SHOWER_SLOT,
+  nextAvailableLaundrySlot = DEFAULT_LAUNDRY_SLOT,
+  darkMode = false,
+  withAdvanceToNext = true,
+  initialWaitlistOnQuickShower = false,
+}: GuestCardStoryProps) {
+  const [advancedTo, setAdvancedTo] = React.useState('');
+  const [openedPicker, setOpenedPicker] = React.useState('');
+
+  useLayoutEffect(() => {
+    (__setMockSession as any)({
+      data: { user: { role: 'staff', email: 'staff@hopescorner.org', name: 'Staff User' }, expires: '2099-01-01' },
+      status: 'authenticated',
+    });
+
+    const today = todayPacificDateString();
+    const fullGuest = {
+      name: `${guest.firstName} ${guest.lastName}`.trim(),
+      housingStatus: 'Unhoused',
+      location: 'Mountain View',
+      gender: 'Male',
+      age: 'Adult 18-59',
+      isBanned: false,
+      createdAt: '2024-01-01T12:00:00Z',
+      ...guest,
+    };
+    const allGuests = [
+      fullGuest,
+      ...linkedGuests.map((lg) => ({
+        name: `${lg.firstName} ${lg.lastName}`.trim(),
+        housingStatus: 'Unhoused',
+        location: 'Mountain View',
+        gender: 'Female',
+        age: 'Adult 18-59',
+        isBanned: false,
+        createdAt: '2024-01-01T12:00:00Z',
+        ...lg,
+      })),
+    ];
+
+    useCheckInStore.setState({ isReady: false });
+    useActionHistoryStore.getState().clearHistory();
+
+    useGuestsStore.setState({
+      guests: allGuests as any,
+      warnings: warnings as any,
+      guestProxies: linkedGuests.map((lg, idx) => ({
+        id: `proxy-${idx}`,
+        guestId: fullGuest.id,
+        proxyId: lg.id,
+        createdAt: '2025-01-01T00:00:00Z',
+      })) as any,
+      updateGuest: (async () => true) as any,
+      banGuest: (async () => true) as any,
+      clearGuestBan: (async () => true) as any,
+      linkGuests: (async (primaryId: string, proxyId: string) => {
+        useGuestsStore.setState((s) => ({
+          guestProxies: [...s.guestProxies, { id: `link-${proxyId}`, guestId: primaryId, proxyId } as any],
+        }));
+      }) as any,
+      unlinkGuests: (async () => true) as any,
+    });
+
+    useRemindersStore.setState({
+      reminders: reminders as any,
+    });
+
+    useBlockedSlotsStore.setState({
+      blockedSlots: [],
+      isSlotBlocked: (() => false) as any,
+    });
+
+    useMealsStore.setState({
+      mealRecords: mealRecords as any,
+      extraMealRecords: extraMealRecords as any,
+      addMealRecord: (async (guestId: string, count = 1, pickedUpByGuestId?: string | null) => {
+        const rec = { id: `meal-${guestId}-${Date.now()}`, guestId, count, pickedUpByGuestId, date: `${today}T12:00:00Z`, dateKey: today };
+        useMealsStore.setState((s) => ({ mealRecords: [...s.mealRecords, rec as any] }));
+        return rec;
+      }) as any,
+      addExtraMealRecord: (async (guestId: string, count = 1) => {
+        const rec = { id: `extra-${guestId}-${Date.now()}`, guestId, count, date: `${today}T12:00:00Z`, dateKey: today };
+        useMealsStore.setState((s) => ({ extraMealRecords: [...s.extraMealRecords, rec as any] }));
+        return rec;
+      }) as any,
+      deleteMealRecord: (async (id: string) => {
+        useMealsStore.setState((s) => ({ mealRecords: s.mealRecords.filter((r) => r.id !== id) }));
+      }) as any,
+      deleteExtraMealRecord: (async (id: string) => {
+        useMealsStore.setState((s) => ({ extraMealRecords: s.extraMealRecords.filter((r) => r.id !== id) }));
+      }) as any,
+    });
+
+    useServicesStore.setState({
+      showerRecords: showerRecords as any,
+      laundryRecords: laundryRecords as any,
+      bicycleRecords: bicycleRecords as any,
+      haircutRecords: haircutRecords as any,
+      holidayRecords: holidayRecords as any,
+      addShowerRecord: (async (guestId: string, slotTime: string) => {
+        const rec = { id: `shower-${Date.now()}`, guestId, time: slotTime, date: `${today}T12:00:00Z`, dateKey: today, status: 'booked' };
+        useServicesStore.setState((s) => ({ showerRecords: [...s.showerRecords, rec as any] }));
+        return rec;
+      }) as any,
+      addShowerWaitlist: (async (guestId: string) => {
+        const rec = { id: `waitlist-${Date.now()}`, guestId, time: null, date: `${today}T12:00:00Z`, dateKey: today, status: 'waitlisted' };
+        useServicesStore.setState((s) => ({ showerRecords: [...s.showerRecords, rec as any] }));
+        return rec;
+      }) as any,
+      addLaundryRecord: (async (guestId: string, _type: string, slotTime?: string) => {
+        const rec = { id: `laundry-${Date.now()}`, guestId, time: slotTime || '08:30 - 09:45', date: `${today}T12:00:00Z`, dateKey: today, status: 'waiting' };
+        useServicesStore.setState((s) => ({ laundryRecords: [...s.laundryRecords, rec as any] }));
+        return rec;
+      }) as any,
+      addHaircutRecord: (async (guestId: string, options?: { serviceDate?: string }) => {
+        const rec = { id: `haircut-${Date.now()}`, guestId, date: `${options?.serviceDate || today}T12:00:00Z`, dateKey: options?.serviceDate || today };
+        useServicesStore.setState((s) => ({ haircutRecords: [...s.haircutRecords, rec as any] }));
+        return rec;
+      }) as any,
+      addHolidayRecord: (async (guestId: string) => {
+        const rec = { id: `holiday-${Date.now()}`, guestId, date: `${today}T12:00:00Z`, dateKey: today };
+        useServicesStore.setState((s) => ({ holidayRecords: [...s.holidayRecords, rec as any] }));
+        return rec;
+      }) as any,
+      deleteShowerRecord: (async (id: string) => {
+        useServicesStore.setState((s) => ({ showerRecords: s.showerRecords.filter((r) => r.id !== id) }));
+      }) as any,
+      deleteLaundryRecord: (async (id: string) => {
+        useServicesStore.setState((s) => ({ laundryRecords: s.laundryRecords.filter((r) => r.id !== id) }));
+      }) as any,
+    });
+
+    useModalStore.setState({
+      setShowerPickerGuest: ((g: any) => { if (g) setOpenedPicker(`shower:${g.id}`); }) as any,
+      setLaundryPickerGuest: ((g: any) => { if (g) setOpenedPicker(`laundry:${g.id}`); }) as any,
+      setBicyclePickerGuest: ((g: any) => { if (g) setOpenedPicker(`bicycle:${g.id}`); }) as any,
+    });
+  }, [guest, linkedGuests, warnings, reminders, mealRecords, extraMealRecords, showerRecords, laundryRecords, bicycleRecords, haircutRecords, holidayRecords]);
+
+    const fullGuest = React.useMemo(() => ({
+      name: `${guest.firstName} ${guest.lastName}`.trim(),
+      housingStatus: 'Unhoused',
+      location: 'Mountain View',
+      gender: 'Male',
+      age: 'Adult 18-59',
+      isBanned: false,
+      createdAt: '2024-01-01T12:00:00Z',
+      ...guest,
+    }), [guest]);
+    const currentGuest = useGuestsStore((s) => s.guests.find((g) => g.id === guest.id)) ?? fullGuest;
+  const recentGuestsMap = React.useMemo(() => new Set(recentGuestIds), [recentGuestIds]);
+  const lastVisitDateMap = React.useMemo(() => {
+    const map = new Map<string, string>();
+    if (lastVisitDate) map.set(guest.id, lastVisitDate);
+    return map;
+  }, [guest.id, lastVisitDate]);
+
+  return (
+    <div className={darkMode ? 'dark bg-slate-950 p-4 min-h-screen' : 'bg-emerald-50 p-4 min-h-screen'}>
+      <div className="max-w-4xl mx-auto">
+        <GuestCard
+          guest={currentGuest}
+          recentGuestsMap={recentGuestsMap}
+          lastVisitDateMap={lastVisitDateMap}
+          nextAvailableShowerSlot={initialWaitlistOnQuickShower ? null : nextAvailableShowerSlot}
+          nextAvailableLaundrySlot={nextAvailableLaundrySlot}
+          warningsCount={warnings.filter((w) => w.guestId === guest.id && w.active !== false).length}
+          linkedGuestsCount={linkedGuests.length}
+          activeRemindersCount={reminders.filter((r) => r.guestId === guest.id && !r.dismissedAt).length}
+          onAdvanceToNext={withAdvanceToNext ? (id) => setAdvancedTo(id) : undefined}
+        />
+        {advancedTo && <div data-testid="ct-advanced-to">{advancedTo}</div>}
+        {openedPicker && <div data-testid="ct-opened-picker">{openedPicker}</div>}
+      </div>
+    </div>
+  );
+}
+
+export function GuestCardListStory({ count = 30, darkMode = false }: { count?: number; darkMode?: boolean }) {
+  const guests = React.useMemo(
+    () =>
+      Array.from({ length: count }, (_, idx) => ({
+        id: `list-guest-${idx}`,
+        firstName: `Guest${idx}`,
+        lastName: `Person${idx}`,
+        name: `Guest${idx} Person${idx}`,
+        housingStatus: idx % 2 === 0 ? 'RV or vehicle' : 'Unhoused',
+        location: 'Mountain View',
+        gender: idx % 2 === 0 ? 'Male' : 'Female',
+        age: 'Adult 18-59',
+        isBanned: false,
+      })),
+    [count]
+  );
+
+  useLayoutEffect(() => {
+    useCheckInStore.setState({ isReady: false });
+    useGuestsStore.setState({ guests: guests as any, warnings: [], guestProxies: [] });
+    useMealsStore.setState({ mealRecords: [], extraMealRecords: [] });
+    useServicesStore.setState({ showerRecords: [], laundryRecords: [], bicycleRecords: [], haircutRecords: [], holidayRecords: [] });
+    useRemindersStore.setState({ reminders: [] });
+  }, [guests]);
+
+  return (
+    <div className={darkMode ? 'dark bg-slate-950 p-4 min-h-screen' : 'bg-emerald-50 p-4 min-h-screen'}>
+      <div className="max-w-4xl mx-auto space-y-4">
+        {guests.map((g) => (
+          <GuestCard
+            key={g.id}
+            guest={g}
+            nextAvailableShowerSlot={{ slotTime: '08:30', label: '8:30 AM', count: 0 }}
+            nextAvailableLaundrySlot={{ slotLabel: '08:30 - 09:45', label: '8:30 AM - 9:45 AM' }}
+          />
+        ))}
+      </div>
     </div>
   );
 }

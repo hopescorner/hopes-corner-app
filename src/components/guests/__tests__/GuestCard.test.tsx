@@ -457,11 +457,7 @@ describe('GuestCard Component', () => {
     describe('Meal Actions', () => {
         it('calls addMealRecord when meal button clicked', async () => {
             render(<GuestCard guest={baseGuest} />);
-            const buttons = screen.getAllByRole('button');
-            const mealButton = buttons.find(btn => btn.textContent?.trim() === '1');
-            if (mealButton) {
-                fireEvent.click(mealButton);
-            }
+            fireEvent.click(screen.getByRole('button', { name: 'Log 1 meal' }));
 
             await waitFor(() => {
                 expect(mockAddMealRecord).toHaveBeenCalledWith('g1', 1);
@@ -476,8 +472,7 @@ describe('GuestCard Component', () => {
             vi.stubGlobal('fetch', fetchMock);
             render(<GuestCard guest={baseGuest} />);
 
-            const mealButton = screen.getAllByRole('button').find((button) => button.textContent?.trim() === '1');
-            fireEvent.click(mealButton!);
+            fireEvent.click(screen.getByRole('button', { name: 'Log 1 meal' }));
 
             await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/api/check-in/commands', expect.any(Object)));
             expect(mockAddMealRecord).not.toHaveBeenCalled();
@@ -486,11 +481,7 @@ describe('GuestCard Component', () => {
 
         it('records action after adding meal', async () => {
             render(<GuestCard guest={baseGuest} />);
-            const buttons = screen.getAllByRole('button');
-            const mealButton = buttons.find(btn => btn.textContent?.trim() === '1');
-            if (mealButton) {
-                fireEvent.click(mealButton);
-            }
+            fireEvent.click(screen.getByRole('button', { name: 'Log 1 meal' }));
 
             await waitFor(() => {
                 expect(mockAddAction).toHaveBeenCalledWith('MEAL_ADDED', expect.objectContaining({
@@ -502,11 +493,7 @@ describe('GuestCard Component', () => {
         it('does not record action on meal add failure', async () => {
             mockAddMealRecord.mockRejectedValueOnce(new Error('Failed'));
             render(<GuestCard guest={baseGuest} />);
-            const buttons = screen.getAllByRole('button');
-            const mealButton = buttons.find(btn => btn.textContent?.trim() === '1');
-            if (mealButton) {
-                fireEvent.click(mealButton);
-            }
+            fireEvent.click(screen.getByRole('button', { name: 'Log 1 meal' }));
 
             await waitFor(() => {
                 expect(mockAddAction).not.toHaveBeenCalled();
@@ -515,11 +502,10 @@ describe('GuestCard Component', () => {
 
         it('records the tapped quantity so undo removes the full tap', async () => {
             render(<GuestCard guest={baseGuest} />);
-            const buttons = screen.getAllByRole('button');
-            const twoMealButton = buttons.find(btn => btn.textContent?.trim() === '2');
+            const twoMealButton = screen.getByRole('button', { name: 'Log 2 meals' });
             expect(twoMealButton).toBeDefined();
 
-            fireEvent.click(twoMealButton!);
+            fireEvent.click(twoMealButton);
 
             await waitFor(() => {
                 expect(mockAddAction).toHaveBeenCalledWith('MEAL_ADDED', expect.objectContaining({
@@ -570,13 +556,15 @@ describe('GuestCard Component', () => {
     });
 
     describe('Haircut Actions', () => {
-        it('allows assigning haircut for a past date from guest card', async () => {
+        it('allows assigning haircut for a past date from attached date picker', async () => {
             render(<GuestCard guest={baseGuest} />);
 
             fireEvent.click(screen.getByText('Johnny'));
+            expect(screen.getByText('Today')).toBeDefined();
 
             const haircutDateInput = screen.getByLabelText('Haircut date');
             fireEvent.change(haircutDateInput, { target: { value: '2026-01-14' } });
+            expect(screen.getByText(/Jan 14/i)).toBeDefined();
 
             fireEvent.click(screen.getByRole('button', { name: 'Haircut' }));
 
@@ -586,16 +574,52 @@ describe('GuestCard Component', () => {
                 });
             });
         });
+
+        it('displays bicycle status transitions accurately when expanded', () => {
+            const pendingMap = new Map([
+                ['g1', {
+                    hasShower: false,
+                    hasLaundry: false,
+                    hasBicycle: true,
+                    hasHaircut: false,
+                    hasHoliday: false,
+                    bicycleRecord: { id: 'b1', status: 'pending' },
+                }],
+            ]);
+            const { rerender } = render(<GuestCard guest={baseGuest} serviceStatusMap={pendingMap} />);
+            fireEvent.click(screen.getByRole('button', { name: /Details/i }));
+            expect(screen.getByText('Bicycle logged')).toBeDefined();
+
+            const doneMap = new Map([
+                ['g1', {
+                    hasShower: false,
+                    hasLaundry: false,
+                    hasBicycle: true,
+                    hasHaircut: false,
+                    hasHoliday: false,
+                    bicycleRecord: { id: 'b1', status: 'done' },
+                }],
+            ]);
+            rerender(<GuestCard guest={baseGuest} serviceStatusMap={doneMap} />);
+            expect(screen.getAllByText('Bicycle done').length).toBeGreaterThan(0);
+        });
     });
 
     describe('Expand/Collapse', () => {
-        it('expands on click', () => {
+        it('expands on click and reveals Link Guest under Guest Information', async () => {
             render(<GuestCard guest={baseGuest} />);
-            expect(screen.queryByTestId('linked-guests-list')).toBeNull();
+            const detailsBtn = screen.getByRole('button', { name: /Details/i });
+            expect(detailsBtn).toHaveAttribute('aria-expanded', 'false');
+            expect(screen.queryByText('More Services')).toBeNull();
 
-            fireEvent.click(screen.getByText('Johnny'));
+            fireEvent.click(detailsBtn);
 
-            expect(screen.getByTestId('linked-guests-list')).toBeDefined();
+            expect(detailsBtn).toHaveAttribute('aria-expanded', 'true');
+            expect(screen.getByText('More Services')).toBeDefined();
+            expect(screen.getByText('Guest Information')).toBeDefined();
+
+            fireEvent.click(screen.getByRole('button', { name: 'Link Guest' }));
+            expect(await screen.findByTestId('linked-guests-list')).toBeDefined();
         });
 
         it('loads private guest context on first expansion when the snapshot is active', async () => {
@@ -695,7 +719,7 @@ describe('GuestCard Component', () => {
     });
 
     describe('Complete Check-in Button Separation', () => {
-        it('shows visual separator between undo and complete check-in buttons when service is present', () => {
+        it('shows Done & Next in header separately from the quick action Undo button when service is present', () => {
             const mealStatusMap = new Map([
                 ['g1', {
                     hasMeal: true,
@@ -710,69 +734,31 @@ describe('GuestCard Component', () => {
                     mealActionId: 'action-1',
                 }],
             ]);
-            const { container } = render(
-                <GuestCard 
-                    guest={baseGuest} 
+            render(
+                <GuestCard
+                    guest={baseGuest}
                     mealStatusMap={mealStatusMap}
                     actionStatusMap={actionStatusMap}
                 />
             );
-            
-            // Check that visual separator exists
-            const separator = container.querySelector('.w-px.h-8.bg-gray-200');
-            expect(separator).toBeDefined();
-            expect(separator?.getAttribute('aria-hidden')).toBe('true');
+
+            const doneNextBtn = screen.getByRole('button', { name: /Done & Next/i });
+            const undoBtn = screen.getByRole('button', { name: 'Undo meal' });
+            const quickActionBar = screen.getByRole('group', { name: 'Quick check-in actions for Johnny' });
+
+            expect(doneNextBtn).toBeDefined();
+            expect(within(quickActionBar).queryByRole('button', { name: /Done & Next/i })).toBeNull();
+            expect(within(quickActionBar).getByRole('button', { name: 'Undo meal' })).toBe(undoBtn);
         });
 
-        it('does not show separator when no service today', () => {
-            const { container } = render(<GuestCard guest={baseGuest} />);
-            
-            // The separator should not exist when there's no service
-            const separators = container.querySelectorAll('.w-px.h-8.bg-gray-200');
-            // May have other separators, but none related to complete check-in
-            expect(separators.length).toBe(0);
-        });
-
-        it('complete check-in button is visually separated from undo button', async () => {
-            const mealStatusMap = new Map([
-                ['g1', {
-                    hasMeal: true,
-                    mealRecord: { id: 'meal-1', count: 1 },
-                    mealCount: 1,
-                    extraMealCount: 0,
-                    totalMeals: 1,
-                }],
-            ]);
-            const actionStatusMap = new Map([
-                ['g1', {
-                    mealActionId: 'action-1',
-                }],
-            ]);
-            
-            const { container } = render(
-                <GuestCard 
-                    guest={baseGuest} 
-                    mealStatusMap={mealStatusMap}
-                    actionStatusMap={actionStatusMap}
-                />
-            );
-            
-            // Find the complete check-in button (has UserCheck icon and blue background)
-            const completeButton = container.querySelector('.bg-blue-100.hover\\:bg-blue-200');
-            expect(completeButton).toBeDefined();
-            
-            // Verify the separator is a sibling before the complete button
-            const parent = completeButton?.parentElement;
-            expect(parent).toBeDefined();
-            
-            // The separator should be in the same parent container
-            const separator = parent?.querySelector('.w-px.h-8.bg-gray-200');
-            expect(separator).toBeDefined();
+        it('does not show Done & Next when no service today', () => {
+            render(<GuestCard guest={baseGuest} />);
+            expect(screen.queryByRole('button', { name: /Done & Next/i })).toBeNull();
         });
     });
 
     describe('Shower and Laundry Time Display', () => {
-        it('displays shower badge with booking time when time is provided', () => {
+        it('displays shower booking status with standardized time when time is provided', () => {
             const serviceStatusMap = new Map([
                 ['g1', {
                     hasShower: true,
@@ -784,10 +770,12 @@ describe('GuestCard Component', () => {
                 }],
             ]);
             render(<GuestCard guest={baseGuest} serviceStatusMap={serviceStatusMap} />);
-            expect(screen.getByText('SHOWER @ 8:00 AM')).toBeDefined();
+            expect(screen.getByText('Shower · 8:00 AM')).toBeDefined();
+            expect(screen.getByText('Shower booked')).toBeDefined();
+            expect(screen.getByText('8:00 AM')).toBeDefined();
         });
 
-        it('displays shower badge without time when time is not provided', () => {
+        it('displays shower booked without time when time is not provided', () => {
             const serviceStatusMap = new Map([
                 ['g1', {
                     hasShower: true,
@@ -799,12 +787,41 @@ describe('GuestCard Component', () => {
                 }],
             ]);
             render(<GuestCard guest={baseGuest} serviceStatusMap={serviceStatusMap} />);
-            const showerBadge = screen.getByText('SHOWER');
-            expect(showerBadge).toBeDefined();
-            expect(showerBadge.textContent).toBe('SHOWER');
+            expect(screen.getAllByText('Shower booked').length).toBeGreaterThan(0);
         });
 
-        it('displays laundry badge with booking time when time is provided', () => {
+        it('distinguishes waitlisted and completed shower states accurately', () => {
+            const waitlistMap = new Map([
+                ['g1', {
+                    hasShower: true,
+                    hasLaundry: false,
+                    hasBicycle: false,
+                    hasHaircut: false,
+                    hasHoliday: false,
+                    showerRecord: { id: 'shower-1', time: null, status: 'waitlisted' },
+                }],
+            ]);
+            const { rerender } = render(<GuestCard guest={baseGuest} serviceStatusMap={waitlistMap} />);
+            expect(screen.getByText('On waitlist')).toBeDefined();
+            expect(screen.getByText('Shower waitlist')).toBeDefined();
+            expect(screen.queryByText('Shower Done')).toBeNull();
+
+            const doneMap = new Map([
+                ['g1', {
+                    hasShower: true,
+                    hasLaundry: false,
+                    hasBicycle: false,
+                    hasHaircut: false,
+                    hasHoliday: false,
+                    showerRecord: { id: 'shower-1', time: '08:30', status: 'done' },
+                }],
+            ]);
+            rerender(<GuestCard guest={baseGuest} serviceStatusMap={doneMap} />);
+            expect(screen.getAllByText('Shower done').length).toBeGreaterThan(0);
+            expect(screen.queryByText('On waitlist')).toBeNull();
+        });
+
+        it('displays laundry booking status with standardized time when time is provided', () => {
             const serviceStatusMap = new Map([
                 ['g1', {
                     hasShower: false,
@@ -816,10 +833,12 @@ describe('GuestCard Component', () => {
                 }],
             ]);
             render(<GuestCard guest={baseGuest} serviceStatusMap={serviceStatusMap} />);
-            expect(screen.getByText('LAUNDRY @ 9:30 AM')).toBeDefined();
+            expect(screen.getByText('Laundry · 9:30 AM')).toBeDefined();
+            expect(screen.getByText('Laundry booked')).toBeDefined();
+            expect(screen.getByText('9:30 AM')).toBeDefined();
         });
 
-        it('displays laundry badge without time when time is not provided', () => {
+        it('displays laundry booked without time when time is not provided', () => {
             const serviceStatusMap = new Map([
                 ['g1', {
                     hasShower: false,
@@ -831,12 +850,10 @@ describe('GuestCard Component', () => {
                 }],
             ]);
             render(<GuestCard guest={baseGuest} serviceStatusMap={serviceStatusMap} />);
-            const laundryBadge = screen.getByText('LAUNDRY');
-            expect(laundryBadge).toBeDefined();
-            expect(laundryBadge.textContent).toBe('LAUNDRY');
+            expect(screen.getAllByText('Laundry booked').length).toBeGreaterThan(0);
         });
 
-        it('displays both shower and laundry with times', () => {
+        it('displays both shower and laundry with formatted start times', () => {
             const serviceStatusMap = new Map([
                 ['g1', {
                     hasShower: true,
@@ -844,13 +861,14 @@ describe('GuestCard Component', () => {
                     hasBicycle: false,
                     hasHaircut: false,
                     hasHoliday: false,
-                    showerRecord: { id: 'shower-1', time: '7:30 AM', status: 'booked' },
-                    laundryRecord: { id: 'laundry-1', time: '10:00 AM', status: 'waiting' },
+                    showerRecord: { id: 'shower-1', time: '07:30', status: 'booked' },
+                    laundryRecord: { id: 'laundry-1', time: '10:00', status: 'waiting' },
                 }],
             ]);
             render(<GuestCard guest={baseGuest} serviceStatusMap={serviceStatusMap} />);
-            expect(screen.getByText('SHOWER @ 7:30 AM')).toBeDefined();
-            expect(screen.getByText('LAUNDRY @ 10:00 AM')).toBeDefined();
+            expect(screen.getByText('Shower · 7:30 AM')).toBeDefined();
+            expect(screen.getByText('Laundry · 10:00 AM')).toBeDefined();
+            expect(screen.queryByText('07:30')).toBeNull();
         });
 
         it('handles shower with undefined time gracefully', () => {
@@ -865,8 +883,7 @@ describe('GuestCard Component', () => {
                 }],
             ]);
             render(<GuestCard guest={baseGuest} serviceStatusMap={serviceStatusMap} />);
-            const showerBadge = screen.getByText('SHOWER');
-            expect(showerBadge).toBeDefined();
+            expect(screen.getAllByText('Shower booked').length).toBeGreaterThan(0);
         });
 
         it('handles laundry with empty string time gracefully', () => {
@@ -881,8 +898,7 @@ describe('GuestCard Component', () => {
                 }],
             ]);
             render(<GuestCard guest={baseGuest} serviceStatusMap={serviceStatusMap} />);
-            const laundryBadge = screen.getByText('LAUNDRY');
-            expect(laundryBadge).toBeDefined();
+            expect(screen.getAllByText('Laundry booked').length).toBeGreaterThan(0);
         });
     });
 
@@ -1176,32 +1192,31 @@ describe('GuestCard Component', () => {
     });
 
     describe('Last Visit Badge', () => {
-        it('shows "Last visit: Today" when lastVisitDateMap has today\'s date', () => {
+        it('shows "Last visit today" when lastVisitDateMap has today\'s date', () => {
             const today = todayPacificDateString();
             const lastVisitDateMap = new Map([['g1', today]]);
             render(<GuestCard guest={baseGuest} lastVisitDateMap={lastVisitDateMap} />);
-            expect(screen.getByText(/Last visit:/)).toBeDefined();
-            expect(screen.getByText(/Today/)).toBeDefined();
+            expect(screen.getByText('Last visit today')).toBeDefined();
         });
 
         it('does not show last visit badge when lastVisitDateMap has no entry for the guest', () => {
             const lastVisitDateMap = new Map<string, string>();
             render(<GuestCard guest={baseGuest} lastVisitDateMap={lastVisitDateMap} />);
-            expect(screen.queryByText(/Last visit:/)).toBeNull();
+            expect(screen.queryByText(/Last visit/i)).toBeNull();
         });
 
         it('does not show last visit badge when no maps are provided and stores have no records', () => {
             render(<GuestCard guest={baseGuest} />);
-            expect(screen.queryByText(/Last visit:/)).toBeNull();
+            expect(screen.queryByText(/Last visit/i)).toBeNull();
         });
 
-        it('shows relative day label "Yesterday" for a one-day-old visit', () => {
+        it('shows relative day label "yesterday" for a one-day-old visit', () => {
             const yesterday = new Date();
             yesterday.setDate(yesterday.getDate() - 1);
             const dateStr = pacificDateStringFrom(yesterday);
             const lastVisitDateMap = new Map([['g1', dateStr]]);
             render(<GuestCard guest={baseGuest} lastVisitDateMap={lastVisitDateMap} />);
-            expect(screen.getByText(/Yesterday/)).toBeDefined();
+            expect(screen.getByText('Last visit yesterday')).toBeDefined();
         });
 
         it('shows days-ago label for a visit 3 days ago', () => {
@@ -1210,7 +1225,7 @@ describe('GuestCard Component', () => {
             const dateStr = pacificDateStringFrom(threeDaysAgo);
             const lastVisitDateMap = new Map([['g1', dateStr]]);
             render(<GuestCard guest={baseGuest} lastVisitDateMap={lastVisitDateMap} />);
-            expect(screen.getByText(/3d ago/)).toBeDefined();
+            expect(screen.getByText('Last visit 3d ago')).toBeDefined();
         });
 
         it('title attribute on the badge contains the date string', () => {
@@ -1226,7 +1241,7 @@ describe('GuestCard Component', () => {
     });
 
     describe('Next Available Slot Buttons', () => {
-        it('displays precomputed nextAvailableShowerSlot (08:00) and nextAvailableLaundrySlot (8:00 AM)', () => {
+        it('standardizes precomputed nextAvailableShowerSlot (08:00 -> 8:00 AM) and nextAvailableLaundrySlot (8:00 AM)', () => {
             render(
                 <GuestCard
                     guest={baseGuest}
@@ -1234,11 +1249,11 @@ describe('GuestCard Component', () => {
                     nextAvailableLaundrySlot={{ slotLabel: '08:00 - 09:00', label: '8:00 AM - 9:00 AM' }}
                 />
             );
-            expect(screen.getByText('08:00')).toBeDefined();
-            expect(screen.getByText('8:00 AM')).toBeDefined();
+            expect(screen.getAllByText('8:00 AM')).toHaveLength(2);
+            expect(screen.queryByText('08:00')).toBeNull();
         });
 
-        it('displays Waitlist when nextAvailableShowerSlot is null', () => {
+        it('displays Join waitlist when nextAvailableShowerSlot is null', () => {
             render(
                 <GuestCard
                     guest={baseGuest}
@@ -1246,10 +1261,10 @@ describe('GuestCard Component', () => {
                     nextAvailableLaundrySlot={{ slotLabel: '08:00 - 09:00', label: '8:00 AM - 9:00 AM' }}
                 />
             );
-            expect(screen.getByText('Waitlist')).toBeDefined();
+            expect(screen.getByText('Join waitlist')).toBeDefined();
         });
 
-        it('shows next slot when next available slot is passed with serviceStatusMap', () => {
+        it('shows standardized next slot when next available slot is passed with serviceStatusMap', () => {
             const serviceStatusMap = new Map();
             const lastVisitDateMap = new Map();
             render(
@@ -1261,8 +1276,8 @@ describe('GuestCard Component', () => {
                     nextAvailableLaundrySlot={{ slotLabel: '08:30 - 09:45', label: '8:30 AM - 9:45 AM' }}
                 />
             );
-            expect(screen.getByText('08:30')).toBeDefined();
-            expect(screen.getByText('8:30 AM')).toBeDefined();
+            expect(screen.getAllByText('8:30 AM')).toHaveLength(2);
+            expect(screen.queryByText('08:30')).toBeNull();
         });
     });
 
@@ -1275,14 +1290,15 @@ describe('GuestCard Component', () => {
             expect(within(identity).queryByRole('button', { name: 'Log 1 meal' })).toBeNull();
         });
 
-        it('shows clear text labels for every mobile quick action', () => {
+        it('shows clear text labels for every quick action and Next Guest header button', () => {
             render(<GuestCard guest={baseGuest} onAdvanceToNext={vi.fn()} />);
 
             const actions = screen.getByRole('group', { name: 'Quick check-in actions for Johnny' });
             expect(within(actions).getByRole('button', { name: 'Log 1 meal' })).toHaveTextContent('1 Meal');
             expect(within(actions).getByRole('button', { name: 'Log 2 meals' })).toHaveTextContent('2 Meals');
             expect(within(actions).getByRole('button', { name: 'Quick add services' })).toHaveTextContent('Services');
-            expect(within(actions).getByRole('button', { name: 'Next guest' })).toHaveTextContent('Next');
+            expect(within(actions).getByRole('button', { name: /Details/i })).toHaveTextContent('Details');
+            expect(screen.getByRole('button', { name: 'Next guest' })).toHaveTextContent('Next Guest');
         });
 
         it('renders one-tap meal buttons for 1 and 2 meals', () => {
@@ -1383,7 +1399,7 @@ describe('GuestCard Component', () => {
         it('calls onAdvanceToNext instead of clearing search when provided', () => {
             const onAdvance = vi.fn();
             const onClear = vi.fn();
-            const { container } = render(
+            render(
                 <GuestCard
                     guest={baseGuest}
                     mealStatusMap={mealStatusMap}
@@ -1392,8 +1408,7 @@ describe('GuestCard Component', () => {
                 />
             );
 
-            const completeButton = container.querySelector('.bg-blue-100.hover\\:bg-blue-200');
-            fireEvent.click(completeButton!);
+            fireEvent.click(screen.getByRole('button', { name: /Done & Next/i }));
 
             expect(onAdvance).toHaveBeenCalledWith('g1');
             expect(onClear).not.toHaveBeenCalled();
@@ -1401,7 +1416,7 @@ describe('GuestCard Component', () => {
 
         it('falls back to clearing search when onAdvanceToNext is not provided', () => {
             const onClear = vi.fn();
-            const { container } = render(
+            render(
                 <GuestCard
                     guest={baseGuest}
                     mealStatusMap={mealStatusMap}
@@ -1409,8 +1424,7 @@ describe('GuestCard Component', () => {
                 />
             );
 
-            const completeButton = container.querySelector('.bg-blue-100.hover\\:bg-blue-200');
-            fireEvent.click(completeButton!);
+            fireEvent.click(screen.getByRole('button', { name: /Done & Next/i }));
 
             expect(onClear).toHaveBeenCalled();
         });
@@ -1478,6 +1492,74 @@ describe('GuestCard Component', () => {
             );
             expect(screen.getByTitle('Quick book shower @ 8:00 AM')).toBeDefined();
             expect(screen.getByTitle('Quick book on-site laundry @ 7:30 AM - 8:30 AM')).toBeDefined();
+        });
+    });
+
+    describe('Redesigned Card Controls', () => {
+        it('shows Recent meal indicator when guest had a recent meal and none today', () => {
+            const recentGuestsMap = new Set(['g1']);
+            render(<GuestCard guest={baseGuest} recentGuestsMap={recentGuestsMap} />);
+            expect(screen.getByText('Recent meal')).toBeDefined();
+        });
+
+        it('shows collapsed ban summary strip when guest has active ban details', () => {
+            const bannedGuest = {
+                ...baseGuest,
+                isBanned: true,
+                banReason: 'Fighting in courtyard',
+                bannedUntil: '2030-05-01T12:00:00Z',
+            };
+            render(<GuestCard guest={bannedGuest} />);
+            expect(screen.getByText(/Reason: Fighting in courtyard/)).toBeDefined();
+        });
+
+        it('separates Choose shower time and Laundry options into independent buttons in expanded panel', () => {
+            render(<GuestCard guest={baseGuest} />);
+            fireEvent.click(screen.getByRole('button', { name: /Details/i }));
+
+            const showerPickerBtn = screen.getByRole('button', { name: 'Choose shower time' });
+            const laundryPickerBtn = screen.getByRole('button', { name: 'Laundry options' });
+
+            expect(showerPickerBtn.querySelector('button')).toBeNull();
+            expect(laundryPickerBtn.querySelector('button')).toBeNull();
+
+            fireEvent.click(showerPickerBtn);
+            expect(mockSetShowerPickerGuest).toHaveBeenCalledWith(baseGuest);
+
+            fireEvent.click(laundryPickerBtn);
+            expect(mockSetLaundryPickerGuest).toHaveBeenCalledWith(baseGuest);
+        });
+
+        it('opens Edit Guest and Ban Guest modals via the More menu with keyboard navigation', async () => {
+            render(<GuestCard guest={baseGuest} />);
+            fireEvent.click(screen.getByRole('button', { name: /Details/i }));
+
+            const moreBtn = screen.getByRole('button', { name: 'More options for Johnny' });
+            fireEvent.keyDown(moreBtn, { key: 'ArrowDown' });
+
+            const editItem = await screen.findByRole('menuitem', { name: 'Edit Guest' });
+            expect(editItem).toBeDefined();
+            fireEvent.click(editItem);
+            expect(await screen.findByTestId('edit-modal')).toBeDefined();
+
+            fireEvent.click(screen.getByRole('button', { name: 'Close Edit' }));
+
+            fireEvent.click(moreBtn);
+            const banItem = await screen.findByRole('menuitem', { name: 'Ban Guest' });
+            fireEvent.click(banItem);
+            expect(await screen.findByTestId('ban-modal')).toBeDefined();
+        });
+
+        it('closes More menu on Escape without clearing search', async () => {
+            render(<GuestCard guest={baseGuest} />);
+            fireEvent.click(screen.getByRole('button', { name: /Details/i }));
+
+            const moreBtn = screen.getByRole('button', { name: 'More options for Johnny' });
+            fireEvent.click(moreBtn);
+            expect(await screen.findByRole('menuitem', { name: 'Edit Guest' })).toBeDefined();
+
+            fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+            expect(screen.queryByRole('menuitem', { name: 'Edit Guest' })).toBeNull();
         });
     });
 });
