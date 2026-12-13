@@ -1,5 +1,21 @@
 [
   {
+    "version": "0.64.1",
+    "date": "December 13, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Sign-in errors are easier to catch",
+        "description": "A failed sign-in is now announced, focus moves to the password field, and Caps Lock warns you while you type."
+      },
+      {
+        "type": "improvement",
+        "title": "Sign-in page fits small screens",
+        "description": "The page no longer clips on phones or iPads, and the subtitle is easier to read."
+      }
+    ]
+  },
+  {
     "version": "0.64.0",
     "date": "December 12, 2026",
     "highlights": [

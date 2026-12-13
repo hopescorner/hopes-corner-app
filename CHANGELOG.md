@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.64.1] - 2026-12-13
+
+### Improved
+
+- **Sign-in errors are easier to catch.** If a sign-in fails, the error is announced to screen readers, the password field is marked invalid and receives focus, and a **Caps Lock is on** reminder appears while typing a password. The email field also keeps mobile keyboards from auto-capitalizing or spell-checking the address.
+- **Sign-in page fits small screens.** The page no longer clips on phones, iPads, or short landscape screens: the decorative figures and form padding shrink on small screens, the page scrolls when needed, and the subtitle under Hope's Corner is darker and easier to read.
+
 ## [0.64.0] - 2026-12-12
 
 ### Improved
