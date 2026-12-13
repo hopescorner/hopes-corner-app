@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 export default function AnimatedGuest({ className = '' }: { className?: string }) {
+    const clipId = `guest-clip-${useId().replace(/:/g, '')}`;
     return (
         <svg
             className={`w-full h-full ${className}`}
@@ -67,12 +68,12 @@ export default function AnimatedGuest({ className = '' }: { className?: string }
             </style>
 
             <defs>
-                <clipPath id="guest-clip">
+                <clipPath id={clipId}>
                     <rect x="0" y="0" width="200" height="200" />
                 </clipPath>
             </defs>
 
-            <g clipPath="url(#guest-clip)">
+            <g clipPath={`url(#${clipId})`}>
                 {/* Dirt-block wall with grass cap */}
                 <rect x="0" y="0" width="200" height="162" fill="#96613a" />
                 <rect x="0" y="0" width="200" height="16" fill="#65a30d" />

@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 export default function AnimatedChef({ className = '' }: { className?: string }) {
+    const clipId = `chef-clip-${useId().replace(/:/g, '')}`;
     return (
         <svg
             className={`w-full h-full ${className}`}
@@ -72,12 +73,12 @@ export default function AnimatedChef({ className = '' }: { className?: string })
             </style>
 
             <defs>
-                <clipPath id="chef-clip">
+                <clipPath id={clipId}>
                     <rect x="0" y="0" width="200" height="200" />
                 </clipPath>
             </defs>
 
-            <g clipPath="url(#chef-clip)">
+            <g clipPath={`url(#${clipId})`}>
                 {/* Stone-brick kitchen wall */}
                 <rect x="0" y="0" width="200" height="160" fill="#8f9aa6" />
                 <g fill="#6b7280">
