@@ -476,28 +476,6 @@ export default function CheckInClient({
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }, []);
 
-    // Keep the latest sorted list reachable from a stable callback so each guest
-    // card can advance to the next result without stale closure concerns.
-    const sortedGuestsRef = useRef(sortedGuests);
-    sortedGuestsRef.current = sortedGuests;
-
-    const handleAdvanceToNext = useCallback((guestId: string) => {
-        const current = sortedGuestsRef.current;
-        const idx = current.findIndex((g) => g.id === guestId);
-        if (idx < 0 || idx >= current.length - 1) {
-            handleClearSearch();
-            return;
-        }
-        const nextGuest = current[idx + 1];
-        setSelectedIndex(idx + 1);
-        if (isLargeList) {
-            rowVirtualizer.scrollToIndex(idx + 1, { align: 'auto' });
-        }
-        requestAnimationFrame(() => {
-            guestCardRefs.current[nextGuest.id]?.focus();
-        });
-    }, [handleClearSearch, isLargeList, rowVirtualizer]);
-
     const handleGuestCreated = useCallback(async () => {
         if (!snapshotReady) return;
         const response = await fetch('/api/check-in/snapshot', { cache: 'no-store' });
@@ -689,14 +667,24 @@ export default function CheckInClient({
                 }
 
                 // Enter - expand first card or current selection
-                if (e.key === 'Enter' && selectedIndex < 0 && sortedGuests.length > 0) {
-                    e.preventDefault();
-                    setSelectedIndex(0);
-                    const firstGuest = sortedGuests[0];
-                    if (firstGuest) {
-                        guestCardRefs.current[firstGuest.id]?.focus();
+                if (e.key === 'Enter' && sortedGuests.length > 0) {
+                    if (selectedIndex < 0) {
+                        e.preventDefault();
+                        setSelectedIndex(0);
+                        const firstGuest = sortedGuests[0];
+                        if (firstGuest) {
+                            guestCardRefs.current[firstGuest.id]?.focus();
+                        }
+                        return;
                     }
-                    return;
+                    const currentGuest = sortedGuests[selectedIndex];
+                    const cardEl = currentGuest ? guestCardRefs.current[currentGuest.id] : null;
+                    if (cardEl && document.activeElement === cardEl) {
+                        e.preventDefault();
+                        const detailsBtn = cardEl.querySelector('button[aria-expanded]') as HTMLButtonElement | null;
+                        detailsBtn?.click();
+                        return;
+                    }
                 }
 
                 // R - reset selection and focus search
@@ -1036,7 +1024,6 @@ export default function CheckInClient({
                                                 <GuestCard
                                                     guest={guest}
                                                     onClearSearch={handleClearSearch}
-                                                    onAdvanceToNext={handleAdvanceToNext}
                                                     isSelected={selectedIndex === virtualRow.index}
                                                     mealStatusMap={mealStatus}
                                                     serviceStatusMap={serviceStatus}
@@ -1071,7 +1058,6 @@ export default function CheckInClient({
                                                 <GuestCard
                                                     guest={guest}
                                                     onClearSearch={handleClearSearch}
-                                                    onAdvanceToNext={handleAdvanceToNext}
                                                     isSelected={selectedIndex === index}
                                                     mealStatusMap={mealStatus}
                                                     serviceStatusMap={serviceStatus}

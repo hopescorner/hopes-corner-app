@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { generateShowerSlots, generateLaundrySlots, formatSlotLabel } from '../serviceSlots';
+import { generateShowerSlots, generateLaundrySlots, formatSlotLabel, formatSlotStartTime } from '../serviceSlots';
 
 describe('serviceSlots utilities', () => {
     describe('generateShowerSlots', () => {
@@ -107,6 +107,30 @@ describe('serviceSlots utilities', () => {
         it('handles afternoon times', () => {
             const result = formatSlotLabel('13:00');
             expect(result).toBeTruthy();
+        });
+    });
+
+    describe('formatSlotStartTime', () => {
+        it('returns empty string for empty or nullish input', () => {
+            expect(formatSlotStartTime('')).toBe('');
+            expect(formatSlotStartTime(null)).toBe('');
+            expect(formatSlotStartTime(undefined)).toBe('');
+        });
+
+        it('formats 24-hour times to 12-hour AM/PM without leading zeros', () => {
+            expect(formatSlotStartTime('08:30')).toBe('8:30 AM');
+            expect(formatSlotStartTime('13:30')).toBe('1:30 PM');
+            expect(formatSlotStartTime('07:30')).toBe('7:30 AM');
+        });
+
+        it('extracts and formats start time from range labels', () => {
+            expect(formatSlotStartTime('08:30 - 09:45')).toBe('8:30 AM');
+            expect(formatSlotStartTime('8:30 AM - 9:45 AM')).toBe('8:30 AM');
+        });
+
+        it('normalizes existing AM/PM strings', () => {
+            expect(formatSlotStartTime('08:30 am')).toBe('8:30 AM');
+            expect(formatSlotStartTime('9:00 PM')).toBe('9:00 PM');
         });
     });
 });

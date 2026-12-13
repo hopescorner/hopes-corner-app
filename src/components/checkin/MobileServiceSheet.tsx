@@ -15,7 +15,7 @@ import {
     Clock,
 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
-import { formatSlotLabel } from '@/lib/utils/serviceSlots';
+import { formatSlotLabel, formatSlotStartTime } from '@/lib/utils/serviceSlots';
 import type { NextAvailableShowerSlot, NextAvailableLaundrySlot } from '@/lib/utils/nextAvailableSlot';
 import { GuestBanNotice } from '@/components/guests/GuestBanNotice';
 
@@ -53,6 +53,7 @@ interface MobileServiceSheetProps {
     onShowerUndo?: () => void;
     nextAvailableShowerSlot?: NextAvailableShowerSlot | null;
     bookedShowerTime?: string | null;
+    bookedShowerStatus?: string | null;
     isPendingShower?: boolean;
     // Laundry props
     onLaundrySelect: (guest: Guest) => void;
@@ -62,6 +63,7 @@ interface MobileServiceSheetProps {
     onLaundryUndo?: () => void;
     nextAvailableLaundrySlot?: NextAvailableLaundrySlot | null;
     bookedLaundryTime?: string | null;
+    bookedLaundryStatus?: string | null;
     isPendingLaundry?: boolean;
 }
 
@@ -90,6 +92,7 @@ export function MobileServiceSheet({
     onShowerUndo,
     nextAvailableShowerSlot,
     bookedShowerTime,
+    bookedShowerStatus,
     isPendingShower = false,
     // Laundry props
     onLaundrySelect,
@@ -99,6 +102,7 @@ export function MobileServiceSheet({
     onLaundryUndo,
     nextAvailableLaundrySlot,
     bookedLaundryTime,
+    bookedLaundryStatus,
     isPendingLaundry = false,
 }: MobileServiceSheetProps) {
     const sheetRef = useRef<HTMLDivElement>(null);
@@ -168,6 +172,24 @@ export function MobileServiceSheet({
 
     const guestName = guest.preferredName || guest.name || 'Guest';
     const isShelterGuest = Boolean((guest as any).shelterGuest || (guest as any).shelter_guest);
+    const nextShowerTime = formatSlotStartTime(
+        nextAvailableShowerSlot?.label || nextAvailableShowerSlot?.slotTime
+    );
+    const nextLaundryTime = formatSlotStartTime(
+        nextAvailableLaundrySlot?.label || nextAvailableLaundrySlot?.slotLabel
+    );
+    const showerBookedHeading =
+        bookedShowerStatus === 'waitlisted'
+            ? 'On Shower Waitlist'
+            : bookedShowerStatus === 'done'
+              ? 'Shower Done Today'
+              : 'Shower Booked Today';
+    const laundryBookedHeading =
+        bookedLaundryStatus === 'waitlisted'
+            ? 'On Laundry Waitlist'
+            : bookedLaundryStatus === 'done' || bookedLaundryStatus === 'picked_up' || bookedLaundryStatus === 'offsite_picked_up'
+              ? 'Laundry Done Today'
+              : 'Laundry Booked Today';
 
     return (
         <AnimatePresence>
@@ -194,31 +216,31 @@ export function MobileServiceSheet({
                         animate={{ y: 0 }}
                         exit={prefersReducedMotion ? undefined : { y: '100%' }}
                         transition={prefersReducedMotion ? { duration: 0 } : { type: 'spring', damping: 25, stiffness: 300 }}
-                        className="fixed bottom-0 left-0 right-0 z-50 bg-white rounded-t-3xl shadow-2xl max-h-[85vh] overflow-y-auto"
+                        className="fixed bottom-0 left-0 right-0 z-50 bg-white dark:bg-slate-900 rounded-t-3xl shadow-2xl max-h-[85vh] overflow-y-auto"
                         onTouchStart={handleTouchStart}
                         onTouchMove={handleTouchMove}
                         onTouchEnd={handleTouchEnd}
                     >
                         {/* Drag Handle */}
                         <div className="flex justify-center py-3 cursor-grab active:cursor-grabbing">
-                            <div className="w-12 h-1.5 bg-gray-300 rounded-full" />
+                            <div className="w-12 h-1.5 bg-gray-300 dark:bg-slate-700 rounded-full" />
                         </div>
 
                         {/* Header */}
-                        <div className="px-5 pb-4 border-b border-gray-100">
+                        <div className="px-5 pb-4 border-b border-gray-100 dark:border-slate-800">
                             <div className="flex items-center justify-between">
                                 <h2
                                     id="mobile-service-sheet-title"
-                                    className="text-xl font-bold text-gray-900"
+                                    className="text-xl font-bold text-gray-900 dark:text-slate-50"
                                 >
                                     Quick Add for {guestName}
                                 </h2>
                                 <button
                                     onClick={onClose}
-                                    className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors touch-manipulation"
+                                    className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors touch-manipulation"
                                     aria-label="Close"
                                 >
-                                    <X size={20} className="text-gray-600" />
+                                    <X size={20} className="text-gray-700 dark:text-slate-200" />
                                 </button>
                             </div>
                         </div>
@@ -231,13 +253,13 @@ export function MobileServiceSheet({
 
                             {/* Meal Section */}
                             <div className="space-y-3">
-                                <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
+                                <h3 className="text-sm font-semibold text-gray-600 dark:text-slate-300 uppercase tracking-wide">
                                     Meals
                                 </h3>
                                 {hasMealToday ? (
-                                    <div className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-200 text-emerald-700 font-bold">
+                                    <div className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-200 text-emerald-800 font-bold dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-100">
                                         <div className="flex items-center gap-3">
-                                            <Check size={24} className="text-emerald-600" />
+                                            <Check size={24} className="text-emerald-700 dark:text-emerald-300" />
                                             <span>
                                                 {mealCount} Meal{mealCount > 1 ? 's' : ''} Today
                                             </span>
@@ -248,7 +270,7 @@ export function MobileServiceSheet({
                                                     onMealUndo();
                                                     onClose();
                                                 }}
-                                                className="flex items-center justify-center gap-1.5 px-3 h-10 rounded-xl bg-orange-100 border border-orange-200 text-orange-700 font-semibold active:scale-95 transition-transform touch-manipulation"
+                                                className="flex items-center justify-center gap-1.5 px-3 min-h-[44px] rounded-xl bg-orange-100 border border-orange-200 text-orange-800 font-semibold active:scale-95 transition-transform touch-manipulation dark:bg-orange-950 dark:border-orange-800 dark:text-orange-200"
                                                 title="Undo meals"
                                             >
                                                 <RotateCcw size={16} />
@@ -257,7 +279,7 @@ export function MobileServiceSheet({
                                         )}
                                     </div>
                                 ) : isBannedFromMeals ? (
-                                    <div className="flex items-center justify-center gap-3 h-16 rounded-2xl bg-red-50 border-2 border-red-200 text-red-600 font-bold">
+                                    <div className="flex items-center justify-center gap-3 h-16 rounded-2xl bg-red-50 border-2 border-red-200 text-red-700 font-bold dark:bg-red-950/60 dark:border-red-800 dark:text-red-200">
                                         <span>Banned from Meals</span>
                                     </div>
                                 ) : (
@@ -270,7 +292,7 @@ export function MobileServiceSheet({
                                                     onClose();
                                                 }}
                                                 disabled={isPendingMeal}
-                                                className="flex items-center justify-center gap-3 h-16 rounded-2xl bg-white border-2 border-emerald-200 text-emerald-700 font-bold hover:bg-emerald-50 active:bg-emerald-100 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all touch-manipulation"
+                                                className="flex items-center justify-center gap-3 h-16 rounded-2xl bg-white border-2 border-emerald-200 text-emerald-800 font-bold hover:bg-emerald-50 active:bg-emerald-100 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all touch-manipulation dark:bg-slate-800 dark:border-emerald-800 dark:text-emerald-200 dark:hover:bg-emerald-950/60"
                                             >
                                                 {isPendingMeal ? (
                                                     <Loader2 size={24} className="animate-spin" />
@@ -287,27 +309,32 @@ export function MobileServiceSheet({
                             </div>
 
                             {/* Divider */}
-                            <div className="border-t border-gray-100" />
+                            <div className="border-t border-gray-100 dark:border-slate-800" />
 
                             {isShelterGuest && (
-                                <div className="rounded-2xl border-2 border-cyan-200 bg-cyan-50 p-4 text-cyan-800">
+                                <div className="rounded-2xl border-2 border-cyan-200 bg-cyan-50 p-4 text-cyan-900 dark:border-cyan-800 dark:bg-cyan-950/50 dark:text-cyan-200">
                                     <p className="font-bold">Shelter Guest</p>
                                     <p className="text-sm font-medium">Shower and laundry services provided at shelter.</p>
                                 </div>
                             )}
                             {/* Shower Section */}
                             <div className="space-y-3">
-                                <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
+                                <h3 className="text-sm font-semibold text-gray-600 dark:text-slate-300 uppercase tracking-wide">
                                     Shower
                                 </h3>
                                 {hasShowerToday ? (
-                                    <div className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-sky-50 border-2 border-sky-200 text-sky-700 font-bold">
+                                    <div className={cn(
+                                        "flex items-center justify-between gap-3 p-4 rounded-2xl border-2 font-bold",
+                                        bookedShowerStatus === 'waitlisted'
+                                            ? "bg-amber-50 border-amber-200 text-amber-900 dark:bg-amber-950/60 dark:border-amber-800 dark:text-amber-100"
+                                            : "bg-sky-50 border-sky-200 text-sky-800 dark:bg-sky-950/60 dark:border-sky-800 dark:text-sky-100"
+                                    )}>
                                         <div className="flex items-center gap-3 min-w-0">
-                                            <Check size={24} className="text-sky-600 shrink-0" />
+                                            <Check size={24} className={bookedShowerStatus === 'waitlisted' ? "text-amber-700 dark:text-amber-300 shrink-0" : "text-sky-700 dark:text-sky-300 shrink-0"} />
                                             <div className="flex flex-col min-w-0">
-                                                <span className="truncate">Shower Booked Today</span>
-                                                {bookedShowerTime && (
-                                                    <span className="text-xs font-semibold text-sky-600 truncate">
+                                                <span className="truncate">{showerBookedHeading}</span>
+                                                {bookedShowerTime && bookedShowerStatus !== 'waitlisted' && (
+                                                    <span className="text-xs font-semibold text-sky-700 dark:text-sky-300 truncate">
                                                         Slot: {formatSlotLabel(bookedShowerTime)}
                                                     </span>
                                                 )}
@@ -319,7 +346,7 @@ export function MobileServiceSheet({
                                                     onShowerUndo();
                                                     onClose();
                                                 }}
-                                                className="flex items-center justify-center gap-1.5 px-3 h-10 rounded-xl bg-orange-100 border border-orange-200 text-orange-700 font-semibold active:scale-95 transition-transform touch-manipulation shrink-0"
+                                                className="flex items-center justify-center gap-1.5 px-3 min-h-[44px] rounded-xl bg-orange-100 border border-orange-200 text-orange-800 font-semibold active:scale-95 transition-transform touch-manipulation shrink-0 dark:bg-orange-950 dark:border-orange-800 dark:text-orange-200"
                                                 title="Undo shower"
                                                 aria-label="Undo shower"
                                             >
@@ -329,11 +356,11 @@ export function MobileServiceSheet({
                                         )}
                                     </div>
                                 ) : isBannedFromShower ? (
-                                    <div className="flex items-center justify-center gap-3 h-16 rounded-2xl bg-red-50 border-2 border-red-200 text-red-600 font-bold">
+                                    <div className="flex items-center justify-center gap-3 h-16 rounded-2xl bg-red-50 border-2 border-red-200 text-red-700 font-bold dark:bg-red-950/60 dark:border-red-800 dark:text-red-200">
                                         <span>Banned from Showers</span>
                                     </div>
                                 ) : isShelterGuest ? (
-                                    <div className="flex items-center justify-center gap-3 h-16 rounded-2xl bg-cyan-50 border-2 border-cyan-200 text-cyan-800 font-bold">
+                                    <div className="flex items-center justify-center gap-3 h-16 rounded-2xl bg-cyan-50 border-2 border-cyan-200 text-cyan-900 font-bold dark:bg-cyan-950/50 dark:border-cyan-800 dark:text-cyan-200">
                                         <span>Shower provided at shelter</span>
                                     </div>
                                 ) : (
@@ -349,10 +376,10 @@ export function MobileServiceSheet({
                                             }}
                                             disabled={isPendingShower}
                                             className={cn(
-                                                "flex items-center gap-3 flex-1 min-w-0 h-16 px-4 rounded-2xl bg-white border-2 text-left transition-all active:scale-[0.98] touch-manipulation disabled:opacity-50",
+                                                "flex items-center gap-3 flex-1 min-w-0 h-16 px-4 rounded-2xl bg-white dark:bg-slate-800 border-2 text-left transition-all active:scale-[0.98] touch-manipulation disabled:opacity-50",
                                                 nextAvailableShowerSlot === null
-                                                    ? "border-amber-200 text-amber-700 hover:bg-amber-50 active:bg-amber-100"
-                                                    : "border-sky-200 text-sky-700 hover:bg-sky-50 active:bg-sky-100"
+                                                    ? "border-amber-200 text-amber-800 hover:bg-amber-50 active:bg-amber-100 dark:border-amber-700 dark:text-amber-200 dark:hover:bg-amber-950/50"
+                                                    : "border-sky-200 text-sky-800 hover:bg-sky-50 active:bg-sky-100 dark:border-sky-800 dark:text-sky-200 dark:hover:bg-sky-950/50"
                                             )}
                                         >
                                             {isPendingShower ? (
@@ -365,11 +392,11 @@ export function MobileServiceSheet({
                                                     {nextAvailableShowerSlot === null ? 'Join Waitlist' : 'Book Shower'}
                                                 </span>
                                                 {nextAvailableShowerSlot ? (
-                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800 shrink-0">
-                                                        {nextAvailableShowerSlot.label || nextAvailableShowerSlot.slotTime}
+                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-900 shrink-0 dark:bg-sky-900 dark:text-sky-100">
+                                                        {nextShowerTime}
                                                     </span>
                                                 ) : nextAvailableShowerSlot === null ? (
-                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 shrink-0">
+                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 shrink-0 dark:bg-amber-900 dark:text-amber-100">
                                                         Waitlist
                                                     </span>
                                                 ) : null}
@@ -382,7 +409,7 @@ export function MobileServiceSheet({
                                                 onClose();
                                             }}
                                             disabled={isPendingShower}
-                                            className="flex flex-col items-center justify-center w-16 h-16 rounded-2xl bg-white border-2 border-gray-200 text-gray-600 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 active:scale-95 transition-all touch-manipulation shrink-0 disabled:opacity-50"
+                                            className="flex flex-col items-center justify-center w-16 h-16 rounded-2xl bg-white border-2 border-gray-200 text-gray-700 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-800 active:scale-95 transition-all touch-manipulation shrink-0 disabled:opacity-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 dark:hover:border-sky-700"
                                             title="Choose specific shower time"
                                             aria-label="Choose specific shower time"
                                         >
@@ -394,21 +421,26 @@ export function MobileServiceSheet({
                             </div>
 
                             {/* Divider */}
-                            <div className="border-t border-gray-100" />
+                            <div className="border-t border-gray-100 dark:border-slate-800" />
 
                             {/* Laundry Section */}
                             <div className="space-y-3">
-                                <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
+                                <h3 className="text-sm font-semibold text-gray-600 dark:text-slate-300 uppercase tracking-wide">
                                     Laundry
                                 </h3>
                                 {hasLaundryToday ? (
-                                    <div className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-indigo-50 border-2 border-indigo-200 text-indigo-700 font-bold">
+                                    <div className={cn(
+                                        "flex items-center justify-between gap-3 p-4 rounded-2xl border-2 font-bold",
+                                        bookedLaundryStatus === 'waitlisted'
+                                            ? "bg-amber-50 border-amber-200 text-amber-900 dark:bg-amber-950/60 dark:border-amber-800 dark:text-amber-100"
+                                            : "bg-indigo-50 border-indigo-200 text-indigo-800 dark:bg-indigo-950/60 dark:border-indigo-800 dark:text-indigo-100"
+                                    )}>
                                         <div className="flex items-center gap-3 min-w-0">
-                                            <Check size={24} className="text-indigo-600 shrink-0" />
+                                            <Check size={24} className={bookedLaundryStatus === 'waitlisted' ? "text-amber-700 dark:text-amber-300 shrink-0" : "text-indigo-700 dark:text-indigo-300 shrink-0"} />
                                             <div className="flex flex-col min-w-0">
-                                                <span className="truncate">Laundry Booked Today</span>
+                                                <span className="truncate">{laundryBookedHeading}</span>
                                                 {bookedLaundryTime && (
-                                                    <span className="text-xs font-semibold text-indigo-600 truncate">
+                                                    <span className="text-xs font-semibold text-indigo-700 dark:text-indigo-300 truncate">
                                                         Slot: {formatSlotLabel(bookedLaundryTime)}
                                                     </span>
                                                 )}
@@ -420,7 +452,7 @@ export function MobileServiceSheet({
                                                     onLaundryUndo();
                                                     onClose();
                                                 }}
-                                                className="flex items-center justify-center gap-1.5 px-3 h-10 rounded-xl bg-orange-100 border border-orange-200 text-orange-700 font-semibold active:scale-95 transition-transform touch-manipulation shrink-0"
+                                                className="flex items-center justify-center gap-1.5 px-3 min-h-[44px] rounded-xl bg-orange-100 border border-orange-200 text-orange-800 font-semibold active:scale-95 transition-transform touch-manipulation shrink-0 dark:bg-orange-950 dark:border-orange-800 dark:text-orange-200"
                                                 title="Undo laundry"
                                                 aria-label="Undo laundry"
                                             >
@@ -430,11 +462,11 @@ export function MobileServiceSheet({
                                         )}
                                     </div>
                                 ) : isBannedFromLaundry ? (
-                                    <div className="flex items-center justify-center gap-3 h-16 rounded-2xl bg-red-50 border-2 border-red-200 text-red-600 font-bold">
+                                    <div className="flex items-center justify-center gap-3 h-16 rounded-2xl bg-red-50 border-2 border-red-200 text-red-700 font-bold dark:bg-red-950/60 dark:border-red-800 dark:text-red-200">
                                         <span>Banned from Laundry</span>
                                     </div>
                                 ) : isShelterGuest ? (
-                                    <div className="flex items-center justify-center gap-3 h-16 rounded-2xl bg-cyan-50 border-2 border-cyan-200 text-cyan-800 font-bold">
+                                    <div className="flex items-center justify-center gap-3 h-16 rounded-2xl bg-cyan-50 border-2 border-cyan-200 text-cyan-900 font-bold dark:bg-cyan-950/50 dark:border-cyan-800 dark:text-cyan-200">
                                         <span>Laundry provided at shelter</span>
                                     </div>
                                 ) : (
@@ -450,10 +482,10 @@ export function MobileServiceSheet({
                                             }}
                                             disabled={isPendingLaundry}
                                             className={cn(
-                                                "flex items-center gap-3 flex-1 min-w-0 h-16 px-4 rounded-2xl bg-white border-2 text-left transition-all active:scale-[0.98] touch-manipulation disabled:opacity-50",
+                                                "flex items-center gap-3 flex-1 min-w-0 h-16 px-4 rounded-2xl bg-white dark:bg-slate-800 border-2 text-left transition-all active:scale-[0.98] touch-manipulation disabled:opacity-50",
                                                 nextAvailableLaundrySlot === null
-                                                    ? "border-amber-200 text-amber-700 hover:bg-amber-50 active:bg-amber-100"
-                                                    : "border-indigo-200 text-indigo-700 hover:bg-indigo-50 active:bg-indigo-100"
+                                                    ? "border-amber-200 text-amber-800 hover:bg-amber-50 active:bg-amber-100 dark:border-amber-700 dark:text-amber-200 dark:hover:bg-amber-950/50"
+                                                    : "border-indigo-200 text-indigo-800 hover:bg-indigo-50 active:bg-indigo-100 dark:border-indigo-800 dark:text-indigo-200 dark:hover:bg-indigo-950/50"
                                             )}
                                         >
                                             {isPendingLaundry ? (
@@ -466,11 +498,11 @@ export function MobileServiceSheet({
                                                     {nextAvailableLaundrySlot === null ? 'Laundry Options' : 'Book Laundry'}
                                                 </span>
                                                 {nextAvailableLaundrySlot ? (
-                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 shrink-0">
-                                                        {nextAvailableLaundrySlot.label.split(' - ')[0]}
+                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-900 shrink-0 dark:bg-indigo-900 dark:text-indigo-100">
+                                                        {nextLaundryTime}
                                                     </span>
                                                 ) : nextAvailableLaundrySlot === null ? (
-                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 shrink-0">
+                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 shrink-0 dark:bg-amber-900 dark:text-amber-100">
                                                         Off-site / Full
                                                     </span>
                                                 ) : null}
@@ -483,7 +515,7 @@ export function MobileServiceSheet({
                                                 onClose();
                                             }}
                                             disabled={isPendingLaundry}
-                                            className="flex flex-col items-center justify-center w-16 h-16 rounded-2xl bg-white border-2 border-gray-200 text-gray-600 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 active:scale-95 transition-all touch-manipulation shrink-0 disabled:opacity-50"
+                                            className="flex flex-col items-center justify-center w-16 h-16 rounded-2xl bg-white border-2 border-gray-200 text-gray-700 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-800 active:scale-95 transition-all touch-manipulation shrink-0 disabled:opacity-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 dark:hover:border-indigo-700"
                                             title="Choose laundry options"
                                             aria-label="Choose laundry options"
                                         >
@@ -498,7 +530,7 @@ export function MobileServiceSheet({
                             <div className="pt-4 flex justify-center">
                                 <button
                                     onClick={onClose}
-                                    className="flex items-center gap-2 text-sm text-gray-400 hover:text-gray-600 transition-colors"
+                                    className="flex items-center gap-2 min-h-[44px] px-3 text-sm text-gray-600 hover:text-gray-800 dark:text-slate-300 dark:hover:text-slate-100 transition-colors"
                                 >
                                     <ChevronDown size={16} />
                                     <span>Swipe down or tap to close</span>

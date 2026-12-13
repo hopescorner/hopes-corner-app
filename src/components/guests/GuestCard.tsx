@@ -6,18 +6,17 @@ import dynamic from 'next/dynamic';
 import {
     ChevronDown,
     ChevronUp,
-    Ban,
-    UserCheck,
     Bell,
     History,
     AlertTriangle,
-    Edit,
-    ArrowRight,
+    UserCheck,
+    X,
     Mars,
     Venus,
     CircleHelp,
     NonBinary,
     Plus,
+    Link2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import { todayPacificDateString, pacificDateStringFrom } from '@/lib/utils/date';
@@ -56,6 +55,7 @@ import { GuestMealActions, GuestExtraMealSection } from './GuestMealActions';
 import { GuestQuickServiceSlots, GuestServiceSlots, GuestAdditionalServices } from './GuestServiceSlots';
 import { GuestLinkedSection } from './GuestLinkedSection';
 import { GuestWarningsPanel } from './GuestWarnings';
+import { GuestMoreMenu } from './GuestMoreMenu';
 
 const LinkedGuestsList = dynamic(() => import('./LinkedGuestsList'));
 import { GuestBanNotice } from './GuestBanNotice';
@@ -84,7 +84,6 @@ interface GuestCardProps {
     linkedGuestsCount?: number;
     activeRemindersCount?: number;
     onExpandedChange?: (guestId: string, expanded: boolean) => void;
-    onAdvanceToNext?: (guestId: string) => void;
     loadGuestContext?: () => Promise<void>;
     guestContext?: CheckInGuestContext | null;
 }
@@ -115,6 +114,7 @@ type PureGuestCardProps = GuestCardProps & {
     addAction: (type: any, data?: any) => void;
     undoAction: (actionId: string) => Promise<any>;
     getActionsForGuestToday: (guestId: string) => any[];
+    actionHistory?: any[];
 };
 
 const EMPTY_ARRAY: any[] = [];
@@ -176,7 +176,6 @@ function PureGuestCard({
     linkedGuestsCount,
     activeRemindersCount,
     onExpandedChange,
-    onAdvanceToNext,
     mealRecords,
     extraMealRecords,
     showerRecords,
@@ -199,6 +198,7 @@ function PureGuestCard({
     addAction,
     undoAction,
     getActionsForGuestToday,
+    actionHistory,
     loadGuestContext,
     guestContext,
 }: PureGuestCardProps) {
@@ -210,6 +210,7 @@ function PureGuestCard({
     const [showReminderModal, setShowReminderModal] = useState(false);
     const [showHistoryModal, setShowHistoryModal] = useState(false);
     const [showMobileSheet, setShowMobileSheet] = useState(false);
+    const [showLinkGuestPanel, setShowLinkGuestPanel] = useState(false);
     const [pulses, setPulses] = useState<Record<string, number>>({});
     const pulseTokenRef = useRef(0);
 
@@ -360,6 +361,7 @@ function PureGuestCard({
 
     const localActionStatus = useMemo(() => {
         if (actionStatusMap) return defaultActionStatus;
+        void actionHistory;
         const actions = getActionsForGuestToday(guest.id);
         return {
             mealActionId: actions.find(a => a.type === 'MEAL_ADDED' && pacificDateStringFrom(a.timestamp) === today)?.id,
@@ -370,7 +372,7 @@ function PureGuestCard({
             haircutActionId: actions.find(a => a.type === 'HAIRCUT_LOGGED' && pacificDateStringFrom(a.timestamp) === today)?.id,
             holidayActionId: actions.find(a => a.type === 'HOLIDAY_LOGGED' && pacificDateStringFrom(a.timestamp) === today)?.id,
         };
-    }, [getActionsForGuestToday, guest.id, today]);
+    }, [actionStatusMap, actionHistory, getActionsForGuestToday, guest.id, today]);
 
     const mealStatus: TodayMealStatus = mealStatusMap 
         ? (mealStatusMap.get(guest.id) || defaultMealStatus)
@@ -463,8 +465,8 @@ function PureGuestCard({
         const todayDate = new Date(`${today}T12:00:00`);
         const diffDays = Math.round((todayDate.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
 
-        if (diffDays === 0) return 'Today';
-        if (diffDays === 1) return 'Yesterday';
+        if (diffDays === 0) return 'today';
+        if (diffDays === 1) return 'yesterday';
         if (diffDays < 7) return `${diffDays}d ago`;
         return date.toLocaleDateString();
     }, [lastVisitDateStr, today]);
@@ -736,27 +738,57 @@ function PureGuestCard({
         if (todayShower) servicesParts.push('shower');
         if (todayLaundry) servicesParts.push('laundry');
         if (todayBicycle) servicesParts.push('bicycle');
+        if (todayHaircut) servicesParts.push('haircut');
+        if (todayHoliday) servicesParts.push('holiday');
         const servicesSummary = servicesParts.join(' + ');
 
         toast.success(`${servicesSummary} completed`);
-        if (onAdvanceToNext) {
-            onAdvanceToNext(guest.id);
-        } else if (onClearSearch) {
+        if (onClearSearch) {
             onClearSearch();
         }
     };
 
+    const headerAction = !compact ? (
+        hasAnyActivityToday ? (
+            <button
+                key="complete-checkin"
+                type="button"
+                onClick={handleCompleteCheckIn}
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs sm:text-sm font-bold text-white shadow-xs transition-transform hover:bg-emerald-800 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                title="Complete check-in and clear selection"
+            >
+                <UserCheck size={15} aria-hidden="true" />
+                <span>Complete check-in</span>
+            </button>
+        ) : onClearSearch ? (
+            <button
+                key="clear-selection"
+                type="button"
+                onClick={(e) => {
+                    e.stopPropagation();
+                    onClearSearch();
+                }}
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-gray-700 shadow-xs transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-700 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-200"
+                title="Clear selection and return to search"
+                aria-label="Clear selection"
+            >
+                <X size={15} aria-hidden="true" />
+                <span>Clear selection</span>
+            </button>
+        ) : null
+    ) : null;
+
     return (
         <div
             className={cn(
-                'group relative overflow-hidden transition-all duration-300 border',
+                'group relative transition-all duration-300 border',
                 compact ? 'rounded-lg' : 'rounded-2xl',
                 isBanned
-                    ? 'border-red-200 bg-red-50/30'
+                    ? 'border-red-200 bg-red-50/40 dark:border-red-800 dark:bg-red-950/30'
                     : hasAnyActivityToday
-                        ? 'border-emerald-200 bg-emerald-50/40'
-                        : 'border-gray-100 bg-white',
-                isSelected ? 'ring-2 ring-emerald-500/50 border-emerald-400 shadow-lg' : 'shadow-sm hover:border-emerald-200 hover:shadow-md'
+                        ? 'border-emerald-200 bg-emerald-50/30 dark:border-emerald-700 dark:bg-emerald-950/30'
+                        : 'border-gray-200 bg-white dark:border-slate-700 dark:bg-slate-900',
+                isSelected ? 'ring-2 ring-emerald-500/60 border-emerald-400 shadow-lg dark:border-emerald-500' : 'shadow-sm hover:border-emerald-200 hover:shadow-md dark:hover:border-emerald-700'
             )}
         >
             <span
@@ -764,15 +796,14 @@ function PureGuestCard({
                 aria-hidden="true"
                 className={cn(
                     'pointer-events-none absolute inset-y-0 left-0 w-1.5',
-                    isBanned ? 'bg-red-400' : hasAnyActivityToday ? 'bg-emerald-500' : 'bg-slate-300/70'
+                    compact ? 'rounded-l-lg' : 'rounded-l-2xl',
+                    isBanned ? 'bg-red-500' : hasAnyActivityToday ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'
                 )}
             />
             <div
                 className={cn(
                     'cursor-pointer',
-                    compact
-                        ? 'flex items-center justify-between gap-3 p-3'
-                        : 'flex flex-col md:flex-row md:items-center md:justify-between md:gap-3 md:p-4'
+                    compact && 'flex items-center justify-between gap-3 p-3'
                 )}
                 onClick={toggleExpand}
             >
@@ -795,117 +826,109 @@ function PureGuestCard({
                     totalMeals={totalMeals}
                     todayShower={todayShower}
                     todayLaundry={todayLaundry}
+                    todayBicycle={todayBicycle}
                     todayHaircut={todayHaircut}
+                    todayHoliday={todayHoliday}
                     serviceStatus={serviceStatus}
                     mealStatus={mealStatus}
                     recentGuestsMap={recentGuestsMap}
                     pulses={pulses}
                     lastVisitLabel={lastVisitLabel}
                     lastVisitDateStr={lastVisitDateStr}
-                    isExpanded={isExpanded}
                     onExpandWarnings={expandAndScrollToWarnings}
                     onOpenReminders={() => setShowReminderModal(true)}
+                    headerAction={headerAction}
                 />
 
+                {compact && (
+                    <div className="flex h-9 min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-gray-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                        {isExpanded ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
+                    </div>
+                )}
+            </div>
+
+            {!compact && (
                 <div
-                    role={compact ? undefined : 'group'}
-                    aria-label={compact ? undefined : `Quick check-in actions for ${displayName}`}
-                    className={cn(
-                        'shrink-0',
-                        compact
-                            ? 'flex items-center gap-2'
-                            : 'grid w-full grid-cols-4 gap-2 border-t border-gray-100 bg-gray-50/40 p-3 md:flex md:w-auto md:items-center md:gap-2 md:border-0 md:bg-transparent md:p-0'
-                    )}
+                    role="group"
+                    aria-label={`Quick check-in actions for ${displayName}`}
+                    className="flex flex-wrap items-center gap-2 border-t border-gray-100 bg-gray-50/60 px-4 py-3 sm:px-5 dark:border-slate-800 dark:bg-slate-800/40"
                 >
-                    {!compact && (
-                        <GuestMealActions
-                            guest={guest}
-                            todayMeal={!!todayMeal}
-                            baseMealCount={baseMealCount}
-                            extraMealsCount={extraMealsCount}
-                            totalMeals={totalMeals}
-                            hasReachedMealLimit={hasReachedMealLimit}
-                            hasReachedExtraMealLimit={hasReachedExtraMealLimit}
-                            isBannedFromMeals={isBannedFromMeals}
-                            isPending={isPending}
-                            mealAction={mealAction}
-                            extraMealAction={extraMealAction}
-                            onMealAdd={handleMealAdd}
-                            onExtraMealAdd={handleExtraMealAdd}
-                            onUndo={handleUndo}
-                        />
-                    )}
+                    <GuestMealActions
+                        guest={guest}
+                        todayMeal={!!todayMeal}
+                        baseMealCount={baseMealCount}
+                        extraMealsCount={extraMealsCount}
+                        totalMeals={totalMeals}
+                        hasReachedMealLimit={hasReachedMealLimit}
+                        hasReachedExtraMealLimit={hasReachedExtraMealLimit}
+                        isBannedFromMeals={isBannedFromMeals}
+                        isPending={isPending}
+                        mealAction={mealAction}
+                        extraMealAction={extraMealAction}
+                        onMealAdd={handleMealAdd}
+                        onExtraMealAdd={handleExtraMealAdd}
+                        onUndo={handleUndo}
+                    />
 
                     <button
+                        type="button"
                         onClick={(e) => {
                             e.stopPropagation();
                             setShowMobileSheet(true);
                         }}
-                        className="flex h-16 min-h-[44px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-blue-100 px-1 text-blue-700 transition-transform active:scale-95 touch-manipulation md:hidden"
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-bold text-sky-800 transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation md:hidden dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-200"
                         title="Quick Add Services"
                         aria-label="Quick add services"
                     >
-                        <Plus size={20} strokeWidth={2.5} />
-                        <span className="text-[11px] font-bold leading-none">Services</span>
+                        <Plus size={16} strokeWidth={2.5} aria-hidden="true" />
+                        <span>Services</span>
                     </button>
 
-                    {!compact && (
-                        <GuestQuickServiceSlots
-                            guest={guest}
-                            isPending={isPending}
-                            todayShower={todayShower}
-                            todayLaundry={todayLaundry}
-                            isBannedFromShower={isBannedFromShower}
-                            isBannedFromLaundry={isBannedFromLaundry}
-                            isShelterGuest={isShelterGuest}
-                            showerAction={showerAction}
-                            laundryAction={laundryAction}
-                            nextAvailableShowerSlot={nextAvailableShowerSlot}
-                            nextAvailableLaundrySlot={nextAvailableLaundrySlot}
-                            onQuickShower={handleQuickShower}
-                            onQuickLaundry={handleQuickLaundry}
-                            onUndo={handleUndo}
-                        />
-                    )}
-                    {hasServiceToday && !compact && (
-                        <>
-                            <div className="hidden w-px h-8 bg-gray-200 mx-1 md:block" aria-hidden="true" />
-                            <button
-                                onClick={handleCompleteCheckIn}
-                                className="flex h-16 min-h-[44px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-blue-100 px-1 text-blue-800 font-bold transition-all hover:bg-blue-200 active:scale-95 touch-manipulation md:h-11 md:min-w-[44px] md:flex-row md:px-3.5"
-                                title="Complete check-in and search for next guest"
-                            >
-                                <UserCheck size={20} />
-                                <span className="text-[11px] leading-none md:hidden">Done</span>
-                            </button>
-                        </>
-                    )}
+                    <GuestQuickServiceSlots
+                        guest={guest}
+                        isPending={isPending}
+                        todayShower={todayShower}
+                        todayLaundry={todayLaundry}
+                        isBannedFromShower={isBannedFromShower}
+                        isBannedFromLaundry={isBannedFromLaundry}
+                        isShelterGuest={isShelterGuest}
+                        serviceStatus={serviceStatus}
+                        showerAction={showerAction}
+                        laundryAction={laundryAction}
+                        nextAvailableShowerSlot={nextAvailableShowerSlot}
+                        nextAvailableLaundrySlot={nextAvailableLaundrySlot}
+                        onQuickShower={handleQuickShower}
+                        onQuickLaundry={handleQuickLaundry}
+                        onUndo={handleUndo}
+                    />
 
-                    {!hasServiceToday && !compact && onAdvanceToNext && (
-                        <button
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                onAdvanceToNext(guest.id);
-                            }}
-                            className="flex h-16 min-h-[44px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl border border-gray-200 bg-white px-1 text-gray-500 transition-all hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-600 active:scale-95 touch-manipulation md:h-11 md:min-w-[44px] md:flex-row md:px-3"
-                            title="Next guest"
-                            aria-label="Next guest"
-                        >
-                            <ArrowRight size={18} />
-                            <span className="text-[11px] font-bold leading-none md:hidden">Next</span>
-                        </button>
-                    )}
-
-                    <div className={cn(
-                        "items-center justify-center rounded-xl bg-gray-50 border border-gray-100 text-gray-400 group-hover:text-emerald-500 transition-colors touch-manipulation",
-                        compact
-                            ? "flex h-9 min-h-[36px] min-w-[36px]"
-                            : "hidden h-11 min-h-[44px] min-w-[44px] md:flex"
-                    )}>
-                        {isExpanded ? <ChevronUp size={compact ? 16 : 20} /> : <ChevronDown size={compact ? 16 : 20} />}
-                    </div>
+                    <button
+                        type="button"
+                        onClick={toggleExpand}
+                        aria-expanded={isExpanded}
+                        aria-controls={`guest-details-${guest.id}`}
+                        className="ml-auto inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-gray-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-700 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-200"
+                    >
+                        <span>Details</span>
+                        {isExpanded ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
+                    </button>
                 </div>
-            </div>
+            )}
+
+            {isBanned && !isExpanded && !compact && (guest.banReason || guest.bannedUntil) && (
+                <div
+                    role="note"
+                    className="border-t border-red-200 bg-red-50/80 px-4 py-2 text-xs font-medium text-red-900 sm:px-5 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200"
+                >
+                    {guest.bannedUntil && (
+                        <span className="font-bold">
+                            Banned until {new Date(guest.bannedUntil).toLocaleDateString()}
+                            {guest.banReason ? ' · ' : ''}
+                        </span>
+                    )}
+                    {guest.banReason && <span>Reason: {guest.banReason}</span>}
+                </div>
+            )}
 
             {!compact && (
                 <GuestLinkedSection
@@ -921,39 +944,21 @@ function PureGuestCard({
                     addMealRecord={addMealRecord}
                     loadGuestContext={loadGuestContext}
                     onCheckInAll={handleCheckInAll}
+                    onHeightChange={() => onExpandedChange?.(guest.id, isExpanded)}
                 />
             )}
 
             <GuestWarningsPanel guestId={guest.id} onManage={() => setShowWarningModal(true)} />
 
-            {isExpanded && (
-                <div className="border-t border-gray-100 bg-gray-50/30 overflow-hidden motion-safe:animate-[fadeIn_160ms_ease-out]">
-                    <div className="p-4 space-y-4">
+            {isExpanded && !compact && (
+                <div
+                    id={`guest-details-${guest.id}`}
+                    className="border-t border-gray-200 bg-gray-50/50 motion-safe:animate-[fadeIn_160ms_ease-out] dark:border-slate-800 dark:bg-slate-900/60"
+                >
+                    <div className="p-4 sm:px-5 space-y-4">
                         {isBanned && (
                             <GuestBanNotice guest={guest} />
                         )}
-
-                        <GuestServiceSlots
-                            guest={guest}
-                            todayShower={todayShower}
-                            todayLaundry={todayLaundry}
-                            todayBicycle={todayBicycle}
-                            isBannedFromShower={isBannedFromShower}
-                            isBannedFromLaundry={isBannedFromLaundry}
-                            isBannedFromBicycle={isBannedFromBicycle}
-                            isShelterGuest={isShelterGuest}
-                            showerAction={showerAction}
-                            laundryAction={laundryAction}
-                            bicycleAction={bicycleAction}
-                            nextAvailableShowerSlot={nextAvailableShowerSlot}
-                            nextAvailableLaundrySlot={nextAvailableLaundrySlot}
-                            onQuickShower={handleQuickShower}
-                            onQuickLaundry={handleQuickLaundry}
-                            onOpenShowerPicker={() => setShowerPickerGuest(guest)}
-                            onOpenLaundryPicker={() => setLaundryPickerGuest(guest)}
-                            onOpenBicyclePicker={() => setBicyclePickerGuest(guest)}
-                            onUndo={handleUndo}
-                        />
 
                         {todayMeal && (
                             <GuestExtraMealSection
@@ -970,95 +975,144 @@ function PureGuestCard({
                             />
                         )}
 
-                        {totalLinkedCount === 0 && (
-                            <LinkedGuestsList
-                                guestId={guest.id}
-                                mealStatusMap={mealStatusMap}
-                                addMealRecord={addMealRecord}
-                                className="mb-4"
-                            />
-                        )}
+                        <div className="space-y-2">
+                            <h4 className="text-[11px] font-bold uppercase tracking-wider text-gray-600 dark:text-slate-400">
+                                More Services
+                            </h4>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <GuestServiceSlots
+                                    guest={guest}
+                                    todayShower={todayShower}
+                                    todayLaundry={todayLaundry}
+                                    todayBicycle={todayBicycle}
+                                    isBannedFromShower={isBannedFromShower}
+                                    isBannedFromLaundry={isBannedFromLaundry}
+                                    isBannedFromBicycle={isBannedFromBicycle}
+                                    isShelterGuest={isShelterGuest}
+                                    serviceStatus={serviceStatus}
+                                    showerAction={showerAction}
+                                    laundryAction={laundryAction}
+                                    bicycleAction={bicycleAction}
+                                    nextAvailableShowerSlot={nextAvailableShowerSlot}
+                                    nextAvailableLaundrySlot={nextAvailableLaundrySlot}
+                                    onQuickShower={handleQuickShower}
+                                    onQuickLaundry={handleQuickLaundry}
+                                    onOpenShowerPicker={() => setShowerPickerGuest(guest)}
+                                    onOpenLaundryPicker={() => setLaundryPickerGuest(guest)}
+                                    onOpenBicyclePicker={() => setBicyclePickerGuest(guest)}
+                                    onUndo={handleUndo}
+                                />
+                                <GuestAdditionalServices
+                                    guestId={guest.id}
+                                    todayHaircut={todayHaircut}
+                                    todayHoliday={todayHoliday}
+                                    isPending={isPending}
+                                    isBannedFromAllServices={isBannedFromAllServices}
+                                    hasHaircutForSelectedDate={hasHaircutForSelectedDate}
+                                    haircutDate={haircutDate}
+                                    today={today}
+                                    haircutAction={haircutAction}
+                                    holidayAction={holidayAction}
+                                    onHaircutDateChange={setHaircutDate}
+                                    onHaircutAdd={handleHaircutAdd}
+                                    onHolidayAdd={handleHolidayAdd}
+                                    onUndo={handleUndo}
+                                />
+                            </div>
+                        </div>
 
-                        <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100 flex-wrap">
-                            <GuestAdditionalServices
-                                guestId={guest.id}
-                                todayHaircut={todayHaircut}
-                                todayHoliday={todayHoliday}
-                                isPending={isPending}
-                                isBannedFromAllServices={isBannedFromAllServices}
-                                hasHaircutForSelectedDate={hasHaircutForSelectedDate}
-                                haircutDate={haircutDate}
-                                today={today}
-                                haircutAction={haircutAction}
-                                holidayAction={holidayAction}
-                                onHaircutDateChange={setHaircutDate}
-                                onHaircutAdd={handleHaircutAdd}
-                                onHolidayAdd={handleHolidayAdd}
-                                onUndo={handleUndo}
-                            />
+                        <div className="space-y-2 pt-3 border-t border-gray-200 dark:border-slate-800">
+                            <h4 className="text-[11px] font-bold uppercase tracking-wider text-gray-600 dark:text-slate-400">
+                                Guest Information
+                            </h4>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={(e) => { e.stopPropagation(); setShowHistoryModal(true); }}
+                                    title="View guest history"
+                                    className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-gray-800 shadow-xs transition-all hover:bg-gray-100 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                                >
+                                    <History size={15} className="text-gray-600 dark:text-slate-300" aria-hidden="true" />
+                                    <span>History</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={(e) => { e.stopPropagation(); setShowReminderModal(true); }}
+                                    className={cn(
+                                        'inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border px-3.5 py-2 text-xs sm:text-sm font-semibold shadow-xs transition-all active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation',
+                                        reminderBadgeCount > 0
+                                            ? 'border-blue-200 bg-blue-50 text-blue-900 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-200 dark:hover:bg-blue-900/60'
+                                            : 'border-gray-200 bg-white text-gray-800 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700'
+                                    )}
+                                >
+                                    <Bell size={15} className={reminderBadgeCount > 0 ? 'text-blue-700 dark:text-blue-300' : 'text-gray-600 dark:text-slate-300'} aria-hidden="true" />
+                                    <span>Reminders</span>
+                                    {reminderBadgeCount > 0 && (
+                                        <span className="px-1.5 py-0.5 bg-blue-200 text-blue-900 rounded-full text-[11px] font-black dark:bg-blue-900 dark:text-blue-100">
+                                            {reminderBadgeCount}
+                                        </span>
+                                    )}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={(e) => { e.stopPropagation(); setShowWarningModal(true); }}
+                                    className={cn(
+                                        'inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border px-3.5 py-2 text-xs sm:text-sm font-semibold shadow-xs transition-all active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation',
+                                        warningBadgeCount > 0
+                                            ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-200 dark:hover:bg-amber-900/60'
+                                            : 'border-gray-200 bg-white text-gray-800 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700'
+                                    )}
+                                >
+                                    <AlertTriangle size={15} className={warningBadgeCount > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-gray-600 dark:text-slate-300'} aria-hidden="true" />
+                                    <span>Warnings</span>
+                                    {warningBadgeCount > 0 && (
+                                        <span className="px-1.5 py-0.5 bg-amber-200 text-amber-900 rounded-full text-[11px] font-black dark:bg-amber-900 dark:text-amber-100">
+                                            {warningBadgeCount}
+                                        </span>
+                                    )}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        setShowLinkGuestPanel((prev) => !prev);
+                                        onExpandedChange?.(guest.id, true);
+                                    }}
+                                    aria-expanded={showLinkGuestPanel}
+                                    aria-controls={`guest-link-panel-${guest.id}`}
+                                    className={cn(
+                                        'inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border px-3.5 py-2 text-xs sm:text-sm font-semibold shadow-xs transition-all active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation',
+                                        showLinkGuestPanel
+                                            ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200'
+                                            : 'border-gray-200 bg-white text-gray-800 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700'
+                                    )}
+                                >
+                                    <Link2 size={15} className="text-gray-600 dark:text-slate-300" aria-hidden="true" />
+                                    <span>Link Guest</span>
+                                </button>
 
-                            <span className="w-px h-4 bg-gray-200 mx-1" />
+                                <GuestMoreMenu
+                                    displayName={displayName}
+                                    isBanned={isBanned}
+                                    onEdit={() => setShowEditModal(true)}
+                                    onBan={() => setShowBanModal(true)}
+                                />
+                            </div>
 
-                            <button
-                                onClick={(e) => { e.stopPropagation(); setShowHistoryModal(true); }}
-                                className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 text-xs sm:text-sm font-bold text-emerald-700 hover:bg-emerald-50 rounded-xl transition-all active:scale-95 touch-manipulation"
-                            >
-                                <History size={14} />
-                                History
-                            </button>
-                            <button
-                                onClick={(e) => { e.stopPropagation(); setShowReminderModal(true); }}
-                                className={cn(
-                                    "inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all active:scale-95 touch-manipulation",
-                                    reminderBadgeCount > 0
-                                        ? "text-blue-600 bg-blue-50 hover:bg-blue-100"
-                                        : "text-blue-600 hover:bg-blue-50"
-                                )}
-                            >
-                                <Bell size={14} />
-                                Reminders
-                                {reminderBadgeCount > 0 && (
-                                    <span className="ml-0.5 px-1.5 py-0.5 bg-blue-200 text-blue-800 rounded-full text-[9px] font-black">
-                                        {reminderBadgeCount}
-                                    </span>
-                                )}
-                            </button>
-                            <button
-                                onClick={(e) => { e.stopPropagation(); setShowWarningModal(true); }}
-                                className={cn(
-                                    "inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all active:scale-95 touch-manipulation",
-                                    warningBadgeCount > 0
-                                        ? "text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200"
-                                        : "text-amber-600 hover:bg-amber-50"
-                                )}
-                            >
-                                <AlertTriangle size={14} />
-                                Warnings
-                                {warningBadgeCount > 0 && (
-                                    <span className="ml-0.5 px-1.5 py-0.5 bg-amber-200 text-amber-800 rounded-full text-[9px] font-black">
-                                        {warningBadgeCount}
-                                    </span>
-                                )}
-                            </button>
-                            <button
-                                onClick={(e) => { e.stopPropagation(); setShowEditModal(true); }}
-                                className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 text-xs sm:text-sm font-bold text-gray-600 hover:bg-gray-100 rounded-xl transition-all active:scale-95 touch-manipulation"
-                            >
-                                <Edit size={14} />
-                                Edit
-                            </button>
-                            <button
-                                onClick={(e) => { e.stopPropagation(); setShowBanModal(true); }}
-                                className={cn(
-                                    "inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all active:scale-95 touch-manipulation",
-                                    isBanned
-                                        ? "text-emerald-600 hover:bg-emerald-50"
-                                        : "text-red-600 hover:bg-red-50"
-                                )}
-                            >
-                                <Ban size={14} />
-                                {isBanned ? 'Manage Ban' : 'Ban'}
-                            </button>
+                            {showLinkGuestPanel && (
+                                <div id={`guest-link-panel-${guest.id}`} className="pt-2">
+                                    <LinkedGuestsList
+                                        guestId={guest.id}
+                                        mealStatusMap={mealStatusMap}
+                                        addMealRecord={addMealRecord}
+                                        initialLinking={true}
+                                        onCancelLinking={() => {
+                                            setShowLinkGuestPanel(false);
+                                            onExpandedChange?.(guest.id, true);
+                                        }}
+                                    />
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -1100,6 +1154,7 @@ function PureGuestCard({
                 onShowerUndo={showerAction ? () => handleUndo(undefined, showerAction.id, 'Shower booking') : undefined}
                 nextAvailableShowerSlot={nextAvailableShowerSlot}
                 bookedShowerTime={serviceStatus.showerRecord?.time}
+                bookedShowerStatus={serviceStatus.showerRecord?.status}
                 isPendingShower={isPending}
                 onLaundrySelect={(g) => setLaundryPickerGuest(g)}
                 onQuickLaundrySelect={() => { void handleQuickLaundry(); }}
@@ -1108,6 +1163,7 @@ function PureGuestCard({
                 onLaundryUndo={laundryAction ? () => handleUndo(undefined, laundryAction.id, 'Laundry booking') : undefined}
                 nextAvailableLaundrySlot={nextAvailableLaundrySlot}
                 bookedLaundryTime={serviceStatus.laundryRecord?.time}
+                bookedLaundryStatus={serviceStatus.laundryRecord?.status}
                 isPendingLaundry={isPending}
             />
         </div>
@@ -1259,6 +1315,7 @@ function GuestCardImpl(props: GuestCardProps) {
             setBicyclePickerGuest: s.setBicyclePickerGuest,
         }))
     );
+    const actionHistory = useActionHistoryStore((s) => (!props.actionStatusMap ? s.actionHistory : EMPTY_ARRAY));
     const { addAction, undoAction, getActionsForGuestToday } = useActionHistoryStore(
         useShallow((s) => ({
             addAction: s.addAction,
@@ -1333,6 +1390,7 @@ function GuestCardImpl(props: GuestCardProps) {
             addAction={addAction}
             undoAction={effectiveUndoAction}
             getActionsForGuestToday={getActionsForGuestToday}
+            actionHistory={actionHistory}
             loadGuestContext={props.loadGuestContext || loadGuestContext}
             warningsCount={warningsCount}
             linkedGuestsCount={linkedGuestsCount}
@@ -1359,8 +1417,13 @@ const serviceSnapshot = (props: GuestCardProps) => {
         s.hasHaircut,
         s.hasHoliday,
         s.showerRecord?.id || '',
+        s.showerRecord?.status || '',
+        s.showerRecord?.time || '',
         s.laundryRecord?.id || '',
+        s.laundryRecord?.status || '',
+        s.laundryRecord?.time || '',
         s.bicycleRecord?.id || '',
+        s.bicycleRecord?.status || '',
     ].join('|');
 };
 
@@ -1404,6 +1467,12 @@ export const GuestCard = memo(GuestCardImpl, (prev, next) => {
         prev.guest?.gender === next.guest?.gender &&
         prev.guest?.age === next.guest?.age &&
         prev.guest?.isBanned === next.guest?.isBanned &&
+        prev.guest?.banReason === next.guest?.banReason &&
+        prev.guest?.bannedUntil === next.guest?.bannedUntil &&
+        Boolean(prev.guest?.bannedFromMeals) === Boolean(next.guest?.bannedFromMeals) &&
+        Boolean(prev.guest?.bannedFromShower) === Boolean(next.guest?.bannedFromShower) &&
+        Boolean(prev.guest?.bannedFromLaundry) === Boolean(next.guest?.bannedFromLaundry) &&
+        Boolean(prev.guest?.bannedFromBicycle) === Boolean(next.guest?.bannedFromBicycle) &&
         Boolean(prev.guest?.shelterGuest ?? (prev.guest as any)?.shelter_guest) ===
             Boolean(next.guest?.shelterGuest ?? (next.guest as any)?.shelter_guest);
 
@@ -1421,6 +1490,7 @@ export const GuestCard = memo(GuestCardImpl, (prev, next) => {
         laundrySlotEqual &&
         prev.isSelected === next.isSelected &&
         prev.compact === next.compact &&
+        Boolean(prev.onClearSearch) === Boolean(next.onClearSearch) &&
         prev.disableLayoutAnimation === next.disableLayoutAnimation &&
         (prev.warningsCount || 0) === (next.warningsCount || 0) &&
         (prev.linkedGuestsCount || 0) === (next.linkedGuestsCount || 0) &&

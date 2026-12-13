@@ -2,6 +2,8 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { GuestMealActions, GuestExtraMealSection } from '../GuestMealActions';
 import { GuestQuickServiceSlots, GuestServiceSlots, GuestAdditionalServices } from '../GuestServiceSlots';
+import { CompletedActionPill } from '../GuestActionControls';
+import { GuestMoreMenu } from '../GuestMoreMenu';
 import { GuestWarningBadge, GuestWarningsPanel } from '../GuestWarnings';
 import { useGuestsStore } from '@/stores/useGuestsStore';
 
@@ -200,6 +202,50 @@ describe('GuestSubcomponents', () => {
 
             expect(screen.getByTestId('warnings-panel')).toBeDefined();
             expect(screen.getByText('Warning message')).toBeDefined();
+        });
+    });
+
+    describe('CompletedActionPill', () => {
+        it('renders label, detail, and undo button cleanly', () => {
+            const onUndo = vi.fn();
+            render(
+                <CompletedActionPill
+                    tone="success"
+                    label="Shower booked"
+                    detail="8:30 AM"
+                    undoLabel="Undo shower"
+                    onUndo={onUndo}
+                />
+            );
+
+            expect(screen.getByText('Shower booked')).toBeDefined();
+            expect(screen.getByText('8:30 AM')).toBeDefined();
+            const undoBtn = screen.getByRole('button', { name: 'Undo shower' });
+            fireEvent.click(undoBtn);
+            expect(onUndo).toHaveBeenCalled();
+        });
+    });
+
+    describe('GuestMoreMenu', () => {
+        it('supports keyboard opening and shows Manage Ban for banned guests', async () => {
+            const onEdit = vi.fn();
+            const onBan = vi.fn();
+            render(
+                <GuestMoreMenu
+                    displayName="William Miller"
+                    isBanned={true}
+                    onEdit={onEdit}
+                    onBan={onBan}
+                />
+            );
+
+            const trigger = screen.getByRole('button', { name: 'More options for William Miller' });
+            fireEvent.keyDown(trigger, { key: 'ArrowDown' });
+
+            expect(await screen.findByRole('menuitem', { name: 'Edit Guest' })).toBeDefined();
+            const manageBanBtn = screen.getByRole('menuitem', { name: 'Manage Ban' });
+            fireEvent.click(manageBanBtn);
+            expect(onBan).toHaveBeenCalled();
         });
     });
 });

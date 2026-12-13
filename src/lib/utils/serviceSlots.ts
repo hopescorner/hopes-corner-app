@@ -64,4 +64,15 @@ export const formatSlotLabel = (time: string) => {
     return formatSingleTime(time);
 };
 
+export const formatSlotStartTime = (time?: string | null): string => {
+    const trimmed = time?.trim();
+    if (!trimmed) return '';
+    const startPart = trimmed.includes(' - ') ? trimmed.split(' - ')[0].trim() : trimmed;
+    const amPmMatch = startPart.match(/^0?(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+    if (amPmMatch) {
+        return `${Number(amPmMatch[1])}:${amPmMatch[2]} ${amPmMatch[3].toUpperCase()}`;
+    }
+    return formatSingleTime(startPart);
+};
+
 const formatSingleTime = (timeStr: string) => formatPacificTimeString(timeStr);

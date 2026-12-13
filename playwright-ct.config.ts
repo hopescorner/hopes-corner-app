@@ -20,6 +20,8 @@ export default defineConfig({
           '@': resolve(__dirname, './src'),
           // Stub next-auth/react so components that call useSession() work in CT
           'next-auth/react': resolve(__dirname, './playwright/__mocks__/next-auth-react.ts'),
+          // Stub next/dynamic so lazy-loaded subcomponents resolve in CT
+          'next/dynamic': resolve(__dirname, './playwright/__mocks__/next-dynamic.tsx'),
           // Stub the Supabase client so store actions don't crash
           '@/lib/supabase/client': resolve(__dirname, './playwright/__mocks__/supabase-client.ts'),
         },
