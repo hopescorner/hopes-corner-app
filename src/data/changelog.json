@@ -1,5 +1,21 @@
 [
   {
+    "version": "0.66.0",
+    "date": "December 16, 2026",
+    "highlights": [
+      {
+        "type": "feature",
+        "title": "Photos & Waivers archive across haircut days",
+        "description": "Open Photos & Waivers under Services → Haircuts to browse, search, filter by date, and download before/after haircut photos from past haircut days months later."
+      },
+      {
+        "type": "improvement",
+        "title": "Past Haircut Days quick selector",
+        "description": "Jump straight to any historical haircut event from the Past Haircut Days dropdown without hunting through the calendar."
+      }
+    ]
+  },
+  {
     "version": "0.65.0",
     "date": "December 16, 2026",
     "highlights": [

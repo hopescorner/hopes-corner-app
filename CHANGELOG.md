@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.66.0] - 2026-12-16
+
+### Added
+
+- **Haircut Photos & Waivers archive and Past Haircut Days selector.** Added a dedicated **Photos & Waivers** gallery view under **Services → Haircuts** so staff can browse, filter by haircut date, search by guest name or filename, manage missing after photos, and download before/after photos from any previous haircut event. Also added a **Past Haircut Days** dropdown and removed the 45-day load limit on haircut visits so quarterly haircut days (3+ months apart) remain one click away.
+
 ## [0.65.0] - 2026-12-16
 
 ### Added
