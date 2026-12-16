@@ -2,7 +2,8 @@
 
 import { useState, memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bell, X, Check, Loader2 } from 'lucide-react';
+import { Check, Loader2 } from 'lucide-react';
+import { VibratingBellIcon } from '@/components/icons/VibratingBellIcon';
 import { useRemindersStore, ReminderServiceType, GuestReminder } from '@/stores/useRemindersStore';
 import { useShallow } from 'zustand/react/shallow';
 import { cn } from '@/lib/utils/cn';
@@ -66,14 +67,12 @@ export const ReminderIndicator = memo(function ReminderIndicator({
                 onMouseEnter={() => setShowTooltip(true)}
                 onMouseLeave={() => setShowTooltip(false)}
             >
-                <motion.div
-                    initial={{ scale: 0.8 }}
-                    animate={{ scale: [1, 1.1, 1] }}
-                    transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-                    className="flex items-center justify-center w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 text-white shadow-md"
+                <span
+                    className="inline-flex items-center justify-center w-7 h-7"
+                    aria-label={`${reminders.length} active reminder${reminders.length > 1 ? 's' : ''}`}
                 >
-                    <Bell size={12} />
-                </motion.div>
+                    <VibratingBellIcon size={26} />
+                </span>
                 {reminders.length > 1 && (
                     <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">
                         {reminders.length}
@@ -116,13 +115,7 @@ export const ReminderIndicator = memo(function ReminderIndicator({
                     className="flex items-start gap-2 p-2 rounded-lg bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200"
                 >
                     <div className="flex-shrink-0 mt-0.5">
-                        <motion.div
-                            animate={{ scale: [1, 1.1, 1] }}
-                            transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-                            className="w-5 h-5 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center"
-                        >
-                            <Bell size={10} className="text-white" />
-                        </motion.div>
+                        <VibratingBellIcon size={20} />
                     </div>
                     <p className="flex-1 text-xs font-medium text-gray-700 leading-tight">
                         {reminder.message}
@@ -190,12 +183,7 @@ export const ReminderBadge = memo(function ReminderBadge({
                 className
             )}
         >
-            <motion.span
-                animate={{ rotate: [-5, 5, -5] }}
-                transition={{ repeat: Infinity, duration: 0.5, ease: "easeInOut" }}
-            >
-                <Bell size={10} />
-            </motion.span>
+            <VibratingBellIcon size={14} />
             {reminderCount > 0 ? reminderCount : '!'}
         </motion.button>
     );
@@ -242,12 +230,7 @@ export const ServiceCardReminder = memo(function ServiceCardReminder({
         <div className={cn("rounded-xl border border-blue-200 bg-gradient-to-r from-blue-50 to-purple-50 overflow-hidden", className)}>
             <div className="px-4 py-2 bg-gradient-to-r from-blue-100/50 to-purple-100/50 border-b border-blue-200 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                    <motion.div
-                        animate={{ rotate: [-5, 5, -5] }}
-                        transition={{ repeat: Infinity, duration: 0.5, ease: "easeInOut" }}
-                    >
-                        <Bell size={14} className="text-blue-600" />
-                    </motion.div>
+                    <VibratingBellIcon size={20} />
                     <span className="text-xs font-black text-blue-700 uppercase tracking-wider">
                         Staff Reminder{reminders.length > 1 ? 's' : ''}
                     </span>

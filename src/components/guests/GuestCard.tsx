@@ -19,6 +19,7 @@ import {
     Link2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
+import { VibratingBellIcon } from '@/components/icons/VibratingBellIcon';
 import { todayPacificDateString, pacificDateStringFrom } from '@/lib/utils/date';
 import { findNextAvailableShowerSlot, findNextAvailableLaundrySlot, type NextAvailableShowerSlot, type NextAvailableLaundrySlot } from '@/lib/utils/nextAvailableSlot';
 import { findNextAvailableHaircutSlot, isHaircutActiveStatus, type NextAvailableHaircutSlot } from '@/lib/utils/haircutSlots';
@@ -1076,7 +1077,11 @@ function PureGuestCard({
                                             : 'border-gray-200 bg-white text-gray-800 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700'
                                     )}
                                 >
-                                    <Bell size={15} className={reminderBadgeCount > 0 ? 'text-blue-700 dark:text-blue-300' : 'text-gray-600 dark:text-slate-300'} aria-hidden="true" />
+                                    {reminderBadgeCount > 0 ? (
+                                        <VibratingBellIcon size={18} />
+                                    ) : (
+                                        <Bell size={15} className="text-gray-600 dark:text-slate-300" aria-hidden="true" />
+                                    )}
                                     <span>Reminders</span>
                                     {reminderBadgeCount > 0 && (
                                         <span className="px-1.5 py-0.5 bg-blue-200 text-blue-900 rounded-full text-[11px] font-black dark:bg-blue-900 dark:text-blue-100">

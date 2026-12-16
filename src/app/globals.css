@@ -224,10 +224,68 @@ select,
   14%, 16%, 18% { transform: rotate(2.5deg); }
 }
 
+@keyframes reminder-bell-vibrate {
+  0%, 58%, 100% { transform: translateX(0) rotate(0deg); }
+  6% { transform: translateX(-1.5px) rotate(-18deg); }
+  13% { transform: translateX(1.5px) rotate(18deg); }
+  20% { transform: translateX(-1.3px) rotate(-15deg); }
+  27% { transform: translateX(1.3px) rotate(15deg); }
+  34% { transform: translateX(-1px) rotate(-11deg); }
+  41% { transform: translateX(1px) rotate(11deg); }
+  48% { transform: translateX(-0.6px) rotate(-7deg); }
+  54% { transform: translateX(0.6px) rotate(7deg); }
+}
+
+@keyframes reminder-bell-clapper {
+  0%, 58%, 100% { transform: translateX(0); }
+  6% { transform: translateX(2.4px); }
+  13% { transform: translateX(-2.4px); }
+  20% { transform: translateX(2px); }
+  27% { transform: translateX(-2px); }
+  34% { transform: translateX(1.5px); }
+  41% { transform: translateX(-1.5px); }
+  48% { transform: translateX(1px); }
+  54% { transform: translateX(-1px); }
+}
+
+@keyframes reminder-bell-waves {
+  0%, 58%, 100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  14%, 34%, 48% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  24%, 41% {
+    opacity: 0.78;
+    transform: scale(1.03);
+  }
+}
+
+.reminder-bell-waves {
+  opacity: 0.7;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .snowman-shiver {
     transform-origin: 16px 29px;
     animation: snowman-shiver 7s ease-in-out infinite;
+  }
+
+  .reminder-bell-swing {
+    transform-origin: 18px 6px;
+    animation: reminder-bell-vibrate 1.8s ease-in-out infinite;
+  }
+
+  .reminder-bell-clapper {
+    transform-origin: 18px 25px;
+    animation: reminder-bell-clapper 1.8s ease-in-out infinite;
+  }
+
+  .reminder-bell-waves {
+    transform-origin: 18px 16px;
+    animation: reminder-bell-waves 1.8s ease-in-out infinite;
   }
 
   .christmas-logo-sprite[data-ready] {

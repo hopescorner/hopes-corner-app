@@ -6,7 +6,6 @@ import {
     MapPin,
     Clock,
     Sparkles,
-    Bell,
     Link2,
     Check,
     Ban,
@@ -24,6 +23,7 @@ import { pacificDateStringFrom } from '@/lib/utils/date';
 import { formatSlotStartTime } from '@/lib/utils/serviceSlots';
 import { displayHaircutSlotTime } from '@/lib/utils/haircutSlots';
 import { GuestWarningBadge } from './GuestWarnings';
+import { VibratingBellIcon } from '@/components/icons/VibratingBellIcon';
 import type { RecentGuestsMap, TodayMealStatus, TodayServiceStatus } from '@/stores/selectors/todayStatusSelectors';
 
 export interface GuestIdentityProps {
@@ -265,7 +265,7 @@ export function GuestIdentity({
                                         aria-label={`${reminderBadgeCount} active reminder${reminderBadgeCount === 1 ? '' : 's'}. Manage reminders.`}
                                         className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200 text-[11px] font-bold hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 transition-colors dark:bg-blue-950/60 dark:text-blue-200 dark:border-blue-800 dark:hover:bg-blue-900/60"
                                     >
-                                        <Bell size={11} aria-hidden="true" />
+                                        <VibratingBellIcon size={15} />
                                         <span>{reminderBadgeCount}</span>
                                     </button>
                                 )}
