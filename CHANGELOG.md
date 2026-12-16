@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.65.0] - 2026-12-16
+
+### Added
+
+- **Haircut scheduling from Check-In and live Services board.** Check-In now opens a dedicated Haircut Slot Booking modal showing the next available chair/time and the full schedule grid or waiting list. Under **Services → Haircuts**, staff get real-time updates across devices, explicit guest statuses (**Assigned**, **Waiting**, **Done**, **Cancelled**, **No-Show**), one-click status advancement, drag-or-click slot moves and swaps, quick guest add/re-booking, and slot cancellation.
+- **Optional digital photo waiver and before/after photos.** When a guest chooses to participate, staff can capture a printed name, voluntary consent confirmation, and digital finger/stylus signature right in the haircut card, then take or upload compressed before-and-after photos stored in Supabase and organized with `<guest-name>-<YYYY-MM-DD>-before/after` filenames.
+
 ## [0.64.1] - 2026-12-13
 
 ### Improved
