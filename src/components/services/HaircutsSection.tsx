@@ -4,6 +4,7 @@ import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import {
     AlertTriangle,
     ArrowLeftRight,
+    Calendar,
     Camera,
     Check,
     CheckCircle2,
@@ -29,6 +30,7 @@ import { useServicesStore, type HaircutRecord } from '@/stores/useServicesStore'
 import { useGuestsStore } from '@/stores/useGuestsStore';
 import { ServiceDatePicker } from './ServiceDatePicker';
 import { HaircutMediaModal } from './HaircutMediaModal';
+import { HaircutPhotosGallery } from './HaircutPhotosGallery';
 import { HaircutQuickAddModal } from './HaircutQuickAddModal';
 import { useServiceViewDate, useServiceViewState } from '@/hooks/useServiceViewState';
 import { useServiceScrollPosition } from '@/hooks/useServiceScrollPosition';
@@ -44,7 +46,7 @@ import {
 import { cn } from '@/lib/utils/cn';
 import type { HaircutStatusEnum } from '@/types/database';
 
-type ViewMode = 'board' | 'list';
+type ViewMode = 'board' | 'list' | 'photos';
 type ListFilter = 'active' | 'assigned' | 'waiting' | 'done' | 'cancelled';
 
 const STATUS_BADGE: Record<string, { label: string; className: string }> = {
@@ -93,7 +95,7 @@ export function HaircutsSection() {
     const readOnly = userRole === 'board';
 
     const [selectedDate, setSelectedDate] = useServiceViewDate('haircuts-date', today);
-    const [viewMode, setViewMode] = useServiceViewState<ViewMode>('haircuts-view', 'board', ['board', 'list']);
+    const [viewMode, setViewMode] = useServiceViewState<ViewMode>('haircuts-view', 'board', ['board', 'list', 'photos']);
     const [listFilter, setListFilter] = useServiceViewState<ListFilter>(
         'haircuts-filter',
         'active',
@@ -103,7 +105,8 @@ export function HaircutsSection() {
     const deferredSearch = useDeferredValue(searchQuery.trim().toLowerCase());
 
     const [movingRecordId, setMovingRecordId] = useState<string | null>(null);
-    const [mediaRecordId, setMediaRecordId] = useState<string | null>(null);
+    const [mediaTarget, setMediaTarget] = useState<{ record: HaircutRecord; guestName?: string } | null>(null);
+    const [galleryRefreshKey, setGalleryRefreshKey] = useState(0);
     const [quickAddTarget, setQuickAddTarget] = useState<{
         open: boolean;
         slotTime?: string | null;
@@ -130,6 +133,31 @@ export function HaircutsSection() {
         }
         return map;
     }, [guests]);
+
+    const { pastHaircutDays, totalWaiverCount } = useMemo(() => {
+        const dayMap = new Map<string, { date: string; guestCount: number; waiverCount: number }>();
+        let waivers = 0;
+
+        for (const record of haircutRecords || []) {
+            const recordDate = record.serviceDate || record.dateKey || pacificDateStringFrom(record.date);
+            if (!recordDate) continue;
+            const entry = dayMap.get(recordDate) ?? { date: recordDate, guestCount: 0, waiverCount: 0 };
+            if (isHaircutActiveStatus(record.status)) {
+                entry.guestCount += 1;
+            }
+            if (record.photoWaiverSignedAt) {
+                entry.waiverCount += 1;
+                waivers += 1;
+            }
+            dayMap.set(recordDate, entry);
+        }
+
+        const days = Array.from(dayMap.values())
+            .filter((day) => day.guestCount > 0 || day.waiverCount > 0)
+            .sort((a, b) => b.date.localeCompare(a.date));
+
+        return { pastHaircutDays: days, totalWaiverCount: waivers };
+    }, [haircutRecords]);
 
     const recordsForDate = useMemo(() => {
         return (haircutRecords || []).filter((record) => {
@@ -230,10 +258,14 @@ export function HaircutsSection() {
         [movingRecordId, recordsForDate],
     );
 
-    const mediaRecord = useMemo(
-        () => (mediaRecordId ? recordsForDate.find((r) => r.id === mediaRecordId) || null : null),
-        [mediaRecordId, recordsForDate],
-    );
+    const activeMediaRecord = useMemo(() => {
+        if (!mediaTarget) return null;
+        return haircutRecords.find((r) => r.id === mediaTarget.record.id) || mediaTarget.record;
+    }, [mediaTarget, haircutRecords]);
+
+    const activeMediaGuestName = mediaTarget
+        ? mediaTarget.guestName || guestNameById.get(mediaTarget.record.guestId) || 'Guest'
+        : '';
 
     const filteredListRecords = useMemo(() => {
         const base =
@@ -422,7 +454,7 @@ export function HaircutsSection() {
 
     return (
         <div className="space-y-6">
-            {isViewingPast && (
+            {viewMode !== 'photos' && isViewingPast && (
                 <div className="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
                     <Clock size={18} className="shrink-0" aria-hidden="true" />
                     <div className="text-xs sm:text-sm">
@@ -441,7 +473,7 @@ export function HaircutsSection() {
                 <div>
                     <div className="flex flex-wrap items-center gap-2.5">
                         <h2 className="text-2xl font-black text-gray-900 dark:text-slate-50">
-                            Haircut Schedule
+                            {viewMode === 'photos' ? 'Haircut Photos & Waivers' : 'Haircut Schedule'}
                         </h2>
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200">
                             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
@@ -449,12 +481,54 @@ export function HaircutsSection() {
                         </span>
                     </div>
                     <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
-                        Manage stylist chairs, waiting guests, cancellations, and optional photo waivers in real time.
+                        {viewMode === 'photos'
+                            ? 'Browse, search, and download signed photo waivers and before/after haircut photos from any haircut day.'
+                            : 'Manage stylist chairs, waiting guests, cancellations, and optional photo waivers in real time.'}
                     </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
-                    <ServiceDatePicker selectedDate={selectedDate} onDateChange={setSelectedDate} isAdmin={isAdmin} />
+                    {viewMode !== 'photos' && (
+                        <>
+                            <ServiceDatePicker selectedDate={selectedDate} onDateChange={setSelectedDate} isAdmin={isAdmin} />
+
+                            {isAdmin && pastHaircutDays.length > 0 && (
+                                <label className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-700 shadow-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                                    <Calendar size={14} className="text-violet-600 dark:text-violet-400 shrink-0" aria-hidden="true" />
+                                    <span className="sr-only">Past haircut days</span>
+                                    <select
+                                        aria-label="Past haircut days"
+                                        value={pastHaircutDays.some((day) => day.date === selectedDate) ? selectedDate : ''}
+                                        onChange={(e) => {
+                                            if (e.target.value) setSelectedDate(e.target.value);
+                                        }}
+                                        className="bg-transparent text-xs font-bold focus:outline-none dark:bg-slate-800"
+                                    >
+                                        <option value="" disabled>
+                                            Past Haircut Days ({pastHaircutDays.length})
+                                        </option>
+                                        {pastHaircutDays.map((day) => {
+                                            const label = new Date(`${day.date}T12:00:00`).toLocaleDateString('en-US', {
+                                                month: 'short',
+                                                day: 'numeric',
+                                                year: 'numeric',
+                                            });
+                                            return (
+                                                <option key={day.date} value={day.date}>
+                                                    {label}
+                                                    {day.date === today ? ' (Today)' : ''} · {day.guestCount} guest
+                                                    {day.guestCount === 1 ? '' : 's'}
+                                                    {day.waiverCount > 0
+                                                        ? ` · ${day.waiverCount} waiver${day.waiverCount === 1 ? '' : 's'}`
+                                                        : ''}
+                                                </option>
+                                            );
+                                        })}
+                                    </select>
+                                </label>
+                            )}
+                        </>
+                    )}
 
                     <div className="inline-flex rounded-xl border border-gray-200 bg-gray-100 p-1 dark:border-slate-700 dark:bg-slate-800">
                         <button
@@ -483,9 +557,27 @@ export function HaircutsSection() {
                             <List size={14} aria-hidden="true" />
                             Queue & List
                         </button>
+                        <button
+                            type="button"
+                            onClick={() => setViewMode('photos')}
+                            className={cn(
+                                'inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors',
+                                viewMode === 'photos'
+                                    ? 'bg-white text-gray-900 shadow-xs dark:bg-slate-900 dark:text-slate-100'
+                                    : 'text-gray-600 hover:text-gray-900 dark:text-slate-300',
+                            )}
+                        >
+                            <Camera size={14} aria-hidden="true" />
+                            Photos & Waivers
+                            {totalWaiverCount > 0 && (
+                                <span className="rounded-full bg-violet-100 px-1.5 py-0.5 text-[10px] font-black text-violet-800 dark:bg-violet-950/70 dark:text-violet-200">
+                                    {totalWaiverCount}
+                                </span>
+                            )}
+                        </button>
                     </div>
 
-                    {!readOnly && (
+                    {!readOnly && viewMode !== 'photos' && (
                         <button
                             type="button"
                             onClick={() => setQuickAddTarget({ open: true, slotTime: null, stylistName: null })}
@@ -497,6 +589,19 @@ export function HaircutsSection() {
                     )}
                 </div>
             </div>
+
+            {viewMode === 'photos' ? (
+                <HaircutPhotosGallery
+                    readOnly={readOnly}
+                    refreshKey={galleryRefreshKey}
+                    onOpenMedia={(record, guestName) => setMediaTarget({ record, guestName })}
+                    onJumpToDate={(date) => {
+                        setSelectedDate(date);
+                        setViewMode('board');
+                    }}
+                />
+            ) : (
+                <>
 
             {/* Summary Strip */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -657,7 +762,7 @@ export function HaircutsSection() {
                                             </button>
                                             <button
                                                 type="button"
-                                                onClick={() => setMediaRecordId(record.id)}
+                                                onClick={() => setMediaTarget({ record })}
                                                 aria-label={`Photo waiver and photos for ${guestName}`}
                                                 title="Photo waiver & before/after photos (optional)"
                                                 className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-gray-200 bg-white p-1.5 text-gray-600 hover:bg-violet-50 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
@@ -868,7 +973,7 @@ export function HaircutsSection() {
 
                                                                     <button
                                                                         type="button"
-                                                                        onClick={() => setMediaRecordId(cellRecord.id)}
+                                                                        onClick={() => setMediaTarget({ record: cellRecord })}
                                                                         aria-label={`Photo waiver and photos for ${guestName}`}
                                                                         title="Photo waiver & before/after photos (optional)"
                                                                         className={cn(
@@ -919,7 +1024,7 @@ export function HaircutsSection() {
                                                                 cellRecord.photoWaiverSignedAt && (
                                                                     <button
                                                                         type="button"
-                                                                        onClick={() => setMediaRecordId(cellRecord.id)}
+                                                                        onClick={() => setMediaTarget({ record: cellRecord })}
                                                                         className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-emerald-200 bg-white px-2 py-1 text-[11px] font-bold text-emerald-700"
                                                                     >
                                                                         <Camera size={12} aria-hidden="true" />
@@ -1197,7 +1302,7 @@ export function HaircutsSection() {
                                                             </button>
                                                             <button
                                                                 type="button"
-                                                                onClick={() => setMediaRecordId(record.id)}
+                                                                onClick={() => setMediaTarget({ record })}
                                                                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold text-gray-700 hover:border-violet-300 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                                             >
                                                                 <Camera size={13} aria-hidden="true" />
@@ -1338,6 +1443,8 @@ export function HaircutsSection() {
                     </button>
                 </div>
             )}
+                </>
+            )}
 
             {/* End Haircut Day Confirmation */}
             {showEndDayDialog && (
@@ -1405,11 +1512,14 @@ export function HaircutsSection() {
             />
 
             <HaircutMediaModal
-                isOpen={Boolean(mediaRecord)}
-                record={mediaRecord}
-                guestName={mediaRecord ? guestNameById.get(mediaRecord.guestId) || 'Guest' : ''}
+                isOpen={Boolean(activeMediaRecord)}
+                record={activeMediaRecord}
+                guestName={activeMediaGuestName}
                 readOnly={readOnly}
-                onClose={() => setMediaRecordId(null)}
+                onClose={() => {
+                    setMediaTarget(null);
+                    setGalleryRefreshKey((prev) => prev + 1);
+                }}
             />
         </div>
     );

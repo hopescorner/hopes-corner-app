@@ -1479,6 +1479,13 @@ describe('useServicesStore', () => {
                 expect(useServicesStore.getState().showerRecords).toHaveLength(1);
                 expect(useServicesStore.getState().laundryRecords).toHaveLength(1);
                 expect(useServicesStore.getState().bicycleRecords).toHaveLength(1);
+
+                const haircutCall = vi.mocked(fetchAllPaginated).mock.calls.find(
+                    ([, options]) => options?.table === 'haircut_visits',
+                );
+                expect(haircutCall).toBeDefined();
+                expect(haircutCall?.[1].sinceColumn).toBeUndefined();
+                expect(haircutCall?.[1].sinceValue).toBeUndefined();
             });
 
             it('clears all service records', () => {

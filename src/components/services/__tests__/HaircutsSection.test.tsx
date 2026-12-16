@@ -248,4 +248,47 @@ describe('HaircutsSection', () => {
         expect(screen.getByText('2/2')).toBeDefined();
         expect(screen.getByRole('button', { name: /Waiver & Photos/i })).toBeDefined();
     });
+
+    it('lets staff jump to older haircut days via Past Haircut Days and browse Photos & Waivers', async () => {
+        mockHaircutRecords.push({
+            id: 'hc-old',
+            guestId: 'g1',
+            date: '2026-09-15T16:00:00Z',
+            dateKey: '2026-09-15',
+            serviceDate: '2026-09-15',
+            slotTime: '08:30',
+            stylistName: 'Stylist 2',
+            status: 'done',
+            photoWaiverSignedAt: '2026-09-15T16:15:00Z',
+            beforePhotoCaptured: true,
+            afterPhotoCaptured: true,
+            type: 'haircut',
+        });
+
+        global.fetch = vi.fn().mockResolvedValue({
+            ok: true,
+            json: async () => ({
+                items: [],
+                total: 0,
+                hasMore: false,
+                dates: [],
+            }),
+        }) as any;
+
+        render(<HaircutsSection />);
+
+        const pastDaysSelect = screen.getByLabelText('Past haircut days');
+        fireEvent.change(pastDaysSelect, { target: { value: '2026-09-15' } });
+
+        await waitFor(() => {
+            expect(screen.getByText(/Viewing historical haircut schedule:/i)).toBeDefined();
+            expect(screen.getByText('Jane')).toBeDefined();
+        });
+
+        fireEvent.click(screen.getByRole('button', { name: /Photos & Waivers/i }));
+        await waitFor(() => {
+            expect(screen.getByText('Haircut Photos & Waivers')).toBeDefined();
+            expect(screen.getByLabelText('Filter photos by haircut day')).toBeDefined();
+        });
+    });
 });

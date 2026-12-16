@@ -1318,8 +1318,7 @@ export const useServicesStore = create<ServicesState>()(
                                     orderBy: 'created_at',
                                     ascending: false,
                                     pageSize: 500,
-                                    sinceColumn: 'created_at',
-                                    sinceValue: effectiveSince,
+                                    ...(since ? { sinceColumn: 'created_at', sinceValue: since } : {}),
                                     mapper: mapHaircutRow,
                                 }),
                                 fetchAllPaginated(supabase, {
