@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.66.1] - 2026-12-16
+
+### Improved
+
+- **Social-media-ready haircut photo compression.** Haircut before/after photos now downscale with high-quality smoothing to a 1080px max dimension and adaptively step JPEG quality toward a ~150 KB target (with a 900px fallback), keeping downloaded images sharp for social media while conserving Supabase free-tier database space.
+
 ## [0.66.0] - 2026-12-16
 
 ### Added
