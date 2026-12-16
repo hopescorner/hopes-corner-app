@@ -68,9 +68,13 @@ describe('service booking refresh', () => {
         expect(useServicesStore.getState()).toMatchObject({ loadError: null, isLoading: false, laundryRecords: [] });
     });
 
-    it.each(['updateShowerStatus', 'updateLaundryStatus', 'updateLaundryBagNumber'] as const)('%s does not roll back a newer update from another device', async (action) => {
-        const key = action === 'updateShowerStatus' ? 'showerRecords' : 'laundryRecords';
-        useServicesStore.setState({ [key]: [booking('changed', key === 'showerRecords' ? 'awaiting' : 'waiting')] } as any);
+    it.each(['updateShowerStatus', 'updateLaundryStatus', 'updateLaundryBagNumber', 'updateHaircutStatus'] as const)('%s does not roll back a newer update from another device', async (action) => {
+        const key = action === 'updateShowerStatus'
+            ? 'showerRecords'
+            : action === 'updateHaircutStatus'
+              ? 'haircutRecords'
+              : 'laundryRecords';
+        useServicesStore.setState({ [key]: [booking('changed', key === 'showerRecords' ? 'awaiting' : key === 'haircutRecords' ? 'assigned' : 'waiting')] } as any);
         let finish!: (result: any) => void;
         mutationResult.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
         const saving = useServicesStore.getState()[action]('changed', action === 'updateLaundryBagNumber' ? 'B2' : 'done');

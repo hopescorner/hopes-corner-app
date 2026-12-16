@@ -12,11 +12,14 @@ interface ModalState {
     showerPickerGuest: any | null;
     laundryPickerGuest: any | null;
     bicyclePickerGuest: any | null;
+    haircutPickerGuest: any | null;
+    haircutPickerDate: string | null;
     notePickerContext: NotePickerContext | null;
 
     setShowerPickerGuest: (guest: any | null) => void;
     setLaundryPickerGuest: (guest: any | null) => void;
     setBicyclePickerGuest: (guest: any | null) => void;
+    setHaircutPickerGuest: (guest: any | null, serviceDate?: string | null) => void;
     setNotePickerContext: (context: NotePickerContext | null) => void;
     openNoteModal: (date: string, serviceType: DailyNoteServiceType) => void;
 
@@ -29,6 +32,8 @@ export const useModalStore = create<ModalState>()(
             showerPickerGuest: null,
             laundryPickerGuest: null,
             bicyclePickerGuest: null,
+            haircutPickerGuest: null,
+            haircutPickerDate: null,
             notePickerContext: null,
 
             setShowerPickerGuest: (guest) => {
@@ -46,6 +51,12 @@ export const useModalStore = create<ModalState>()(
                     state.bicyclePickerGuest = guest;
                 });
             },
+            setHaircutPickerGuest: (guest, serviceDate = null) => {
+                set((state) => {
+                    state.haircutPickerGuest = guest;
+                    state.haircutPickerDate = guest ? serviceDate : null;
+                });
+            },
             setNotePickerContext: (context) => {
                 set((state) => {
                     state.notePickerContext = context;
@@ -61,6 +72,8 @@ export const useModalStore = create<ModalState>()(
                     state.showerPickerGuest = null;
                     state.laundryPickerGuest = null;
                     state.bicyclePickerGuest = null;
+                    state.haircutPickerGuest = null;
+                    state.haircutPickerDate = null;
                     state.notePickerContext = null;
                 });
             }

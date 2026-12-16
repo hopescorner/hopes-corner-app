@@ -9,8 +9,9 @@ import {
   computeIsGuestBanned,
 } from "./normalizers";
 import { pacificDateStringFrom } from './date';
+import { normalizeHaircutSlotTime } from './haircutSlots';
 
-import type { Database, ShowerStatusEnum, LaundryStatusEnum } from '@/types/database';
+import type { Database, ShowerStatusEnum, LaundryStatusEnum, HaircutStatusEnum } from '@/types/database';
 
 // Type for shower status in database
 export type ShowerDbStatus = ShowerStatusEnum | null | undefined;
@@ -143,6 +144,13 @@ interface HaircutRow {
   service_date?: string | null;
   slot_time?: string | null;
   stylist_name?: string | null;
+  status?: HaircutStatusEnum | string | null;
+  notes?: string | null;
+  photo_waiver_signed_at?: string | null;
+  before_photo_captured?: boolean | null;
+  after_photo_captured?: boolean | null;
+  created_at?: string;
+  updated_at?: string;
 }
 
 interface ItemRow {
@@ -518,8 +526,15 @@ export const mapHaircutRow = (row: HaircutRow) => {
     date: effectiveTimestamp,
     dateKey: serviceDate,
     serviceDate,
-    slotTime: row.slot_time || undefined,
+    slotTime: normalizeHaircutSlotTime(row.slot_time),
     stylistName: row.stylist_name || undefined,
+    status: (row.status as HaircutStatusEnum) || 'done',
+    notes: row.notes || undefined,
+    photoWaiverSignedAt: row.photo_waiver_signed_at || null,
+    beforePhotoCaptured: Boolean(row.before_photo_captured),
+    afterPhotoCaptured: Boolean(row.after_photo_captured),
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
     type: "haircut",
   };
 };

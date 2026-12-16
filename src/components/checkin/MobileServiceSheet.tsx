@@ -13,9 +13,11 @@ import {
     ChevronDown,
     RotateCcw,
     Clock,
+    Scissors,
 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import { formatSlotLabel, formatSlotStartTime } from '@/lib/utils/serviceSlots';
+import { displayHaircutSlotTime, type NextAvailableHaircutSlot } from '@/lib/utils/haircutSlots';
 import type { NextAvailableShowerSlot, NextAvailableLaundrySlot } from '@/lib/utils/nextAvailableSlot';
 import { GuestBanNotice } from '@/components/guests/GuestBanNotice';
 
@@ -65,6 +67,16 @@ interface MobileServiceSheetProps {
     bookedLaundryTime?: string | null;
     bookedLaundryStatus?: string | null;
     isPendingLaundry?: boolean;
+    // Haircut props
+    onHaircutSelect?: (guest: Guest) => void;
+    hasHaircutToday?: boolean;
+    isBannedFromAllServices?: boolean;
+    onHaircutUndo?: () => void;
+    nextAvailableHaircutSlot?: NextAvailableHaircutSlot | null;
+    bookedHaircutTime?: string | null;
+    bookedHaircutStatus?: string | null;
+    bookedHaircutStylist?: string | null;
+    isPendingHaircut?: boolean;
 }
 
 /**
@@ -104,6 +116,16 @@ export function MobileServiceSheet({
     bookedLaundryTime,
     bookedLaundryStatus,
     isPendingLaundry = false,
+    // Haircut props
+    onHaircutSelect,
+    hasHaircutToday = false,
+    isBannedFromAllServices = false,
+    onHaircutUndo,
+    nextAvailableHaircutSlot,
+    bookedHaircutTime,
+    bookedHaircutStatus,
+    bookedHaircutStylist,
+    isPendingHaircut = false,
 }: MobileServiceSheetProps) {
     const sheetRef = useRef<HTMLDivElement>(null);
     const startY = useRef(0);
@@ -190,6 +212,16 @@ export function MobileServiceSheet({
             : bookedLaundryStatus === 'done' || bookedLaundryStatus === 'picked_up' || bookedLaundryStatus === 'offsite_picked_up'
               ? 'Laundry Done Today'
               : 'Laundry Booked Today';
+    const nextHaircutTime = nextAvailableHaircutSlot
+        ? displayHaircutSlotTime(nextAvailableHaircutSlot.slotTime)
+        : '';
+    const haircutBookedHeading =
+        bookedHaircutStatus === 'done'
+            ? 'Haircut Done Today'
+            : bookedHaircutStatus === 'waiting'
+              ? 'Waiting for Haircut'
+              : 'Haircut Booked Today';
+    const formattedBookedHaircutTime = displayHaircutSlotTime(bookedHaircutTime);
 
     return (
         <AnimatePresence>
@@ -525,6 +557,87 @@ export function MobileServiceSheet({
                                     </div>
                                 )}
                             </div>
+
+                            {(onHaircutSelect || hasHaircutToday) && (
+                                <>
+                                    <div className="border-t border-gray-100 dark:border-slate-800" />
+                                    <div className="space-y-3">
+                                        <h3 className="text-sm font-semibold text-gray-600 dark:text-slate-300 uppercase tracking-wide">
+                                            Haircut
+                                        </h3>
+                                        {hasHaircutToday ? (
+                                            <div
+                                                className={cn(
+                                                    'flex items-center justify-between gap-3 p-4 rounded-2xl border-2 font-bold',
+                                                    bookedHaircutStatus === 'waiting'
+                                                        ? 'bg-amber-50 border-amber-200 text-amber-900 dark:bg-amber-950/60 dark:border-amber-800 dark:text-amber-100'
+                                                        : 'bg-violet-50 border-violet-200 text-violet-900 dark:bg-violet-950/60 dark:border-violet-800 dark:text-violet-100',
+                                                )}
+                                            >
+                                                <div className="flex items-center gap-3 min-w-0">
+                                                    <Check
+                                                        size={24}
+                                                        className={
+                                                            bookedHaircutStatus === 'waiting'
+                                                                ? 'text-amber-700 dark:text-amber-300 shrink-0'
+                                                                : 'text-violet-700 dark:text-violet-300 shrink-0'
+                                                        }
+                                                    />
+                                                    <div className="flex flex-col min-w-0">
+                                                        <span className="truncate">{haircutBookedHeading}</span>
+                                                        {(formattedBookedHaircutTime || bookedHaircutStylist) && (
+                                                            <span className="text-xs font-semibold text-violet-700 dark:text-violet-300 truncate">
+                                                                {[formattedBookedHaircutTime, bookedHaircutStylist].filter(Boolean).join(' · ')}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                {onHaircutUndo && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            onHaircutUndo();
+                                                            onClose();
+                                                        }}
+                                                        className="flex items-center justify-center gap-1.5 px-3 min-h-[44px] rounded-xl bg-orange-100 border border-orange-200 text-orange-800 font-semibold active:scale-95 transition-transform touch-manipulation shrink-0 dark:bg-orange-950 dark:border-orange-800 dark:text-orange-200"
+                                                        title="Undo haircut"
+                                                        aria-label="Undo haircut"
+                                                    >
+                                                        <RotateCcw size={16} />
+                                                        <span className="text-sm">Undo</span>
+                                                    </button>
+                                                )}
+                                            </div>
+                                        ) : isBannedFromAllServices ? (
+                                            <div className="flex items-center justify-center gap-3 h-16 rounded-2xl bg-red-50 border-2 border-red-200 text-red-700 font-bold dark:bg-red-950/60 dark:border-red-800 dark:text-red-200">
+                                                <span>Banned from Services</span>
+                                            </div>
+                                        ) : (
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    onHaircutSelect?.(guest);
+                                                    onClose();
+                                                }}
+                                                disabled={isPendingHaircut}
+                                                className="w-full flex items-center gap-3 h-16 px-4 rounded-2xl bg-white dark:bg-slate-800 border-2 border-violet-200 text-violet-800 hover:bg-violet-50 active:bg-violet-100 active:scale-[0.98] transition-all touch-manipulation disabled:opacity-50 dark:border-violet-800 dark:text-violet-200 dark:hover:bg-violet-950/50"
+                                            >
+                                                {isPendingHaircut ? (
+                                                    <Loader2 size={24} className="animate-spin shrink-0" />
+                                                ) : (
+                                                    <Scissors size={24} className="shrink-0" />
+                                                )}
+                                                <div className="flex items-center gap-2 flex-1 min-w-0 text-left">
+                                                    <span className="text-base font-bold truncate">Book Haircut</span>
+                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-violet-100 text-violet-900 shrink-0 dark:bg-violet-900 dark:text-violet-100">
+                                                        {nextHaircutTime || 'Waitlist'}
+                                                    </span>
+                                                </div>
+                                            </button>
+                                        )}
+                                    </div>
+                                </>
+                            )}
 
                             {/* Close hint */}
                             <div className="pt-4 flex justify-center">

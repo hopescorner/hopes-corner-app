@@ -22,6 +22,7 @@ import { HOUSING_STATUS_ICONS, normalizeHousingStatusLabel } from '@/components/
 import { getGuestInitials, getGuestAvatarColor } from '@/lib/utils/guestAvatar';
 import { pacificDateStringFrom } from '@/lib/utils/date';
 import { formatSlotStartTime } from '@/lib/utils/serviceSlots';
+import { displayHaircutSlotTime } from '@/lib/utils/haircutSlots';
 import { GuestWarningBadge } from './GuestWarnings';
 import type { RecentGuestsMap, TodayMealStatus, TodayServiceStatus } from '@/stores/selectors/todayStatusSelectors';
 
@@ -125,6 +126,19 @@ export function GuestIdentity({
             : bicycleStatus === 'in_progress'
               ? 'Bicycle in progress'
               : 'Bicycle';
+
+    const haircutStatus = serviceStatus.haircutRecord?.status;
+    const haircutTime = displayHaircutSlotTime(serviceStatus.haircutRecord?.time);
+    const haircutBadgeText =
+        haircutStatus === 'done'
+            ? 'Haircut done'
+            : haircutStatus === 'waiting'
+              ? haircutTime
+                ? `Haircut · ${haircutTime} (Waiting)`
+                : 'Haircut · Waiting'
+              : haircutTime
+                ? `Haircut · ${haircutTime}`
+                : 'Haircut booked';
 
     const demographicItems: Array<{ key: string; node: React.ReactNode }> = [];
     if (guest.housingStatus) {
@@ -348,9 +362,21 @@ export function GuestIdentity({
                                     </span>
                                 )}
                                 {todayHaircut && (
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-800">
+                                    <span
+                                        className={cn(
+                                            compact ? 'inline-flex' : 'inline-flex md:hidden',
+                                            'items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-bold',
+                                            haircutStatus === 'waiting'
+                                                ? 'bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800'
+                                                : haircutStatus === 'done'
+                                                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-800'
+                                                  : 'bg-violet-50 text-violet-800 border-violet-200 dark:bg-violet-950/60 dark:text-violet-200 dark:border-violet-800',
+                                            pulses.haircut !== undefined && 'animate-success-pulse'
+                                        )}
+                                        style={pulses.haircut !== undefined ? { animationDelay: `${pulses.haircut}ms` } : undefined}
+                                    >
                                         <Scissors size={11} aria-hidden="true" />
-                                        Haircut
+                                        {haircutBadgeText}
                                     </span>
                                 )}
                                 {todayHoliday && (

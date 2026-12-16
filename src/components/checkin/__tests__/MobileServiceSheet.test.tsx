@@ -389,4 +389,44 @@ describe('MobileServiceSheet', () => {
             expect(screen.getByText('2 Restricted')).toBeDefined();
         });
     });
+
+    describe('Haircut Section', () => {
+        it('renders Book Haircut button with next available slot and triggers onHaircutSelect', () => {
+            const onHaircutSelect = vi.fn();
+            render(
+                <MobileServiceSheet
+                    {...defaultProps}
+                    onHaircutSelect={onHaircutSelect}
+                    nextAvailableHaircutSlot={{
+                        slotTime: '08:15',
+                        stylistName: 'Stylist 2',
+                        label: '8:15 AM · Stylist 2',
+                    }}
+                />
+            );
+            expect(screen.getByText('8:15 AM')).toBeDefined();
+            fireEvent.click(screen.getByText('Book Haircut'));
+            expect(onHaircutSelect).toHaveBeenCalledWith(mockGuest);
+            expect(defaultProps.onClose).toHaveBeenCalled();
+        });
+
+        it('shows booked haircut slot status and triggers undo', () => {
+            const onHaircutUndo = vi.fn();
+            render(
+                <MobileServiceSheet
+                    {...defaultProps}
+                    onHaircutSelect={vi.fn()}
+                    hasHaircutToday={true}
+                    bookedHaircutTime="08:30"
+                    bookedHaircutStatus="waiting"
+                    bookedHaircutStylist="Stylist 1"
+                    onHaircutUndo={onHaircutUndo}
+                />
+            );
+            expect(screen.getByText('Waiting for Haircut')).toBeDefined();
+            expect(screen.getByText('8:30 AM · Stylist 1')).toBeDefined();
+            fireEvent.click(screen.getByRole('button', { name: /undo haircut/i }));
+            expect(onHaircutUndo).toHaveBeenCalled();
+        });
+    });
 });

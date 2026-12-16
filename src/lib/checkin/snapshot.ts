@@ -7,6 +7,7 @@ import type {
     CheckInTodayStatus,
 } from '@/types/checkin';
 import type { DailyNoteServiceType } from '@/types/database';
+import { normalizeHaircutSlotTime } from '@/lib/utils/haircutSlots';
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -56,15 +57,18 @@ function normalizeGuest(row: UnknownRecord): CheckInGuestSummary {
     };
 }
 
-function normalizeService(value: unknown) {
+function normalizeService(value: unknown, normalizeTime?: (t: string | null) => string | null) {
     if (!value || typeof value !== 'object') return null;
     const row = value as UnknownRecord;
     const id = stringValue(row.id);
     if (!id) return null;
+    const rawTime = nullableString(row.time);
+    const stylistName = nullableString(row.stylist_name ?? row.stylistName);
     return {
         id,
-        time: nullableString(row.time),
+        time: normalizeTime ? normalizeTime(rawTime) : rawTime,
         status: stringValue(row.status),
+        ...(stylistName ? { stylistName } : {}),
     };
 }
 
@@ -79,7 +83,7 @@ function normalizeToday(value: unknown): CheckInTodayStatus {
         shower: normalizeService(row.shower),
         laundry: normalizeService(row.laundry),
         bicycle: normalizeService(row.bicycle),
-        haircut: normalizeService(row.haircut),
+        haircut: normalizeService(row.haircut, (t) => normalizeHaircutSlotTime(t) ?? null),
         holiday: normalizeService(row.holiday),
     };
 }

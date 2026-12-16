@@ -10,6 +10,7 @@ export type DonationTypeEnum = 'Protein' | 'Carbs' | 'Vegetables' | 'Fruit' | 'V
 export type LaPlazaCategoryEnum = 'Bakery' | 'Beverages' | 'Dairy' | 'Meat' | 'Mix' | 'Nonfood' | 'Prepared/Perishable' | 'Produce';
 export type MealTypeEnum = 'guest' | 'extra' | 'rv' | 'shelter' | 'united_effort' | 'day_worker' | 'lunch_bag';
 export type ShowerStatusEnum = 'booked' | 'waitlisted' | 'done' | 'cancelled' | 'no_show';
+export type HaircutStatusEnum = 'assigned' | 'waiting' | 'done' | 'cancelled' | 'no_show';
 export type DailyNoteServiceType = 'meals' | 'showers' | 'laundry' | 'general';
 
 // Core types
@@ -132,7 +133,33 @@ export interface HaircutVisit {
     service_date?: string;
     slot_time?: string;
     stylist_name?: string;
+    status: HaircutStatusEnum;
+    notes?: string | null;
+    photo_waiver_signed_at?: string | null;
+    before_photo_captured?: boolean;
+    after_photo_captured?: boolean;
     created_at: string;
+    updated_at?: string;
+}
+
+export interface HaircutPhotoWaiver {
+    id: string;
+    haircut_visit_id: string;
+    guest_id: string;
+    guest_printed_name: string;
+    consent_version: string;
+    consent_text: string;
+    signature_data_url: string;
+    signed_at: string;
+    before_photo_data_url?: string | null;
+    before_photo_filename?: string | null;
+    before_photo_captured_at?: string | null;
+    after_photo_data_url?: string | null;
+    after_photo_filename?: string | null;
+    after_photo_captured_at?: string | null;
+    recorded_by?: string | null;
+    created_at: string;
+    updated_at: string;
 }
 
 export interface ItemDistributed {
@@ -461,8 +488,23 @@ export interface Database {
                     service_date?: string | null;
                     slot_time?: string | null;
                     stylist_name?: string | null;
+                    status?: HaircutStatusEnum | null;
+                    notes?: string | null;
+                    photo_waiver_signed_at?: string | null;
+                    before_photo_captured?: boolean | null;
+                    after_photo_captured?: boolean | null;
                     created_at?: string;
+                    updated_at?: string;
                 };
+            };
+            haircut_photo_waivers: {
+                Row: HaircutPhotoWaiver;
+                Insert: Omit<HaircutPhotoWaiver, 'id' | 'created_at' | 'updated_at'> & {
+                    id?: string;
+                    created_at?: string;
+                    updated_at?: string;
+                };
+                Update: Partial<Omit<HaircutPhotoWaiver, 'id' | 'created_at' | 'updated_at'>>;
             };
             holiday_visits: {
                 Row: {

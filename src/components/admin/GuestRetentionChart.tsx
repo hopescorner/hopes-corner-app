@@ -18,6 +18,7 @@ import { useServicesStore } from '@/stores/useServicesStore';
 import { useGuestsStore } from '@/stores/useGuestsStore';
 import { useShallow } from 'zustand/react/shallow';
 import { cn } from '@/lib/utils/cn';
+import { isHaircutActiveStatus } from '@/lib/utils/haircutSlots';
 
 const MONTH_SPAN_OPTIONS = [
     { value: 6, label: '6 Months' },
@@ -112,7 +113,11 @@ export function GuestRetentionChart({ isMounted = true }: Props) {
             if (r.status !== 'cancelled') addActivity(r.guestId as string | undefined, (r as any).dateKey || (r as any).date || (r as any).requestedAt);
         }
         if (haircutRecords) {
-            for (const r of haircutRecords) addActivity((r as any).guestId, (r as any).dateKey || (r as any).date);
+            for (const r of haircutRecords) {
+                if (isHaircutActiveStatus((r as any).status)) {
+                    addActivity((r as any).guestId, (r as any).dateKey || (r as any).date);
+                }
+            }
         }
 
         // Generate month labels for the selected span

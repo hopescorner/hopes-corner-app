@@ -2,12 +2,13 @@
 
 import { createElement, useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
-import { ShowerHead, WashingMachine } from 'lucide-react';
+import { ShowerHead, WashingMachine, Scissors } from 'lucide-react';
 import { subscribeToTables, type SubscriptionOptions } from '@/lib/supabase/realtime';
 import {
     mapShowerRow,
     mapLaundryRow,
     mapBicycleRow,
+    mapHaircutRow,
     mapMealRow,
     mapFamilyMealRow,
     mapGuestRow,
@@ -30,6 +31,7 @@ import { useCheckInStore } from '@/stores/useCheckInStore';
 
 
 import { pacificDateStringFrom } from '@/lib/utils/date';
+import { displayHaircutSlotTime, normalizeHaircutSlotTime } from '@/lib/utils/haircutSlots';
 
 function resolveGuestName(guestId: string): string {
     const guests = useGuestsStore.getState().guests;
@@ -122,9 +124,10 @@ export function useRealtimeSync() {
 
         const patchCheckInService = (
             payload: any,
-            service: 'shower' | 'laundry' | 'bicycle',
+            service: 'shower' | 'laundry' | 'bicycle' | 'haircut',
             serviceDate: string,
             time?: string | null,
+            stylistName?: string | null,
         ) => {
             const checkIn = useCheckInStore.getState();
             const row = payload.eventType === 'DELETE' ? payload.old : payload.new;
@@ -134,7 +137,12 @@ export function useRealtimeSync() {
                 id: row.id,
                 guestId: row.guest_id,
                 service,
-                record: inactive ? null : { id: row.id, time: time ?? null, status: row.status || '' },
+                record: inactive ? null : {
+                    id: row.id,
+                    time: time ?? null,
+                    status: row.status || '',
+                    ...(stylistName ? { stylistName } : {}),
+                },
                 version: row.updated_at || row.created_at || new Date().toISOString(),
             });
         };
@@ -383,6 +391,51 @@ export function useRealtimeSync() {
             }),
         };
 
+        // Subscribe to haircut changes
+        const haircutSubscription: SubscriptionOptions = {
+            table: 'haircut_visits',
+            onChange: (payload) => debouncedWork(`haircut:${(payload.eventType === 'DELETE' ? (payload.old as any)?.id : (payload.new as any)?.id) ?? 'unknown'}`, () => {
+                try {
+                    const realtimeRow = payload.eventType === 'DELETE' ? payload.old as any : payload.new as any;
+                    const serviceDate = realtimeRow?.service_date || (realtimeRow?.served_at ? pacificDateStringFrom(realtimeRow.served_at) : '');
+                    const slotTime = normalizeHaircutSlotTime(realtimeRow?.slot_time) ?? null;
+                    patchCheckInService(payload, 'haircut', serviceDate, slotTime, realtimeRow?.stylist_name ?? null);
+                    if (payload.eventType === 'DELETE') {
+                        const deletedId = (payload.old as any)?.id;
+                        if (!deletedId) throw new Error('missing haircut id in delete payload');
+                        useServicesStore.setState((state: any) => ({
+                            haircutRecords: (state.haircutRecords || []).filter((r: any) => r.id !== deletedId),
+                        }));
+                        return;
+                    }
+                    const row = payload.new as any;
+                    if (!row?.id) throw new Error('missing haircut row payload');
+                    const mapped = mapHaircutRow(row);
+                    const isNew = payload.eventType === 'INSERT';
+                    if (row.guest_id) {
+                        const guestStore = useGuestsStore.getState();
+                        if (!guestStore.guests.some((g) => g.id === row.guest_id)) {
+                            guestStore.fetchGuestById(row.guest_id).catch(() => {});
+                        }
+                    }
+                    useServicesStore.setState((state: any) => ({
+                        haircutRecords: [mapped, ...(state.haircutRecords || []).filter((r: any) => r.id !== mapped.id)],
+                    }));
+                    if (isNew && row.guest_id) {
+                        const name = resolveGuestName(row.guest_id);
+                        const slotLabel = slotTime ? displayHaircutSlotTime(slotTime) : '';
+                        const msg = slotLabel && row.stylist_name
+                            ? `${name} was signed up for Haircut at ${slotLabel} (${row.stylist_name})`
+                            : `${name} joined the Haircut waitlist`;
+                        toast(msg, { icon: createElement(Scissors, { size: 18 }), id: `rt-haircut-${row.id}` });
+                    }
+                } catch (error) {
+                    console.error('[RealtimeSync] Haircut patch failed, reloading:', error);
+                    fallbackReload(servicesLoadFromSupabase, 'haircut');
+                }
+            }),
+        };
+
         // Subscribe to guest changes
         const guestSubscription: SubscriptionOptions = {
             table: 'guests',
@@ -623,6 +676,7 @@ export function useRealtimeSync() {
             mealSubscription,
             familyMealSubscription,
             bicycleSubscription,
+            haircutSubscription,
             guestSubscription,
             warningSubscription,
             proxySubscription,

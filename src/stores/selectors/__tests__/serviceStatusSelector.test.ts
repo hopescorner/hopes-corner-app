@@ -138,7 +138,30 @@ describe('useTodayServiceStatusMap', () => {
             const status = result.current.get('g1');
 
             expect(status!.hasHaircut).toBe(true);
-            expect(status!.haircutRecord).toEqual({ id: 'h1' });
+            expect(status!.haircutRecord).toEqual({
+                id: 'h1',
+                time: null,
+                status: 'done',
+                stylistName: null,
+            });
+        });
+
+        it('maps scheduled haircut slot and excludes cancelled or no-show records', () => {
+            setupStore({
+                haircutRecords: [
+                    { id: 'h-cancelled', guestId: 'g1', date: '2026-01-20T18:00:00Z', dateKey: '2026-01-20', status: 'cancelled' },
+                    { id: 'h-active', guestId: 'g2', date: '2026-01-20T18:00:00Z', dateKey: '2026-01-20', slotTime: '08:30', stylistName: 'Stylist 2', status: 'waiting' },
+                ],
+            });
+
+            const { result } = renderHook(() => useTodayServiceStatusMap());
+            expect(result.current.get('g1')).toBeUndefined();
+            expect(result.current.get('g2')?.haircutRecord).toEqual({
+                id: 'h-active',
+                time: '08:30',
+                status: 'waiting',
+                stylistName: 'Stylist 2',
+            });
         });
     });
 

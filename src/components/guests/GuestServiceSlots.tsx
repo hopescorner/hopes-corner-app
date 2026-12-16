@@ -4,6 +4,7 @@ import React from 'react';
 import { ShowerHead, WashingMachine, Bike, Clock, Scissors, Gift, Home, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import { formatSlotStartTime } from '@/lib/utils/serviceSlots';
+import { displayHaircutSlotTime, type NextAvailableHaircutSlot } from '@/lib/utils/haircutSlots';
 import { formatDateForDisplay } from '@/lib/utils/date';
 import { DisabledAction, CompletedActionPill } from './GuestActionControls';
 import type { NextAvailableShowerSlot, NextAvailableLaundrySlot } from '@/lib/utils/nextAvailableSlot';
@@ -29,21 +30,32 @@ function getBicycleDisplayState(status?: string | null): { label: string; tone: 
     return { label: 'Bicycle logged', tone: 'success' };
 }
 
+function getHaircutDisplayState(status?: string | null): { label: string; tone: 'success' | 'warning' } {
+    if (status === 'done') return { label: 'Haircut done', tone: 'success' };
+    if (status === 'waiting') return { label: 'Haircut waiting', tone: 'warning' };
+    return { label: 'Haircut booked', tone: 'success' };
+}
+
 export interface GuestQuickServiceSlotsProps {
     guest: any;
     isPending: boolean;
     todayShower: boolean;
     todayLaundry: boolean;
+    todayHaircut?: boolean;
     isBannedFromShower: boolean;
     isBannedFromLaundry: boolean;
+    isBannedFromAllServices?: boolean;
     isShelterGuest?: boolean;
     serviceStatus?: TodayServiceStatus;
     showerAction?: { id: string };
     laundryAction?: { id: string };
+    haircutAction?: { id: string };
     nextAvailableShowerSlot?: NextAvailableShowerSlot | null;
     nextAvailableLaundrySlot?: NextAvailableLaundrySlot | null;
+    nextAvailableHaircutSlot?: NextAvailableHaircutSlot | null;
     onQuickShower: (e?: React.MouseEvent | React.KeyboardEvent) => void;
     onQuickLaundry: (e?: React.MouseEvent | React.KeyboardEvent) => void;
+    onOpenHaircutPicker?: () => void;
     onUndo: (e: React.MouseEvent | undefined, actionId: string, label: string) => void;
 }
 
@@ -51,35 +63,24 @@ export function GuestQuickServiceSlots({
     isPending,
     todayShower,
     todayLaundry,
+    todayHaircut = false,
     isBannedFromShower,
     isBannedFromLaundry,
+    isBannedFromAllServices = false,
     isShelterGuest,
     serviceStatus,
     showerAction,
     laundryAction,
+    haircutAction,
     nextAvailableShowerSlot,
     nextAvailableLaundrySlot,
+    nextAvailableHaircutSlot,
     onQuickShower,
     onQuickLaundry,
+    onOpenHaircutPicker,
     onUndo,
 }: GuestQuickServiceSlotsProps) {
     const shelterWithoutBookings = Boolean(isShelterGuest) && !todayShower && !todayLaundry;
-
-    if (shelterWithoutBookings) {
-        return (
-            <div className="hidden md:flex items-center">
-                <div
-                    role="note"
-                    title="Shower and laundry services provided at shelter."
-                    className="flex min-h-[44px] items-center gap-2 rounded-xl border border-dashed border-cyan-300 bg-cyan-50/80 px-3 py-2 text-cyan-900 select-none dark:border-cyan-800 dark:bg-cyan-950/50 dark:text-cyan-200"
-                >
-                    <Home size={15} className="shrink-0 text-cyan-700 dark:text-cyan-300" aria-hidden="true" />
-                    <span className="text-xs font-bold leading-tight whitespace-nowrap">Shelter guest</span>
-                    <span className="text-xs font-medium leading-tight text-cyan-800 dark:text-cyan-300">Shower & laundry at shelter</span>
-                </div>
-            </div>
-        );
-    }
 
     const showerState = getShowerDisplayState(serviceStatus?.showerRecord?.status);
     const bookedShowerTime = formatSlotStartTime(serviceStatus?.showerRecord?.time);
@@ -93,102 +94,156 @@ export function GuestQuickServiceSlots({
         nextAvailableLaundrySlot?.label || nextAvailableLaundrySlot?.slotLabel
     );
 
+    const haircutState = getHaircutDisplayState(serviceStatus?.haircutRecord?.status);
+    const bookedHaircutTime = displayHaircutSlotTime(serviceStatus?.haircutRecord?.time);
+    const nextHaircutTime = nextAvailableHaircutSlot
+        ? displayHaircutSlotTime(nextAvailableHaircutSlot.slotTime)
+        : '';
+
     return (
         <div className="hidden md:flex items-center flex-wrap gap-2">
-            {todayShower ? (
-                <CompletedActionPill
-                    tone={showerState.tone}
-                    label={showerState.label}
-                    detail={showerState.tone === 'warning' ? undefined : bookedShowerTime || undefined}
-                    undoLabel={showerAction ? 'Undo shower' : undefined}
-                    onUndo={showerAction ? (e) => onUndo(e, showerAction.id, 'Shower booking') : undefined}
-                    disabled={isPending}
-                />
-            ) : isBannedFromShower ? (
-                <DisabledAction label="Shower" reason="Banned" tone="restriction" />
-            ) : isShelterGuest ? (
-                <DisabledAction
-                    label="Shower"
-                    reason="Shelter guest"
+            {shelterWithoutBookings ? (
+                <div
+                    role="note"
                     title="Shower and laundry services provided at shelter."
-                    tone="shelter"
-                />
-            ) : nextAvailableShowerSlot ? (
-                <button
-                    type="button"
-                    onClick={onQuickShower}
-                    disabled={isPending}
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-left transition-all hover:border-sky-300 hover:bg-sky-50 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-sky-600 dark:hover:bg-sky-950/50"
-                    title={`Quick book shower @ ${nextShowerTime}`}
+                    className="flex min-h-[44px] items-center gap-2 rounded-xl border border-dashed border-cyan-300 bg-cyan-50/80 px-3 py-2 text-cyan-900 select-none dark:border-cyan-800 dark:bg-cyan-950/50 dark:text-cyan-200"
                 >
-                    <ShowerHead size={16} className="shrink-0 text-sky-600 dark:text-sky-400" aria-hidden="true" />
-                    <span className="flex flex-col leading-tight">
-                        <span className="text-xs font-bold text-gray-900 dark:text-slate-100">Shower</span>
-                        <span className="text-[11px] font-semibold text-sky-800 dark:text-sky-300">{nextShowerTime}</span>
-                    </span>
-                </button>
+                    <Home size={15} className="shrink-0 text-cyan-700 dark:text-cyan-300" aria-hidden="true" />
+                    <span className="text-xs font-bold leading-tight whitespace-nowrap">Shelter guest</span>
+                    <span className="text-xs font-medium leading-tight text-cyan-800 dark:text-cyan-300">Shower & laundry at shelter</span>
+                </div>
             ) : (
-                <button
-                    type="button"
-                    onClick={onQuickShower}
-                    disabled={isPending}
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-left text-amber-900 transition-all hover:bg-amber-100 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation disabled:opacity-50 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-100 dark:hover:bg-amber-900/60"
-                    title="Join shower waitlist"
-                >
-                    <ShowerHead size={16} className="shrink-0 text-amber-700 dark:text-amber-300" aria-hidden="true" />
-                    <span className="flex flex-col leading-tight">
-                        <span className="text-xs font-bold">Shower</span>
-                        <span className="text-[11px] font-semibold text-amber-800 dark:text-amber-200">Join waitlist</span>
-                    </span>
-                </button>
+                <>
+                    {todayShower ? (
+                        <CompletedActionPill
+                            tone={showerState.tone}
+                            label={showerState.label}
+                            detail={showerState.tone === 'warning' ? undefined : bookedShowerTime || undefined}
+                            undoLabel={showerAction ? 'Undo shower' : undefined}
+                            onUndo={showerAction ? (e) => onUndo(e, showerAction.id, 'Shower booking') : undefined}
+                            disabled={isPending}
+                        />
+                    ) : isBannedFromShower ? (
+                        <DisabledAction label="Shower" reason="Banned" tone="restriction" />
+                    ) : isShelterGuest ? (
+                        <DisabledAction
+                            label="Shower"
+                            reason="Shelter guest"
+                            title="Shower and laundry services provided at shelter."
+                            tone="shelter"
+                        />
+                    ) : nextAvailableShowerSlot ? (
+                        <button
+                            type="button"
+                            onClick={onQuickShower}
+                            disabled={isPending}
+                            className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-left transition-all hover:border-sky-300 hover:bg-sky-50 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-sky-600 dark:hover:bg-sky-950/50"
+                            title={`Quick book shower @ ${nextShowerTime}`}
+                        >
+                            <ShowerHead size={16} className="shrink-0 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+                            <span className="flex flex-col leading-tight">
+                                <span className="text-xs font-bold text-gray-900 dark:text-slate-100">Shower</span>
+                                <span className="text-[11px] font-semibold text-sky-800 dark:text-sky-300">{nextShowerTime}</span>
+                            </span>
+                        </button>
+                    ) : (
+                        <button
+                            type="button"
+                            onClick={onQuickShower}
+                            disabled={isPending}
+                            className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-left text-amber-900 transition-all hover:bg-amber-100 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation disabled:opacity-50 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-100 dark:hover:bg-amber-900/60"
+                            title="Join shower waitlist"
+                        >
+                            <ShowerHead size={16} className="shrink-0 text-amber-700 dark:text-amber-300" aria-hidden="true" />
+                            <span className="flex flex-col leading-tight">
+                                <span className="text-xs font-bold">Shower</span>
+                                <span className="text-[11px] font-semibold text-amber-800 dark:text-amber-200">Join waitlist</span>
+                            </span>
+                        </button>
+                    )}
+
+                    {todayLaundry ? (
+                        <CompletedActionPill
+                            tone={laundryState.tone}
+                            label={laundryState.label}
+                            detail={bookedLaundryTime || undefined}
+                            undoLabel={laundryAction ? 'Undo laundry' : undefined}
+                            onUndo={laundryAction ? (e) => onUndo(e, laundryAction.id, 'Laundry booking') : undefined}
+                            disabled={isPending}
+                        />
+                    ) : isBannedFromLaundry ? (
+                        <DisabledAction label="Laundry" reason="Banned" tone="restriction" />
+                    ) : isShelterGuest ? (
+                        <DisabledAction
+                            label="Laundry"
+                            reason="Shelter guest"
+                            title="Shower and laundry services provided at shelter."
+                            tone="shelter"
+                        />
+                    ) : nextAvailableLaundrySlot ? (
+                        <button
+                            type="button"
+                            onClick={onQuickLaundry}
+                            disabled={isPending}
+                            className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-left transition-all hover:border-indigo-300 hover:bg-indigo-50 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-indigo-600 dark:hover:bg-indigo-950/50"
+                            title={`Quick book on-site laundry @ ${nextAvailableLaundrySlot.label}`}
+                        >
+                            <WashingMachine size={16} className="shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                            <span className="flex flex-col leading-tight">
+                                <span className="text-xs font-bold text-gray-900 dark:text-slate-100">Laundry</span>
+                                <span className="text-[11px] font-semibold text-indigo-800 dark:text-indigo-300">{nextLaundryTime}</span>
+                            </span>
+                        </button>
+                    ) : (
+                        <button
+                            type="button"
+                            onClick={onQuickLaundry}
+                            disabled={isPending}
+                            className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-left text-amber-900 transition-all hover:bg-amber-100 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation disabled:opacity-50 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-100 dark:hover:bg-amber-900/60"
+                            title="Book laundry"
+                        >
+                            <WashingMachine size={16} className="shrink-0 text-amber-700 dark:text-amber-300" aria-hidden="true" />
+                            <span className="flex flex-col leading-tight">
+                                <span className="text-xs font-bold">Laundry</span>
+                                <span className="text-[11px] font-semibold text-amber-800 dark:text-amber-200">Options</span>
+                            </span>
+                        </button>
+                    )}
+                </>
             )}
 
-            {todayLaundry ? (
-                <CompletedActionPill
-                    tone={laundryState.tone}
-                    label={laundryState.label}
-                    detail={bookedLaundryTime || undefined}
-                    undoLabel={laundryAction ? 'Undo laundry' : undefined}
-                    onUndo={laundryAction ? (e) => onUndo(e, laundryAction.id, 'Laundry booking') : undefined}
-                    disabled={isPending}
-                />
-            ) : isBannedFromLaundry ? (
-                <DisabledAction label="Laundry" reason="Banned" tone="restriction" />
-            ) : isShelterGuest ? (
-                <DisabledAction
-                    label="Laundry"
-                    reason="Shelter guest"
-                    title="Shower and laundry services provided at shelter."
-                    tone="shelter"
-                />
-            ) : nextAvailableLaundrySlot ? (
-                <button
-                    type="button"
-                    onClick={onQuickLaundry}
-                    disabled={isPending}
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-left transition-all hover:border-indigo-300 hover:bg-indigo-50 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-indigo-600 dark:hover:bg-indigo-950/50"
-                    title={`Quick book on-site laundry @ ${nextAvailableLaundrySlot.label}`}
-                >
-                    <WashingMachine size={16} className="shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
-                    <span className="flex flex-col leading-tight">
-                        <span className="text-xs font-bold text-gray-900 dark:text-slate-100">Laundry</span>
-                        <span className="text-[11px] font-semibold text-indigo-800 dark:text-indigo-300">{nextLaundryTime}</span>
-                    </span>
-                </button>
-            ) : (
-                <button
-                    type="button"
-                    onClick={onQuickLaundry}
-                    disabled={isPending}
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-left text-amber-900 transition-all hover:bg-amber-100 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation disabled:opacity-50 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-100 dark:hover:bg-amber-900/60"
-                    title="Book laundry"
-                >
-                    <WashingMachine size={16} className="shrink-0 text-amber-700 dark:text-amber-300" aria-hidden="true" />
-                    <span className="flex flex-col leading-tight">
-                        <span className="text-xs font-bold">Laundry</span>
-                        <span className="text-[11px] font-semibold text-amber-800 dark:text-amber-200">Options</span>
-                    </span>
-                </button>
+            {(onOpenHaircutPicker || todayHaircut) && (
+                todayHaircut ? (
+                    <CompletedActionPill
+                        tone={haircutState.tone}
+                        label={haircutState.label}
+                        detail={bookedHaircutTime || undefined}
+                        undoLabel={haircutAction ? 'Undo haircut' : undefined}
+                        onUndo={haircutAction ? (e) => onUndo(e, haircutAction.id, 'Haircut') : undefined}
+                        disabled={isPending}
+                    />
+                ) : isBannedFromAllServices ? (
+                    <DisabledAction label="Haircut" reason="Banned" tone="restriction" />
+                ) : (
+                    <button
+                        type="button"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onOpenHaircutPicker?.();
+                        }}
+                        disabled={isPending}
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-left transition-all hover:border-violet-300 hover:bg-violet-50 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-violet-600 dark:hover:bg-violet-950/50"
+                        title={nextAvailableHaircutSlot ? `Book haircut (${nextAvailableHaircutSlot.label})` : 'Book haircut or join waitlist'}
+                    >
+                        <Scissors size={16} className="shrink-0 text-violet-600 dark:text-violet-400" aria-hidden="true" />
+                        <span className="flex flex-col leading-tight">
+                            <span className="text-xs font-bold text-gray-900 dark:text-slate-100">Haircut</span>
+                            <span className="text-[11px] font-semibold text-violet-800 dark:text-violet-300">
+                                {nextHaircutTime || 'Waitlist'}
+                            </span>
+                        </span>
+                    </button>
+                )
             )}
         </div>
     );
@@ -325,10 +380,12 @@ export interface GuestAdditionalServicesProps {
     hasHaircutForSelectedDate: boolean;
     haircutDate: string;
     today: string;
+    serviceStatus?: TodayServiceStatus;
     haircutAction?: { id: string };
     holidayAction?: { id: string };
     onHaircutDateChange: (date: string) => void;
     onHaircutAdd: (e: React.MouseEvent) => void;
+    onOpenHaircutPicker?: () => void;
     onHolidayAdd: (e: React.MouseEvent) => void;
     onUndo: (e: React.MouseEvent | undefined, actionId: string, label: string) => void;
 }
@@ -342,10 +399,12 @@ export function GuestAdditionalServices({
     hasHaircutForSelectedDate,
     haircutDate,
     today,
+    serviceStatus,
     haircutAction,
     holidayAction,
     onHaircutDateChange,
     onHaircutAdd,
+    onOpenHaircutPicker,
     onHolidayAdd,
     onUndo,
 }: GuestAdditionalServicesProps) {
@@ -353,13 +412,16 @@ export function GuestAdditionalServices({
         haircutDate === today
             ? 'Today'
             : formatDateForDisplay(haircutDate, { month: 'short', day: 'numeric' });
+    const haircutState = getHaircutDisplayState(serviceStatus?.haircutRecord?.status);
+    const bookedHaircutTime = displayHaircutSlotTime(serviceStatus?.haircutRecord?.time);
 
     return (
         <>
             {todayHaircut ? (
                 <CompletedActionPill
-                    tone="success"
-                    label="Haircut logged"
+                    tone={haircutState.tone}
+                    label={haircutState.label}
+                    detail={bookedHaircutTime || undefined}
                     undoLabel={haircutAction ? 'Undo haircut' : undefined}
                     onUndo={haircutAction ? (e) => onUndo(e, haircutAction.id, 'Haircut') : undefined}
                     disabled={isPending}
@@ -375,7 +437,14 @@ export function GuestAdditionalServices({
                 <div className="inline-flex min-h-[44px] items-stretch overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xs dark:border-slate-700 dark:bg-slate-800">
                     <button
                         type="button"
-                        onClick={onHaircutAdd}
+                        onClick={(e) => {
+                            if (haircutDate === today && onOpenHaircutPicker) {
+                                e.stopPropagation();
+                                onOpenHaircutPicker();
+                            } else {
+                                onHaircutAdd(e);
+                            }
+                        }}
                         disabled={isPending || hasHaircutForSelectedDate}
                         className={cn(
                             'inline-flex min-h-[44px] items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-600 touch-manipulation',

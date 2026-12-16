@@ -6,6 +6,7 @@ export type TableName =
     | 'laundry_bookings' 
     | 'meal_attendance' 
     | 'bicycle_repairs'
+    | 'haircut_visits'
     | 'guests'
     | 'guest_warnings'
     | 'guest_proxies'

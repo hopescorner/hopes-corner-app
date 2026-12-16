@@ -33,6 +33,7 @@ export interface CheckInServiceRecord {
     id: string;
     time?: string | null;
     status?: string;
+    stylistName?: string | null;
 }
 
 export interface CheckInTodayStatus {

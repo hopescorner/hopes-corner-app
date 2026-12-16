@@ -24,8 +24,10 @@ import {
     type MappedLaundryRecord,
 } from '@/lib/utils/mappers';
 import { todayPacificDateString, pacificDateStringFrom, weekStartPacificDateString, nextWeekStartPacificDateString } from '@/lib/utils/date';
+import { isHaircutActiveStatus, normalizeHaircutSlotTime } from '@/lib/utils/haircutSlots';
 import { MAX_GUESTS_PER_LAUNDRY_SLOT, LAUNDRY_SLOT_OCCUPYING_STATUSES, MAX_LAUNDRY_LOADS_PER_WEEK, LAUNDRY_WEEKLY_COUNT_STATUSES, LAUNDRY_WEEKLY_VOID_STATUSES } from '@/lib/constants/constants';
 import { useBlockedSlotsStore } from '@/stores/useBlockedSlotsStore';
+import type { HaircutStatusEnum } from '@/types/database';
 
 const OPERATIONAL_WINDOW_DAYS = 45;
 
@@ -121,7 +123,7 @@ interface BicycleRecord {
     createdAt?: string;
 }
 
-interface HaircutRecord {
+export interface HaircutRecord {
     id: string;
     guestId: string;
     date: string;
@@ -129,14 +131,22 @@ interface HaircutRecord {
     serviceDate?: string;
     slotTime?: string;
     stylistName?: string;
+    status: HaircutStatusEnum | string;
+    notes?: string;
+    photoWaiverSignedAt?: string | null;
+    beforePhotoCaptured?: boolean;
+    afterPhotoCaptured?: boolean;
     type: string;
     createdAt?: string;
+    updatedAt?: string;
 }
 
-interface HaircutRecordOptions {
+export interface HaircutRecordOptions {
     serviceDate?: string;
     slotTime?: string;
     stylistName?: string;
+    status?: HaircutStatusEnum;
+    notes?: string;
 }
 
 interface HolidayRecord {
@@ -174,6 +184,26 @@ interface ServicesState {
     updateBicycleRecord: (recordId: string, updates: Partial<BicycleRecord>) => Promise<void>;
     deleteBicycleRecord: (recordId: string) => Promise<void>;
     addHaircutRecord: (guestId: string, options?: HaircutRecordOptions) => Promise<HaircutRecord | Partial<HaircutRecord>>;
+    updateHaircutStatus: (recordId: string, status: HaircutStatusEnum | string) => Promise<boolean>;
+    moveHaircutSlot: (
+        recordId: string,
+        options: {
+            slotTime?: string | null;
+            stylistName?: string | null;
+            allowSwap?: boolean;
+            nextStatus?: HaircutStatusEnum | null;
+        }
+    ) => Promise<HaircutRecord[]>;
+    updateHaircutNotes: (recordId: string, notes: string) => Promise<boolean>;
+    cancelMultipleHaircuts: (recordIds: string[]) => Promise<boolean>;
+    patchHaircutMediaFlags: (
+        recordId: string,
+        flags: {
+            photoWaiverSignedAt?: string | null;
+            beforePhotoCaptured?: boolean;
+            afterPhotoCaptured?: boolean;
+        }
+    ) => void;
     deleteHaircutRecord: (recordId: string) => Promise<void>;
     addHolidayRecord: (guestId: string) => Promise<HolidayRecord | Partial<HolidayRecord>>;
     deleteHolidayRecord: (recordId: string) => Promise<void>;
@@ -930,78 +960,253 @@ export const useServicesStore = create<ServicesState>()(
                     addHaircutRecord: async (guestId: string, options?: HaircutRecordOptions) => {
                         if (!guestId) throw new Error('Guest ID is required');
                         const targetDate = options?.serviceDate || todayPacificDateString();
-                        const normalizedSlot = options?.slotTime?.trim() || null;
+                        const normalizedSlot = normalizeHaircutSlotTime(options?.slotTime) || null;
                         const normalizedStylist = options?.stylistName?.trim() || null;
+                        const resolvedStatus: HaircutStatusEnum =
+                            options?.status || (normalizedSlot && normalizedStylist ? 'assigned' : 'waiting');
+                        const normalizedNotes = options?.notes?.trim() || null;
 
                         if ((normalizedSlot && !normalizedStylist) || (!normalizedSlot && normalizedStylist)) {
                             throw new Error('Both slot time and stylist are required for scheduled haircuts');
                         }
 
-                        // Prevent more than one haircut per guest per day
-                        const duplicateGuest = get().haircutRecords.some((record) => {
-                            const recordDate = record.serviceDate || record.dateKey || pacificDateStringFrom(record.date);
-                            return record.guestId === guestId && recordDate === targetDate;
-                        });
-
-                        if (duplicateGuest) {
-                            throw new Error('This guest already has a haircut for this date.');
-                        }
-
-                        if (normalizedSlot && normalizedStylist) {
-                            const conflict = get().haircutRecords.some((record) => {
+                        if (isHaircutActiveStatus(resolvedStatus)) {
+                            const duplicateGuest = get().haircutRecords.some((record) => {
+                                if (!isHaircutActiveStatus(record.status)) return false;
                                 const recordDate = record.serviceDate || record.dateKey || pacificDateStringFrom(record.date);
-                                return (
-                                    recordDate === targetDate &&
-                                    record.slotTime === normalizedSlot &&
-                                    record.stylistName === normalizedStylist
-                                );
+                                return record.guestId === guestId && recordDate === targetDate;
                             });
 
-                            if (conflict) {
-                                throw new Error('That stylist slot is already assigned. Please choose another slot.');
+                            if (duplicateGuest) {
+                                throw new Error('This guest already has a haircut for this date.');
+                            }
+
+                            if (normalizedSlot && normalizedStylist) {
+                                const conflict = get().haircutRecords.some((record) => {
+                                    if (!isHaircutActiveStatus(record.status)) return false;
+                                    const recordDate = record.serviceDate || record.dateKey || pacificDateStringFrom(record.date);
+                                    return (
+                                        recordDate === targetDate &&
+                                        normalizeHaircutSlotTime(record.slotTime) === normalizedSlot &&
+                                        record.stylistName === normalizedStylist
+                                    );
+                                });
+
+                                if (conflict) {
+                                    throw new Error('That stylist slot is already assigned. Please choose another slot.');
+                                }
                             }
                         }
 
                         const supabase = createClient();
 
-                        const payload = {
-                            guest_id: guestId,
-                            served_at: new Date().toISOString(),
-                            service_date: targetDate,
-                            slot_time: normalizedSlot,
-                            stylist_name: normalizedStylist,
-                        };
-
                         const { data, error } = await supabase
-                            .from('haircut_visits')
-                            .insert(payload)
-                            .select()
+                            .rpc('book_haircut_slot', {
+                                p_guest_id: guestId,
+                                p_service_date: targetDate,
+                                p_slot_time: normalizedSlot,
+                                p_stylist_name: normalizedStylist,
+                                p_status: resolvedStatus,
+                                p_notes: normalizedNotes,
+                            })
                             .single();
 
                         if (error) {
-                            // Unique violations mean another device won the race; surface
-                            // the real reason instead of a generic failure.
-                            if (error.code === '23505') {
-                                const constraint = `${error.message || ''} ${error.details || ''}`;
-                                if (constraint.includes('haircut_visits_schedule_unique')) {
-                                    throw new Error('That stylist slot was just taken on another device. Please choose another slot.');
-                                }
+                            const msg = error.message || '';
+                            const constraint = `${msg} ${error.details || ''}`;
+                            if (msg.includes('already assigned') || constraint.includes('haircut_visits_schedule_unique')) {
+                                throw new Error('That stylist slot was just taken on another device. Please choose another slot.');
+                            }
+                            if (msg.includes('already has a haircut') || error.code === '23505') {
                                 throw new Error('This guest already has a haircut for this date.');
                             }
                             console.error('Failed to add haircut record to Supabase:', error);
-                            throw new Error('Unable to save haircut record');
+                            throw friendlyServiceError(msg, 'Unable to save haircut record');
                         }
 
-                        const mapped = mapHaircutRow(data);
+                        const mapped = mapHaircutRow(data as any);
                         set((state) => {
-                            state.haircutRecords.push(mapped as any);
+                            const existingIndex = state.haircutRecords.findIndex((record) => record.id === mapped.id);
+                            if (existingIndex === -1) {
+                                state.haircutRecords.push(mapped as any);
+                            } else {
+                                state.haircutRecords[existingIndex] = mapped as any;
+                            }
                         });
                         return mapped;
+                    },
+
+                    updateHaircutStatus: async (recordId: string, status: HaircutStatusEnum | string) => {
+                        const { haircutRecords } = get();
+                        const target = haircutRecords.find((r) => r.id === recordId);
+                        if (!target) return false;
+
+                        set((state) => {
+                            const index = state.haircutRecords.findIndex((r) => r.id === recordId);
+                            if (index !== -1) {
+                                state.haircutRecords[index].status = status;
+                            }
+                        });
+                        const optimisticRecord = get().haircutRecords.find((r) => r.id === recordId);
+
+                        const supabase = createClient();
+                        const { error } = await supabase
+                            .from('haircut_visits')
+                            .update({ status })
+                            .eq('id', recordId);
+
+                        if (error) {
+                            console.error('Failed to update haircut status:', error);
+                            set((state) => {
+                                if (get().haircutRecords.find((r) => r.id === recordId) !== optimisticRecord) return;
+                                const index = state.haircutRecords.findIndex((r) => r.id === recordId);
+                                if (index !== -1) state.haircutRecords[index].status = target.status;
+                            });
+                            const msg = error.message || '';
+                            if (msg.includes('haircut_visits_schedule_unique')) {
+                                throw new Error('That stylist slot is now occupied by another guest.');
+                            }
+                            if (msg.includes('haircut_visits_one_per_guest_per_day')) {
+                                throw new Error('This guest already has an active haircut for this date.');
+                            }
+                            return false;
+                        }
+                        return true;
+                    },
+
+                    moveHaircutSlot: async (recordId, options) => {
+                        const normalizedSlot = normalizeHaircutSlotTime(options.slotTime) || null;
+                        const normalizedStylist = options.stylistName?.trim() || null;
+
+                        if ((normalizedSlot && !normalizedStylist) || (!normalizedSlot && normalizedStylist)) {
+                            throw new Error('Both slot time and stylist are required for scheduled haircuts');
+                        }
+
+                        const supabase = createClient();
+                        const { data, error } = await supabase.rpc('move_haircut_slot', {
+                            p_record_id: recordId,
+                            p_slot_time: normalizedSlot,
+                            p_stylist_name: normalizedStylist,
+                            p_allow_swap: options.allowSwap ?? true,
+                            p_next_status: options.nextStatus ?? null,
+                        });
+
+                        if (error) {
+                            const msg = error.message || '';
+                            if (msg.includes('already assigned') || msg.includes('haircut_visits_schedule_unique')) {
+                                throw new Error('That stylist slot is already assigned. Please choose another slot.');
+                            }
+                            if (msg.includes('Cannot move a cancelled')) {
+                                throw new Error('Cannot move a cancelled or no-show haircut.');
+                            }
+                            console.error('Failed to move haircut slot:', error);
+                            throw friendlyServiceError(msg, 'Unable to move haircut slot');
+                        }
+
+                        const rows = Array.isArray(data) ? data : data ? [data] : [];
+                        const mappedRows = rows.map((row) => mapHaircutRow(row as any));
+
+                        set((state) => {
+                            for (const mapped of mappedRows) {
+                                const index = state.haircutRecords.findIndex((r) => r.id === mapped.id);
+                                if (index === -1) {
+                                    state.haircutRecords.push(mapped as any);
+                                } else {
+                                    state.haircutRecords[index] = mapped as any;
+                                }
+                            }
+                        });
+
+                        return mappedRows;
+                    },
+
+                    updateHaircutNotes: async (recordId: string, notes: string) => {
+                        const { haircutRecords } = get();
+                        const target = haircutRecords.find((r) => r.id === recordId);
+                        if (!target) return false;
+
+                        const trimmed = notes.trim();
+                        set((state) => {
+                            const index = state.haircutRecords.findIndex((r) => r.id === recordId);
+                            if (index !== -1) {
+                                state.haircutRecords[index].notes = trimmed || undefined;
+                            }
+                        });
+                        const optimisticRecord = get().haircutRecords.find((r) => r.id === recordId);
+
+                        const supabase = createClient();
+                        const { error } = await supabase
+                            .from('haircut_visits')
+                            .update({ notes: trimmed || null })
+                            .eq('id', recordId);
+
+                        if (error) {
+                            console.error('Failed to update haircut notes:', error);
+                            set((state) => {
+                                if (get().haircutRecords.find((r) => r.id === recordId) !== optimisticRecord) return;
+                                const index = state.haircutRecords.findIndex((r) => r.id === recordId);
+                                if (index !== -1) state.haircutRecords[index].notes = target.notes;
+                            });
+                            return false;
+                        }
+                        return true;
+                    },
+
+                    cancelMultipleHaircuts: async (recordIds: string[]) => {
+                        if (!recordIds.length) return true;
+
+                        const { haircutRecords } = get();
+                        const previousStatuses = new Map<string, string>();
+                        recordIds.forEach((id) => {
+                            const record = haircutRecords.find((r) => r.id === id);
+                            if (record) previousStatuses.set(id, record.status);
+                        });
+
+                        set((state) => {
+                            state.haircutRecords = state.haircutRecords.map((r) =>
+                                recordIds.includes(r.id) ? { ...r, status: 'cancelled' } : r
+                            );
+                        });
+
+                        const supabase = createClient();
+                        const { error } = await supabase
+                            .from('haircut_visits')
+                            .update({ status: 'cancelled' })
+                            .in('id', recordIds);
+
+                        if (error) {
+                            console.error('Failed to cancel haircuts:', error);
+                            set((state) => {
+                                state.haircutRecords = state.haircutRecords.map((r) => {
+                                    const prev = previousStatuses.get(r.id);
+                                    return prev ? { ...r, status: prev } : r;
+                                });
+                            });
+                            return false;
+                        }
+                        return true;
+                    },
+
+                    patchHaircutMediaFlags: (recordId, flags) => {
+                        set((state) => {
+                            const index = state.haircutRecords.findIndex((r) => r.id === recordId);
+                            if (index === -1) return;
+                            if (flags.photoWaiverSignedAt !== undefined) {
+                                state.haircutRecords[index].photoWaiverSignedAt = flags.photoWaiverSignedAt;
+                            }
+                            if (flags.beforePhotoCaptured !== undefined) {
+                                state.haircutRecords[index].beforePhotoCaptured = flags.beforePhotoCaptured;
+                            }
+                            if (flags.afterPhotoCaptured !== undefined) {
+                                state.haircutRecords[index].afterPhotoCaptured = flags.afterPhotoCaptured;
+                            }
+                        });
                     },
 
                     deleteHaircutRecord: async (recordId: string) => {
                         const { haircutRecords } = get();
                         const target = haircutRecords.find((r) => r.id === recordId);
+                        const targetIndex = haircutRecords.findIndex((r) => r.id === recordId);
 
                         set((state) => {
                             state.haircutRecords = state.haircutRecords.filter(
@@ -1018,6 +1223,12 @@ export const useServicesStore = create<ServicesState>()(
 
                             if (error) {
                                 console.error('Failed to delete haircut record from Supabase:', error);
+                                set((state) => {
+                                    if (target && !state.haircutRecords.some((r) => r.id === recordId)) {
+                                        state.haircutRecords.splice(Math.max(targetIndex, 0), 0, target);
+                                    }
+                                });
+                                throw new Error('Unable to delete haircut record');
                             }
                         }
                     },
@@ -1103,7 +1314,7 @@ export const useServicesStore = create<ServicesState>()(
                                 // Haircuts and holidays still use direct queries (not in cached)
                                 fetchAllPaginated(supabase, {
                                     table: 'haircut_visits',
-                                    select: 'id,guest_id,served_at,service_date,created_at',
+                                    select: 'id,guest_id,served_at,service_date,slot_time,stylist_name,status,notes,photo_waiver_signed_at,before_photo_captured,after_photo_captured,updated_at,created_at',
                                     orderBy: 'created_at',
                                     ascending: false,
                                     pageSize: 500,

@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useEffect, useCallback } from 'react';
 import { useIsMobile } from '@/hooks/useIsMobile';
+import { isHaircutCompletedForReports } from '@/lib/utils/haircutSlots';
 import {
     XAxis,
     YAxis,
@@ -384,7 +385,9 @@ export function AnalyticsSection() {
             }
         }
         for (const r of haircutRecords || []) {
-            if (isGuestIncluded((r as any).guestId)) addToMap(haircutsByDay, dateKeyOf(r), 1);
+            if (isHaircutCompletedForReports((r as any).status) && isGuestIncluded((r as any).guestId)) {
+                addToMap(haircutsByDay, dateKeyOf(r), 1);
+            }
         }
         for (const r of bicycleRecords) {
             if (r.status === 'done' && isGuestIncluded(r.guestId)) addToMap(bicyclesDoneByDay, dateKeyOf(r), countBicycleServices(r));
@@ -428,7 +431,9 @@ export function AnalyticsSection() {
         const bicycleServices = doneBicycles.reduce((sum, r) => sum + countBicycleServices(r), 0);
 
         const haircuts = (haircutRecords || [])
-            .filter((r: { date: string; dateKey?: string; guestId?: string }) => isRecordInRange(r) && isGuestIncluded(r.guestId))
+            .filter((r: { date: string; dateKey?: string; guestId?: string; status?: string }) =>
+                isRecordInRange(r) && isHaircutCompletedForReports(r.status) && isGuestIncluded(r.guestId)
+            )
             .length;
 
         const holidays = (holidayRecords || [])
@@ -484,7 +489,9 @@ export function AnalyticsSection() {
 
         if (selectedPrograms.includes('haircuts')) {
             (haircutRecords || [])
-                .filter((r: { date?: string; dateKey?: string; guestId?: string }) => isRecordInRange(r) && isGuestIncluded(r.guestId))
+                .filter((r: { date?: string; dateKey?: string; guestId?: string; status?: string }) =>
+                    isRecordInRange(r) && isHaircutCompletedForReports(r.status) && isGuestIncluded(r.guestId)
+                )
                 .forEach((r: { guestId?: string }) => r.guestId && guestIds.add(r.guestId));
         }
 
@@ -640,7 +647,9 @@ export function AnalyticsSection() {
                 .forEach(r => r.guestId && activeGuestIds.add(r.guestId));
         }
         if (selectedPrograms.includes('haircuts')) {
-            (haircutRecords || []).filter((r: { date: string; dateKey?: string; guestId?: string }) => isInRange(dateKeyOf(r), dateRange.start, dateRange.end))
+            (haircutRecords || []).filter((r: { date: string; dateKey?: string; guestId?: string; status?: string }) =>
+                isInRange(dateKeyOf(r), dateRange.start, dateRange.end) && isHaircutCompletedForReports(r.status)
+            )
                 .forEach((r: { guestId?: string }) => r.guestId && activeGuestIds.add(r.guestId));
         }
         if (selectedPrograms.includes('holidays')) {

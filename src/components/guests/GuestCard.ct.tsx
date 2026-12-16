@@ -166,7 +166,7 @@ test.describe('GuestCard Redesigned UI', () => {
     await expect(component.getByRole('button', { name: 'Choose shower time' })).toBeVisible();
     await expect(component.getByRole('button', { name: 'Laundry options' })).toBeVisible();
     await expect(component.getByRole('button', { name: 'Bicycle' })).toBeVisible();
-    await expect(component.getByRole('button', { name: 'Haircut' })).toBeVisible();
+    await expect(component.getByRole('button', { name: 'Haircut', exact: true })).toBeVisible();
     await expect(component.getByLabel('Haircut date')).toBeAttached();
     await expect(component.getByRole('button', { name: 'Holiday Service' })).toBeVisible();
     await expect(component.getByRole('button', { name: 'History' })).toBeVisible();

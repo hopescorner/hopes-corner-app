@@ -1,5 +1,6 @@
 import { parsePacificDateParts } from '@/lib/utils/date';
 import { getDonationWeightLbs, DONATION_VALUE_PER_POUND } from '@/lib/utils/donationUtils';
+import { isHaircutCompletedForReports } from '@/lib/utils/haircutSlots';
 
 const MONTH_NAMES = [
     'January', 'February', 'March', 'April', 'May', 'June',
@@ -67,6 +68,7 @@ interface HaircutRecordLike {
     date?: string | null;
     dateKey?: string | null;
     serviceDate?: string | null;
+    status?: string | null;
 }
 
 interface DonationRecordLike {
@@ -741,6 +743,7 @@ const buildDashboardReportCache = (refs: DashboardReportRefs): DashboardReportCa
     });
 
     refs.haircutRecords.forEach((record) => {
+        if (!isHaircutCompletedForReports(record.status)) return;
         const parts = getDateParts(record.serviceDate, record.dateKey, record.date);
         if (!parts) return;
         const aggregate = getOrCreateMonthAggregate(monthAggregates, parts.year, parts.month);

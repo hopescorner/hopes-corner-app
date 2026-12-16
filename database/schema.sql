@@ -240,6 +240,12 @@ DO $$ BEGIN
   END IF;
 END$$;
 
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'haircut_status_enum') THEN
+    CREATE TYPE public.haircut_status_enum AS enum ('assigned','waiting','done','cancelled','no_show');
+  END IF;
+END$$;
+
 -- 3. Core reference tables
 create table if not exists public.guests (
   id uuid primary key default gen_random_uuid(),
@@ -1268,8 +1274,19 @@ create table if not exists public.haircut_visits (
   service_date date,
   slot_time time,
   stylist_name text,
-  created_at timestamptz not null default now()
+  status public.haircut_status_enum not null default 'assigned',
+  notes text,
+  photo_waiver_signed_at timestamptz,
+  before_photo_captured boolean not null default false,
+  after_photo_captured boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
+
+drop trigger if exists trg_haircut_visits_updated_at on public.haircut_visits;
+create trigger trg_haircut_visits_updated_at
+before update on public.haircut_visits
+for each row execute function public.touch_updated_at();
 
 drop trigger if exists trg_haircut_visits_ban_guard on public.haircut_visits;
 create trigger trg_haircut_visits_ban_guard
@@ -1286,18 +1303,25 @@ create index if not exists haircut_created_at_idx
 create index if not exists haircut_guest_id_idx
   on public.haircut_visits (guest_id);
 
+create index if not exists haircut_visits_service_date_status_idx
+  on public.haircut_visits (service_date, status);
+
 create unique index if not exists haircut_visits_schedule_unique
   on public.haircut_visits (service_date, slot_time, stylist_name)
   where service_date is not null
     and slot_time is not null
-    and stylist_name is not null;
+    and stylist_name is not null
+    and status in ('assigned', 'waiting', 'done');
 
--- Enforce at most one haircut visit per guest per day
+-- Enforce at most one active haircut visit per guest per day
 create unique index if not exists haircut_visits_one_per_guest_per_day
   on public.haircut_visits (
     guest_id,
     coalesce(service_date, (served_at at time zone 'America/Los_Angeles')::date)
-  );
+  )
+  where status in ('assigned', 'waiting', 'done');
+
+alter table public.haircut_visits replica identity full;
 
 -- RLS for haircut_visits table
 alter table public.haircut_visits enable row level security;
@@ -1314,6 +1338,313 @@ create policy "Authenticated users can manage haircut visits"
   to authenticated, anon
   using (true)
   with check (true);
+
+create table if not exists public.haircut_photo_waivers (
+  id uuid primary key default gen_random_uuid(),
+  haircut_visit_id uuid not null references public.haircut_visits(id) on delete cascade,
+  guest_id uuid not null references public.guests(id) on delete cascade,
+  guest_printed_name text not null,
+  consent_version text not null default 'v1',
+  consent_text text not null,
+  signature_data_url text not null,
+  signed_at timestamptz not null default now(),
+  before_photo_data_url text,
+  before_photo_filename text,
+  before_photo_captured_at timestamptz,
+  after_photo_data_url text,
+  after_photo_filename text,
+  after_photo_captured_at timestamptz,
+  recorded_by text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create unique index if not exists haircut_photo_waivers_visit_unique
+  on public.haircut_photo_waivers (haircut_visit_id);
+
+create index if not exists haircut_photo_waivers_guest_id_idx
+  on public.haircut_photo_waivers (guest_id);
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'haircut_photo_waivers_signature_check'
+      and conrelid = 'public.haircut_photo_waivers'::regclass
+  ) then
+    alter table public.haircut_photo_waivers
+      add constraint haircut_photo_waivers_signature_check
+      check (signature_data_url like 'data:image/%' and octet_length(signature_data_url) <= 500000);
+  end if;
+
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'haircut_photo_waivers_before_photo_check'
+      and conrelid = 'public.haircut_photo_waivers'::regclass
+  ) then
+    alter table public.haircut_photo_waivers
+      add constraint haircut_photo_waivers_before_photo_check
+      check (
+        before_photo_data_url is null
+        or (before_photo_data_url like 'data:image/%' and octet_length(before_photo_data_url) <= 2500000)
+      );
+  end if;
+
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'haircut_photo_waivers_after_photo_check'
+      and conrelid = 'public.haircut_photo_waivers'::regclass
+  ) then
+    alter table public.haircut_photo_waivers
+      add constraint haircut_photo_waivers_after_photo_check
+      check (
+        after_photo_data_url is null
+        or (after_photo_data_url like 'data:image/%' and octet_length(after_photo_data_url) <= 2500000)
+      );
+  end if;
+end
+$$;
+
+drop trigger if exists trg_haircut_photo_waivers_updated_at on public.haircut_photo_waivers;
+create trigger trg_haircut_photo_waivers_updated_at
+  before update on public.haircut_photo_waivers
+  for each row execute function public.touch_updated_at();
+
+alter table public.haircut_photo_waivers enable row level security;
+revoke all on public.haircut_photo_waivers from public, anon, authenticated;
+grant all on public.haircut_photo_waivers to service_role;
+
+create or replace function public.sync_haircut_visit_media_flags()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if TG_OP = 'DELETE' then
+    update public.haircut_visits
+    set
+      photo_waiver_signed_at = null,
+      before_photo_captured = false,
+      after_photo_captured = false
+    where id = OLD.haircut_visit_id;
+    return OLD;
+  end if;
+
+  update public.haircut_visits
+  set
+    photo_waiver_signed_at = NEW.signed_at,
+    before_photo_captured = (NEW.before_photo_data_url is not null),
+    after_photo_captured = (NEW.after_photo_data_url is not null)
+  where id = NEW.haircut_visit_id;
+
+  return NEW;
+end;
+$$;
+
+drop trigger if exists trg_haircut_photo_waivers_sync_flags on public.haircut_photo_waivers;
+create trigger trg_haircut_photo_waivers_sync_flags
+  after insert or update or delete on public.haircut_photo_waivers
+  for each row execute function public.sync_haircut_visit_media_flags();
+
+create or replace function public.book_haircut_slot(
+  p_guest_id uuid,
+  p_service_date date,
+  p_slot_time time default null,
+  p_stylist_name text default null,
+  p_status public.haircut_status_enum default 'assigned',
+  p_notes text default null
+)
+returns setof public.haircut_visits
+language plpgsql
+set search_path = public
+as $$
+declare
+  v_stylist text := nullif(trim(coalesce(p_stylist_name, '')), '');
+  v_notes text := nullif(trim(coalesce(p_notes, '')), '');
+  v_status public.haircut_status_enum := coalesce(p_status, 'assigned');
+begin
+  if p_guest_id is null then
+    raise exception 'Guest ID is required';
+  end if;
+
+  if (p_slot_time is null) is distinct from (v_stylist is null) then
+    raise exception 'Both slot time and stylist are required for scheduled haircuts';
+  end if;
+
+  perform pg_advisory_xact_lock(
+    hashtextextended('haircut_day:' || p_service_date::text, 0)
+  );
+
+  if v_status in ('assigned', 'waiting', 'done') then
+    if exists (
+      select 1
+      from public.haircut_visits h
+      where h.guest_id = p_guest_id
+        and coalesce(h.service_date, (h.served_at at time zone 'America/Los_Angeles')::date) = p_service_date
+        and h.status in ('assigned', 'waiting', 'done')
+    ) then
+      raise exception 'This guest already has a haircut for this date.';
+    end if;
+
+    if p_slot_time is not null and v_stylist is not null and exists (
+      select 1
+      from public.haircut_visits h
+      where coalesce(h.service_date, (h.served_at at time zone 'America/Los_Angeles')::date) = p_service_date
+        and h.slot_time = p_slot_time
+        and h.stylist_name = v_stylist
+        and h.status in ('assigned', 'waiting', 'done')
+    ) then
+      raise exception 'That stylist slot is already assigned. Please choose another slot.';
+    end if;
+  end if;
+
+  return query
+  insert into public.haircut_visits (
+    guest_id,
+    served_at,
+    service_date,
+    slot_time,
+    stylist_name,
+    status,
+    notes
+  ) values (
+    p_guest_id,
+    now(),
+    p_service_date,
+    p_slot_time,
+    v_stylist,
+    v_status,
+    v_notes
+  )
+  returning *;
+end;
+$$;
+
+grant execute on function public.book_haircut_slot(uuid, date, time, text, public.haircut_status_enum, text)
+  to anon, authenticated, service_role;
+
+create or replace function public.move_haircut_slot(
+  p_record_id uuid,
+  p_slot_time time default null,
+  p_stylist_name text default null,
+  p_allow_swap boolean default true,
+  p_next_status public.haircut_status_enum default null
+)
+returns setof public.haircut_visits
+language plpgsql
+set search_path = public
+as $$
+declare
+  v_stylist text := nullif(trim(coalesce(p_stylist_name, '')), '');
+  v_source public.haircut_visits%rowtype;
+  v_target public.haircut_visits%rowtype;
+  v_date date;
+  v_resolved_status public.haircut_status_enum;
+begin
+  if (p_slot_time is null) is distinct from (v_stylist is null) then
+    raise exception 'Both slot time and stylist are required for scheduled haircuts';
+  end if;
+
+  select * into v_source
+  from public.haircut_visits
+  where id = p_record_id;
+
+  if not found then
+    raise exception 'Haircut record not found';
+  end if;
+
+  if v_source.status in ('cancelled', 'no_show') then
+    raise exception 'Cannot move a cancelled or no-show haircut.';
+  end if;
+
+  v_date := coalesce(v_source.service_date, (v_source.served_at at time zone 'America/Los_Angeles')::date);
+
+  perform pg_advisory_xact_lock(
+    hashtextextended('haircut_day:' || v_date::text, 0)
+  );
+
+  select * into v_source
+  from public.haircut_visits
+  where id = p_record_id
+  for update;
+
+  if p_slot_time is null then
+    v_resolved_status := coalesce(
+      p_next_status,
+      case when v_source.status = 'assigned' then 'waiting'::public.haircut_status_enum else v_source.status end
+    );
+    return query
+    update public.haircut_visits
+    set
+      service_date = v_date,
+      slot_time = null,
+      stylist_name = null,
+      status = v_resolved_status
+    where id = v_source.id
+    returning *;
+    return;
+  end if;
+
+  v_resolved_status := coalesce(p_next_status, v_source.status);
+
+  select * into v_target
+  from public.haircut_visits h
+  where coalesce(h.service_date, (h.served_at at time zone 'America/Los_Angeles')::date) = v_date
+    and h.slot_time = p_slot_time
+    and h.stylist_name = v_stylist
+    and h.status in ('assigned', 'waiting', 'done')
+    and h.id <> v_source.id
+  for update;
+
+  if not found then
+    return query
+    update public.haircut_visits
+    set
+      service_date = v_date,
+      slot_time = p_slot_time,
+      stylist_name = v_stylist,
+      status = v_resolved_status
+    where id = v_source.id
+    returning *;
+    return;
+  end if;
+
+  if not coalesce(p_allow_swap, true) or v_source.slot_time is null or v_source.stylist_name is null then
+    raise exception 'That stylist slot is already assigned. Please choose another slot.';
+  end if;
+
+  update public.haircut_visits
+  set
+    service_date = v_date,
+    slot_time = null,
+    stylist_name = null
+  where id = v_target.id;
+
+  update public.haircut_visits
+  set
+    service_date = v_date,
+    slot_time = p_slot_time,
+    stylist_name = v_stylist,
+    status = v_resolved_status
+  where id = v_source.id;
+
+  update public.haircut_visits
+  set
+    service_date = v_date,
+    slot_time = v_source.slot_time,
+    stylist_name = v_source.stylist_name
+  where id = v_target.id;
+
+  return query
+  select *
+  from public.haircut_visits
+  where id in (v_source.id, v_target.id);
+end;
+$$;
+
+grant execute on function public.move_haircut_slot(uuid, time, text, boolean, public.haircut_status_enum)
+  to anon, authenticated, service_role;
 
 create table if not exists public.items_distributed (
   id uuid primary key default gen_random_uuid(),
@@ -2421,6 +2752,13 @@ begin
     where pubname = 'supabase_realtime' and tablename = 'family_meal_distributions'
   ) then
     alter publication supabase_realtime add table public.family_meal_distributions;
+  end if;
+
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and tablename = 'haircut_visits'
+  ) then
+    alter publication supabase_realtime add table public.haircut_visits;
   end if;
 
 end $$;

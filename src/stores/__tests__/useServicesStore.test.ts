@@ -1266,13 +1266,16 @@ describe('useServicesStore', () => {
 
         describe('haircut & holiday actions', () => {
             it('adds a haircut record successfully', async () => {
-                mockSupabase.single.mockResolvedValueOnce({ data: { id: 'h1' }, error: null });
+                mockRpcResult.single.mockResolvedValueOnce({ data: { id: 'h1' }, error: null });
                 await useServicesStore.getState().addHaircutRecord('g1');
                 expect(useServicesStore.getState().haircutRecords).toHaveLength(1);
             });
 
             it('adds a scheduled haircut with slot and stylist', async () => {
-                mockSupabase.single.mockResolvedValueOnce({ data: { id: 'h2', service_date: '2025-01-06', slot_time: '09:30', stylist_name: 'Stylist 2' }, error: null });
+                mockRpcResult.single.mockResolvedValueOnce({
+                    data: { id: 'h2', service_date: '2025-01-06', slot_time: '09:30', stylist_name: 'Stylist 2', status: 'assigned' },
+                    error: null,
+                });
 
                 await useServicesStore.getState().addHaircutRecord('g1', {
                     serviceDate: '2025-01-06',
@@ -1280,12 +1283,108 @@ describe('useServicesStore', () => {
                     stylistName: 'Stylist 2',
                 });
 
-                expect(mockSupabase.insert).toHaveBeenCalledWith(expect.objectContaining({
-                    guest_id: 'g1',
-                    service_date: '2025-01-06',
-                    slot_time: '09:30',
-                    stylist_name: 'Stylist 2',
-                }));
+                expect(mockSupabase.rpc).toHaveBeenCalledWith('book_haircut_slot', {
+                    p_guest_id: 'g1',
+                    p_service_date: '2025-01-06',
+                    p_slot_time: '09:30',
+                    p_stylist_name: 'Stylist 2',
+                    p_status: 'assigned',
+                    p_notes: null,
+                });
+            });
+
+            it('allows re-booking a guest whose previous haircut was cancelled', async () => {
+                useServicesStore.setState({
+                    haircutRecords: [
+                        {
+                            id: 'cancelled-haircut',
+                            guestId: 'g1',
+                            date: '2025-01-06T09:00:00Z',
+                            dateKey: '2025-01-06',
+                            serviceDate: '2025-01-06',
+                            slotTime: '08:00',
+                            stylistName: 'Stylist 1',
+                            status: 'cancelled',
+                            type: 'haircut',
+                        } as any,
+                    ],
+                });
+
+                mockRpcResult.single.mockResolvedValueOnce({
+                    data: { id: 'h-rebooked', service_date: '2025-01-06', slot_time: '08:00', stylist_name: 'Stylist 1', status: 'assigned' },
+                    error: null,
+                });
+
+                await useServicesStore.getState().addHaircutRecord('g1', {
+                    serviceDate: '2025-01-06',
+                    slotTime: '08:00',
+                    stylistName: 'Stylist 1',
+                });
+                expect(useServicesStore.getState().haircutRecords).toHaveLength(2);
+            });
+
+            it('updates haircut status optimistically and rolls back on error', async () => {
+                useServicesStore.setState({
+                    haircutRecords: [
+                        { id: 'h1', guestId: 'g1', date: '2025-01-06', status: 'assigned', type: 'haircut' } as any,
+                    ],
+                });
+                mockSupabase.eq.mockResolvedValueOnce({ error: null });
+                expect(await useServicesStore.getState().updateHaircutStatus('h1', 'waiting')).toBe(true);
+                expect(useServicesStore.getState().haircutRecords[0].status).toBe('waiting');
+
+                mockSupabase.eq.mockResolvedValueOnce({ error: { message: 'DB error' } });
+                expect(await useServicesStore.getState().updateHaircutStatus('h1', 'done')).toBe(false);
+                expect(useServicesStore.getState().haircutRecords[0].status).toBe('waiting');
+            });
+
+            it('moves and swaps haircut slots via move_haircut_slot RPC', async () => {
+                useServicesStore.setState({
+                    haircutRecords: [
+                        { id: 'h1', guestId: 'g1', date: '2025-01-06', serviceDate: '2025-01-06', slotTime: '08:00', stylistName: 'Stylist 1', status: 'assigned', type: 'haircut' } as any,
+                        { id: 'h2', guestId: 'g2', date: '2025-01-06', serviceDate: '2025-01-06', slotTime: '08:15', stylistName: 'Stylist 2', status: 'waiting', type: 'haircut' } as any,
+                    ],
+                });
+
+                mockSupabase.rpc.mockResolvedValueOnce({
+                    data: [
+                        { id: 'h1', guest_id: 'g1', service_date: '2025-01-06', slot_time: '08:15', stylist_name: 'Stylist 2', status: 'assigned' },
+                        { id: 'h2', guest_id: 'g2', service_date: '2025-01-06', slot_time: '08:00', stylist_name: 'Stylist 1', status: 'waiting' },
+                    ],
+                    error: null,
+                });
+
+                const result = await useServicesStore.getState().moveHaircutSlot('h1', {
+                    slotTime: '08:15',
+                    stylistName: 'Stylist 2',
+                    allowSwap: true,
+                });
+
+                expect(mockSupabase.rpc).toHaveBeenCalledWith('move_haircut_slot', {
+                    p_record_id: 'h1',
+                    p_slot_time: '08:15',
+                    p_stylist_name: 'Stylist 2',
+                    p_allow_swap: true,
+                    p_next_status: null,
+                });
+                expect(result).toHaveLength(2);
+                const h1 = useServicesStore.getState().haircutRecords.find((r) => r.id === 'h1');
+                const h2 = useServicesStore.getState().haircutRecords.find((r) => r.id === 'h2');
+                expect(h1?.slot_time || h1?.slotTime).toBeDefined();
+                expect(h2).toBeDefined();
+            });
+
+            it('cancels multiple haircuts for end of service day', async () => {
+                useServicesStore.setState({
+                    haircutRecords: [
+                        { id: 'h1', guestId: 'g1', date: '2025-01-06', status: 'assigned', type: 'haircut' } as any,
+                        { id: 'h2', guestId: 'g2', date: '2025-01-06', status: 'waiting', type: 'haircut' } as any,
+                    ],
+                });
+                mockSupabase.in.mockResolvedValueOnce({ error: null });
+
+                expect(await useServicesStore.getState().cancelMultipleHaircuts(['h1', 'h2'])).toBe(true);
+                expect(useServicesStore.getState().haircutRecords.every((r) => r.status === 'cancelled')).toBe(true);
             });
 
             it('rejects duplicate stylist slot assignment on same date', async () => {
@@ -1617,21 +1716,21 @@ describe('useServicesStore', () => {
             });
 
             it('throws error when Supabase insert fails for addHaircutRecord', async () => {
-                mockSupabase.single.mockResolvedValueOnce({ data: null, error: { message: 'Insert failed' } });
+                mockRpcResult.single.mockResolvedValueOnce({ data: null, error: { message: 'Insert failed' } });
                 await expect(useServicesStore.getState().addHaircutRecord('g1')).rejects.toThrow('Unable to save haircut record');
             });
 
-            it('handles deleteHaircutRecord failure gracefully', async () => {
+            it('rolls back deleteHaircutRecord on failure', async () => {
                 useServicesStore.setState({
                     haircutRecords: [
-                        { id: 'h1', guestId: 'g1', date: '2025-01-06', type: 'haircut' }
+                        { id: 'h1', guestId: 'g1', date: '2025-01-06', status: 'assigned', type: 'haircut' } as any
                     ]
                 });
                 mockSupabase.delete.mockReturnThis();
                 mockSupabase.eq.mockResolvedValueOnce({ error: { message: 'Delete failed' } });
 
-                await useServicesStore.getState().deleteHaircutRecord('h1');
-                expect(useServicesStore.getState().haircutRecords).toHaveLength(0);
+                await expect(useServicesStore.getState().deleteHaircutRecord('h1')).rejects.toThrow('Unable to delete haircut record');
+                expect(useServicesStore.getState().haircutRecords).toHaveLength(1);
             });
         });
 

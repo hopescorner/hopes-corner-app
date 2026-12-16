@@ -21,6 +21,7 @@ import {
 import { cn } from '@/lib/utils/cn';
 import { todayPacificDateString, pacificDateStringFrom } from '@/lib/utils/date';
 import { findNextAvailableShowerSlot, findNextAvailableLaundrySlot, type NextAvailableShowerSlot, type NextAvailableLaundrySlot } from '@/lib/utils/nextAvailableSlot';
+import { findNextAvailableHaircutSlot, isHaircutActiveStatus, type NextAvailableHaircutSlot } from '@/lib/utils/haircutSlots';
 import { getEffectiveCapacity as effectiveCapacityFor } from '@/lib/utils/blockedSlots';
 import { useBlockedSlotsStore } from '@/stores/useBlockedSlotsStore';
 import { useMealsStore } from '@/stores/useMealsStore';
@@ -79,6 +80,7 @@ interface GuestCardProps {
     lastVisitDateMap?: LastVisitDateMap;
     nextAvailableShowerSlot?: NextAvailableShowerSlot | null;
     nextAvailableLaundrySlot?: NextAvailableLaundrySlot | null;
+    nextAvailableHaircutSlot?: NextAvailableHaircutSlot | null;
     disableLayoutAnimation?: boolean;
     warningsCount?: number;
     linkedGuestsCount?: number;
@@ -110,6 +112,7 @@ type PureGuestCardProps = GuestCardProps & {
     setShowerPickerGuest: (guest: any) => void;
     setLaundryPickerGuest: (guest: any) => void;
     setBicyclePickerGuest: (guest: any) => void;
+    setHaircutPickerGuest?: (guest: any, serviceDate?: string | null) => void;
 
     addAction: (type: any, data?: any) => void;
     undoAction: (actionId: string) => Promise<any>;
@@ -171,6 +174,7 @@ function PureGuestCard({
     lastVisitDateMap,
     nextAvailableShowerSlot: propNextAvailableShowerSlot,
     nextAvailableLaundrySlot: propNextAvailableLaundrySlot,
+    nextAvailableHaircutSlot: propNextAvailableHaircutSlot,
     disableLayoutAnimation: _disableLayoutAnimation = false,
     warningsCount,
     linkedGuestsCount,
@@ -195,6 +199,7 @@ function PureGuestCard({
     setShowerPickerGuest,
     setLaundryPickerGuest,
     setBicyclePickerGuest,
+    setHaircutPickerGuest,
     addAction,
     undoAction,
     getActionsForGuestToday,
@@ -302,6 +307,15 @@ function PureGuestCard({
         ? propNextAvailableLaundrySlot
         : computedNextAvailableLaundrySlot;
 
+    const computedNextAvailableHaircutSlot = useMemo(() => {
+        if (propNextAvailableHaircutSlot !== undefined) return null;
+        return findNextAvailableHaircutSlot(haircutRecords, today);
+    }, [propNextAvailableHaircutSlot, haircutRecords, today]);
+
+    const nextAvailableHaircutSlot = propNextAvailableHaircutSlot !== undefined
+        ? propNextAvailableHaircutSlot
+        : computedNextAvailableHaircutSlot;
+
     const localMealStatus = useMemo(() => {
         if (mealStatusMap) return defaultMealStatus;
         const todayRecord = mealRecords.find(
@@ -340,7 +354,7 @@ function PureGuestCard({
             (r) => r.guestId === guest.id && pacificDateStringFrom(r.date) === today
         );
         const haircut = (haircutRecords || []).find(
-            (r) => r.guestId === guest.id && pacificDateStringFrom(r.date) === today
+            (r) => r.guestId === guest.id && pacificDateStringFrom(r.date) === today && isHaircutActiveStatus(r.status)
         );
         const holiday = (holidayRecords || []).find(
             (r) => r.guestId === guest.id && pacificDateStringFrom(r.date) === today
@@ -354,7 +368,14 @@ function PureGuestCard({
             showerRecord: shower ? { id: shower.id, time: shower.time, status: shower.status } : undefined,
             laundryRecord: laundry ? { id: laundry.id, time: laundry.time, status: laundry.status } : undefined,
             bicycleRecord: bicycle ? { id: bicycle.id, status: bicycle.status } : undefined,
-            haircutRecord: haircut ? { id: haircut.id } : undefined,
+            haircutRecord: haircut
+                ? {
+                    id: haircut.id,
+                    time: haircut.slotTime ?? null,
+                    status: haircut.status || 'done',
+                    stylistName: haircut.stylistName ?? null,
+                }
+                : undefined,
             holidayRecord: holiday ? { id: holiday.id } : undefined,
         };
     }, [showerRecords, laundryRecords, bicycleRecords, haircutRecords, holidayRecords, guest.id, today]);
@@ -402,7 +423,10 @@ function PureGuestCard({
     const hasHaircutForSelectedDate = useMemo(() => {
         if (haircutDate === today) return todayHaircut;
         return (haircutRecords || []).some(
-            (r) => r.guestId === guest.id && (r.serviceDate || r.dateKey || pacificDateStringFrom(r.date)) === haircutDate
+            (r) =>
+                r.guestId === guest.id &&
+                isHaircutActiveStatus(r.status) &&
+                (r.serviceDate || r.dateKey || pacificDateStringFrom(r.date)) === haircutDate
         );
     }, [haircutRecords, guest.id, haircutDate, today, todayHaircut]);
 
@@ -889,16 +913,21 @@ function PureGuestCard({
                         isPending={isPending}
                         todayShower={todayShower}
                         todayLaundry={todayLaundry}
+                        todayHaircut={todayHaircut}
                         isBannedFromShower={isBannedFromShower}
                         isBannedFromLaundry={isBannedFromLaundry}
+                        isBannedFromAllServices={isBannedFromAllServices}
                         isShelterGuest={isShelterGuest}
                         serviceStatus={serviceStatus}
                         showerAction={showerAction}
                         laundryAction={laundryAction}
+                        haircutAction={haircutAction}
                         nextAvailableShowerSlot={nextAvailableShowerSlot}
                         nextAvailableLaundrySlot={nextAvailableLaundrySlot}
+                        nextAvailableHaircutSlot={nextAvailableHaircutSlot}
                         onQuickShower={handleQuickShower}
                         onQuickLaundry={handleQuickLaundry}
+                        onOpenHaircutPicker={setHaircutPickerGuest ? () => setHaircutPickerGuest(guest, today) : undefined}
                         onUndo={handleUndo}
                     />
 
@@ -1011,10 +1040,12 @@ function PureGuestCard({
                                     hasHaircutForSelectedDate={hasHaircutForSelectedDate}
                                     haircutDate={haircutDate}
                                     today={today}
+                                    serviceStatus={serviceStatus}
                                     haircutAction={haircutAction}
                                     holidayAction={holidayAction}
                                     onHaircutDateChange={setHaircutDate}
                                     onHaircutAdd={handleHaircutAdd}
+                                    onOpenHaircutPicker={setHaircutPickerGuest ? () => setHaircutPickerGuest(guest, haircutDate) : undefined}
                                     onHolidayAdd={handleHolidayAdd}
                                     onUndo={handleUndo}
                                 />
@@ -1165,6 +1196,15 @@ function PureGuestCard({
                 bookedLaundryTime={serviceStatus.laundryRecord?.time}
                 bookedLaundryStatus={serviceStatus.laundryRecord?.status}
                 isPendingLaundry={isPending}
+                onHaircutSelect={setHaircutPickerGuest ? (g) => setHaircutPickerGuest(g, today) : undefined}
+                hasHaircutToday={todayHaircut}
+                isBannedFromAllServices={isBannedFromAllServices}
+                onHaircutUndo={haircutAction ? () => handleUndo(undefined, haircutAction.id, 'Haircut') : undefined}
+                nextAvailableHaircutSlot={nextAvailableHaircutSlot}
+                bookedHaircutTime={serviceStatus.haircutRecord?.time}
+                bookedHaircutStatus={serviceStatus.haircutRecord?.status}
+                bookedHaircutStylist={serviceStatus.haircutRecord?.stylistName}
+                isPendingHaircut={isPending}
             />
         </div>
     );
@@ -1179,6 +1219,7 @@ function GuestCardImpl(props: GuestCardProps) {
         lastVisitDateMap,
         nextAvailableShowerSlot,
         nextAvailableLaundrySlot,
+        nextAvailableHaircutSlot,
         guest
     } = props;
 
@@ -1190,12 +1231,13 @@ function GuestCardImpl(props: GuestCardProps) {
 
     const needsShowerRecords = !serviceStatusMap || needsLastVisitRecords || nextAvailableShowerSlot === undefined;
     const needsLaundryRecords = !serviceStatusMap || needsLastVisitRecords || nextAvailableLaundrySlot === undefined;
+    const needsHaircutRecords = !serviceStatusMap || needsLastVisitRecords || nextAvailableHaircutSlot === undefined;
     const needsOtherServiceRecords = !serviceStatusMap || needsLastVisitRecords;
 
     const showerRecords = useServicesStore((s) => (needsShowerRecords ? s.showerRecords : EMPTY_ARRAY));
     const laundryRecords = useServicesStore((s) => (needsLaundryRecords ? s.laundryRecords : EMPTY_ARRAY));
     const bicycleRecords = useServicesStore((s) => (needsOtherServiceRecords ? (s.bicycleRecords || EMPTY_ARRAY) : EMPTY_ARRAY));
-    const haircutRecords = useServicesStore((s) => (needsOtherServiceRecords ? (s.haircutRecords || EMPTY_ARRAY) : EMPTY_ARRAY));
+    const haircutRecords = useServicesStore((s) => (needsHaircutRecords ? (s.haircutRecords || EMPTY_ARRAY) : EMPTY_ARRAY));
     const holidayRecords = useServicesStore((s) => (needsOtherServiceRecords ? (s.holidayRecords || EMPTY_ARRAY) : EMPTY_ARRAY));
 
     const { addMealRecord, addExtraMealRecord } = useMealsStore(
@@ -1308,11 +1350,12 @@ function GuestCardImpl(props: GuestCardProps) {
         },
         [isSlotBlocked, blockedSlots]
     );
-    const { setShowerPickerGuest, setLaundryPickerGuest, setBicyclePickerGuest } = useModalStore(
+    const { setShowerPickerGuest, setLaundryPickerGuest, setBicyclePickerGuest, setHaircutPickerGuest } = useModalStore(
         useShallow((s) => ({
             setShowerPickerGuest: s.setShowerPickerGuest,
             setLaundryPickerGuest: s.setLaundryPickerGuest,
             setBicyclePickerGuest: s.setBicyclePickerGuest,
+            setHaircutPickerGuest: s.setHaircutPickerGuest,
         }))
     );
     const actionHistory = useActionHistoryStore((s) => (!props.actionStatusMap ? s.actionHistory : EMPTY_ARRAY));
@@ -1387,6 +1430,7 @@ function GuestCardImpl(props: GuestCardProps) {
             setShowerPickerGuest={setShowerPickerGuest}
             setLaundryPickerGuest={setLaundryPickerGuest}
             setBicyclePickerGuest={setBicyclePickerGuest}
+            setHaircutPickerGuest={setHaircutPickerGuest}
             addAction={addAction}
             undoAction={effectiveUndoAction}
             getActionsForGuestToday={getActionsForGuestToday}
@@ -1424,6 +1468,9 @@ const serviceSnapshot = (props: GuestCardProps) => {
         s.laundryRecord?.time || '',
         s.bicycleRecord?.id || '',
         s.bicycleRecord?.status || '',
+        s.haircutRecord?.id || '',
+        s.haircutRecord?.status || '',
+        s.haircutRecord?.time || '',
     ].join('|');
 };
 
@@ -1484,10 +1531,16 @@ export const GuestCard = memo(GuestCardImpl, (prev, next) => {
         (prev.nextAvailableLaundrySlot === undefined) === (next.nextAvailableLaundrySlot === undefined) &&
         (prev.nextAvailableLaundrySlot?.slotLabel ?? null) === (next.nextAvailableLaundrySlot?.slotLabel ?? null);
 
+    const haircutSlotEqual =
+        (prev.nextAvailableHaircutSlot === undefined) === (next.nextAvailableHaircutSlot === undefined) &&
+        (prev.nextAvailableHaircutSlot?.slotTime ?? null) === (next.nextAvailableHaircutSlot?.slotTime ?? null) &&
+        (prev.nextAvailableHaircutSlot?.stylistName ?? null) === (next.nextAvailableHaircutSlot?.stylistName ?? null);
+
     return (
         guestFieldsEqual &&
         showerSlotEqual &&
         laundrySlotEqual &&
+        haircutSlotEqual &&
         prev.isSelected === next.isSelected &&
         prev.compact === next.compact &&
         Boolean(prev.onClearSearch) === Boolean(next.onClearSearch) &&

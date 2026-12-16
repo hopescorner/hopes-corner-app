@@ -12,8 +12,10 @@ describe('check-in snapshot migration', () => {
 
         expect(sql).toContain('alter table public.shower_reservations replica identity full');
         expect(sql).toContain('alter table public.laundry_bookings replica identity full');
+        expect(sql).toContain('alter table public.haircut_visits replica identity full');
         expect(sql).toContain('alter publication supabase_realtime add table public.shower_reservations');
         expect(sql).toContain('alter publication supabase_realtime add table public.laundry_bookings');
+        expect(sql).toContain('alter publication supabase_realtime add table public.haircut_visits');
     });
 
     it('defines one protected guest history RPC with every supported activity source', () => {

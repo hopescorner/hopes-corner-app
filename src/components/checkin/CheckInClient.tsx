@@ -196,6 +196,7 @@ export default function CheckInClient({
         lastVisitDates: legacyLastVisitDates,
         nextAvailableShowerSlot,
         nextAvailableLaundrySlot,
+        nextAvailableHaircutSlot,
     } = useTodayStatusMaps();
     const mealStatus = useMemo(() => snapshotReady
         ? snapshotToMealStatusMap(snapshotTodayByGuest, snapshotServiceDate)
@@ -1032,6 +1033,7 @@ export default function CheckInClient({
                                                     lastVisitDateMap={lastVisitDates}
                                                     nextAvailableShowerSlot={nextAvailableShowerSlot}
                                                     nextAvailableLaundrySlot={nextAvailableLaundrySlot}
+                                                    nextAvailableHaircutSlot={nextAvailableHaircutSlot}
                                                     warningsCount={warningsCountMap.get(guest.id) || 0}
                                                     linkedGuestsCount={linkedGuestsCountMap.get(guest.id) || 0}
                                                     activeRemindersCount={activeRemindersCountMap.get(guest.id) || 0}
@@ -1066,6 +1068,7 @@ export default function CheckInClient({
                                                     lastVisitDateMap={lastVisitDates}
                                                     nextAvailableShowerSlot={nextAvailableShowerSlot}
                                                     nextAvailableLaundrySlot={nextAvailableLaundrySlot}
+                                                    nextAvailableHaircutSlot={nextAvailableHaircutSlot}
                                                     warningsCount={warningsCountMap.get(guest.id) || 0}
                                                     linkedGuestsCount={linkedGuestsCountMap.get(guest.id) || 0}
                                                     activeRemindersCount={activeRemindersCountMap.get(guest.id) || 0}

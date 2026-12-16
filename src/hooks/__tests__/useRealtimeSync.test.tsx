@@ -18,6 +18,7 @@ vi.mock('react-hot-toast', () => ({
 vi.mock('lucide-react', () => ({
     ShowerHead: 'ShowerHead',
     WashingMachine: 'WashingMachine',
+    Scissors: 'Scissors',
 }));
 
 const mockSubscribeToTable: Mock = vi.fn(() => vi.fn());
@@ -232,12 +233,15 @@ describe('useRealtimeSync', () => {
         );
     });
 
-    it('subscribes to 14 browser-readable tables through one route-scoped channel', () => {
+    it('subscribes to 15 browser-readable tables through one route-scoped channel', () => {
         renderHook(() => useRealtimeSync());
         
-        expect(mockSubscribeToTable).toHaveBeenCalledTimes(14);
+        expect(mockSubscribeToTable).toHaveBeenCalledTimes(15);
         expect(mockSubscribeToTables).toHaveBeenCalledTimes(1);
         expect(mockSubscribeToTables).toHaveBeenCalledWith(expect.any(Array), 'operations', expect.any(Function));
+        expect(mockSubscribeToTable).toHaveBeenCalledWith(
+            expect.objectContaining({ table: 'haircut_visits' })
+        );
     });
 
 
@@ -720,6 +724,65 @@ describe('useRealtimeSync', () => {
             'John Doe was signed up for Shower',
             { icon: expect.anything(), id: 'rt-shower-s-noslot' }
         );
+    });
+
+    it('patches haircut_visits INSERT, UPDATE, and DELETE events and updates CheckInStore', async () => {
+        let capturedOnChange: ((payload: any) => void) | undefined;
+        mockSubscribeToTable.mockImplementation((options: { table: string; onChange?: (payload: any) => void }) => {
+            if (options.table === 'haircut_visits') {
+                capturedOnChange = options.onChange;
+            }
+            return vi.fn();
+        });
+
+        useCheckInStore.setState({ isReady: true, serviceDate: '2025-01-06', todayByGuest: {} });
+        renderHook(() => useRealtimeSync());
+
+        capturedOnChange?.({
+            eventType: 'INSERT',
+            new: {
+                id: 'hc-1',
+                guest_id: 'g-1',
+                service_date: '2025-01-06',
+                served_at: '2025-01-06T16:00:00Z',
+                slot_time: '08:15:00',
+                stylist_name: 'Stylist 2',
+                status: 'assigned',
+                updated_at: '2025-01-06T16:00:00Z',
+            },
+        });
+
+        await act(async () => {
+            vi.advanceTimersByTime(600);
+        });
+
+        expect(mockServicesSetState).toHaveBeenCalled();
+        expect(useCheckInStore.getState().todayByGuest['g-1']?.haircut).toEqual({
+            id: 'hc-1',
+            time: '08:15',
+            status: 'assigned',
+            stylistName: 'Stylist 2',
+        });
+        expect(mockToast).toHaveBeenCalledWith(
+            'John Doe was signed up for Haircut at 8:15 AM (Stylist 2)',
+            { icon: expect.anything(), id: 'rt-haircut-hc-1' }
+        );
+
+        capturedOnChange?.({
+            eventType: 'DELETE',
+            old: {
+                id: 'hc-1',
+                guest_id: 'g-1',
+                service_date: '2025-01-06',
+                updated_at: '2025-01-06T16:05:00Z',
+            },
+        });
+
+        await act(async () => {
+            vi.advanceTimersByTime(600);
+        });
+
+        expect(useCheckInStore.getState().todayByGuest['g-1']?.haircut).toBeNull();
     });
 });
 

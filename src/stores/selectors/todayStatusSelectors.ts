@@ -20,9 +20,14 @@ import {
     type NextAvailableShowerSlot,
     type NextAvailableLaundrySlot
 } from '@/lib/utils/nextAvailableSlot';
+import {
+    findNextAvailableHaircutSlot,
+    isHaircutActiveStatus,
+    type NextAvailableHaircutSlot,
+} from '@/lib/utils/haircutSlots';
 import { getEffectiveCapacity as effectiveCapacityFor } from '@/lib/utils/blockedSlots';
 
-export type { NextAvailableShowerSlot, NextAvailableLaundrySlot };
+export type { NextAvailableShowerSlot, NextAvailableLaundrySlot, NextAvailableHaircutSlot };
 
 export interface TodayMealStatus {
     hasMeal: boolean;
@@ -45,7 +50,7 @@ export interface TodayServiceStatus {
     showerRecord?: { id: string; time?: string | null; status: string };
     laundryRecord?: { id: string; time?: string | null; status: string };
     bicycleRecord?: { id: string; status: string };
-    haircutRecord?: { id: string };
+    haircutRecord?: { id: string; time?: string | null; status?: string; stylistName?: string | null };
     holidayRecord?: { id: string };
 }
 
@@ -220,10 +225,18 @@ export function useTodayServiceStatusMap(): ServiceStatusMap {
         
         // Haircuts
         for (const record of haircutRecords || []) {
-            if (recordDateKey(record) === today) {
+            if (
+                recordDateKey(record) === today &&
+                isHaircutActiveStatus(record.status)
+            ) {
                 const status = getOrCreate(record.guestId);
                 status.hasHaircut = true;
-                status.haircutRecord = { id: record.id };
+                status.haircutRecord = {
+                    id: record.id,
+                    time: record.slotTime ?? null,
+                    status: record.status || 'done',
+                    stylistName: record.stylistName ?? null,
+                };
             }
         }
         
@@ -325,7 +338,9 @@ export function useLastVisitDateMap(): LastVisitDateMap {
         for (const r of showerRecords || []) updateIfNewer(r.guestId, dateOf(r));
         for (const r of laundryRecords || []) updateIfNewer(r.guestId, dateOf(r));
         for (const r of bicycleRecords || []) updateIfNewer(r.guestId, dateOf(r));
-        for (const r of haircutRecords || []) updateIfNewer(r.guestId, dateOf(r));
+        for (const r of haircutRecords || []) {
+            if (isHaircutActiveStatus(r.status)) updateIfNewer(r.guestId, dateOf(r));
+        }
         for (const r of holidayRecords || []) updateIfNewer(r.guestId, dateOf(r));
 
         return map;
@@ -339,9 +354,11 @@ export function useLastVisitDateMap(): LastVisitDateMap {
 export function useNextAvailableSlots(): {
     nextAvailableShowerSlot: NextAvailableShowerSlot | null;
     nextAvailableLaundrySlot: NextAvailableLaundrySlot | null;
+    nextAvailableHaircutSlot: NextAvailableHaircutSlot | null;
 } {
     const showerRecords = useServicesStore((s) => s.showerRecords);
     const laundryRecords = useServicesStore((s) => s.laundryRecords);
+    const haircutRecords = useServicesStore((s) => s.haircutRecords);
     const isSlotBlocked = useBlockedSlotsStore((s) => s.isSlotBlocked);
     const blockedSlots = useBlockedSlotsStore((s) => s.blockedSlots);
 
@@ -356,11 +373,13 @@ export function useNextAvailableSlots(): {
             : undefined;
         const nextShower = findNextAvailableShowerSlot(showerRecords, isSlotBlocked, today, getEffectiveCapacity);
         const nextLaundry = findNextAvailableLaundrySlot(laundryRecords, isSlotBlocked, today, getEffectiveCapacity);
+        const nextHaircut = findNextAvailableHaircutSlot(haircutRecords, today);
         return {
             nextAvailableShowerSlot: nextShower,
             nextAvailableLaundrySlot: nextLaundry,
+            nextAvailableHaircutSlot: nextHaircut,
         };
-    }, [showerRecords, laundryRecords, isSlotBlocked, blockedSlots]);
+    }, [showerRecords, laundryRecords, haircutRecords, isSlotBlocked, blockedSlots]);
 }
 
 /**
@@ -373,7 +392,7 @@ export function useTodayStatusMaps() {
     const actionStatus = useTodayActionStatusMap();
     const recentGuests = useRecentGuestsMap();
     const lastVisitDates = useLastVisitDateMap();
-    const { nextAvailableShowerSlot, nextAvailableLaundrySlot } = useNextAvailableSlots();
+    const { nextAvailableShowerSlot, nextAvailableLaundrySlot, nextAvailableHaircutSlot } = useNextAvailableSlots();
 
     return useMemo(() => ({
         mealStatus,
@@ -383,6 +402,7 @@ export function useTodayStatusMaps() {
         lastVisitDates,
         nextAvailableShowerSlot,
         nextAvailableLaundrySlot,
+        nextAvailableHaircutSlot,
     }), [
         mealStatus,
         serviceStatus,
@@ -391,6 +411,7 @@ export function useTodayStatusMaps() {
         lastVisitDates,
         nextAvailableShowerSlot,
         nextAvailableLaundrySlot,
+        nextAvailableHaircutSlot,
     ]);
 }
 
