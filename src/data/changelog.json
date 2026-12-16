@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.66.2",
+    "date": "December 16, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Vibrating bell for active staff reminders",
+        "description": "Active guest reminders now show a golden bell that vibrates side to side with motion arcs across service lists, booking modals, and Check-In cards so staff spot reminders right away."
+      }
+    ]
+  },
+  {
     "version": "0.66.1",
     "date": "December 16, 2026",
     "highlights": [

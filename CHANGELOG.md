@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.66.2] - 2026-12-16
+
+### Improved
+
+- **Vibrating side-to-side reminder bell.** Replaced the pulsing purple dot and static bell icons on active staff reminders with a custom golden vibrating bell with animated motion arcs across shower, laundry, bicycle, booking modal, and Check-In cards. Respects reduced-motion preferences.
+
 ## [0.66.1] - 2026-12-16
 
 ### Improved
