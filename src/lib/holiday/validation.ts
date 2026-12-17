@@ -1,4 +1,8 @@
-import { HOLIDAY_TIME_SLOTS, HOLIDAY_NO_SCHOOL_VALUE } from '@/lib/holiday/constants';
+import {
+    HOLIDAY_TIME_SLOTS,
+    HOLIDAY_NO_SCHOOL_VALUE,
+    HOLIDAY_WAITLIST_TIME_SLOT,
+} from '@/lib/holiday/constants';
 import {
     MAX_HOLIDAY_CHILD_AGE,
     calculateAge,
@@ -55,6 +59,7 @@ export interface HolidayRegistrationValidationOptions {
     requireBirthdate?: boolean;
     requireSchool?: boolean;
     maxChildren?: number;
+    allowWaitlistTimeSlot?: boolean;
 }
 
 function optionalStringIsValid(value: unknown, maxLength: number): boolean {
@@ -89,7 +94,12 @@ export function holidayRegistrationValidationErrorCode(
     }
     if (body.language !== undefined && !LANGUAGES.has(body.language)) return 'INVALID_LANGUAGE';
     if (body.timeSlot !== undefined) {
-        if (typeof body.timeSlot !== 'string' || !TIME_SLOTS.has(body.timeSlot.trim())) {
+        const timeSlot = typeof body.timeSlot === 'string' ? body.timeSlot.trim() : '';
+        if (
+            !timeSlot ||
+            (!TIME_SLOTS.has(timeSlot) &&
+                !(options?.allowWaitlistTimeSlot && timeSlot === HOLIDAY_WAITLIST_TIME_SLOT))
+        ) {
             return 'INVALID_TIME_SLOT';
         }
     }

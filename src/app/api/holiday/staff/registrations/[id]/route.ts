@@ -60,7 +60,9 @@ export async function PATCH(
         }
 
         const body: HolidayRegistrationInput = await req.json();
-        const validationError = holidayRegistrationValidationError(body);
+        const validationError = holidayRegistrationValidationError(body, {
+            allowWaitlistTimeSlot: true,
+        });
         if (validationError) return NextResponse.json({ error: validationError }, { status: 400 });
 
         const supabase = getHolidayServiceClient();

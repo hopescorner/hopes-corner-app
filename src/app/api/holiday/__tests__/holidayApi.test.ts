@@ -1085,6 +1085,52 @@ describe('Holiday API Routes', () => {
                 expect(json.registration.shopperToken).toBeDefined();
             });
 
+            it('updates a waitlist registration without changing its waitlist status', async () => {
+                mockRpc.mockResolvedValueOnce({
+                    data: {
+                        id: 'reg-1',
+                        ticketNumber: 241,
+                        eventYear: 2026,
+                        parentName: 'Waitlist Family Updated',
+                        phone: '6505551234',
+                        city: 'Mountain View',
+                        housingStatus: 'house_apartment',
+                        incomeRange: '0_40k',
+                        timeSlot: 'Waitlist',
+                        language: 'en',
+                        status: 'waitlisted',
+                        groceryCards: 1,
+                        teenCards: 0,
+                        children: [{ id: 'c1', age: 7, ageGroup: 'child', gender: null }],
+                        createdAt: '2026-09-01T00:00:00Z',
+                        updatedAt: '2026-09-02T00:00:00Z',
+                    },
+                    error: null,
+                });
+
+                const { PATCH } = await import('../staff/registrations/[id]/route');
+                const res = await PATCH(new NextRequest(
+                    'http://localhost:3000/api/holiday/staff/registrations/reg-1',
+                    {
+                        method: 'PATCH',
+                        body: JSON.stringify({
+                            ...validBody,
+                            parentName: 'Waitlist Family Updated',
+                            timeSlot: 'Waitlist',
+                        }),
+                    }
+                ), { params: Promise.resolve({ id: 'reg-1' }) });
+
+                expect(res.status).toBe(200);
+                expect(mockRpc).toHaveBeenCalledWith(
+                    'update_holiday_family',
+                    expect.objectContaining({ p_parent_name: 'Waitlist Family Updated' })
+                );
+                const json = await res.json();
+                expect(json.registration.status).toBe('waitlisted');
+                expect(json.registration.timeSlot).toBe('Waitlist');
+            });
+
             it('recomputes child age from birthdate when staff edit payload contains age 0', async () => {
                 const currentYear = new Date().getFullYear();
                 const bday15 = `${currentYear - 15}-01-01`;
