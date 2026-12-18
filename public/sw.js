@@ -9,8 +9,8 @@ const STATIC_CACHE_NAME = `hopes-corner-static-v${APP_VERSION}`;
 const PRECACHE_ASSETS = [
     '/offline.html',
     '/manifest.json',
-    '/icons/icon-192.png',
-    '/icons/icon-512.png',
+    '/icons/icon-192.png?v=2',
+    '/icons/icon-512.png?v=2',
 ];
 
 // Install event - cache core assets
@@ -104,8 +104,8 @@ self.addEventListener('push', (event) => {
         const data = event.data.json();
         self.registration.showNotification(data.title, {
             body: data.body,
-            icon: '/icons/icon-192.png',
-            badge: '/icons/icon-72.png',
+            icon: '/icons/icon-192.png?v=2',
+            badge: '/icons/badge-72.png',
         });
     }
 });

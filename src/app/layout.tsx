@@ -28,8 +28,8 @@ export const metadata: Metadata = {
   description: 'Guest check-in and services management for Hope\'s Corner',
   manifest: '/manifest.json',
   icons: {
-    icon: '/favicon.svg',
-    apple: '/apple-touch-icon.png',
+    icon: { url: '/favicon.svg?v=2', type: 'image/svg+xml', sizes: 'any' },
+    apple: { url: '/apple-touch-icon.png?v=2', type: 'image/png', sizes: '180x180' },
   },
   appleWebApp: {
     capable: true,
