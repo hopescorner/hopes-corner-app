@@ -1077,52 +1077,55 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                         </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2.5 lg:justify-end">
-                        <button
-                            type="button"
-                            onClick={() => setIsScanModalOpen(true)}
-                            className="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-700 text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-sm shadow-emerald-200/80"
-                            title="Scan guest ticket QR code with camera or barcode scanner"
-                        >
-                            <QrCode className="w-4 h-4" />
-                            <span>Scan Ticket QR</span>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setIsWalkInModalOpen(true)}
-                            className="inline-flex items-center justify-center gap-2 bg-emerald-50/80 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-sm"
-                        >
-                            <Plus className="w-4 h-4" />
-                            <span>Add Walk-In</span>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setIsWaitlistModalOpen(true)}
-                            className="inline-flex items-center justify-center gap-2 bg-amber-50/80 hover:bg-amber-100 text-amber-700 border border-amber-300 text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-sm"
-                        >
-                            <ClipboardClock className="w-4 h-4" aria-hidden="true" />
-                            <span>Add to Waitlist</span>
-                        </button>
-                        <div className="hidden sm:block w-px h-6 bg-gray-200 mx-1" aria-hidden="true" />
-                        <button
-                            type="button"
-                            onClick={handleExportCSV}
-                            className="inline-flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-medium px-4 py-2.5 rounded-lg transition-colors shadow-sm"
-                            title="Download distribution spreadsheet matching reporting format"
-                        >
-                            <Download className="w-4 h-4" />
-                            <span>Export CSV</span>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setIsShareModalOpen(true)}
-                            className="inline-flex items-center justify-center gap-2 bg-amber-50/70 hover:bg-amber-100 text-amber-800 border border-amber-300 text-sm font-medium px-4 py-2.5 rounded-lg transition-colors shadow-sm"
-                            title="Share public sign-up link & QR code"
-                        >
-                            <Share2 className="w-4 h-4" />
-                            <span className="hidden sm:inline">Public Link</span>
-                            <span className="sm:hidden">Share</span>
-                        </button>
+                    <div className="flex flex-col gap-2.5 lg:items-end">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                            <button
+                                type="button"
+                                onClick={() => setIsScanModalOpen(true)}
+                                className="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-700 text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-sm shadow-emerald-200/80"
+                                title="Scan guest ticket QR code with camera or barcode scanner"
+                            >
+                                <QrCode className="w-4 h-4" />
+                                <span>Scan Ticket QR</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setIsWalkInModalOpen(true)}
+                                className="inline-flex items-center justify-center gap-2 bg-emerald-50/80 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-sm"
+                            >
+                                <Plus className="w-4 h-4" />
+                                <span>Add Walk-In</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setIsWaitlistModalOpen(true)}
+                                className="inline-flex items-center justify-center gap-2 bg-amber-50/80 hover:bg-amber-100 text-amber-700 border border-amber-300 text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-sm"
+                            >
+                                <ClipboardClock className="w-4 h-4" aria-hidden="true" />
+                                <span>Add to Waitlist</span>
+                            </button>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2.5 self-start">
+                            <button
+                                type="button"
+                                onClick={handleExportCSV}
+                                className="inline-flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-sm"
+                                title="Download distribution spreadsheet matching reporting format"
+                            >
+                                <Download className="w-4 h-4" />
+                                <span>Export CSV</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setIsShareModalOpen(true)}
+                                className="inline-flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-sm"
+                                title="Share public sign-up link & QR code"
+                            >
+                                <Share2 className="w-4 h-4" />
+                                <span className="hidden sm:inline">Public Link</span>
+                                <span className="sm:hidden">Share</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>

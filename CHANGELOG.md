@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.66.6] - 2026-12-18
+
+### Improved
+
+- **Holiday staff action buttons are cleaner and easier to scan.** Removed the waitlist divider, aligned **Export CSV** and **Public Link** with the primary action row, and applied matching neutral button styling while keeping layout and behavior unchanged.
+
 ## [0.66.5] - 2026-12-18
 
 ### Improved
