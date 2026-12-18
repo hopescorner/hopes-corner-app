@@ -26,9 +26,14 @@
     "date": "December 18, 2026",
     "highlights": [
       {
+        "type": "feature",
+        "title": "New Hope's Corner app icon",
+        "description": "Browser tab, home-screen, and installed-app icons now use the green Hope's Corner mark instead of the old purple house, at every size up to a new 1024px icon."
+      },
+      {
         "type": "improvement",
-        "title": "Holiday staff hub is easier to read",
-        "description": "The Holiday Toy & Gift Distribution Program page now uses a white header card with a clearer title/subtitle order and higher-contrast action buttons so staff can scan and use controls faster."
+        "title": "Icons display cleanly on every device",
+        "description": "Full-bleed maskable icons keep Android launchers from cropping the mark, a monochrome badge serves push notifications, and cache-busted icon URLs with proper PNG shortcuts make installed apps refresh their icon right away."
       }
     ]
   },
