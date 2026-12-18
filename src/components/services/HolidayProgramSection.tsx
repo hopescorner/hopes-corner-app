@@ -1052,21 +1052,26 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
     return (
         <div ref={rootRef} className="space-y-6">
             {/* Top Hub Banner */}
-            <div className="rounded-2xl border border-gray-200 bg-white shadow-sm">
+            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+                <div
+                    className="h-1 w-full bg-gradient-to-r from-emerald-500 via-emerald-400 to-amber-400"
+                    aria-hidden="true"
+                />
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 px-5 sm:px-7 py-6">
-                    <div className="max-w-xl space-y-1.5">
-                        <div className="flex items-center gap-2 text-emerald-700">
-                            <Gift className="w-3.5 h-3.5" />
-                            <span className="text-[11px] font-semibold uppercase tracking-[0.18em]">
-                                Holiday Program
+                    <div className="max-w-xl space-y-2">
+                        <div className="flex items-start gap-3">
+                            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-amber-200/90 bg-amber-50/90 text-amber-600 shadow-sm">
+                                <Gift className="h-6 w-6" />
                             </span>
+                            <div className="space-y-1">
+                                <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+                                    Holiday Toy &amp; Gift Distribution Program
+                                </h1>
+                                <h2 className="text-sm sm:text-base font-semibold text-emerald-700">
+                                    Staff Event Management Hub
+                                </h2>
+                            </div>
                         </div>
-                        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
-                            Holiday Toy &amp; Gift Distribution Program
-                        </h1>
-                        <h2 className="text-sm sm:text-base font-semibold text-slate-600">
-                            Staff Event Management Hub
-                        </h2>
                         <p className="text-sm text-slate-600 leading-relaxed">
                             Manage parent check-ins, distribute grocery &amp; teen gift cards, and track toy inventory.
                         </p>
@@ -1076,7 +1081,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                         <button
                             type="button"
                             onClick={() => setIsScanModalOpen(true)}
-                            className="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-700 text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-sm"
+                            className="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-700 text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-sm shadow-emerald-200/80"
                             title="Scan guest ticket QR code with camera or barcode scanner"
                         >
                             <QrCode className="w-4 h-4" />
@@ -1085,7 +1090,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                         <button
                             type="button"
                             onClick={() => setIsWalkInModalOpen(true)}
-                            className="inline-flex items-center justify-center gap-2 bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors"
+                            className="inline-flex items-center justify-center gap-2 bg-emerald-50/80 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-sm"
                         >
                             <Plus className="w-4 h-4" />
                             <span>Add Walk-In</span>
@@ -1093,7 +1098,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                         <button
                             type="button"
                             onClick={() => setIsWaitlistModalOpen(true)}
-                            className="inline-flex items-center justify-center gap-2 bg-white hover:bg-amber-50 text-amber-700 border border-amber-200 text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors"
+                            className="inline-flex items-center justify-center gap-2 bg-amber-50/80 hover:bg-amber-100 text-amber-700 border border-amber-300 text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-sm"
                         >
                             <ClipboardClock className="w-4 h-4" aria-hidden="true" />
                             <span>Add to Waitlist</span>
@@ -1102,7 +1107,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                         <button
                             type="button"
                             onClick={handleExportCSV}
-                            className="inline-flex items-center justify-center gap-2 bg-white hover:bg-gray-50 text-slate-700 border border-gray-200 text-sm font-medium px-4 py-2.5 rounded-lg transition-colors"
+                            className="inline-flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-medium px-4 py-2.5 rounded-lg transition-colors shadow-sm"
                             title="Download distribution spreadsheet matching reporting format"
                         >
                             <Download className="w-4 h-4" />
@@ -1111,7 +1116,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                         <button
                             type="button"
                             onClick={() => setIsShareModalOpen(true)}
-                            className="inline-flex items-center justify-center gap-2 bg-white hover:bg-gray-50 text-slate-700 border border-gray-200 text-sm font-medium px-4 py-2.5 rounded-lg transition-colors"
+                            className="inline-flex items-center justify-center gap-2 bg-amber-50/70 hover:bg-amber-100 text-amber-800 border border-amber-300 text-sm font-medium px-4 py-2.5 rounded-lg transition-colors shadow-sm"
                             title="Share public sign-up link & QR code"
                         >
                             <Share2 className="w-4 h-4" />

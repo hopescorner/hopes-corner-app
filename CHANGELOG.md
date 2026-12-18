@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.66.5] - 2026-12-18
+
+### Improved
+
+- **Holiday staff header gets festive polish.** The **Holiday Toy & Gift Distribution Program** card now includes a larger gift icon, an emerald accent strip, emerald subtitle text, subtle gold accents, and stronger button emphasis while keeping the same layout and functionality.
+
 ## [0.66.4] - 2026-12-18
 
 ### Improved
