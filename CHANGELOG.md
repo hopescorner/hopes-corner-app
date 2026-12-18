@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.66.4] - 2026-12-18
+
+### Added
+
+- **New Hope's Corner app icon.** The browser tab, home-screen, and installed-app icons now use the green Hope's Corner mark instead of the old purple house, regenerated at every size from 48px up to a new 1024px icon.
+- **Correct icons on every device.** Added full-bleed maskable icons so Android launchers crop the icon cleanly instead of cutting off the mark, and a monochrome badge icon for push notification trays.
+
+### Improved
+
+- **Installed apps pick up the new icon right away.** Icon URLs are cache-busted (`?v=2`) and the Check-In, Services, and Dashboard shortcuts now point at proper PNG icons instead of declaring the SVG favicon at 96x96, so phones and tablets refresh the old cached icon on the next update instead of keeping it.
+
 ## [0.66.3] - 2026-12-17
 
 ### Fixed
