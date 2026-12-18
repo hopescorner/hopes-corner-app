@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.66.6",
+    "date": "December 18, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Holiday staff action buttons are cleaner and easier to scan",
+        "description": "Export CSV and Public Link now share neutral styling and align cleanly with the top action row, and the waitlist divider was removed for a simpler header layout."
+      }
+    ]
+  },
+  {
+    "version": "0.66.5",
+    "date": "December 18, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Holiday staff header gets festive polish",
+        "description": "The Holiday staff hub now shows a larger gift icon, an emerald top accent, emerald subtitle text, subtle gold touches, and clearer action buttons while keeping the same layout and actions."
+      }
+    ]
+  },
+  {
     "version": "0.66.4",
     "date": "December 18, 2026",
     "highlights": [

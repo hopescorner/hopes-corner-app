@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.66.6] - 2026-12-18
+
+### Improved
+
+- **Holiday staff action buttons are cleaner and easier to scan.** Removed the waitlist divider, aligned **Export CSV** and **Public Link** with the primary action row, and applied matching neutral button styling while keeping layout and behavior unchanged.
+
+## [0.66.5] - 2026-12-18
+
+### Improved
+
+- **Holiday staff header gets festive polish.** The **Holiday Toy & Gift Distribution Program** card now includes a larger gift icon, an emerald accent strip, emerald subtitle text, subtle gold accents, and stronger button emphasis while keeping the same layout and functionality.
+
 ## [0.66.4] - 2026-12-18
 
 ### Added
