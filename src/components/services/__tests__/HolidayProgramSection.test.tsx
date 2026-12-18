@@ -104,7 +104,9 @@ describe('HolidayProgramSection', () => {
     it('renders the staff hub and summary metrics bar', () => {
         render(<HolidayProgramSection />);
 
+        expect(screen.getByRole('heading', { name: 'Holiday Toy & Gift Distribution Program' })).toBeDefined();
         expect(screen.getByText('Staff Event Management Hub')).toBeDefined();
+        expect(screen.getByText('Manage parent check-ins, distribute grocery & teen gift cards, and track toy inventory.')).toBeDefined();
         expect(screen.getByText('Registered Families')).toBeDefined();
         expect(screen.getAllByText('Carlos Ramirez').length).toBeGreaterThan(0);
         expect(screen.getAllByText('Amy Tan').length).toBeGreaterThan(0);
