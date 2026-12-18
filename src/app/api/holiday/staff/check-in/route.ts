@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getHolidayServiceClient } from '@/lib/holiday/server';
 import { requireHolidayStaff } from '@/lib/holiday/staffAuth';
 import { isValidHolidayCardCount, isValidHolidayNotes } from '@/lib/holiday/validation';
+import { cardNumberError } from '@/lib/holiday/distribution';
+import { HOLIDAY_EVENT_YEAR } from '@/lib/holiday/constants';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,29 +43,34 @@ async function saveCheckIn(req: NextRequest, editing: boolean) {
             return NextResponse.json({ error: 'Notes are too long' }, { status: 400 });
         }
 
-        const supabase = getHolidayServiceClient();
-        const staffIdentifier = session.user.name || session.user.email || 'Staff';
+        const { cardNumbers } = body;
+        if (cardNumbers !== undefined) {
+            const error = cardNumberError(cardNumbers, groceryCards ?? 1, teenCards ?? 0);
+            if (error) return NextResponse.json({ error }, { status: 400 });
+        }
 
-        // Editing cards must never change who checked the family in or when.
-        const query = supabase
-            .from('holiday_registrations')
-            .update({
-                grocery_cards: groceryCards ?? 1,
-                teen_cards: teenCards ?? 0,
-                notes: notes ?? null,
-                ...(!editing && {
-                    status: 'checked_in',
-                    checked_in_at: new Date().toISOString(),
-                    checked_in_by: staffIdentifier,
-                }),
-            })
-            .eq('id', id)
-            .in('status', editing ? ['checked_in'] : ['registered', 'waitlisted']);
-        if (expectedUpdatedAt) query.eq('updated_at', expectedUpdatedAt);
-        const { data, error } = await query.select().maybeSingle();
+        const { data, error } = await getHolidayServiceClient().rpc('save_holiday_check_in', {
+            p_id: id,
+            p_year: HOLIDAY_EVENT_YEAR,
+            p_editing: editing,
+            p_expected: expectedUpdatedAt ?? null,
+            p_staff: session.user.name || session.user.email || 'Staff',
+            p_notes: notes ?? null,
+            p_grocery: groceryCards ?? 1,
+            p_teen: teenCards ?? 0,
+            p_grocery_numbers: cardNumbers?.grocery ?? null,
+            p_teen_numbers: cardNumbers?.teen ?? null,
+        });
 
+        if (error?.code === '23505') {
+            return NextResponse.json({ error: 'A card is already assigned to another family. Check the numbers.', duplicateCard: true }, { status: 409 });
+        }
+        if (error?.code === '40001') {
+            return NextResponse.json({ error: 'Reopen this ticket to review its cards.' }, { status: 409 });
+        }
         if (error) {
-            console.error('[holiday-staff-checkin] Error checking in:', error);
+            // Database error details can contain the full serial.
+            console.error('[holiday-staff-checkin] Save failed', error.code);
             return NextResponse.json({ error: 'Failed to complete check-in' }, { status: 500 });
         }
         if (!data) {
@@ -71,8 +78,8 @@ async function saveCheckIn(req: NextRequest, editing: boolean) {
         }
 
         return NextResponse.json({ success: true, registration: data });
-    } catch (error) {
-        console.error('[holiday-staff-checkin] Unexpected error:', error);
+    } catch {
+        console.error('[holiday-staff-checkin] Unexpected error');
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
     }
 }

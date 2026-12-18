@@ -39,6 +39,7 @@ import {
     selectSlotCounts,
     selectFilteredHolidayRegistrations,
 } from '@/stores/useHolidayStore';
+import { holidayToyCount } from '@/lib/holiday/distribution';
 import { HolidayRegistration } from '@/types/holiday';
 import { HOLIDAY_TIME_SLOTS, MAX_PARENTS_PER_HOLIDAY_SLOT } from '@/lib/holiday/constants';
 import {
@@ -307,13 +308,13 @@ export function HolidayReport() {
     // Age Groups Chart Data
     const ageGroupData = useMemo(() => {
         return [
-            { group: 'Infants (0-1)', count: metrics.infantsCount, handedOut: metrics.checkedInInfantsCount ?? 0, fill: '#10B981' },
-            { group: 'Toddlers (2-4)', count: metrics.toddlersCount, handedOut: metrics.checkedInToddlersCount ?? 0, fill: '#059669' },
-            { group: 'Children (5-12)', count: metrics.childrenCount, handedOut: metrics.checkedInChildrenCount ?? 0, fill: '#3B82F6' },
-            { group: 'Teen 13', count: metrics.teen13Count, handedOut: metrics.checkedInTeen13Count ?? 0, fill: '#6366F1' },
-            { group: 'Teen 14', count: metrics.teen14Count, handedOut: metrics.checkedInTeen14Count ?? 0, fill: '#8B5CF6' },
-            { group: 'Teen 15', count: metrics.teen15Count, handedOut: metrics.checkedInTeen15Count ?? 0, fill: '#A855F7' },
-            { group: 'Teens 16-18', count: metrics.teen16To18Count, handedOut: metrics.checkedInTeen16To18Count ?? 0, fill: '#EC4899' },
+            { group: 'Infants (0-1)', count: metrics.infantsCount, checkedIn: metrics.checkedInInfantsCount ?? 0, fill: '#10B981' },
+            { group: 'Toddlers (2-4)', count: metrics.toddlersCount, checkedIn: metrics.checkedInToddlersCount ?? 0, fill: '#059669' },
+            { group: 'Children (5-12)', count: metrics.childrenCount, checkedIn: metrics.checkedInChildrenCount ?? 0, fill: '#3B82F6' },
+            { group: 'Teen 13', count: metrics.teen13Count, checkedIn: metrics.checkedInTeen13Count ?? 0, fill: '#6366F1' },
+            { group: 'Teen 14', count: metrics.teen14Count, checkedIn: metrics.checkedInTeen14Count ?? 0, fill: '#8B5CF6' },
+            { group: 'Teen 15', count: metrics.teen15Count, checkedIn: metrics.checkedInTeen15Count ?? 0, fill: '#A855F7' },
+            { group: 'Teens 16-18', count: metrics.teen16To18Count, checkedIn: metrics.checkedInTeen16To18Count ?? 0, fill: '#EC4899' },
         ];
     }, [metrics]);
 
@@ -398,8 +399,8 @@ export function HolidayReport() {
             'Checked-In Date & Time',
             'Checked-In Staff',
             'Notes',
-            'Gifts Handed Out',
-            'Toys Handed Out (0-13)',
+            'Estimated Gifts (Toys + Teen Cards)',
+            'Estimated Toys (All Ages)',
             'Teen Cards Handed Out',
             'Grocery Cards Handed Out',
         ];
@@ -430,8 +431,7 @@ export function HolidayReport() {
             const effectiveTeenCards = isCheckedIn
                 ? r.teenCards || 0
                 : Math.max(r.teenCards || 0, calculateRecommendedCards(children, todayIso).teenCards);
-            const giftsHandedOut = isCheckedIn ? children.length : 0;
-            const toysHandedOut = isCheckedIn ? infants + toddlers + childCount + t13 : 0;
+            const toysHandedOut = isCheckedIn ? holidayToyCount(r, todayIso) : 0;
             const teenCardsHandedOut = isCheckedIn ? r.teenCards || 0 : 0;
             const groceryCardsHandedOut = isCheckedIn ? r.groceryCards || 0 : 0;
             let boyCount = 0;
@@ -470,7 +470,7 @@ export function HolidayReport() {
                 r.checkedInAt ? new Date(r.checkedInAt).toLocaleString() : '',
                 `"${(r.checkedInBy || '').replace(/"/g, '""')}"`,
                 `"${(r.notes || '').replace(/"/g, '""')}"`,
-                giftsHandedOut,
+                toysHandedOut + teenCardsHandedOut,
                 toysHandedOut,
                 teenCardsHandedOut,
                 groceryCardsHandedOut,
@@ -535,8 +535,8 @@ export function HolidayReport() {
                 const teenCardsOut = metrics.checkedInTeenCardsCount ?? 0;
                 const groceryCardsOut = metrics.checkedInGroceryCardsCount ?? 0;
                 const giftFulfillmentRate =
-                    metrics.totalChildrenCount > 0
-                        ? Math.round((giftsOut / metrics.totalChildrenCount) * 100)
+                    metrics.totalGiftsCount > 0
+                        ? Math.round((giftsOut / metrics.totalGiftsCount) * 100)
                         : 0;
 
                 return (
@@ -554,7 +554,7 @@ export function HolidayReport() {
                                         Event-Day Gifts Handed Out
                                     </h3>
                                     <p className="text-xs text-emerald-800/90">
-                                        Live fulfillment based on checked-in families (1 gift per checked-in child)
+                                        Estimated from check-ins. Gifts include toys and teen cards. Grocery cards are separate.
                                     </p>
                                 </div>
                             </div>
@@ -563,7 +563,7 @@ export function HolidayReport() {
                                     {giftsOut}
                                 </span>
                                 <span className="text-sm font-bold text-emerald-700">
-                                    {' '}/ {metrics.totalChildrenCount} ({giftFulfillmentRate}%)
+                                    {' '}/ {metrics.totalGiftsCount} ({giftFulfillmentRate}%)
                                 </span>
                             </div>
                         </div>
@@ -589,13 +589,13 @@ export function HolidayReport() {
                             </div>
                             <div className="bg-white rounded-xl border border-emerald-200/80 p-3">
                                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
-                                    Toys Handed Out (0–13)
+                                    Toys Handed Out (All Ages)
                                 </span>
                                 <span className="text-xl font-black text-purple-900 mt-0.5 block">
                                     {toysOut}
                                 </span>
                                 <span className="text-[11px] font-semibold text-purple-700">
-                                    Infants, Toddlers, Children &amp; Age 13
+                                    Based on shopper lists
                                 </span>
                             </div>
                             <div className="bg-white rounded-xl border border-emerald-200/80 p-3">
@@ -720,16 +720,16 @@ export function HolidayReport() {
                                 <Tooltip
                                     formatter={(value: any, name: any) => [
                                         `${value} Children`,
-                                        name === 'handedOut' ? 'Handed Out' : 'Registered',
+                                        name === 'checkedIn' ? 'Checked In' : 'Registered',
                                     ]}
                                     contentStyle={{ borderRadius: '12px', border: '1px solid #E2E8F0' }}
                                 />
                                 <Legend
-                                    formatter={(value) => (value === 'handedOut' ? 'Handed Out' : 'Registered')}
+                                    formatter={(value) => (value === 'checkedIn' ? 'Checked In' : 'Registered')}
                                     wrapperStyle={{ fontSize: '11px' }}
                                 />
                                 <Bar dataKey="count" name="count" fill="#94A3B8" radius={[6, 6, 0, 0]} />
-                                <Bar dataKey="handedOut" name="handedOut" fill="#10B981" radius={[6, 6, 0, 0]} />
+                                <Bar dataKey="checkedIn" name="checkedIn" fill="#10B981" radius={[6, 6, 0, 0]} />
                             </BarChart>
                         </ResponsiveContainer>
                     </div>

@@ -175,6 +175,19 @@ describe('HolidayQRScannerModal', () => {
         });
     });
 
+    it('opens card entry with the new version after fast check-in', async () => {
+        vi.mocked(fetch).mockResolvedValueOnce(Response.json({ success: true, registration: mockVerifiedReg }));
+        const checkedIn = { ...mockVerifiedReg, status: 'checked_in', updatedAt: '2026-12-20T18:00:00Z' };
+        mockOnFastCheckIn.mockResolvedValueOnce(checkedIn);
+        render(<HolidayQRScannerModal isOpen onClose={mockOnClose} onSelectRegistration={mockOnSelectRegistration}
+            onFastCheckIn={mockOnFastCheckIn} />);
+        fireEvent.click(screen.getByLabelText(/Auto Check-In/i));
+        fireEvent.change(screen.getByPlaceholderText(/Scan with USB reader/i), { target: { value: 'HCT1.fast.signature' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Verify' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Record cards' }));
+        expect(mockOnSelectRegistration).toHaveBeenCalledWith(checkedIn);
+    });
+
     it('does not check in a late verification after the scanner closes', async () => {
         let finish!: (value: Response) => void;
         vi.mocked(global.fetch).mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));

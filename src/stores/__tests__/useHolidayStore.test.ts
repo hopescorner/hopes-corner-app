@@ -114,8 +114,9 @@ describe('useHolidayStore & Selectors', () => {
             expect(metrics.teenCardsCount).toBe(3);
 
             // Only reg-1 is checked_in (1 infant + 1 teen_14, 1 grocery card, 1 teen card)
-            expect(metrics.giftsHandedOutCount).toBe(2);
-            expect(metrics.toysHandedOutCount).toBe(1);
+            expect(metrics.totalGiftsCount).toBe(18);
+            expect(metrics.giftsHandedOutCount).toBe(6);
+            expect(metrics.toysHandedOutCount).toBe(5);
             expect(metrics.teen14PlusCheckedInCount).toBe(1);
             expect(metrics.checkedInGroceryCardsCount).toBe(1);
             expect(metrics.checkedInTeenCardsCount).toBe(1);
@@ -124,6 +125,18 @@ describe('useHolidayStore & Selectors', () => {
             expect(metrics.checkedInChildrenCount).toBe(0);
             expect(metrics.checkedInTeen15Count).toBe(0);
             expect(metrics.checkedInTeen16To18Count).toBe(0);
+        });
+
+        it('keeps toy allocations at the Pacific check-in date and uses actual card overrides', () => {
+            const family: HolidayRegistration = {
+                ...mockRegistrations[0], checkedInAt: '2026-12-20T01:30:00Z', teenCards: 0,
+                children: [{ id: 'a', name: 'A', age: 2, ageGroup: 'toddler', birthdate: '2024-12-20' }],
+            };
+            expect(selectHolidayMetrics([family], '2026-12-25')).toMatchObject({
+                giftsHandedOutCount: 2, toysHandedOutCount: 2, checkedInGroceryCardsCount: 1,
+            });
+            expect(selectHolidayMetrics([{ ...family, teenCards: 2 }]).giftsHandedOutCount).toBe(4);
+            expect(selectHolidayMetrics([{ ...family, status: 'registered' }]).giftsHandedOutCount).toBe(0);
         });
 
         it('recomputes child age breakdown and pending teen cards from birthdate when stored age is 0', () => {

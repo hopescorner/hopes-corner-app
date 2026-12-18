@@ -12,6 +12,15 @@ function mockRegistrationMutation(status: string, timeSlot = 'Waitlist') {
         id: 'reg-1', status, time_slot: timeSlot, updated_at: '2026-12-20T18:01:00Z',
         checked_in_by: 'Original staff', checked_in_at: '2026-12-20T18:00:00Z',
     };
+    mockRpc.mockImplementation(async (name, args) => {
+        expect(name).toBe('save_holiday_check_in');
+        const matches = row && row.id === args.p_id &&
+            (!args.p_expected || args.p_expected === row.updated_at) &&
+            (args.p_editing ? row.status === 'checked_in' : ['registered', 'waitlisted'].includes(row.status));
+        if (!matches || !row) return { data: null, error: null };
+        row.status = 'checked_in';
+        return { data: { ...row, notes: args.p_notes, grocery_cards: args.p_grocery, teen_cards: args.p_teen }, error: null };
+    });
     mockFrom.mockImplementation(() => {
         let matches = true;
         let updates: Partial<NonNullable<typeof row>> | null = null;
@@ -724,7 +733,49 @@ describe('Holiday API Routes', () => {
             });
         });
 
+        it('loads only checked-in card assignments for the event and groups serials in scan order', async () => {
+            const query = {
+                select: vi.fn().mockReturnThis(),
+                eq: vi.fn().mockReturnThis(),
+                order: vi.fn().mockResolvedValue({ data: [{
+                    id: 'reg-1', ticket_number: 7, parent_name: 'Parent', updated_at: '2026-12-20T18:00:00Z',
+                    grocery_cards: 1, teen_cards: 2, holiday_gift_cards: [
+                        { kind: 'teen', serial: '0022', position: 2 },
+                        { kind: 'grocery', serial: '9900', position: 1 },
+                        { kind: 'teen', serial: '0011', position: 1 },
+                    ],
+                }], error: null }),
+            };
+            mockFrom.mockReturnValueOnce(query);
+            const { GET } = await import('../staff/gift-cards/route');
+            const res = await GET(new NextRequest('http://localhost/api/holiday/staff/gift-cards'));
+            expect(query.eq).toHaveBeenCalledWith('status', 'checked_in');
+            expect(query.eq).toHaveBeenCalledWith('event_year', expect.any(Number));
+            expect(res.headers.get('Cache-Control')).toContain('no-store');
+            expect((await res.json()).records[0]).toMatchObject({
+                ticketNumber: 7, parentName: 'Parent', cardNumbers: { grocery: ['9900'], teen: ['0011', '0022'] },
+            });
+        });
+
         describe('POST /api/holiday/staff/check-in', () => {
+            it('validates serials and sends both lists to a single save', async () => {
+                const { POST } = await import('../staff/check-in/route');
+                const save = (teen: string[]) => POST(new NextRequest('http://localhost/api/holiday/staff/check-in', {
+                    method: 'POST', body: JSON.stringify({ id: 'reg-1', groceryCards: 1, teenCards: 2,
+                        cardNumbers: { grocery: ['000001'], teen } }),
+                }));
+                expect((await save(['000-001'])).status).toBe(400);
+                expect((await save(['one1','two2','three3'])).status).toBe(400);
+                expect(mockRpc).not.toHaveBeenCalled();
+                mockRpc.mockResolvedValueOnce({ error: { code: '23505', details: '000001' } });
+                const response = await save(['000002','000003']);
+                expect(response.status).toBe(409);
+                expect(await response.text()).not.toContain('000001');
+                expect(mockRpc).toHaveBeenCalledWith('save_holiday_check_in', expect.objectContaining({
+                    p_grocery_numbers: ['000001'], p_teen_numbers: ['000002','000003'],
+                }));
+            });
+
             it('rejects negative or fractional card counts', async () => {
                 const { POST } = await import('../staff/check-in/route');
                 const req = new NextRequest('http://localhost:3000/api/holiday/staff/check-in', {
@@ -1236,6 +1287,10 @@ describe('Holiday API Routes', () => {
         });
 
         it.each([
+            ['gift cards', async () => {
+                const { GET } = await import('../staff/gift-cards/route');
+                return GET(new NextRequest('http://localhost/api/holiday/staff/gift-cards'));
+            }],
             ['registrations', async () => {
                 const { GET } = await import('../staff/registrations/route');
                 return GET();

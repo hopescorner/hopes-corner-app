@@ -28,7 +28,7 @@ interface HolidayQRScannerModalProps {
     onClose: () => void;
     onSelectRegistration: (reg: HolidayRegistration) => void;
     onShowShopperQR?: (reg: HolidayRegistration) => void;
-    onFastCheckIn?: (reg: HolidayRegistration) => Promise<boolean>;
+    onFastCheckIn?: (reg: HolidayRegistration) => Promise<boolean | HolidayRegistration>;
 }
 
 export function HolidayQRScannerModal({
@@ -49,7 +49,7 @@ export function HolidayQRScannerModal({
     const detectorFailedRef = useRef<boolean>(false);
 
     const [cameraError, setCameraError] = useState<string | null>(null);
-    const [autoSaved, setAutoSaved] = useState(false);
+    const [autoSaved, setAutoSaved] = useState<false | 'current' | 'refreshing'>(false);
     const [manualCode, setManualCode] = useState<string>('');
     const [isVerifying, setIsVerifying] = useState<boolean>(false);
     const [scannedResult, setScannedResult] = useState<HolidayRegistration | null>(null);
@@ -129,8 +129,8 @@ export function HolidayQRScannerModal({
                         setVerificationError('Could not confirm check-in. Check the roster or scan again.');
                         return;
                     }
-                    setAutoSaved(true);
-                    setScannedResult({ ...reg, status: 'checked_in' });
+                    setAutoSaved(success === true ? 'refreshing' : 'current');
+                    setScannedResult(success === true ? { ...reg, status: 'checked_in' } : success);
                     toast.success(`Checked in Ticket #${reg.ticketNumber}`);
                 } else {
                     setScannedResult(reg);
@@ -473,7 +473,7 @@ export function HolidayQRScannerModal({
                                         <ShoppingBag className="size-4" /> Shopper QR
                                     </button>
                                 )}
-                                {!autoSaved && <button
+                                {autoSaved !== 'refreshing' && <button
                                     type="button"
                                     onClick={() => {
                                         onSelectRegistration(scannedResult);
@@ -484,7 +484,7 @@ export function HolidayQRScannerModal({
                                     <UserCheck className="h-4 w-4" />
                                     <span>
                                         {scannedResult.status === 'checked_in'
-                                            ? 'Edit Check-In'
+                                            ? (autoSaved ? 'Record cards' : 'Edit Check-In')
                                             : 'Complete Check-In'}
                                     </span>
                                 </button>}

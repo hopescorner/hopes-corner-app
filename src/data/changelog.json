@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.67.0",
+    "date": "December 18, 2026",
+    "highlights": [
+      {
+        "type": "feature",
+        "title": "Record gift cards by family",
+        "description": "Scan or type grocery and teen card numbers at check-in, or tap Cards afterward. The roster shows how many numbers are saved and blocks duplicate assignments."
+      },
+      {
+        "type": "feature",
+        "title": "Print the holiday card report",
+        "description": "In Services → Holiday, choose Print Card Report to see each family’s ticket, card numbers and missing entries. Staff and admins can print the list or save it as a PDF."
+      },
+      {
+        "type": "fix",
+        "title": "Gift estimates follow the shopper list",
+        "description": "Check-in counts toys by age and adds the recorded teen cards. Grocery cards are counted separately. Shopper checklist progress stays on the shopper’s device."
+      }
+    ]
+  },
+  {
     "version": "0.66.6",
     "date": "December 18, 2026",
     "highlights": [

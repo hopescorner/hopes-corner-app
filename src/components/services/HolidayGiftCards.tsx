@@ -1,0 +1,207 @@
+'use client';
+
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ScanBarcode, Printer, X } from 'lucide-react';
+import { HOLIDAY_EVENT_YEAR } from '@/lib/holiday/constants';
+import { MAX_HOLIDAY_CARD_COUNT } from '@/lib/holiday/validation';
+import { cardNumberError } from '@/lib/holiday/distribution';
+import type { HolidayCardNumbers, HolidayCardRecord, HolidayRegistration } from '@/types/holiday';
+
+export async function loadCardRecords(signal: AbortSignal, id?: string): Promise<HolidayCardRecord[]> {
+    const url = '/api/holiday/staff/gift-cards' + (id ? '?id=' + encodeURIComponent(id) : '');
+    const response = await fetch(url, { signal, cache: 'no-store' });
+    if (!response.ok) throw new Error('Could not load gift cards');
+    return (await response.json()).records;
+}
+
+function CardCamera({ onRead, onClose }: { onRead: (value: string) => void; onClose: () => void }) {
+    const preview = useRef<HTMLVideoElement>(null);
+    const [failed, setFailed] = useState(false);
+    const accept = useEffectEvent(onRead);
+    useEffect(() => {
+        let stopped = false;
+        let controls: { stop: () => void } | undefined;
+        async function start() {
+            const { BrowserMultiFormatOneDReader } = await import('@zxing/browser');
+            if (stopped || !preview.current) return;
+            const reader = new BrowserMultiFormatOneDReader();
+            controls = await reader.decodeFromConstraints(
+                { video: { facingMode: { ideal: 'environment' } }, audio: false },
+                preview.current,
+                (result) => {
+                    if (result && !stopped) {
+                        stopped = true;
+                        accept(result.getText());
+                    }
+                },
+            );
+            if (stopped) controls.stop();
+        }
+        void start().catch(() => { if (!stopped) setFailed(true); });
+        return () => {
+            stopped = true;
+            controls?.stop();
+        };
+    }, []);
+
+    return (
+        <div className="space-y-2 rounded-xl bg-slate-900 p-3 text-sm text-white">
+            {failed ? <p role="alert">Camera unavailable. Use a barcode reader or type the number.</p> : (
+                <>
+                    <p>Center the serial barcode. Cover any other barcodes.</p>
+                    <video ref={preview} muted playsInline className="max-h-52 w-full rounded-lg" />
+                </>
+            )}
+            <button type="button" onClick={onClose} className="min-h-11 w-full rounded-lg bg-slate-700 font-semibold">
+                Close camera
+            </button>
+        </div>
+    );
+}
+
+export function CardProgress({ registration }: { registration: HolidayRegistration }) {
+    const count = registration.groceryCards + registration.teenCards;
+    const recorded = registration.recordedCardCount ?? 0;
+    if (!count || registration.status !== 'checked_in') return null;
+    return <span className={`text-xs font-semibold ${recorded < count ? 'text-amber-800' : 'text-emerald-800'}`}>
+        {recorded}/{count} numbers recorded
+    </span>;
+}
+
+export function compactNumbers(cards: HolidayCardNumbers): HolidayCardNumbers {
+    return { grocery: cards.grocery.filter(Boolean), teen: cards.teen.filter(Boolean) };
+}
+
+export function CardNumberFields({ cards, grocery, teen, onChange }: {
+    cards: HolidayCardNumbers;
+    grocery: number;
+    teen: number;
+    onChange: (cards: HolidayCardNumbers) => void;
+}) {
+    const [camera, setCamera] = useState<string | null>(null);
+    const numbers = compactNumbers(cards);
+    const error = cardNumberError(numbers, grocery, teen);
+    const recorded = numbers.grocery.length + numbers.teen.length;
+    const inputs = useRef<HTMLDivElement>(null);
+
+    function advance(input: HTMLInputElement) {
+        const fields = Array.from(inputs.current?.querySelectorAll('input') ?? []);
+        const next = fields[fields.indexOf(input) + 1];
+        next?.focus();
+        next?.select();
+    }
+
+    return (
+        <div ref={inputs} className="space-y-2 rounded-xl border border-slate-200 p-3">
+            <div className="flex items-center justify-between gap-2 text-sm font-bold text-slate-800">
+                <span>Gift card numbers</span>
+                <span aria-live="polite">{recorded} of {grocery + teen} recorded</span>
+            </div>
+            <p className="text-xs text-slate-600">
+                Scan or type each unique serial. Verify it against the card. Skip product codes and PINs.
+                You can add missing numbers after check-in.
+            </p>
+            {(['grocery', 'teen'] as const).map(kind => {
+                const count = kind === 'grocery' ? grocery : teen;
+                const size = Math.min(MAX_HOLIDAY_CARD_COUNT, Math.max(count, cards[kind].length));
+                return Array.from({ length: size }, (_, index) => {
+                    const label = `${kind === 'grocery' ? 'Grocery' : 'Teen'} card ${index + 1}`;
+                    function update(value: string) {
+                        const list = [...cards[kind]];
+                        list[index] = value.replace(/\s/g, '');
+                        while (list.length && !list[list.length - 1]) list.pop();
+                        onChange({ ...cards, [kind]: list });
+                    }
+                    return (
+                        <div key={label} className="space-y-1">
+                            <div className="flex items-end gap-2">
+                                <label className="min-w-0 flex-1 text-xs font-semibold text-slate-700">
+                                    {label}
+                                    <input type="text" autoComplete="off" autoCapitalize="none" spellCheck={false}
+                                        value={cards[kind][index] ?? ''} onChange={e => update(e.target.value)}
+                                        onKeyDown={e => {
+                                            if (e.key === 'Enter') {
+                                                e.preventDefault();
+                                                advance(e.currentTarget);
+                                            }
+                                        }}
+                                        className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-2 font-mono text-base" />
+                                </label>
+                                <button type="button" aria-label={`Scan ${label}`} onClick={() => setCamera(label)}
+                                    className="flex min-h-11 items-center gap-1 rounded-lg bg-emerald-100 px-3 text-sm font-bold text-emerald-900">
+                                    <ScanBarcode className="size-5" /> Scan
+                                </button>
+                            </div>
+                            {camera === label && <CardCamera onClose={() => setCamera(null)}
+                                onRead={value => { update(value); setCamera(null); }} />}
+                        </div>
+                    );
+                });
+            })}
+            {error && <p role="alert" className="text-sm text-rose-800">{error}</p>}
+        </div>
+    );
+}
+
+function PrintedNumbers({ numbers, count }: { numbers: string[]; count: number }) {
+    return (
+        <td className="p-2 align-top">
+            {numbers.map(number => <div key={number} className="break-all font-mono">{number}</div>)}
+            {count === 0 && '—'}
+            {count > numbers.length && <strong className="text-amber-900">{count - numbers.length} missing</strong>}
+        </td>
+    );
+}
+
+export function HolidayCardReport({ onClose }: { onClose: () => void }) {
+    const [records, setRecords] = useState<HolidayCardRecord[]>();
+    const [failed, setFailed] = useState(false);
+    useEffect(() => {
+        const controller = new AbortController();
+        void loadCardRecords(controller.signal).then(setRecords).catch(() => {
+            if (!controller.signal.aborted) setFailed(true);
+        });
+        return () => controller.abort();
+    }, []);
+    const rows = records?.filter(r => r.groceryCards + r.teenCards > 0);
+    const expected = rows?.reduce((n, r) => n + r.groceryCards + r.teenCards, 0);
+    const recorded = rows?.reduce((n, r) => n + r.cardNumbers.grocery.length + r.cardNumbers.teen.length, 0);
+    return createPortal(
+        <div id="holiday-card-report" role="dialog" aria-modal="true" aria-label="Gift card report"
+            className="fixed inset-0 z-[100] overflow-y-auto bg-slate-900/60 p-3 print:static print:overflow-visible print:bg-white print:p-0">
+            <style>{'@media print { body > :not(#holiday-card-report) { display: none !important } html, body { overflow: visible !important; height: auto !important } }'}</style>
+            <div className="mx-auto max-w-4xl space-y-4 rounded-xl bg-white p-4 text-slate-900 print:p-0">
+                <div className="flex items-center justify-between gap-3 print:hidden">
+                    <button type="button" onClick={() => window.print()} disabled={!rows?.length}
+                        className="flex min-h-11 items-center gap-2 rounded-lg bg-emerald-700 px-4 font-bold text-white disabled:opacity-50">
+                        <Printer className="size-4" /> Print / Save PDF
+                    </button>
+                    <button type="button" aria-label="Close gift card report" onClick={onClose} className="p-3"><X /></button>
+                </div>
+                <div>
+                    <h2 className="text-xl font-bold">Holiday gift cards · {HOLIDAY_EVENT_YEAR}</h2>
+                    <p className="text-sm">Confidential · Staff only · Checked-in families with cards</p>
+                </div>
+                {failed ? <p role="alert">Could not load the report. Close and reopen to retry.</p>
+                    : !rows ? <p>Loading…</p> : !rows.length ? <p>No gift cards handed out yet.</p> : (
+                        <>
+                            <p>{rows.length} families · {recorded} of {expected} card numbers recorded</p>
+                            <table className="w-full table-fixed text-left text-xs sm:text-sm print:text-xs">
+                                <thead><tr className="border-b-2">
+                                    <th className="p-2">Ticket / Family</th><th className="p-2">Grocery cards</th><th className="p-2">Teen cards</th>
+                                </tr></thead>
+                                <tbody>{rows.map(r => (
+                                    <tr key={r.id} className="break-inside-avoid border-b border-slate-300">
+                                        <td className="break-words p-2 align-top">#{r.ticketNumber} · {r.parentName}</td>
+                                        <PrintedNumbers numbers={r.cardNumbers.grocery} count={r.groceryCards} />
+                                        <PrintedNumbers numbers={r.cardNumbers.teen} count={r.teenCards} />
+                                    </tr>
+                                ))}</tbody>
+                            </table>
+                        </>
+                    )}
+            </div>
+        </div>, document.body
+    );
+}

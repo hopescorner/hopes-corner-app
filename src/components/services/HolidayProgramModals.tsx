@@ -10,6 +10,7 @@ import {
     X,
 } from 'lucide-react';
 import {
+    HolidayCardNumbers,
     HolidayCheckInDetails,
     HolidayHousingStatus,
     HolidayIncomeRange,
@@ -39,6 +40,9 @@ import { formatHolidaySchoolLabel } from '@/lib/holiday/display';
 import { analyzeHolidayChildrenSuspicion } from '@/lib/holiday/suspiciousEntries';
 import { todayPacificDateString } from '@/lib/utils/date';
 import toast from 'react-hot-toast';
+import { DuplicateHolidayCardError } from '@/stores/useHolidayStore';
+import { cardNumberError, holidayToyCount } from '@/lib/holiday/distribution';
+import { CardNumberFields, compactNumbers, loadCardRecords } from './HolidayGiftCards';
 
 interface WalkInChildFormState {
     id: string;
@@ -204,7 +208,21 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
 }: HolidayCheckInModalProps) {
     const editing = registration.status === 'checked_in';
     const [showShopperQR, setShowShopperQR] = useState(false);
-    const [saveFailed, setSaveFailed] = useState(false);
+    const [saveError, setSaveError] = useState('');
+    const [cards, setCards] = useState<HolidayCardNumbers | null>(
+        registration.recordedCardCount ? null : { grocery: [], teen: [] }
+    );
+    useEffect(() => {
+        if (!registration.recordedCardCount) return;
+        const controller = new AbortController();
+        void loadCardRecords(controller.signal, registration.id).then(([record]) => {
+            if (!record || record.updatedAt !== registration.updatedAt) throw new Error('Stale ticket');
+            if (!controller.signal.aborted) setCards(record.cardNumbers);
+        }).catch(() => {
+            if (!controller.signal.aborted) setSaveError('Could not verify saved cards. Refresh the roster and reopen this ticket.');
+        });
+        return () => controller.abort();
+    }, [registration]);
     const checkinGroceryCardsId = useId();
     const checkinTeenCardsId = useId();
     const checkinNotesId = useId();
@@ -246,13 +264,16 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
     );
 
     const handleConfirmCheckIn = async () => {
-        if (isSubmitting) return;
+        if (isSubmitting || !cards) return;
+        const cardNumbers = compactNumbers(cards);
+        if (cardNumberError(cardNumbers, Number(checkInGroceryCards), Number(checkInTeenCards))) return;
         setIsSubmitting(true);
-        setSaveFailed(false);
+        setSaveError('');
         try {
             const success = await onCheckIn(registration.id, {
                 groceryCards: Number(checkInGroceryCards),
                 teenCards: Number(checkInTeenCards),
+                cardNumbers,
                 notes: checkInNotes,
                 editing,
                 expectedUpdatedAt: registration.updatedAt,
@@ -265,8 +286,12 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                 onClose();
                 if (showShopperQR) onShowShopperQR(registration);
             } else {
-                setSaveFailed(true);
+                setSaveError('Couldn’t confirm the save. Check the roster and reopen this ticket before trying again.');
             }
+        } catch (error) {
+            setSaveError(error instanceof DuplicateHolidayCardError
+                ? 'A card is already assigned to another family. Check the numbers and try again.'
+                : 'Could not save. Check the roster and reopen this ticket.');
         } finally {
             setIsSubmitting(false);
         }
@@ -342,6 +367,10 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                         </div>
                     </div>
 
+                    <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">
+                        Check-in counts <strong>{holidayToyCount(registration)} toys</strong> from the shopper list
+                        plus the cards below. Shopper progress stays on their device.
+                    </p>
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
                             <label htmlFor={checkinGroceryCardsId} className="block text-xs font-bold uppercase tracking-wider text-slate-700">
@@ -384,9 +413,14 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                         </div>
                     </div>
 
+                    {cards ? (
+                        <CardNumberFields cards={cards} grocery={Number(checkInGroceryCards)} teen={Number(checkInTeenCards)}
+                            onChange={next => { setCards(next); setSaveError(''); }} />
+                    ) : !saveError && <p role="status">Loading card numbers…</p>}
+
                     <div className="space-y-1.5">
                         <label htmlFor={checkinNotesId} className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                            Event Day Notes / Card Serial Numbers
+                            Event Day Notes
                         </label>
                         <textarea
                             id={checkinNotesId}
@@ -394,7 +428,7 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                             maxLength={MAX_HOLIDAY_NOTES_LENGTH}
                             value={checkInNotes}
                             onChange={(e) => setCheckInNotes(e.target.value)}
-                            placeholder="Enter notes, gift card numbers, jacket pickup, or proxy details..."
+                            placeholder="Enter notes, jacket pickup, or proxy details..."
                             className="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                         />
                     </div>
@@ -406,9 +440,9 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                             Show Shopper QR after check-in
                         </label>
                     )}
-                    {saveFailed && (
+                    {saveError && (
                         <p role="alert" className="text-sm text-rose-800">
-                            Couldn’t confirm the save. Check the roster and reopen this ticket before trying again.
+                            {saveError}
                         </p>
                     )}
                     <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
@@ -421,7 +455,7 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                         </button>
                         <button
                             type="submit"
-                            disabled={isSubmitting}
+                            disabled={isSubmitting || !cards}
                             className="px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl shadow-md transition-all active:scale-95 flex items-center gap-2 disabled:opacity-50"
                         >
                             <CheckCircle2 className="w-4 h-4" />

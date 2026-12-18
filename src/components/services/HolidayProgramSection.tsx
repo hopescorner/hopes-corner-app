@@ -9,6 +9,7 @@ import {
     UserCheck,
     Users,
     Download,
+    Printer,
     Plus,
     ClipboardClock,
     CheckCircle2,
@@ -32,6 +33,7 @@ import {
     selectHolidayMetrics,
     selectSlotCounts,
 } from '@/stores/useHolidayStore';
+import { holidayToyCount } from '@/lib/holiday/distribution';
 import { HolidayRegistration } from '@/types/holiday';
 import {
     HOLIDAY_TIME_SLOTS,
@@ -55,6 +57,7 @@ import {
     HolidayWalkInModal,
 } from '@/components/services/HolidayProgramModals';
 import { HolidayQRScannerModal } from '@/components/services/HolidayQRScannerModal';
+import { CardProgress, HolidayCardReport } from './HolidayGiftCards';
 import { HolidayShopperQRModal } from '@/components/services/HolidayShopperQRModal';
 import toast from 'react-hot-toast';
 
@@ -331,6 +334,7 @@ const HolidayDesktopRow = memo(function HolidayDesktopRow({
                             {displayTeenCards} Teen
                         </span>
                     )}
+                    <CardProgress registration={reg} />
                 </div>
             </td>
 
@@ -355,7 +359,7 @@ const HolidayDesktopRow = memo(function HolidayDesktopRow({
                                 className="min-h-9 min-w-9 inline-flex items-center justify-center p-1.5 rounded-lg text-slate-600 border border-slate-200 hover:text-emerald-700 hover:bg-emerald-50 transition-colors"
                                 title="Edit cards or notes"
                             >
-                                <Edit3 className="w-4 h-4" />
+                                <Edit3 className="w-4 h-4" /><span className="ml-1 text-xs font-bold">Cards</span>
                             </button>
                             <button
                                 type="button"
@@ -500,6 +504,7 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
                             )}
                         </div>
                     </div>
+                    <CardProgress registration={reg} />
                     <div className="flex flex-wrap gap-1.5">
                         {childrenDisplay.map((child) => (
                             <span
@@ -582,7 +587,7 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
                             className="min-h-11 min-w-11 inline-flex items-center justify-center p-2.5 rounded-xl text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors"
                             title="Edit cards or notes"
                         >
-                            <Edit3 className="w-4 h-4" />
+                            <Edit3 className="w-4 h-4" /><span className="ml-1 text-xs font-bold">Cards</span>
                         </button>
                         <button
                             type="button"
@@ -708,6 +713,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
     const [isWalkInModalOpen, setIsWalkInModalOpen] = useState(false);
     const [isWaitlistModalOpen, setIsWaitlistModalOpen] = useState(false);
     const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+    const [showCardReport, setShowCardReport] = useState(false);
     const [isScanModalOpen, setIsScanModalOpen] = useState(false);
     const [shopperQRModalReg, setShopperQRModalReg] = useState<HolidayRegistration | null>(null);
     const [flaggedOnly, setFlaggedOnly] = useState(false);
@@ -867,22 +873,28 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
     }, []);
 
     const handleFastCheckIn = useCallback(
-        async (reg: HolidayRegistration): Promise<boolean> => {
+        async (reg: HolidayRegistration): Promise<boolean | HolidayRegistration> => {
             const rec = calculateRecommendedCards(reg.children || []);
             const grocery = Math.max(reg.groceryCards || 0, rec.groceryCards) || 1;
             const teen = Math.max(reg.teenCards ?? 0, rec.teenCards);
-            return checkInRegistration(reg.id, {
+            const saved = await checkInRegistration(reg.id, {
                 groceryCards: grocery,
                 teenCards: teen,
                 notes: reg.notes || '',
                 expectedUpdatedAt: reg.updatedAt,
             });
+            if (!saved) return false;
+            const updated = useHolidayStore.getState().registrations.find(r => r.id === reg.id);
+            return updated?.status === 'checked_in' ? updated : true;
         },
         [checkInRegistration]
     );
 
     const handleUndoCheckIn = useCallback(
         async (reg: HolidayRegistration) => {
+            if (reg.recordedCardCount && !window.confirm(
+                `Undo check-in for Ticket #${reg.ticketNumber}? This releases all ${reg.recordedCardCount} recorded gift cards.`
+            )) return;
             const success = await undoCheckIn(reg.id);
             if (success) {
                 toast.success(`Check-in undone for Ticket #${reg.ticketNumber}`);
@@ -941,8 +953,8 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             'Checked In At',
             'Checked In By',
             'Notes',
-            'Gifts Handed Out',
-            'Toys Handed Out (0-13)',
+            'Estimated Gifts (Toys + Teen Cards)',
+            'Estimated Toys (All Ages)',
             'Teen Cards Handed Out',
             'Grocery Cards Handed Out',
         ];
@@ -987,8 +999,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             const effectiveTeenCards = isCheckedIn
                 ? r.teenCards || 0
                 : Math.max(r.teenCards || 0, calculateRecommendedCards(children, todayIso).teenCards);
-            const giftsHandedOut = isCheckedIn ? children.length : 0;
-            const toysHandedOut = isCheckedIn ? infants + toddlers + childCount + t13 : 0;
+            const toysHandedOut = isCheckedIn ? holidayToyCount(r, todayIso) : 0;
             const teenCardsHandedOut = isCheckedIn ? r.teenCards || 0 : 0;
             const groceryCardsHandedOut = isCheckedIn ? r.groceryCards || 0 : 0;
             let boyCount = 0;
@@ -1027,7 +1038,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                 r.checkedInAt ? new Date(r.checkedInAt).toLocaleString() : '',
                 `"${(r.checkedInBy || '').replace(/"/g, '""')}"`,
                 `"${(r.notes || '').replace(/"/g, '""')}"`,
-                giftsHandedOut,
+                toysHandedOut + teenCardsHandedOut,
                 toysHandedOut,
                 teenCardsHandedOut,
                 groceryCardsHandedOut,
@@ -1108,6 +1119,13 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                         <div className="flex flex-wrap items-center gap-2.5 self-start">
                             <button
                                 type="button"
+                                onClick={() => setShowCardReport(true)}
+                                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-100"
+                            >
+                                <Printer className="size-4" /> Print Card Report
+                            </button>
+                            <button
+                                type="button"
                                 onClick={handleExportCSV}
                                 className="inline-flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-sm"
                                 title="Download distribution spreadsheet matching reporting format"
@@ -1151,11 +1169,11 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                     >
                         <div className="flex items-center justify-between gap-2">
                             <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 block">
-                                Gifts Handed Out
+                                Gifts Handed Out (est.)
                             </span>
                             <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                {metrics.totalChildrenCount > 0
-                                    ? `${Math.round((metrics.giftsHandedOutCount / metrics.totalChildrenCount) * 100)}%`
+                                {metrics.totalGiftsCount > 0
+                                    ? `${Math.round((metrics.giftsHandedOutCount / metrics.totalGiftsCount) * 100)}%`
                                     : '0%'}
                             </span>
                         </div>
@@ -1164,11 +1182,11 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                                 {metrics.giftsHandedOutCount}
                             </span>
                             <span className="text-xs font-semibold text-emerald-700/80">
-                                / {metrics.totalChildrenCount}
+                                / {metrics.totalGiftsCount}
                             </span>
                         </div>
                         <span className="text-xs text-emerald-800 font-semibold block">
-                            {metrics.toysHandedOutCount} Toys (0–13) · {metrics.checkedInTeenCardsCount} Teen Cards
+                            {metrics.toysHandedOutCount} Toys · {metrics.checkedInTeenCardsCount} Teen Cards
                         </span>
                     </div>
 
@@ -1222,19 +1240,19 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                         </span>
                         {metrics.checkedInCount > 0 && (
                             <span className="text-[11px] font-semibold text-emerald-700">
-                                Showing handed out / registered per gift tier
+                                Registered children and check-ins by age
                             </span>
                         )}
                     </div>
                     <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5 text-center">
                         {[
-                            { label: 'Infant (0-1)', total: metrics.infantsCount, handedOut: metrics.checkedInInfantsCount },
-                            { label: 'Toddler (2-4)', total: metrics.toddlersCount, handedOut: metrics.checkedInToddlersCount },
-                            { label: 'Child (5-12)', total: metrics.childrenCount, handedOut: metrics.checkedInChildrenCount },
-                            { label: 'Teen 13', total: metrics.teen13Count, handedOut: metrics.checkedInTeen13Count },
-                            { label: 'Teen 14', total: metrics.teen14Count, handedOut: metrics.checkedInTeen14Count },
-                            { label: 'Teen 15', total: metrics.teen15Count, handedOut: metrics.checkedInTeen15Count },
-                            { label: 'Teen 16-18', total: metrics.teen16To18Count, handedOut: metrics.checkedInTeen16To18Count },
+                            { label: 'Infant (0-1)', total: metrics.infantsCount, checkedIn: metrics.checkedInInfantsCount },
+                            { label: 'Toddler (2-4)', total: metrics.toddlersCount, checkedIn: metrics.checkedInToddlersCount },
+                            { label: 'Child (5-12)', total: metrics.childrenCount, checkedIn: metrics.checkedInChildrenCount },
+                            { label: 'Teen 13', total: metrics.teen13Count, checkedIn: metrics.checkedInTeen13Count },
+                            { label: 'Teen 14', total: metrics.teen14Count, checkedIn: metrics.checkedInTeen14Count },
+                            { label: 'Teen 15', total: metrics.teen15Count, checkedIn: metrics.checkedInTeen15Count },
+                            { label: 'Teen 16-18', total: metrics.teen16To18Count, checkedIn: metrics.checkedInTeen16To18Count },
                         ].map((tier) => (
                             <div
                                 key={tier.label}
@@ -1244,7 +1262,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                                 <span className="font-bold text-xs text-slate-900 block">{tier.total}</span>
                                 {metrics.checkedInCount > 0 && (
                                     <span className="text-[10px] font-semibold text-emerald-700 block">
-                                        {tier.handedOut} out
+                                        {tier.checkedIn} checked in
                                     </span>
                                 )}
                             </div>
@@ -1624,6 +1642,8 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                     </div>
                 )}
             </div>
+
+            {showCardReport && <HolidayCardReport onClose={() => setShowCardReport(false)} />}
 
             {/* Check-In Modal Dialog */}
             {checkInModalReg && (

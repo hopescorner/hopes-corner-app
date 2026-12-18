@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.67.0] - 2026-12-18
+
+### Added
+
+- **Record gift cards by family.** In Services → Holiday, scan or type each grocery and teen card number at check-in or use **Cards** afterward. The roster shows how many numbers are recorded. Duplicate assignments are blocked, and undoing check-in releases the cards.
+- **Print a confidential card report.** Staff and admins can use **Print Card Report** to print or save a PDF of checked-in families, ticket numbers, card numbers by type, and missing entries.
+
+### Fixed
+
+- **Holiday gift totals now match the shopper allocations.** The staff view, dashboard, and CSV exports estimate toys by age at check-in and add the recorded teen card count. Grocery cards are counted separately. Shopper checklist progress stays on the shopper’s device.
+
 ## [0.66.6] - 2026-12-18
 
 ### Improved

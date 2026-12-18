@@ -249,3 +249,65 @@ test.describe('HolidayProgramSection responsive layout & touch UX', () => {
     expect(sortMs).toBeLessThan(1000);
   });
 });
+
+test('reads a Code 39 card from video, reopens the saved list and prints only the card report', async ({ mount, page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.evaluate(() => {
+    // Synthetic camera stream showing *001234* in Code 39.
+    const canvas = document.createElement('canvas');
+    canvas.width = 480;
+    canvas.height = 240;
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, 480, 240);
+    ctx.fillStyle = 'black';
+    let x = 48;
+    for (const code of [0x094, 0x034, 0x034, 0x121, 0x061, 0x160, 0x031, 0x094]) {
+      for (let bit = 8; bit >= 0; bit--) {
+        const width = (code & (1 << bit)) ? 9 : 3;
+        if (bit % 2 === 0) ctx.fillRect(x, 45, width, 150);
+        x += width;
+      }
+      x += 3;
+    }
+    navigator.mediaDevices.getUserMedia = async () => {
+      const stream = canvas.captureStream(10);
+      const timer = setInterval(() => {
+        if (!stream.active) clearInterval(timer);
+        else ctx.fillRect(48, 45, 3, 150);
+      }, 80);
+      return stream;
+    };
+  });
+  const reg = sampleRegistrations[0];
+  const saved = '2026-12-20T17:00:00Z';
+  await page.route('**/api/holiday/staff/check-in', async route => {
+    expect(route.request().postDataJSON().cardNumbers).toEqual({ grocery: ['001234'], teen: [] });
+    await route.fulfill({ json: { registration: {
+      checked_in_at: saved, updated_at: saved, grocery_cards: 1, teen_cards: 1,
+    } } });
+  });
+  await page.route('**/api/holiday/staff/gift-cards*', async route => {
+    await route.fulfill({ json: { records: [{
+      id: reg.id, ticketNumber: 139, parentName: reg.parentName, groceryCards: 1, teenCards: 1,
+      updatedAt: saved, cardNumbers: { grocery: ['001234'], teen: [] },
+    }] } });
+  });
+  const component = await mount(<HolidayProgramSectionStory registrations={[reg]} />);
+  await component.getByRole('button', { name: 'Check In' }).click();
+  await component.getByRole('button', { name: 'Scan Grocery card 1' }).click();
+  await expect(component.getByLabel('Grocery card 1', { exact: true })).toHaveValue('001234');
+  await component.getByText('Complete Check-In').click();
+  await expect(component.getByText('1/2 numbers recorded')).toBeVisible();
+  await component.getByLabel('Edit cards or notes for Ticket #139').click();
+  await expect(component.getByLabel('Grocery card 1', { exact: true })).toHaveValue('001234');
+  await component.getByLabel('Close check-in').click();
+  await component.getByText('Print Card Report').click();
+  const report = page.getByRole('dialog', { name: 'Gift card report' });
+  await expect(report.getByText('001234')).toBeVisible();
+  await expect(report.getByText('1 missing')).toBeVisible();
+  await expect(report.getByText(/#139 · Elena/)).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  await expect(component).toBeHidden();
+  await expect(report.getByText('001234')).toBeVisible();
+});

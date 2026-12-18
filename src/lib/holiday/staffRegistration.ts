@@ -4,7 +4,7 @@ import { generateHolidayShopperToken } from './shopperToken';
 
 // Fetch one snapshot so a concurrent family edit can't mix two versions of a
 // registration. Nesting also avoids a long URL containing every registration ID.
-export const STAFF_REGISTRATION_SELECT = '*, holiday_children(*)';
+export const STAFF_REGISTRATION_SELECT = '*, holiday_children(*), holiday_gift_cards(kind)';
 
 interface ChildRow {
     id: string;
@@ -48,6 +48,7 @@ export function staffRegistration(row: Record<string, any>): HolidayRegistration
         timeSlot: row.time_slot,
         language: row.language,
         status: row.status,
+        recordedCardCount: row.holiday_gift_cards?.length ?? 0,
         groceryCards: row.grocery_cards,
         teenCards,
         notes: row.notes,

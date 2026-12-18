@@ -1,3 +1,4 @@
+import { holidayToyCount } from '@/lib/holiday/distribution';
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
@@ -59,6 +60,7 @@ function isSameHolidayRegistrationData(
         prev.status === next.status &&
         prev.groceryCards === next.groceryCards &&
         prev.teenCards === next.teenCards &&
+        prev.recordedCardCount === next.recordedCardCount &&
         (prev.notes ?? null) === (next.notes ?? null) &&
         (prev.checkedInAt ?? null) === (next.checkedInAt ?? null) &&
         (prev.checkedInBy ?? null) === (next.checkedInBy ?? null) &&
@@ -67,6 +69,8 @@ function isSameHolidayRegistrationData(
         areHolidayChildrenEqual(prev.children, next.children)
     );
 }
+
+export class DuplicateHolidayCardError extends Error {}
 
 let activeLoadPromise: Promise<void> | null = null;
 let latestLoadSeq = 0;
@@ -210,11 +214,15 @@ export const useHolidayStore = create<HolidayStoreState>()(
                             id,
                             groceryCards: data.groceryCards,
                             teenCards: data.teenCards,
+                            cardNumbers: data.cardNumbers,
                             notes: data.notes,
                             expectedUpdatedAt: data.expectedUpdatedAt,
                         }),
                     });
                     if (!res.ok) {
+                        if (res.status === 409 && (await res.json().catch(() => null))?.duplicateCard) {
+                            throw new DuplicateHolidayCardError();
+                        }
                         await get().loadFromSupabase({ force: true });
                         return false;
                     }
@@ -237,11 +245,14 @@ export const useHolidayStore = create<HolidayStoreState>()(
                         item.checkedInBy = registration.checked_in_by;
                         item.groceryCards = registration.grocery_cards;
                         item.teenCards = registration.teen_cards;
+                        item.recordedCardCount = data.cardNumbers
+                            ? data.cardNumbers.grocery.length + data.cardNumbers.teen.length : 0;
                         item.notes = registration.notes;
                         item.updatedAt = registration.updated_at;
                     });
                     return true;
                 } catch (error) {
+                    if (error instanceof DuplicateHolidayCardError) throw error;
                     console.error('[useHolidayStore] Exception updating checkin:', error);
                     await get().loadFromSupabase({ force: true });
                     return false;
@@ -255,6 +266,7 @@ export const useHolidayStore = create<HolidayStoreState>()(
                     const item = state.registrations.find((r) => r.id === id);
                     if (item?.status === 'checked_in') {
                         item.status = item.timeSlot === HOLIDAY_WAITLIST_TIME_SLOT ? 'waitlisted' : 'registered';
+                        item.recordedCardCount = 0;
                         item.checkedInAt = undefined;
                         item.checkedInBy = undefined;
                     }
@@ -526,7 +538,7 @@ export function selectHolidayMetrics(
     let teen14PlusCount = 0;
     let groceryCardsCount = 0;
     let teenCardsCount = 0;
-    let giftsHandedOutCount = 0;
+    let totalToyCount = 0;
     let toysHandedOutCount = 0;
     let teen14PlusCheckedInCount = 0;
     let checkedInGroceryCardsCount = 0;
@@ -553,9 +565,6 @@ export function selectHolidayMetrics(
 
         for (const child of children) {
             totalChildrenCount++;
-            if (isCheckedIn) {
-                giftsHandedOutCount++;
-            }
 
             const age = resolveHolidayChildAge(child, referenceDate);
             if (isTeen14Plus(age)) {
@@ -564,8 +573,6 @@ export function selectHolidayMetrics(
                 if (isCheckedIn) {
                     teen14PlusCheckedInCount++;
                 }
-            } else if (isCheckedIn) {
-                toysHandedOutCount++;
             }
 
             switch (getHolidayAgeGroup(age)) {
@@ -604,6 +611,10 @@ export function selectHolidayMetrics(
             ? reg.teenCards || 0
             : Math.max(reg.teenCards || 0, regTeen14Plus);
 
+        const toys = holidayToyCount(reg, referenceDate);
+        totalToyCount += toys;
+        if (isCheckedIn) toysHandedOutCount += toys;
+
         const regGroceryCards = reg.groceryCards || 0;
         groceryCardsCount += regGroceryCards;
         teenCardsCount += effectiveTeenCards;
@@ -629,7 +640,8 @@ export function selectHolidayMetrics(
         teen14PlusCount,
         groceryCardsCount,
         teenCardsCount,
-        giftsHandedOutCount,
+        totalGiftsCount: totalToyCount + teenCardsCount,
+        giftsHandedOutCount: toysHandedOutCount + checkedInTeenCardsCount,
         toysHandedOutCount,
         teen14PlusCheckedInCount,
         checkedInGroceryCardsCount,

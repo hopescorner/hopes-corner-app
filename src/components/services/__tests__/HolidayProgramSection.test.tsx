@@ -115,10 +115,10 @@ describe('HolidayProgramSection', () => {
         // reg-2 (Amy Tan) is checked in with 1 child age 7 (toy) and 1 grocery card, 0 teen cards
         const giftsCard = screen.getByTestId('holiday-gifts-handed-out-card');
         expect(giftsCard.textContent).toContain('Gifts Handed Out');
-        expect(giftsCard.textContent).toContain('1');
-        expect(giftsCard.textContent).toContain('/ 2');
+        expect(giftsCard.textContent).toContain('4');
+        expect(giftsCard.textContent).toContain('/ 8');
         expect(giftsCard.textContent).toContain('50%');
-        expect(giftsCard.textContent).toContain('1 Toys (0–13) · 0 Teen Cards');
+        expect(giftsCard.textContent).toContain('4 Toys · 0 Teen Cards');
         expect(screen.getByTestId('holiday-grocery-cards-card').textContent).toContain('1 Handed Out');
         expect(screen.getByTestId('holiday-teen-cards-card').textContent).toContain('0 Handed Out');
     });
@@ -172,6 +172,27 @@ describe('HolidayProgramSection', () => {
         expect(useHolidayStore.getState().checkInRegistration).not.toHaveBeenCalled();
     });
 
+    it('accepts multiple scanner entries, preserves zeroes and blocks duplicate serials', async () => {
+        render(<HolidayProgramSection />);
+        fireEvent.click(screen.getByRole('button', { name: 'Check In' }));
+        fireEvent.change(screen.getByLabelText('Teen 14+ Cards'), { target: { value: '2' } });
+        const grocery = screen.getByLabelText('Grocery card 1');
+        fireEvent.change(grocery, { target: { value: '000123' } });
+        fireEvent.keyDown(grocery, { key: 'Enter' });
+        expect(screen.getByLabelText('Teen card 1')).toHaveFocus();
+        fireEvent.change(screen.getByLabelText('Teen card 1'), { target: { value: 'A-100' } });
+        fireEvent.change(screen.getByLabelText('Teen card 2'), { target: { value: 'a100' } });
+        fireEvent.click(screen.getByText('Complete Check-In'));
+        expect(screen.getByRole('alert')).toHaveTextContent(/twice/);
+        expect(useHolidayStore.getState().checkInRegistration).not.toHaveBeenCalled();
+        fireEvent.change(screen.getByLabelText('Teen card 2'), { target: { value: '000124' } });
+        fireEvent.click(screen.getByText('Complete Check-In'));
+        expect(useHolidayStore.getState().checkInRegistration).toHaveBeenCalledWith('reg-1', expect.objectContaining({
+            cardNumbers: { grocery: ['000123'], teen: ['A-100', '000124'] },
+        }));
+        await waitFor(() => expect(screen.queryByText('Complete Check-In')).toBeNull());
+    });
+
     it('edits an existing check-in with the version staff reviewed', async () => {
         render(<HolidayProgramSection />);
         fireEvent.click(screen.getByLabelText('Edit cards or notes for Ticket #2'));
@@ -180,6 +201,7 @@ describe('HolidayProgramSection', () => {
         fireEvent.click(screen.getByText('Save Changes'));
         expect(useHolidayStore.getState().checkInRegistration).toHaveBeenCalledWith('reg-2', {
             editing: true, groceryCards: 1, teenCards: 0, notes: 'Updated',
+            cardNumbers: { grocery: [], teen: [] },
             expectedUpdatedAt: mockRegistrations[1].updatedAt,
         });
         await waitFor(() => expect(screen.queryByText('Save Changes')).toBeNull());

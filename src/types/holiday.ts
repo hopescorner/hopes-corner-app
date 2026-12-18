@@ -54,6 +54,7 @@ export interface HolidayRegistration {
     status: HolidayRegistrationStatus;
     groceryCards: number;
     teenCards: number;
+    recordedCardCount?: number;
     notes?: string;
     checkedInAt?: string;
     checkedInBy?: string;
@@ -65,7 +66,23 @@ export interface HolidayRegistration {
     updatedAt: string;
 }
 
+export interface HolidayCardNumbers {
+    grocery: string[];
+    teen: string[];
+}
+
+export interface HolidayCardRecord {
+    id: string;
+    ticketNumber: number;
+    parentName: string;
+    updatedAt: string;
+    groceryCards: number;
+    teenCards: number;
+    cardNumbers: HolidayCardNumbers;
+}
+
 export interface HolidayCheckInDetails {
+    cardNumbers?: HolidayCardNumbers;
     groceryCards?: number;
     teenCards?: number;
     notes?: string;
@@ -115,9 +132,10 @@ export interface HolidaySummaryMetrics {
     teen14PlusCount: number;
     groceryCardsCount: number;
     teenCardsCount: number;
-    /** Total gifts handed out to checked-in families (1 per checked-in child). */
+    totalGiftsCount: number;
+    /** Toys plus teen cards. Grocery cards are tracked separately. */
     giftsHandedOutCount: number;
-    /** Physical toys handed out to checked-in children ages 0–13. */
+    /** Toys allocated by age for all checked-in children. */
     toysHandedOutCount: number;
     /** Checked-in teens ages 14–18. */
     teen14PlusCheckedInCount: number;
