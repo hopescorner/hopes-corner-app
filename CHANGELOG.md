@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.67.1] - 2026-12-18
+
+### Improved
+
+- **Clean undo for holiday check-in.** Undoing a check-in now atomically restores the family to **Registered** (or **Waitlisted**), clears check-in time, staff attribution, and event-day notes, resets grocery and teen card counts to child-based defaults, and releases any recorded gift card serials.
+- **Undo from the edit modal with confirmation.** Staff now get a confirmation prompt before undoing any check-in, and can also use **Undo Check-In** directly inside the **Edit Cards and Notes** modal (even if saved card serials fail to load).
+
+### Fixed
+
+- **Hardened undo validation.** `POST /api/holiday/staff/undo-checkin` now validates `expectedUpdatedAt` timestamps (`400` on malformed input) and scopes updates to the current event year.
+
 ## [0.67.0] - 2026-12-18
 
 ### Added

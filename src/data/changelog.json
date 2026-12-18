@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.67.1",
+    "date": "December 18, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Clean undo for holiday check-in",
+        "description": "Undoing a holiday check-in now clears event-day notes and check-in attribution, resets grocery and teen card counts to defaults, and releases recorded gift card serials."
+      },
+      {
+        "type": "improvement",
+        "title": "Undo Check-In in the edit modal",
+        "description": "Staff can now undo a check-in directly inside Edit Cards and Notes with a confirmation prompt listing what will be reset, even if card numbers fail to load."
+      },
+      {
+        "type": "fix",
+        "title": "Stronger undo request checks",
+        "description": "Undo requests now validate timestamps and restrict updates to the current event year to prevent stale or malformed updates."
+      }
+    ]
+  },
+  {
     "version": "0.67.0",
     "date": "December 18, 2026",
     "highlights": [
