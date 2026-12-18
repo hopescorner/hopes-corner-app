@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.66.4",
+    "date": "December 18, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Holiday staff hub is easier to read",
+        "description": "The Holiday Toy & Gift Distribution Program page now uses a white header card with a clearer title/subtitle order and higher-contrast action buttons so staff can scan and use controls faster."
+      }
+    ]
+  },
+  {
     "version": "0.66.3",
     "date": "December 17, 2026",
     "highlights": [

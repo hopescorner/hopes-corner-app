@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.66.4] - 2026-12-18
+
+### Improved
+
+- **Holiday staff hub is easier to read.** The **Holiday Toy & Gift Distribution Program** header now uses a white card with clearer title/subtitle hierarchy and higher-contrast action buttons for faster scanning.
+
 ## [0.66.3] - 2026-12-17
 
 ### Fixed
