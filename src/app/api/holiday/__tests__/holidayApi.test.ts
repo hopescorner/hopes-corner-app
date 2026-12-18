@@ -8,11 +8,40 @@ const mockFrom = vi.fn();
 const mockAuth = vi.fn();
 
 function mockRegistrationMutation(status: string, timeSlot = 'Waitlist') {
-    let row: { id: string; status: string; time_slot: string; updated_at: string; checked_in_by: string; checked_in_at: string } | null = {
+    let row: {
+        id: string;
+        status: string;
+        time_slot: string;
+        updated_at: string;
+        checked_in_by: string | null;
+        checked_in_at: string | null;
+        grocery_cards: number;
+        teen_cards: number;
+        notes: string | null;
+    } | null = {
         id: 'reg-1', status, time_slot: timeSlot, updated_at: '2026-12-20T18:01:00Z',
         checked_in_by: 'Original staff', checked_in_at: '2026-12-20T18:00:00Z',
+        grocery_cards: 2, teen_cards: 3, notes: 'Event note',
     };
     mockRpc.mockImplementation(async (name, args) => {
+        if (name === 'undo_holiday_check_in') {
+            const matches = row && row.id === args.p_id &&
+                args.p_year === 2026 &&
+                row.status === 'checked_in' &&
+                (!args.p_expected || args.p_expected === row.updated_at);
+            if (!matches || !row) return { data: null, error: null };
+            row = {
+                ...row,
+                status: row.time_slot === 'Waitlist' ? 'waitlisted' : 'registered',
+                checked_in_at: null,
+                checked_in_by: null,
+                grocery_cards: 1,
+                teen_cards: 1,
+                notes: null,
+                updated_at: '2026-12-20T18:02:00Z',
+            };
+            return { data: row, error: null };
+        }
         expect(name).toBe('save_holiday_check_in');
         const matches = row && row.id === args.p_id &&
             (!args.p_expected || args.p_expected === row.updated_at) &&
@@ -1030,16 +1059,57 @@ describe('Holiday API Routes', () => {
             it.each([
                 ['09:00 AM - 09:20 AM', 'registered'],
                 ['Waitlist', 'waitlisted'],
-            ])('restores a checked-in family from %s to %s', async (timeSlot, status) => {
+            ])('cleanly restores a checked-in family from %s to %s', async (timeSlot, status) => {
                 const getStatus = mockRegistrationMutation('checked_in', timeSlot);
                 const { POST } = await import('../staff/undo-checkin/route');
                 const res = await POST(new NextRequest('http://localhost/api/holiday/staff/undo-checkin', {
                     method: 'POST',
-                    body: JSON.stringify({ id: 'reg-1' }),
+                    body: JSON.stringify({ id: 'reg-1', expectedUpdatedAt: '2026-12-20T18:01:00Z' }),
                 }));
 
                 expect(res.status).toBe(200);
+                expect(mockRpc).toHaveBeenCalledWith('undo_holiday_check_in', {
+                    p_id: 'reg-1',
+                    p_year: 2026,
+                    p_expected: '2026-12-20T18:01:00Z',
+                });
+                const json = await res.json();
+                expect(json).toMatchObject({
+                    success: true,
+                    updatedAt: '2026-12-20T18:02:00Z',
+                    registration: {
+                        status,
+                        checked_in_at: null,
+                        checked_in_by: null,
+                        grocery_cards: 1,
+                        teen_cards: 1,
+                        notes: null,
+                    },
+                });
                 expect(getStatus()).toBe(status);
+            });
+
+            it('rejects undo with malformed expectedUpdatedAt', async () => {
+                const { POST } = await import('../staff/undo-checkin/route');
+                const res = await POST(new NextRequest('http://localhost/api/holiday/staff/undo-checkin', {
+                    method: 'POST',
+                    body: JSON.stringify({ id: 'reg-1', expectedUpdatedAt: 'not-a-date' }),
+                }));
+
+                expect(res.status).toBe(400);
+                expect(mockRpc).not.toHaveBeenCalled();
+            });
+
+            it('rejects stale undo without modifying the checked-in row', async () => {
+                const getStatus = mockRegistrationMutation('checked_in', '09:00 AM - 09:20 AM');
+                const { POST } = await import('../staff/undo-checkin/route');
+                const res = await POST(new NextRequest('http://localhost/api/holiday/staff/undo-checkin', {
+                    method: 'POST',
+                    body: JSON.stringify({ id: 'reg-1', expectedUpdatedAt: '2026-12-20T17:59:00Z' }),
+                }));
+
+                expect(res.status).toBe(409);
+                expect(getStatus()).toBe('checked_in');
             });
 
             it('rejects undo when the family was not checked in', async () => {
@@ -1052,6 +1122,17 @@ describe('Holiday API Routes', () => {
 
                 expect(res.status).toBe(409);
                 expect(getStatus()).toBe('cancelled');
+            });
+
+            it('returns 500 when undo RPC fails', async () => {
+                mockRpc.mockResolvedValueOnce({ data: null, error: { code: 'XX000', message: 'boom' } });
+                const { POST } = await import('../staff/undo-checkin/route');
+                const res = await POST(new NextRequest('http://localhost/api/holiday/staff/undo-checkin', {
+                    method: 'POST',
+                    body: JSON.stringify({ id: 'reg-1' }),
+                }));
+
+                expect(res.status).toBe(500);
             });
         });
 

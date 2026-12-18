@@ -1,8 +1,17 @@
 begin;
-select plan(11);
+select plan(20);
 insert into public.holiday_registrations(id, ticket_number, event_year, parent_name, phone, time_slot)
 values ('10000000-0000-4000-8000-000000000001', 801, 2026, 'One', '5550100', '09:00 AM'),
-       ('10000000-0000-4000-8000-000000000002', 802, 2026, 'Two', '5550101', '09:20 AM');
+       ('10000000-0000-4000-8000-000000000002', 802, 2026, 'Two', '5550101', '09:20 AM'),
+       ('10000000-0000-4000-8000-000000000003', 803, 2026, 'Three', '5550102', 'Waitlist');
+insert into public.holiday_children(registration_id, name, birthdate, age, age_group)
+values (
+  '10000000-0000-4000-8000-000000000003',
+  'Waitlist Teen',
+  ((now() at time zone 'America/Los_Angeles')::date - interval '16 years' - interval '1 day')::date,
+  0,
+  'infant'
+);
 
 select is(public.save_holiday_check_in('10000000-0000-4000-8000-000000000001', 2026, false, now(),
  'Staff', '', 1, 2, array['000001'], array['TEEN-01','TEEN-02'])->>'status', 'checked_in', 'check-in with multiple cards');
@@ -16,10 +25,49 @@ select is(public.save_holiday_check_in('10000000-0000-4000-8000-000000000001', 2
  'Other', '', 1, 0, '{}', '{}'), null::jsonb, 'stale edit rejected');
 select is((select count(*) from public.holiday_gift_cards where registration_id='10000000-0000-4000-8000-000000000001'), 3::bigint, 'failed edits preserve assignments');
 select is(public.save_holiday_check_in('10000000-0000-4000-8000-000000000001', 2026, true, now(),
- 'Other', '', 1, 1, array['000001'], array['TEEN-02'])->>'checked_in_by', 'Staff', 'editing preserves check-in attribution');
+ 'Other', 'Test note', 3, 2, array['000001'], array['TEEN-02'])->>'checked_in_by', 'Staff', 'editing preserves check-in attribution');
 select is((select count(*) from public.holiday_gift_cards where serial='TEEN-01'), 0::bigint, 'edit releases replaced cards');
-update public.holiday_registrations set status='registered' where ticket_number=801;
-select is((select count(*) from public.holiday_gift_cards where registration_id='10000000-0000-4000-8000-000000000001'), 0::bigint, 'undo releases all cards');
+
+select is(public.undo_holiday_check_in('10000000-0000-4000-8000-000000000001', 2026, now()-interval '1 second'),
+ null::jsonb, 'stale undo rejected');
+select is(public.undo_holiday_check_in('10000000-0000-4000-8000-000000000001', 2025, now()),
+ null::jsonb, 'wrong year undo rejected');
+select ok(
+  (select status = 'checked_in' and notes = 'Test note' from public.holiday_registrations where ticket_number=801)
+  and (select count(*) from public.holiday_gift_cards where registration_id='10000000-0000-4000-8000-000000000001') = 2,
+  'failed undo keeps checked_in status, cards, and notes'
+);
+select ok(
+  (select
+    (u->>'status') = 'registered'
+    and u->'checked_in_at' = 'null'::jsonb
+    and u->'checked_in_by' = 'null'::jsonb
+    and u->'notes' = 'null'::jsonb
+    and (u->>'grocery_cards')::integer = 0
+    and (u->>'teen_cards')::integer = 0
+   from (select public.undo_holiday_check_in('10000000-0000-4000-8000-000000000001', 2026, now()) as u) t),
+  'clean undo restores registered status, clears check-in fields and notes, resets card counts'
+);
+select is((select count(*) from public.holiday_gift_cards where registration_id='10000000-0000-4000-8000-000000000001'), 0::bigint, 'clean undo releases all cards');
+select is(public.save_holiday_check_in('10000000-0000-4000-8000-000000000002', 2026, false, now(),
+ 'Staff', '', 1, 0, array['000001'], '{}')->>'status', 'checked_in', 'released serial can be reassigned after undo');
+select is(public.undo_holiday_check_in('10000000-0000-4000-8000-000000000001', 2026, null),
+ null::jsonb, 'undo rejects non-checked-in family');
+select is(public.save_holiday_check_in('10000000-0000-4000-8000-000000000003', 2026, false, now(),
+ 'Staff', 'Waitlist note', 2, 0, '{}', '{}')->>'status', 'checked_in', 'waitlist check-in before undo');
+select ok(
+  (select
+    (u->>'status') = 'waitlisted'
+    and u->'checked_in_at' = 'null'::jsonb
+    and u->'checked_in_by' = 'null'::jsonb
+    and u->'notes' = 'null'::jsonb
+    and (u->>'grocery_cards')::integer = 1
+    and (u->>'teen_cards')::integer = 1
+   from (select public.undo_holiday_check_in('10000000-0000-4000-8000-000000000003', 2026, now()) as u) w),
+  'waitlist clean undo restores waitlisted status and recomputes teen cards from birthdate'
+);
+select ok(not has_function_privilege('authenticated','public.undo_holiday_check_in(uuid, integer, timestamptz)','execute')
+      and not has_function_privilege('anon','public.undo_holiday_check_in(uuid, integer, timestamptz)','execute'), 'undo RPC unavailable to client roles');
 select ok(not has_table_privilege('authenticated','public.holiday_gift_cards','select')
       and not has_table_privilege('anon','public.holiday_gift_cards','select'), 'serials unavailable to client roles');
 select * from finish();

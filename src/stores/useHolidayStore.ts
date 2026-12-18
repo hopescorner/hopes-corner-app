@@ -11,6 +11,7 @@ import {
     HolidaySummaryMetrics,
 } from '@/types/holiday';
 import {
+    calculateRecommendedCards,
     getHolidayAgeGroup,
     isTeen14Plus,
     resolveHolidayChildAge,
@@ -265,10 +266,14 @@ export const useHolidayStore = create<HolidayStoreState>()(
                 set((state) => {
                     const item = state.registrations.find((r) => r.id === id);
                     if (item?.status === 'checked_in') {
+                        const recommended = calculateRecommendedCards(item.children || []);
                         item.status = item.timeSlot === HOLIDAY_WAITLIST_TIME_SLOT ? 'waitlisted' : 'registered';
                         item.recordedCardCount = 0;
                         item.checkedInAt = undefined;
                         item.checkedInBy = undefined;
+                        item.groceryCards = recommended.groceryCards;
+                        item.teenCards = recommended.teenCards;
+                        item.notes = undefined;
                     }
                 });
 
@@ -297,11 +302,21 @@ export const useHolidayStore = create<HolidayStoreState>()(
                         await rollbackAndReconcile();
                         return false;
                     }
-                    const { updatedAt } = await res.json();
+                    const { updatedAt, registration } = await res.json();
                     mutationVersion++;
                     set((state) => {
                         const item = state.registrations.find((r) => r.id === id);
-                        if (item && item.updatedAt === previousReg?.updatedAt) item.updatedAt = updatedAt;
+                        if (!item || item.updatedAt !== previousReg?.updatedAt) return;
+                        item.updatedAt = registration?.updated_at ?? updatedAt;
+                        if (registration) {
+                            item.status = registration.status;
+                            item.groceryCards = registration.grocery_cards;
+                            item.teenCards = registration.teen_cards;
+                            item.notes = registration.notes ?? undefined;
+                            item.checkedInAt = registration.checked_in_at ?? undefined;
+                            item.checkedInBy = registration.checked_in_by ?? undefined;
+                            item.recordedCardCount = 0;
+                        }
                     });
                     return true;
                 } catch (error) {

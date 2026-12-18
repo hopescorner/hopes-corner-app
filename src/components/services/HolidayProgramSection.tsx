@@ -37,6 +37,7 @@ import { holidayToyCount } from '@/lib/holiday/distribution';
 import { HolidayRegistration } from '@/types/holiday';
 import {
     HOLIDAY_TIME_SLOTS,
+    HOLIDAY_WAITLIST_TIME_SLOT,
     MAX_PARENTS_PER_HOLIDAY_SLOT,
 } from '@/lib/holiday/constants';
 import {
@@ -891,16 +892,25 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
     );
 
     const handleUndoCheckIn = useCallback(
-        async (reg: HolidayRegistration) => {
-            if (reg.recordedCardCount && !window.confirm(
-                `Undo check-in for Ticket #${reg.ticketNumber}? This releases all ${reg.recordedCardCount} recorded gift cards.`
-            )) return;
+        async (reg: HolidayRegistration): Promise<boolean> => {
+            const targetStatus = reg.timeSlot === HOLIDAY_WAITLIST_TIME_SLOT ? 'waitlisted' : 'registered';
+            const cardMessage = reg.recordedCardCount
+                ? ` Also releases all ${reg.recordedCardCount} recorded gift cards.`
+                : '';
+            if (
+                !window.confirm(
+                    `Undo check-in for Ticket #${reg.ticketNumber}? This returns the family to ${targetStatus}, resets card counts to defaults, and clears event-day notes.${cardMessage}`
+                )
+            ) {
+                return false;
+            }
             const success = await undoCheckIn(reg.id);
             if (success) {
                 toast.success(`Check-in undone for Ticket #${reg.ticketNumber}`);
             } else {
                 toast.error('Failed to undo check-in');
             }
+            return success;
         },
         [undoCheckIn]
     );
@@ -1653,6 +1663,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                     onShowShopperQR={openShopperQRModal}
                     onClose={closeCheckInModal}
                     onCheckIn={checkInRegistration}
+                    onUndoCheckIn={handleUndoCheckIn}
                 />
             )}
 

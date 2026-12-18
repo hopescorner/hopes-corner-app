@@ -6,6 +6,7 @@ import {
     CheckCircle2,
     Clock,
     QrCode,
+    RotateCcw,
     Ticket,
     X,
 } from 'lucide-react';
@@ -198,6 +199,7 @@ export interface HolidayCheckInModalProps {
         id: string,
         data: HolidayCheckInDetails
     ) => Promise<boolean>;
+    onUndoCheckIn?: (registration: HolidayRegistration) => Promise<boolean>;
 }
 
 export const HolidayCheckInModal = memo(function HolidayCheckInModal({
@@ -205,6 +207,7 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
     onShowShopperQR,
     onClose,
     onCheckIn,
+    onUndoCheckIn,
 }: HolidayCheckInModalProps) {
     const editing = registration.status === 'checked_in';
     const [showShopperQR, setShowShopperQR] = useState(false);
@@ -292,6 +295,18 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
             setSaveError(error instanceof DuplicateHolidayCardError
                 ? 'A card is already assigned to another family. Check the numbers and try again.'
                 : 'Could not save. Check the roster and reopen this ticket.');
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    const handleUndo = async () => {
+        if (isSubmitting || !onUndoCheckIn) return;
+        setIsSubmitting(true);
+        setSaveError('');
+        try {
+            const success = await onUndoCheckIn(registration);
+            if (success) onClose();
         } finally {
             setIsSubmitting(false);
         }
@@ -445,22 +460,35 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                             {saveError}
                         </p>
                     )}
-                    <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            className="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
-                        >
-                            Cancel
-                        </button>
-                        <button
-                            type="submit"
-                            disabled={isSubmitting || !cards}
-                            className="px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl shadow-md transition-all active:scale-95 flex items-center gap-2 disabled:opacity-50"
-                        >
-                            <CheckCircle2 className="w-4 h-4" />
-                            <span>{isSubmitting ? 'Saving…' : editing ? 'Save Changes' : 'Complete Check-In'}</span>
-                        </button>
+                    <div className={`flex flex-wrap items-center gap-2 pt-2 ${editing && onUndoCheckIn ? 'justify-between' : 'justify-end'}`}>
+                        {editing && onUndoCheckIn && (
+                            <button
+                                type="button"
+                                onClick={() => void handleUndo()}
+                                disabled={isSubmitting}
+                                className="px-4 py-2 text-sm font-semibold text-rose-700 border border-rose-200 hover:bg-rose-50 rounded-xl flex items-center gap-1.5 disabled:opacity-50"
+                            >
+                                <RotateCcw className="w-4 h-4" />
+                                <span>Undo Check-In</span>
+                            </button>
+                        )}
+                        <div className="flex flex-wrap items-center justify-end gap-2">
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                className="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={isSubmitting || !cards}
+                                className="px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl shadow-md transition-all active:scale-95 flex items-center gap-2 disabled:opacity-50"
+                            >
+                                <CheckCircle2 className="w-4 h-4" />
+                                <span>{isSubmitting ? 'Saving…' : editing ? 'Save Changes' : 'Complete Check-In'}</span>
+                            </button>
+                        </div>
                     </div>
                 </fieldset>
             </form>

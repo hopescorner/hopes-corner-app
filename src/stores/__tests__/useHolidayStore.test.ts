@@ -342,25 +342,113 @@ describe('useHolidayStore & Selectors', () => {
             });
         });
 
-        it('returns a checked-in waitlist family to the waitlist immediately on undo', async () => {
+        it('cleanly returns a checked-in waitlist family to the waitlist and resets cards and notes on undo', async () => {
             useHolidayStore.setState({
                 registrations: [{
                     ...mockRegistrations[0],
                     timeSlot: 'Waitlist',
+                    groceryCards: 3,
+                    teenCards: 4,
+                    recordedCardCount: 2,
+                    notes: 'Test check-in note',
                     checkedInAt: '2026-12-20T18:00:00Z',
                     checkedInBy: 'Staff',
                 }],
             });
-            global.fetch = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => ({ updatedAt: '2026-12-20T18:01:00Z' }) });
+            global.fetch = vi.fn().mockResolvedValueOnce({
+                ok: true,
+                json: async () => ({
+                    success: true,
+                    updatedAt: '2026-12-20T18:01:00Z',
+                    registration: {
+                        status: 'waitlisted',
+                        grocery_cards: 1,
+                        teen_cards: 1,
+                        notes: null,
+                        checked_in_at: null,
+                        checked_in_by: null,
+                        updated_at: '2026-12-20T18:01:00Z',
+                    },
+                }),
+            });
 
             const undo = useHolidayStore.getState().undoCheckIn('reg-1');
 
             expect(useHolidayStore.getState().registrations[0]).toMatchObject({
                 status: 'waitlisted',
+                groceryCards: 1,
+                teenCards: 1,
+                recordedCardCount: 0,
+                notes: undefined,
                 checkedInAt: undefined,
                 checkedInBy: undefined,
             });
             expect(await undo).toBe(true);
+            expect(useHolidayStore.getState().registrations[0]).toMatchObject({
+                status: 'waitlisted',
+                groceryCards: 1,
+                teenCards: 1,
+                recordedCardCount: 0,
+                notes: undefined,
+                checkedInAt: undefined,
+                checkedInBy: undefined,
+                updatedAt: '2026-12-20T18:01:00Z',
+            });
+        });
+
+        it('rolls back clean undo fields and reconciles when undo fails during a slow refresh', async () => {
+            let resolveSlowRefresh: ((res: any) => void) | null = null;
+            const slowRefreshPromise = new Promise((resolve) => {
+                resolveSlowRefresh = resolve;
+            });
+            const checkedInReg: HolidayRegistration = {
+                ...mockRegistrations[0],
+                groceryCards: 2,
+                teenCards: 3,
+                recordedCardCount: 1,
+                notes: 'Keep me on failure',
+                checkedInAt: '2026-12-20T18:00:00Z',
+                checkedInBy: 'Staff',
+            };
+            useHolidayStore.setState({ registrations: [checkedInReg] });
+
+            let registrationsFetchCount = 0;
+            global.fetch = vi.fn().mockImplementation((url: string) => {
+                if (url === '/api/holiday/staff/registrations') {
+                    registrationsFetchCount++;
+                    if (registrationsFetchCount === 1) return slowRefreshPromise;
+                    return Promise.resolve({
+                        ok: true,
+                        json: async () => ({ registrations: [checkedInReg] }),
+                    });
+                }
+                if (url === '/api/holiday/staff/undo-checkin') {
+                    return Promise.resolve({ ok: false, status: 409, statusText: 'Conflict' });
+                }
+                return Promise.resolve({ ok: false });
+            });
+
+            const inFlightLoad = useHolidayStore.getState().loadFromSupabase();
+            const result = await useHolidayStore.getState().undoCheckIn('reg-1');
+
+            expect(result).toBe(false);
+            expect(registrationsFetchCount).toBe(2);
+            expect(useHolidayStore.getState().registrations[0]).toMatchObject({
+                status: 'checked_in',
+                groceryCards: 2,
+                teenCards: 3,
+                recordedCardCount: 1,
+                notes: 'Keep me on failure',
+                checkedInAt: '2026-12-20T18:00:00Z',
+                checkedInBy: 'Staff',
+            });
+
+            resolveSlowRefresh!({
+                ok: true,
+                json: async () => ({ registrations: [] }),
+            });
+            await inFlightLoad;
+            expect(useHolidayStore.getState().registrations[0].status).toBe('checked_in');
         });
 
         it('adds a walk-in registration via staff walk-in endpoint', async () => {

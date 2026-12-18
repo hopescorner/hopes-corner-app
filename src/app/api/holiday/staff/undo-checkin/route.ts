@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getHolidayServiceClient } from '@/lib/holiday/server';
 import { requireHolidayStaff } from '@/lib/holiday/staffAuth';
-import { HOLIDAY_WAITLIST_TIME_SLOT } from '@/lib/holiday/constants';
+import { HOLIDAY_EVENT_YEAR } from '@/lib/holiday/constants';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,47 +13,41 @@ export async function POST(req: NextRequest) {
         const body = await req.json();
         const { id, expectedUpdatedAt } = body;
 
-        if (!id) {
+        if (!id || typeof id !== 'string') {
             return NextResponse.json({ error: 'Registration ID is required' }, { status: 400 });
         }
-
-        const supabase = getHolidayServiceClient();
-
-        const { data: existing, error: existingError } = await supabase
-            .from('holiday_registrations')
-            .select('time_slot')
-            .eq('id', id)
-            .single();
-
-        if (existingError || !existing) {
-            console.error('[holiday-staff-undo] Error loading registration for undo:', existingError);
-            return NextResponse.json({ error: 'Registration not found' }, { status: 404 });
+        if (
+            expectedUpdatedAt !== undefined &&
+            expectedUpdatedAt !== null &&
+            (typeof expectedUpdatedAt !== 'string' || !Number.isFinite(Date.parse(expectedUpdatedAt)))
+        ) {
+            return NextResponse.json({ error: 'Invalid registration timestamp' }, { status: 400 });
         }
 
-        const query = supabase
-            .from('holiday_registrations')
-            .update({
-                status: existing.time_slot === HOLIDAY_WAITLIST_TIME_SLOT ? 'waitlisted' : 'registered',
-                checked_in_at: null,
-                checked_in_by: null,
-            })
-            .eq('id', id)
-            .eq('status', 'checked_in');
-        if (expectedUpdatedAt) query.eq('updated_at', expectedUpdatedAt);
-        const { data, error } = await query.select('id, updated_at')
-            .maybeSingle();
+        const { data, error } = await getHolidayServiceClient().rpc('undo_holiday_check_in', {
+            p_id: id,
+            p_year: HOLIDAY_EVENT_YEAR,
+            p_expected: expectedUpdatedAt ?? null,
+        });
 
         if (error) {
-            console.error('[holiday-staff-undo] Error undoing check-in:', error);
+            console.error('[holiday-staff-undo] Error undoing check-in:', error.code);
             return NextResponse.json({ error: 'Failed to undo check-in' }, { status: 500 });
         }
         if (!data) {
-            return NextResponse.json({ error: 'This family is no longer checked in' }, { status: 409 });
+            return NextResponse.json(
+                { error: 'This family is no longer checked in or changed. Refresh the roster and try again.' },
+                { status: 409 }
+            );
         }
 
-        return NextResponse.json({ success: true, updatedAt: data.updated_at });
-    } catch (error) {
-        console.error('[holiday-staff-undo] Unexpected error:', error);
+        return NextResponse.json({
+            success: true,
+            updatedAt: data.updated_at,
+            registration: data,
+        });
+    } catch {
+        console.error('[holiday-staff-undo] Unexpected error');
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
     }
 }

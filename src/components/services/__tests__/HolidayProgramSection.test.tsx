@@ -207,6 +207,63 @@ describe('HolidayProgramSection', () => {
         await waitFor(() => expect(screen.queryByText('Save Changes')).toBeNull());
     });
 
+    it('confirms clean undo from the roster and warns about recorded gift cards', async () => {
+        const undoSpy = vi.fn().mockResolvedValue(true);
+        useHolidayStore.setState({
+            undoCheckIn: undoSpy,
+            registrations: [
+                mockRegistrations[0],
+                { ...mockRegistrations[1], recordedCardCount: 2 },
+            ],
+        });
+        const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+
+        render(<HolidayProgramSection />);
+        const undoBtn = screen.getByLabelText('Undo check-in for Ticket #2');
+
+        fireEvent.click(undoBtn);
+        expect(confirmSpy).toHaveBeenCalledWith(expect.stringContaining('resets card counts to defaults'));
+        expect(confirmSpy).toHaveBeenCalledWith(expect.stringContaining('releases all 2 recorded gift cards'));
+        expect(undoSpy).not.toHaveBeenCalled();
+
+        fireEvent.click(undoBtn);
+        await waitFor(() => expect(undoSpy).toHaveBeenCalledWith('reg-2'));
+
+        confirmSpy.mockRestore();
+    });
+
+    it('allows clean undo inside the edit check-in modal even when saved cards fail to load', async () => {
+        const undoSpy = vi.fn().mockResolvedValue(true);
+        const originalFetch = global.fetch;
+        global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 500 });
+        useHolidayStore.setState({
+            undoCheckIn: undoSpy,
+            registrations: [
+                { ...mockRegistrations[1], recordedCardCount: 1, timeSlot: 'Waitlist' },
+            ],
+        });
+        const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+
+        render(<HolidayProgramSection />);
+        fireEvent.click(screen.getByLabelText('Edit cards or notes for Ticket #2'));
+
+        const undoBtn = await screen.findByRole('button', { name: 'Undo Check-In' });
+        expect(undoBtn).not.toBeDisabled();
+
+        fireEvent.click(undoBtn);
+        expect(confirmSpy).toHaveBeenCalledWith(expect.stringContaining('waitlisted'));
+        expect(undoSpy).not.toHaveBeenCalled();
+        expect(screen.getByText('Edit Cards and Notes')).toBeVisible();
+        await waitFor(() => expect(undoBtn).not.toBeDisabled());
+
+        fireEvent.click(undoBtn);
+        await waitFor(() => expect(undoSpy).toHaveBeenCalledWith('reg-2'));
+        await waitFor(() => expect(screen.queryByText('Edit Cards and Notes')).toBeNull());
+
+        confirmSpy.mockRestore();
+        global.fetch = originalFetch;
+    });
+
     it('opens check-in modal and completes check-in with notes', async () => {
         const checkInSpy = vi.fn().mockResolvedValue(true);
         useHolidayStore.setState({ checkInRegistration: checkInSpy });
