@@ -16,6 +16,20 @@ describe('holidayRegistrationValidationError', () => {
         expect(holidayRegistrationValidationError(validRegistration)).toBeNull();
     });
 
+    it('only accepts the waitlist pseudo-slot when explicitly enabled for staff edits', () => {
+        const waitlistRegistration = {
+            ...validRegistration,
+            timeSlot: 'Waitlist',
+        };
+
+        expect(holidayRegistrationValidationError(waitlistRegistration)).toBe(
+            'Invalid time slot specified'
+        );
+        expect(holidayRegistrationValidationError(waitlistRegistration, {
+            allowWaitlistTimeSlot: true,
+        })).toBeNull();
+    });
+
     it('rejects ages above 18', () => {
         expect(holidayRegistrationValidationError({
             ...validRegistration,

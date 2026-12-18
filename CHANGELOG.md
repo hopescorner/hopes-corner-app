@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.66.3] - 2026-12-17
+
+### Fixed
+
+- **Waitlist registration edits now save correctly.** Staff can update family details on a waitlist registration without changing its waitlist status.
+
 ## [0.66.2] - 2026-12-16
 
 ### Improved

@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.66.3",
+    "date": "December 17, 2026",
+    "highlights": [
+      {
+        "type": "fix",
+        "title": "Waitlist registrations can be edited",
+        "description": "Staff can now save changes to family details for waitlist registrations while keeping the family on the waitlist."
+      }
+    ]
+  },
+  {
     "version": "0.66.2",
     "date": "December 16, 2026",
     "highlights": [
