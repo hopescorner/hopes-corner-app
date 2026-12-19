@@ -30,6 +30,8 @@ interface ChildProgress {
     teenGiftCardCollected: boolean;
 }
 
+const GROCERY_CARD_STORAGE_KEY = '__grocery_card__';
+
 function useChecklistStore(storageKey: string) {
     const [temporary, setTemporary] = useState<ChildProgressMap | null>(null);
     const subscribe = (callback: () => void) => {
@@ -121,11 +123,22 @@ function useChecklistStore(storageKey: string) {
         });
     };
 
+    const getGroceryGiftCardCollected = () => Boolean(progressMap[GROCERY_CARD_STORAGE_KEY]);
+
+    const toggleGroceryGiftCard = () => {
+        save({
+            ...progressMap,
+            [GROCERY_CARD_STORAGE_KEY]: !getGroceryGiftCardCollected(),
+        });
+    };
+
     return {
         getChildProgress,
+        getGroceryGiftCardCollected,
         incrementToys,
         decrementToys,
         toggleTeenGiftCard,
+        toggleGroceryGiftCard,
         resetChecklist: () => save({}),
         temporary: temporary !== null,
     };
@@ -154,10 +167,14 @@ function Checklist({ data }: ShopperChecklistClientProps) {
         };
     });
 
-    const done = items.filter((item) => item.complete).length;
+    const needsGroceryCard = timeSlot !== HOLIDAY_WAITLIST_TIME_SLOT && children.length > 0;
+    const groceryCardCollected = needsGroceryCard && store.getGroceryGiftCardCollected();
+    const groceryCardLeft = needsGroceryCard && !groceryCardCollected;
+    const done = items.filter((item) => item.complete).length + Number(groceryCardCollected);
+    const totalSections = items.length + Number(needsGroceryCard);
     const toysLeft = items.reduce((n, item) => n + item.toysLeft, 0);
-    const cardsLeft = items.filter((item) => item.cardLeft).length;
-    const totalGifts = items.reduce((n, item) => n + item.toys + Number(item.needsCard), 0);
+    const cardsLeft = items.filter((item) => item.cardLeft).length + Number(groceryCardLeft);
+    const totalGifts = items.reduce((n, item) => n + item.toys + Number(item.needsCard), 0) + Number(needsGroceryCard);
     const collected = totalGifts - toysLeft - cardsLeft;
     const finished = totalGifts > 0 && collected === totalGifts;
     const remaining = [
@@ -187,7 +204,7 @@ function Checklist({ data }: ShopperChecklistClientProps) {
                             style={{ width: totalGifts ? `${100 * collected / totalGifts}%` : '0%' }} />
                     </div>
                     <div role="status" className="flex flex-wrap justify-between gap-x-2 text-sm font-semibold">
-                        <span>{done} of {items.length} done</span>
+                        <span>{done} of {totalSections} done</span>
                         <span className="text-emerald-200">
                             {finished ? 'All gifts collected' : remaining && `${remaining} left`}
                         </span>
@@ -201,6 +218,30 @@ function Checklist({ data }: ShopperChecklistClientProps) {
 
                 <div className="space-y-3 px-3 pt-3 sm:px-0">
                     {!items.length && <p role="alert">No children listed. Please check with event staff.</p>}
+                    {needsGroceryCard && (
+                        <section aria-label="Family grocery gift card"
+                            className={`scroll-mt-32 rounded-2xl border p-3 shadow-xs sm:p-4 ${groceryCardCollected ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-white'}`}>
+                            <div className="flex items-center justify-between gap-2">
+                                <div>
+                                    <h2 className="text-lg font-bold">Family Grocery Card</h2>
+                                    <div className="text-sm text-slate-600">1 per family</div>
+                                </div>
+                                {groceryCardCollected && (
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-700 px-2.5 py-1 text-sm font-bold text-white">
+                                        <Check className="size-4" /> Done
+                                    </span>
+                                )}
+                            </div>
+                            <label className={`mt-3 flex min-h-12 cursor-pointer items-center gap-3 rounded-xl px-3 text-sm font-bold ${groceryCardCollected ? 'bg-emerald-100 text-emerald-950' : 'bg-amber-100 text-amber-950'}`}>
+                                <input type="checkbox" aria-label="Grocery gift card collected for family"
+                                    checked={groceryCardCollected}
+                                    onChange={() => store.toggleGroceryGiftCard()}
+                                    className="size-5 accent-emerald-700" />
+                                <CreditCard className="size-5" aria-hidden="true" />
+                                {groceryCardCollected ? 'Grocery card collected' : 'Grocery Gift Card'}
+                            </label>
+                        </section>
+                    )}
                     {items.map(({ child, age, category, needsCard, toys, progress, complete }, index) => {
                         const number = index + 1;
                         return (
@@ -250,7 +291,7 @@ function Checklist({ data }: ShopperChecklistClientProps) {
                                             checked={progress.teenGiftCardCollected}
                                             onChange={() => store.toggleTeenGiftCard(child.id, toys)}
                                             className="size-5 accent-emerald-700" />
-                                        <CreditCard className="size-5" />
+                                        <CreditCard className="size-5" aria-hidden="true" />
                                         {progress.teenGiftCardCollected ? 'Gift card collected' : 'Teen Gift Card'}
                                     </label>
                                 )}

@@ -26,9 +26,14 @@ describe('ShopperChecklistClient', () => {
 
         expect(screen.getByText('#104')).toBeDefined();
         expect(screen.getByText('3 children')).toBeInTheDocument();
-        expect(screen.getByText('11 toys · 1 gift card left')).toBeInTheDocument();
+        expect(screen.getByText('11 toys · 2 gift cards left')).toBeInTheDocument();
         expect(screen.getByText('10:00 AM - 10:20 AM')).toBeDefined();
         expect(screen.getByText(/Volunteer Shopper/i)).toBeDefined();
+
+        expect(screen.getByText('Family Grocery Card')).toBeInTheDocument();
+        expect(screen.getByText('1 per family')).toBeInTheDocument();
+        expect(screen.getByText('Grocery Gift Card')).toBeInTheDocument();
+        expect(screen.getByLabelText('Grocery gift card collected for family')).toBeInTheDocument();
 
         expect(screen.getByText('Child 1')).toBeDefined();
         expect(screen.getByText('Child 2')).toBeDefined();
@@ -85,7 +90,7 @@ describe('ShopperChecklistClient', () => {
     it('tracks per-child toy progress and teen gift card completion', () => {
         render(<ShopperChecklistClient data={mockData} />);
 
-        expect(screen.getByText('0 of 3 done')).toBeDefined();
+        expect(screen.getByText('0 of 4 done')).toBeDefined();
         expect(screen.getAllByText('0/4 toys')).toHaveLength(2);
 
         const increaseChild1 = screen.getByRole('button', { name: 'Increase toys for Child 1' });
@@ -93,29 +98,37 @@ describe('ShopperChecklistClient', () => {
             fireEvent.click(increaseChild1);
         }
 
-        expect(screen.getByText('1 of 3 done')).toBeDefined();
+        expect(screen.getByText('1 of 4 done')).toBeDefined();
 
         const increaseChild2 = screen.getByRole('button', { name: 'Increase toys for Child 2' });
         for (let i = 0; i < 4; i += 1) {
             fireEvent.click(increaseChild2);
         }
 
-        expect(screen.getByText('2 of 3 done')).toBeDefined();
+        expect(screen.getByText('2 of 4 done')).toBeDefined();
 
         const increaseChild3 = screen.getByRole('button', { name: 'Increase toys for Child 3' });
         for (let i = 0; i < 3; i += 1) {
             fireEvent.click(increaseChild3);
         }
 
-        expect(screen.getByText('1 gift card left')).toBeInTheDocument();
+        expect(screen.getByText('2 gift cards left')).toBeInTheDocument();
         expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '11');
         // Teen child still requires gift card checkbox to be complete
-        expect(screen.getByText('2 of 3 done')).toBeDefined();
+        expect(screen.getByText('2 of 4 done')).toBeDefined();
 
         const giftCardCheckbox = screen.getByLabelText('Gift card collected for Child 3');
         fireEvent.click(giftCardCheckbox);
 
-        expect(screen.getByText('3 of 3 done')).toBeDefined();
+        expect(screen.getByText('1 gift card left')).toBeInTheDocument();
+        expect(screen.getByText('3 of 4 done')).toBeDefined();
+        expect(screen.queryByTestId('shopper-complete-card')).toBeNull();
+
+        const groceryCheckbox = screen.getByLabelText('Grocery gift card collected for family');
+        fireEvent.click(groceryCheckbox);
+
+        expect(screen.getByText('Grocery card collected')).toBeInTheDocument();
+        expect(screen.getByText('4 of 4 done')).toBeDefined();
         expect(screen.getByTestId('shopper-complete-card')).toBeDefined();
         expect(screen.getByText('All gifts collected')).toBeVisible();
         expect(screen.getByText(/wrapping and checkout/i)).toBeVisible();
@@ -125,21 +138,35 @@ describe('ShopperChecklistClient', () => {
         const view = render(<ShopperChecklistClient data={mockData} />);
         fireEvent.click(screen.getByLabelText('Increase toys for Child 2'));
         expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
+        fireEvent.click(screen.getByLabelText('Grocery gift card collected for family'));
+        expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2');
         view.unmount();
         render(<ShopperChecklistClient data={mockData} />);
         expect(screen.getByText('10 toys · 1 gift card left')).toBeInTheDocument();
+        expect(screen.getByLabelText('Grocery gift card collected for family')).toBeChecked();
         expect(screen.getByLabelText('Decrease toys for Child 1')).toBeDisabled();
+        fireEvent.click(screen.getByLabelText('Grocery gift card collected for family'));
+        expect(screen.getByText('10 toys · 2 gift cards left')).toBeInTheDocument();
         fireEvent.click(screen.getByLabelText('Decrease toys for Child 2'));
         expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
     });
 
     it('works even when the browser refuses storage', () => {
-        vi.mocked(localStorage.setItem).mockImplementationOnce(() => { throw new Error('Quota exceeded'); });
-        render(<ShopperChecklistClient data={{ ...mockData, children: [mockData.children[0]] }} />);
-        expect(screen.getByText('1 child')).toBeInTheDocument();
-        fireEvent.click(screen.getByLabelText('Increase toys for Child 1'));
-        expect(screen.getByText('3 toys left')).toBeInTheDocument();
-        expect(screen.getByText(/keep this page open/i)).toBeInTheDocument();
+        const setItemMock = vi.mocked(localStorage.setItem);
+        const original = setItemMock.getMockImplementation();
+        setItemMock.mockImplementation(() => { throw new Error('Quota exceeded'); });
+        try {
+            render(<ShopperChecklistClient data={{ ...mockData, children: [mockData.children[0]] }} />);
+            expect(screen.getByText('1 child')).toBeInTheDocument();
+            fireEvent.click(screen.getByLabelText('Increase toys for Child 1'));
+            expect(screen.getByText('3 toys · 1 gift card left')).toBeInTheDocument();
+            fireEvent.click(screen.getByLabelText('Grocery gift card collected for family'));
+            expect(screen.getByLabelText('Grocery gift card collected for family')).toBeChecked();
+            expect(screen.getByText('3 toys left')).toBeInTheDocument();
+            expect(screen.getByText(/keep this page open/i)).toBeInTheDocument();
+        } finally {
+            if (original) setItemMock.mockImplementation(original);
+        }
     });
 
     it('allows resetting the checklist', () => {
@@ -147,19 +174,21 @@ describe('ShopperChecklistClient', () => {
 
         const increaseChild1 = screen.getByRole('button', { name: 'Increase toys for Child 1' });
         fireEvent.click(increaseChild1);
+        fireEvent.click(screen.getByLabelText('Grocery gift card collected for family'));
         expect(screen.getByText('1/4 toys')).toBeDefined();
-        // Child is not complete until all required toys are collected.
-        expect(screen.getByText('0 of 3 done')).toBeDefined();
+        expect(screen.getByText('1 of 4 done')).toBeDefined();
 
         const resetBtn = screen.getByRole('button', { name: /Reset/i });
         const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
         fireEvent.click(resetBtn);
         expect(screen.getByText('1/4 toys')).toBeInTheDocument();
+        expect(screen.getByLabelText('Grocery gift card collected for family')).toBeChecked();
         fireEvent.click(resetBtn);
         confirm.mockRestore();
 
         expect(screen.getAllByText('0/4 toys')).toHaveLength(2);
-        expect(screen.getByText('0 of 3 done')).toBeDefined();
+        expect(screen.getByLabelText('Grocery gift card collected for family')).not.toBeChecked();
+        expect(screen.getByText('0 of 4 done')).toBeDefined();
     });
 
     it('omits guaranteed teen gift cards for waitlist families while keeping toy counts', () => {
@@ -175,7 +204,45 @@ describe('ShopperChecklistClient', () => {
         );
         expect(screen.getByText('0/3 toys')).toBeInTheDocument();
         expect(screen.getByText('3 toys left')).toBeInTheDocument();
+        expect(screen.queryByText(/Family Grocery Card/i)).toBeNull();
+        expect(screen.queryByText(/Grocery Gift Card/i)).toBeNull();
+        expect(screen.queryByLabelText(/Grocery gift card collected/i)).toBeNull();
         expect(screen.queryByText(/Teen Gift Card/i)).toBeNull();
         expect(screen.queryByLabelText(/Gift card collected/i)).toBeNull();
+    });
+
+    it('shows only the family grocery card for a regular family without 14+ teens', () => {
+        render(
+            <ShopperChecklistClient
+                data={{
+                    ...mockData,
+                    ticketNumber: 105,
+                    children: [mockData.children[0]],
+                }}
+            />
+        );
+        expect(screen.getByText('Grocery Gift Card')).toBeInTheDocument();
+        expect(screen.queryByText(/Teen Gift Card/i)).toBeNull();
+        expect(screen.getByText('4 toys · 1 gift card left')).toBeInTheDocument();
+        expect(screen.getByText('0 of 2 done')).toBeInTheDocument();
+
+        const increaseChild1 = screen.getByRole('button', { name: 'Increase toys for Child 1' });
+        for (let i = 0; i < 4; i += 1) {
+            fireEvent.click(increaseChild1);
+        }
+        expect(screen.getByText('1 gift card left')).toBeInTheDocument();
+        expect(screen.getByText('1 of 2 done')).toBeInTheDocument();
+
+        fireEvent.click(screen.getByLabelText('Grocery gift card collected for family'));
+        expect(screen.getByText('2 of 2 done')).toBeInTheDocument();
+        expect(screen.getByText('All gifts collected')).toBeVisible();
+
+        const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(true);
+        fireEvent.click(screen.getByRole('button', { name: /Reset/i }));
+        confirm.mockRestore();
+
+        expect(screen.getByLabelText('Grocery gift card collected for family')).not.toBeChecked();
+        expect(screen.getByText('0 of 2 done')).toBeInTheDocument();
+        expect(screen.getByText('4 toys · 1 gift card left')).toBeInTheDocument();
     });
 });
