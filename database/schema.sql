@@ -3612,11 +3612,21 @@ create table if not exists public.holiday_gift_cards (
   position integer not null check (position between 1 and 100),
   -- Store the card is for. Grocery cards are $50 and teen cards are $25.
   brand text,
+  -- Only for brand = 'custom': the other store's name and the card's dollar amount.
+  brand_name text,
+  amount integer,
   primary key (registration_id, kind, position),
   constraint holiday_gift_cards_brand_check check (
-    brand is null
-    or (kind = 'grocery' and brand in ('walmart', 'target', 'safeway'))
-    or (kind = 'teen' and brand in ('walmart', 'target'))
+    case when brand = 'custom'
+      then brand_name is not null and brand_name = btrim(brand_name)
+        and char_length(brand_name) between 1 and 40
+        and amount is not null and amount between 1 and 1000
+      else brand_name is null and amount is null and (
+        brand is null
+        or (kind = 'grocery' and brand in ('walmart', 'target', 'safeway'))
+        or (kind = 'teen' and brand in ('walmart', 'target'))
+      )
+    end
   )
 );
 create unique index if not exists holiday_card_serial_unique
@@ -3646,7 +3656,9 @@ create or replace function public.save_holiday_check_in(
   p_id uuid, p_year integer, p_editing boolean, p_expected timestamptz,
   p_staff text, p_notes text, p_grocery integer, p_teen integer,
   p_grocery_numbers text[], p_teen_numbers text[],
-  p_grocery_brands text[] default null, p_teen_brands text[] default null
+  p_grocery_brands text[] default null, p_teen_brands text[] default null,
+  -- JSON arrays in card order: {"name": text, "amount": integer} or null.
+  p_grocery_custom jsonb default null, p_teen_custom jsonb default null
 ) returns jsonb language plpgsql set search_path = '' as $$
 declare
   saved public.holiday_registrations;
@@ -3672,19 +3684,21 @@ begin
     end if;
     delete from public.holiday_gift_cards where registration_id = p_id;
     -- A missing store list or entry leaves that card's store empty.
-    insert into public.holiday_gift_cards(registration_id, kind, serial, position, brand)
-      select p_id, 'grocery', number, n, p_grocery_brands[n::integer]
+    insert into public.holiday_gift_cards(registration_id, kind, serial, position, brand, brand_name, amount)
+      select p_id, 'grocery', number, n, p_grocery_brands[n::integer],
+        p_grocery_custom->(n::integer - 1)->>'name', (p_grocery_custom->(n::integer - 1)->>'amount')::integer
       from unnest(p_grocery_numbers) with ordinality as cards(number, n)
       union all
-      select p_id, 'teen', number, n, p_teen_brands[n::integer]
+      select p_id, 'teen', number, n, p_teen_brands[n::integer],
+        p_teen_custom->(n::integer - 1)->>'name', (p_teen_custom->(n::integer - 1)->>'amount')::integer
       from unnest(p_teen_numbers) with ordinality as cards(number, n);
   end if;
   return to_jsonb(saved);
 end;
 $$;
 
-revoke all on function public.save_holiday_check_in(uuid, integer, boolean, timestamptz, text, text, integer, integer, text[], text[], text[], text[]) from public, anon, authenticated;
-grant execute on function public.save_holiday_check_in(uuid, integer, boolean, timestamptz, text, text, integer, integer, text[], text[], text[], text[]) to service_role;
+revoke all on function public.save_holiday_check_in(uuid, integer, boolean, timestamptz, text, text, integer, integer, text[], text[], text[], text[], jsonb, jsonb) from public, anon, authenticated;
+grant execute on function public.save_holiday_check_in(uuid, integer, boolean, timestamptz, text, text, integer, integer, text[], text[], text[], text[], jsonb, jsonb) to service_role;
 
 create or replace function public.undo_holiday_check_in(
   p_id uuid, p_year integer, p_expected timestamptz

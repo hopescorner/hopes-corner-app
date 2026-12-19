@@ -62,6 +62,8 @@ async function saveCheckIn(req: NextRequest, editing: boolean) {
             p_teen_numbers: cardNumbers?.teen ?? null,
             p_grocery_brands: cardNumbers?.brands?.grocery ?? null,
             p_teen_brands: cardNumbers?.brands?.teen ?? null,
+            p_grocery_custom: cardNumbers?.custom?.grocery ?? null,
+            p_teen_custom: cardNumbers?.custom?.teen ?? null,
         });
 
         if (error?.code === '23505') {

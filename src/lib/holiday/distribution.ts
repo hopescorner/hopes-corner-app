@@ -1,6 +1,6 @@
 import type { HolidayCardNumbers, HolidayRegistration } from '@/types/holiday';
 import { pacificDateStringFrom } from '@/lib/utils/date';
-import { HOLIDAY_CARD_OPTIONS } from './giftCardBrands';
+import { HOLIDAY_CARD_OPTIONS, MAX_CUSTOM_CARD_AMOUNT, MAX_CUSTOM_CARD_NAME_LENGTH } from './giftCardBrands';
 import { getToysForAgeGroup, resolveHolidayChildAgeGroup } from './ageGroups';
 
 // Birthdays after check-in must not change the shopper list or reported age groups.
@@ -36,6 +36,27 @@ export function cardNumberError(cards: HolidayCardNumbers, grocery: number, teen
             if (!Array.isArray(brands) || brands.length > cards[kind].length ||
                 brands.some(brand => brand !== null && !HOLIDAY_CARD_OPTIONS[kind].brands.includes(brand))) {
                 return 'Choose a listed store for each card.';
+            }
+        }
+    }
+    if (cards.custom !== undefined && (!Array.isArray(cards.custom?.grocery) || !Array.isArray(cards.custom?.teen))) {
+        return 'Invalid card list.';
+    }
+    for (const kind of ['grocery', 'teen'] as const) {
+        const details = cards.custom?.[kind] ?? [];
+        if (details.length > cards[kind].length) return 'Invalid card list.';
+        for (let index = 0; index < cards[kind].length; index++) {
+            const detail = details[index] ?? null;
+            if (cards.brands?.[kind]?.[index] !== 'custom') {
+                if (detail !== null) return 'Invalid card list.';
+                continue;
+            }
+            if (typeof detail?.name !== 'string' || detail.name !== detail.name.trim() ||
+                !detail.name || detail.name.length > MAX_CUSTOM_CARD_NAME_LENGTH) {
+                return 'Enter the store name for each Other card.';
+            }
+            if (!Number.isInteger(detail.amount) || detail.amount < 1 || detail.amount > MAX_CUSTOM_CARD_AMOUNT) {
+                return `Enter a whole dollar amount from 1 to ${MAX_CUSTOM_CARD_AMOUNT} for each Other card.`;
             }
         }
     }

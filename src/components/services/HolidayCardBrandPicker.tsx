@@ -1,11 +1,12 @@
 'use client';
 
-import { Check } from 'lucide-react';
+import { Check, CreditCard } from 'lucide-react';
 import { HOLIDAY_CARD_BRAND_NAMES } from '@/lib/holiday/giftCardBrands';
 import type { HolidayCardBrand } from '@/types/holiday';
 
 // Simple drawn marks so staff can match the card in hand at a glance.
 export function HolidayCardBrandLogo({ brand, className }: { brand: HolidayCardBrand; className?: string }) {
+    if (brand === 'custom') return <CreditCard aria-hidden="true" className={`${className ?? ''} text-slate-600`} />;
     if (brand === 'target') {
         return (
             <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>

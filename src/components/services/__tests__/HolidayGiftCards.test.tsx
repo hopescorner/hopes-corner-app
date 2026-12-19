@@ -115,13 +115,13 @@ describe('CardNumberFields camera flashlight toggle', () => {
 });
 
 describe('CardNumberFields store choice', () => {
-    it('offers $50 Walmart, Target and Safeway grocery cards and $25 Target or Walmart teen cards', () => {
+    it('offers $50 Walmart, Target and Safeway grocery cards and $25 Target or Walmart teen cards, each with Other', () => {
         render(<CardNumberFields cards={{ grocery: [], teen: [] }} grocery={1} teen={1} onChange={vi.fn()} />);
         const names = (label: string) => Array.from(
             screen.getByRole('group', { name: label }).querySelectorAll('button')
         ).map(button => button.textContent);
-        expect(names('Grocery card 1 store ($50)')).toEqual(['Walmart', 'Target', 'Safeway']);
-        expect(names('Teen card 1 store ($25)')).toEqual(['Target', 'Walmart']);
+        expect(names('Grocery card 1 store ($50)')).toEqual(['Walmart', 'Target', 'Safeway', 'Other']);
+        expect(names('Teen card 1 store ($25)')).toEqual(['Target', 'Walmart', 'Other']);
     });
 
     it('records the tapped store for that card and clears it on a second tap', () => {
@@ -148,5 +148,37 @@ describe('CardNumberFields store choice', () => {
             grocery: ['', '0002'], teen: ['T-01'],
             brands: { grocery: ['walmart', 'target'], teen: ['walmart'] },
         })).toEqual({ grocery: ['0002'], teen: ['T-01'], brands: { grocery: ['target'], teen: ['walmart'] } });
+    });
+
+    it('shows the store name and amount only for Other, and saves them with the serial', () => {
+        let cards: Parameters<typeof compactNumbers>[0] = { grocery: ['0001'], teen: [] };
+        const view = (c: typeof cards) => <CardNumberFields cards={c} grocery={1} teen={0}
+            onChange={next => { cards = next; }} />;
+        const { rerender } = render(view(cards));
+        const store = () => screen.getByRole('group', { name: 'Grocery card 1 store ($50)' });
+        fireEvent.click(store().querySelector('button:nth-child(1)')!);
+        rerender(view(cards));
+        expect(screen.queryByLabelText('Grocery card 1 amount in dollars')).toBeNull();
+
+        fireEvent.click(store().querySelector('button:nth-child(4)')!);
+        rerender(view(cards));
+        expect(screen.getByRole('alert')).toHaveTextContent(/store name/);
+        fireEvent.change(screen.getByLabelText('Grocery card 1 store name'), { target: { value: ' Costco ' } });
+        rerender(view(cards));
+        expect(screen.getByRole('alert')).toHaveTextContent(/whole dollar amount/);
+        fireEvent.change(screen.getByLabelText('Grocery card 1 amount in dollars'), { target: { value: '$75' } });
+        rerender(view(cards));
+        expect(screen.queryByRole('alert')).toBeNull();
+        expect(compactNumbers(cards)).toEqual({
+            grocery: ['0001'], teen: [],
+            brands: { grocery: ['custom'], teen: [] },
+            custom: { grocery: [{ name: 'Costco', amount: 75 }], teen: [] },
+        });
+
+        // Going back to a listed store drops the custom details from the save.
+        fireEvent.click(store().querySelector('button:nth-child(2)')!);
+        rerender(view(cards));
+        expect(screen.queryByLabelText('Grocery card 1 store name')).toBeNull();
+        expect(compactNumbers(cards)).toEqual({ grocery: ['0001'], teen: [], brands: { grocery: ['target'], teen: [] } });
     });
 });

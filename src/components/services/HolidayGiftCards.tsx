@@ -7,9 +7,9 @@ import { HOLIDAY_EVENT_YEAR } from '@/lib/holiday/constants';
 import { MAX_HOLIDAY_CARD_COUNT } from '@/lib/holiday/validation';
 import { cardNumberError } from '@/lib/holiday/distribution';
 import { findTorchTrack, setTrackTorch, type TorchCapableTrack } from '@/lib/holiday/cameraTorch';
-import { HOLIDAY_CARD_BRAND_NAMES, HOLIDAY_CARD_OPTIONS } from '@/lib/holiday/giftCardBrands';
+import { HOLIDAY_CARD_BRAND_NAMES, HOLIDAY_CARD_OPTIONS, MAX_CUSTOM_CARD_NAME_LENGTH } from '@/lib/holiday/giftCardBrands';
 import { HolidayCardBrandPicker } from './HolidayCardBrandPicker';
-import type { HolidayCardBrand, HolidayCardNumbers, HolidayCardRecord, HolidayRegistration } from '@/types/holiday';
+import type { HolidayCardBrand, HolidayCardNumbers, HolidayCustomCard, HolidayCardRecord, HolidayRegistration } from '@/types/holiday';
 
 export async function loadCardRecords(signal: AbortSignal, id?: string): Promise<HolidayCardRecord[]> {
     const url = '/api/holiday/staff/gift-cards' + (id ? '?id=' + encodeURIComponent(id) : '');
@@ -137,14 +137,20 @@ export function CardProgress({ registration }: { registration: HolidayRegistrati
 export function compactNumbers(cards: HolidayCardNumbers): HolidayCardNumbers {
     const numbers: HolidayCardNumbers = { grocery: [], teen: [] };
     const brands: NonNullable<HolidayCardNumbers['brands']> = { grocery: [], teen: [] };
+    const custom: NonNullable<HolidayCardNumbers['custom']> = { grocery: [], teen: [] };
     for (const kind of ['grocery', 'teen'] as const) {
         cards[kind].forEach((serial, index) => {
             if (!serial) return;
+            const brand = cards.brands?.[kind]?.[index] ?? null;
+            const detail = cards.custom?.[kind]?.[index];
             numbers[kind].push(serial);
-            brands[kind].push(cards.brands?.[kind]?.[index] ?? null);
+            brands[kind].push(brand);
+            custom[kind].push(brand === 'custom'
+                ? { name: (detail?.name ?? '').trim(), amount: detail?.amount ?? 0 } : null);
         });
     }
     if ([...brands.grocery, ...brands.teen].some(Boolean)) numbers.brands = brands;
+    if ([...custom.grocery, ...custom.teen].some(Boolean)) numbers.custom = custom;
     return numbers;
 }
 
@@ -162,7 +168,7 @@ export function CardNumberFields({ cards, grocery, teen, onChange, onScanningCha
     const inputs = useRef<HTMLDivElement>(null);
 
     function advance(input: HTMLInputElement) {
-        const fields = Array.from(inputs.current?.querySelectorAll('input') ?? []);
+        const fields = Array.from(inputs.current?.querySelectorAll<HTMLInputElement>('input[data-card-serial]') ?? []);
         const next = fields[fields.indexOf(input) + 1];
         next?.focus();
         next?.select();
@@ -199,17 +205,47 @@ export function CardNumberFields({ cards, grocery, teen, onChange, onScanningCha
                         brands[kind][index] = brand;
                         onChange({ ...cards, brands });
                     }
+                    const isCustom = cards.brands?.[kind]?.[index] === 'custom';
+                    const detail = cards.custom?.[kind]?.[index] ?? { name: '', amount: 0 };
+                    function updateCustom(next: HolidayCustomCard) {
+                        const custom = {
+                            grocery: [...(cards.custom?.grocery ?? [])],
+                            teen: [...(cards.custom?.teen ?? [])],
+                        };
+                        custom[kind][index] = next;
+                        onChange({ ...cards, custom });
+                    }
                     return (
                         <div key={label} className="space-y-1.5 rounded-lg bg-slate-50 p-2">
                             <p className="text-xs font-bold text-slate-700" aria-hidden="true">
-                                {label} · ${option.amount}
+                                {label} · ${isCustom ? detail.amount || '—' : option.amount}
                             </p>
                             <HolidayCardBrandPicker label={`${label} store ($${option.amount})`} brands={option.brands}
                                 value={cards.brands?.[kind]?.[index] ?? null} onChange={chooseBrand} />
+                            {isCustom && (
+                                <div className="flex gap-2">
+                                    <label className="min-w-0 flex-1 text-xs font-semibold text-slate-700">
+                                        Store name
+                                        <input type="text" autoComplete="off" aria-label={`${label} store name`}
+                                            maxLength={MAX_CUSTOM_CARD_NAME_LENGTH} value={detail.name}
+                                            onChange={e => updateCustom({ ...detail, name: e.target.value })}
+                                            className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2 text-base" />
+                                    </label>
+                                    <label className="w-28 text-xs font-semibold text-slate-700">
+                                        Amount ($)
+                                        <input type="text" inputMode="numeric" autoComplete="off" aria-label={`${label} amount in dollars`}
+                                            value={detail.amount ? String(detail.amount) : ''}
+                                            onChange={e => updateCustom({
+                                                ...detail, amount: Number(e.target.value.replace(/\D/g, '').slice(0, 4)),
+                                            })}
+                                            className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2 text-base" />
+                                    </label>
+                                </div>
+                            )}
                             <div className="flex items-end gap-2">
                                 <label className="min-w-0 flex-1 text-xs font-semibold text-slate-700">
                                     <span className="sr-only">{label}</span>
-                                    <input type="text" autoComplete="off" autoCapitalize="none" spellCheck={false}
+                                    <input type="text" autoComplete="off" autoCapitalize="none" spellCheck={false} data-card-serial
                                         value={cards[kind][index] ?? ''} onChange={e => update(e.target.value)}
                                         onKeyDown={e => {
                                             if (e.key === 'Enter') {
@@ -236,9 +272,10 @@ export function CardNumberFields({ cards, grocery, teen, onChange, onScanningCha
     );
 }
 
-function PrintedNumbers({ numbers, brands, count }: {
+function PrintedNumbers({ numbers, brands, custom, count }: {
     numbers: string[];
     brands?: (HolidayCardBrand | null)[];
+    custom?: (HolidayCustomCard | null)[];
     count: number;
 }) {
     return (
@@ -247,7 +284,12 @@ function PrintedNumbers({ numbers, brands, count }: {
                 const brand = brands?.[index];
                 return (
                     <div key={number} className="break-all">
-                        {brand && <span className="font-semibold">{HOLIDAY_CARD_BRAND_NAMES[brand]} · </span>}
+                        {brand && (
+                            <span className="font-semibold">
+                                {brand === 'custom' && custom?.[index]
+                                    ? `${custom[index].name} $${custom[index].amount}` : HOLIDAY_CARD_BRAND_NAMES[brand]} ·{' '}
+                            </span>
+                        )}
                         <span className="font-mono">{number}</span>
                     </div>
                 );
@@ -298,8 +340,8 @@ export function HolidayCardReport({ onClose }: { onClose: () => void }) {
                                 <tbody>{rows.map(r => (
                                     <tr key={r.id} className="break-inside-avoid border-b border-slate-300">
                                         <td className="break-words p-2 align-top">#{r.ticketNumber} · {r.parentName}</td>
-                                        <PrintedNumbers numbers={r.cardNumbers.grocery} brands={r.cardNumbers.brands?.grocery} count={r.groceryCards} />
-                                        <PrintedNumbers numbers={r.cardNumbers.teen} brands={r.cardNumbers.brands?.teen} count={r.teenCards} />
+                                        <PrintedNumbers numbers={r.cardNumbers.grocery} brands={r.cardNumbers.brands?.grocery} custom={r.cardNumbers.custom?.grocery} count={r.groceryCards} />
+                                        <PrintedNumbers numbers={r.cardNumbers.teen} brands={r.cardNumbers.brands?.teen} custom={r.cardNumbers.custom?.teen} count={r.teenCards} />
                                     </tr>
                                 ))}</tbody>
                             </table>

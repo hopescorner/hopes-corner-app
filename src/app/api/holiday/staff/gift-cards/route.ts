@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
 
     const id = request.nextUrl.searchParams.get('id');
     const query = getHolidayServiceClient().from('holiday_registrations')
-        .select('id, ticket_number, parent_name, updated_at, grocery_cards, teen_cards, holiday_gift_cards(kind, serial, position, brand)')
+        .select('id, ticket_number, parent_name, updated_at, grocery_cards, teen_cards, holiday_gift_cards(kind, serial, position, brand, brand_name, amount)')
         .eq('event_year', HOLIDAY_EVENT_YEAR)
         .eq('status', 'checked_in')
         .order('ticket_number');
@@ -25,6 +25,8 @@ export async function GET(request: NextRequest) {
         const grocery = cards.filter(c => c.kind === 'grocery');
         const teen = cards.filter(c => c.kind === 'teen');
         const brands = (list: typeof cards) => list.map(c => (c.brand ?? null) as HolidayCardBrand | null);
+        const custom = (list: typeof cards) => list.map(c =>
+            c.brand === 'custom' ? { name: c.brand_name as string, amount: c.amount as number } : null);
         return {
             id: row.id,
             ticketNumber: row.ticket_number,
@@ -36,6 +38,7 @@ export async function GET(request: NextRequest) {
                 grocery: grocery.map(c => c.serial),
                 teen: teen.map(c => c.serial),
                 ...(cards.some(c => c.brand) ? { brands: { grocery: brands(grocery), teen: brands(teen) } } : {}),
+                ...(cards.some(c => c.brand === 'custom') ? { custom: { grocery: custom(grocery), teen: custom(teen) } } : {}),
             },
         };
     });

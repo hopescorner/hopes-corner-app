@@ -380,12 +380,13 @@ test('records cards immediately after auto check-in when the scan is newer than 
   expect(requests[1].cardNumbers).toEqual({ grocery: ['000123'], teen: [] });
 });
 
-test('saves the tapped store with each card, shows it on reopen and in the report, and stores the sort choice on the device', async ({ mount, page }) => {
+test('saves the tapped store or a custom store and amount with each card, shows it on reopen and in the report, and stores the sort choice on the device', async ({ mount, page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   const reg = sampleRegistrations[0];
   const saved = '2026-12-20T17:00:00Z';
   const cardNumbers = {
-    grocery: ['000123'], teen: ['000456'], brands: { grocery: ['safeway'], teen: ['target'] },
+    grocery: ['000123'], teen: ['000456'], brands: { grocery: ['safeway'], teen: ['custom'] },
+    custom: { grocery: [null], teen: [{ name: 'Old Navy', amount: 20 }] },
   };
   const requests: Array<{ cardNumbers?: unknown }> = [];
   await page.route('**/api/holiday/staff/check-in', async route => {
@@ -404,12 +405,15 @@ test('saves the tapped store with each card, shows it on reopen and in the repor
 
   const groceryStore = component.getByRole('group', { name: 'Grocery card 1 store ($50)' });
   const teenStore = component.getByRole('group', { name: 'Teen card 1 store ($25)' });
-  await expect(groceryStore.getByRole('button')).toHaveText(['Walmart', 'Target', 'Safeway']);
-  await expect(teenStore.getByRole('button')).toHaveText(['Target', 'Walmart']);
+  await expect(groceryStore.getByRole('button')).toHaveText(['Walmart', 'Target', 'Safeway', 'Other']);
+  await expect(teenStore.getByRole('button')).toHaveText(['Target', 'Walmart', 'Other']);
   const safeway = groceryStore.getByRole('button', { name: 'Safeway' });
   expect((await safeway.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await safeway.click();
-  await teenStore.getByRole('button', { name: 'Target' }).click();
+  await expect(component.getByLabel('Teen card 1 amount in dollars')).toHaveCount(0);
+  await teenStore.getByRole('button', { name: 'Other' }).click();
+  await component.getByLabel('Teen card 1 store name').fill('Old Navy');
+  await component.getByLabel('Teen card 1 amount in dollars').fill('20');
   await component.getByLabel('Grocery card 1', { exact: true }).fill('000123');
   await component.getByLabel('Teen card 1', { exact: true }).fill('000456');
   if (process.env.HOLIDAY_CARD_SHOT) await page.screenshot({ path: process.env.HOLIDAY_CARD_SHOT, fullPage: true });
@@ -419,12 +423,14 @@ test('saves the tapped store with each card, shows it on reopen and in the repor
 
   await component.getByLabel('Edit cards or notes for Ticket #139').click();
   await expect(groceryStore.getByRole('button', { name: 'Safeway' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(teenStore.getByRole('button', { name: 'Target' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(teenStore.getByRole('button', { name: 'Other' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(component.getByLabel('Teen card 1 store name')).toHaveValue('Old Navy');
+  await expect(component.getByLabel('Teen card 1 amount in dollars')).toHaveValue('20');
   await component.getByLabel('Close check-in').click();
   await component.getByText('Print Card Report').click();
   const report = page.getByRole('dialog', { name: 'Gift card report' });
   await expect(report.getByText('Safeway · 000123')).toBeVisible();
-  await expect(report.getByText('Target · 000456')).toBeVisible();
+  await expect(report.getByText('Old Navy $20 · 000456')).toBeVisible();
 
   expect(await page.evaluate(() => window.localStorage.getItem('hopes-corner:holiday-ticket-sort'))).toBe('ascending');
 });

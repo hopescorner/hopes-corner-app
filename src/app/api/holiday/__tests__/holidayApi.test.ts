@@ -789,7 +789,7 @@ describe('Holiday API Routes', () => {
                 order: vi.fn().mockResolvedValue({ data: [{
                     id: 'reg-1', ticket_number: 7, parent_name: 'Parent', updated_at: '2026-12-20T18:00:00Z',
                     grocery_cards: 1, teen_cards: 2, holiday_gift_cards: [
-                        { kind: 'teen', serial: '0022', position: 2, brand: 'target' },
+                        { kind: 'teen', serial: '0022', position: 2, brand: 'custom', brand_name: 'Old Navy', amount: 20 },
                         { kind: 'grocery', serial: '9900', position: 1, brand: 'safeway' },
                         { kind: 'teen', serial: '0011', position: 1, brand: null },
                     ],
@@ -803,7 +803,8 @@ describe('Holiday API Routes', () => {
             expect(res.headers.get('Cache-Control')).toContain('no-store');
             expect((await res.json()).records[0]).toMatchObject({
                 ticketNumber: 7, parentName: 'Parent', cardNumbers: {
-                    grocery: ['9900'], teen: ['0011', '0022'], brands: { grocery: ['safeway'], teen: [null, 'target'] },
+                    grocery: ['9900'], teen: ['0011', '0022'], brands: { grocery: ['safeway'], teen: [null, 'custom'] },
+                    custom: { grocery: [null], teen: [null, { name: 'Old Navy', amount: 20 }] },
                 },
             });
         });
@@ -842,6 +843,28 @@ describe('Holiday API Routes', () => {
                 expect(mockRpc).toHaveBeenCalledWith('save_holiday_check_in', expect.objectContaining({
                     p_grocery_numbers: ['000001', '000002'], p_teen_numbers: ['000003'],
                     p_grocery_brands: ['safeway', null], p_teen_brands: ['target'],
+                }));
+            });
+
+            it('requires a name and whole dollar amount for Other stores and saves them', async () => {
+                const { POST } = await import('../staff/check-in/route');
+                const save = (cardNumbers: unknown) => POST(new NextRequest('http://localhost/api/holiday/staff/check-in', {
+                    method: 'POST', body: JSON.stringify({ id: 'reg-1', groceryCards: 2, teenCards: 0, cardNumbers }),
+                }));
+                const brands = { grocery: ['custom', 'target'], teen: [] };
+                const withCustom = (grocery: unknown[]) =>
+                    save({ grocery: ['000001', '000002'], teen: [], brands, custom: { grocery, teen: [] } });
+                expect((await save({ grocery: ['000001', '000002'], teen: [], brands })).status).toBe(400);
+                expect((await withCustom([{ name: '', amount: 75 }, null])).status).toBe(400);
+                expect((await withCustom([{ name: 'Costco', amount: 12.5 }, null])).status).toBe(400);
+                expect((await withCustom([{ name: 'Costco', amount: 5000 }, null])).status).toBe(400);
+                expect((await withCustom([{ name: 'Costco', amount: 75 }, { name: 'Extra', amount: 5 }])).status).toBe(400);
+                expect(mockRpc).not.toHaveBeenCalled();
+                mockRpc.mockResolvedValueOnce({ data: { id: 'reg-1' }, error: null });
+                expect((await withCustom([{ name: 'Costco', amount: 75 }, null])).status).toBe(200);
+                expect(mockRpc).toHaveBeenCalledWith('save_holiday_check_in', expect.objectContaining({
+                    p_grocery_brands: ['custom', 'target'],
+                    p_grocery_custom: [{ name: 'Costco', amount: 75 }, null], p_teen_custom: [],
                 }));
             });
 

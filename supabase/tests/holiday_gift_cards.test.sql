@@ -1,5 +1,5 @@
 begin;
-select plan(25);
+select plan(29);
 insert into public.holiday_registrations(id, ticket_number, event_year, parent_name, phone, time_slot)
 values ('10000000-0000-4000-8000-000000000001', 801, 2026, 'One', '5550100', '09:00 AM'),
        ('10000000-0000-4000-8000-000000000002', 802, 2026, 'Two', '5550101', '09:20 AM'),
@@ -78,6 +78,19 @@ select throws_ok($$select public.save_holiday_check_in('10000000-0000-4000-8000-
  'Staff', '', 2, 1, array['GROC-1'], '{}', array['costco'], '{}')$$, '23514', null, 'unknown stores are rejected');
 select is((select count(*) from public.holiday_gift_cards where registration_id='10000000-0000-4000-8000-000000000003'),
  3::bigint, 'a rejected store keeps the saved cards');
+select is(public.save_holiday_check_in('10000000-0000-4000-8000-000000000003', 2026, true, now(),
+ 'Staff', '', 2, 1, array['GROC-1','GROC-2'], array['TEEN-9'], array['custom','walmart'], array['custom'],
+ '[{"name":"Costco","amount":75}, null]'::jsonb, '[{"name":"Old Navy","amount":20}]'::jsonb)->>'status',
+ 'checked_in', 'other stores save with a name and amount');
+select is((select string_agg(coalesce(brand_name, brand) || ':' || coalesce(amount::text, '-'), ',' order by kind, position)
+  from public.holiday_gift_cards where registration_id='10000000-0000-4000-8000-000000000003'),
+ 'Costco:75,walmart:-,Old Navy:20', 'name and amount follow their serials');
+select throws_ok($$select public.save_holiday_check_in('10000000-0000-4000-8000-000000000003', 2026, true, now(),
+ 'Staff', '', 2, 1, array['GROC-1'], '{}', array['custom'], '{}', '[{"name":"Costco"}]'::jsonb, '[]'::jsonb)$$,
+ '23514', null, 'other store needs an amount');
+select throws_ok($$select public.save_holiday_check_in('10000000-0000-4000-8000-000000000003', 2026, true, now(),
+ 'Staff', '', 2, 1, array['GROC-1'], '{}', array['target'], '{}', '[{"name":"Costco","amount":75}]'::jsonb, '[]'::jsonb)$$,
+ '23514', null, 'listed stores cannot carry a custom amount');
 select ok(not has_function_privilege('authenticated','public.undo_holiday_check_in(uuid, integer, timestamptz)','execute')
       and not has_function_privilege('anon','public.undo_holiday_check_in(uuid, integer, timestamptz)','execute'), 'undo RPC unavailable to client roles');
 select ok(not has_table_privilege('authenticated','public.holiday_gift_cards','select')

@@ -67,13 +67,22 @@ export interface HolidayRegistration {
 }
 
 export type HolidayCardKind = 'grocery' | 'teen';
-export type HolidayCardBrand = 'walmart' | 'target' | 'safeway';
+/** 'custom' is any other store. Its name and amount are in HolidayCardNumbers.custom. */
+export type HolidayCardBrand = 'walmart' | 'target' | 'safeway' | 'custom';
+
+export interface HolidayCustomCard {
+    name: string;
+    /** Whole dollars. */
+    amount: number;
+}
 
 export interface HolidayCardNumbers {
     grocery: string[];
     teen: string[];
     /** Store for each serial, by the same index. Omitted when no store is recorded. */
     brands?: Record<HolidayCardKind, (HolidayCardBrand | null)[]>;
+    /** Name and amount for each 'custom' store, by the same index. Null for listed stores. */
+    custom?: Record<HolidayCardKind, (HolidayCustomCard | null)[]>;
 }
 
 export interface HolidayCardRecord {
