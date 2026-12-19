@@ -333,12 +333,18 @@ See `.env.example`:
 
 Pull requests run `.github/workflows/ci.yml` → reusable `test.yml`:
 
-1. **lint**: `version:check`, ESLint, `typecheck`
-2. **vitest**: `npm test`
-3. **playwright**: `npm run test:ct` with chromium + webkit installed; the WebKit/iPad (gen 7)
-   project only runs the Showers/Laundry CT files — everything else is Chromium-only
-4. **database**: Postgres 17 service → `scripts/testSlotBlockingDb.sh` → `supabase/tests/*.test.sql`
-5. **ci-pass**: gates on all four
+All jobs share `.github/actions/setup-node`, which caches `node_modules` by lockfile hash
+and skips `npm ci` on a hit.
+
+1. **lint**: `version:check` + ESLint
+2. **typecheck**: `npm run typecheck`
+3. **vitest**: `npm test`, sharded 3 ways
+4. **playwright-chromium**: Chromium CT tests, sharded 3 ways, 4 workers per shard
+5. **playwright-webkit**: WebKit/iPad (gen 7) project for Showers, Laundry, Holiday Program
+   and their booking modals — everything else is Chromium-only
+6. **database**: Postgres 17 service → `scripts/testSlotBlockingDb.sh` → `supabase/tests/*.test.sql`
+
+The reusable workflow's overall result gates all jobs; there is no separate `ci-pass` job.
 
 Pushes to `main` run `release.yml`: the same test suite, then **migrate**
 (`supabase db push --remote`, gated on `supabase/migrations/` changes vs the moving
