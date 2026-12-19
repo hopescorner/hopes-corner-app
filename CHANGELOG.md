@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.7] - 2026-12-19
+
+### Added
+
+- **Record gift cards from other stores.** Tap Other on a holiday gift card to enter any store name and its dollar amount. The fields appear only when Other is selected, and both are needed to save that card. The card report prints the store and amount beside the number.
+
 ## [0.67.6] - 2026-12-19
 
 ### Added
