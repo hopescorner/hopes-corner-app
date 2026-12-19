@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.3",
+    "date": "December 19, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Title-case holiday child names",
+        "description": "Child names for holiday registrations, walk-ins, waitlist entries, and edits now format in title case, including single-word last names and names with hyphens or apostrophes. Existing child names on file were corrected."
+      }
+    ]
+  },
+  {
     "version": "0.67.2",
     "date": "December 18, 2026",
     "highlights": [

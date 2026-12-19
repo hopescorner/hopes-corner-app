@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.3] - 2026-12-19
+
+### Improved
+
+- **Title-case holiday child names.** Child names for holiday registration, walk-in, waitlist entries, and edits now format in title case, including single-word last names and names with hyphens or apostrophes. Existing child names on file were corrected.
+
 ## [0.67.2] - 2026-12-18
 
 ### Added
