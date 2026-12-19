@@ -125,7 +125,7 @@ jobs:
           npx playwright test -c playwright-ct.config.ts
           --project=webkit-services
           --shard=${{ matrix.shard }}/4
-          --workers=2
+          --workers=4
 
       - name: Upload Playwright failure artifacts
         if: failure()
