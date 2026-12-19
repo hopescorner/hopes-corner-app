@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.5",
+    "date": "December 19, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "The Holiday staff card respects reduced motion",
+        "description": "Decorative animation stays off when your device’s Reduce Motion setting is on. Screen readers skip the decoration."
+      }
+    ]
+  },
+  {
     "version": "0.67.4",
     "date": "December 19, 2026",
     "highlights": [

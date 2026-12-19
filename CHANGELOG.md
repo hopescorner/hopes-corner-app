@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.5] - 2026-12-19
+
+### Accessibility
+
+- **The Holiday staff card respects reduced motion.** Decorative animation stays off when your device’s Reduce Motion setting is on. Screen readers skip the decoration.
+
 ## [0.67.4] - 2026-12-19
 
 ### Fixed
