@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.10] - 2026-12-19
+
+### Changed
+
+- **Gift cards are only counted after a serial number is recorded.** Check-in (including fast/auto check-in) no longer adds gift cards automatically, and totals, the Holiday Report, the printed card report, and CSV exports count only cards with a recorded serial number. Use the quick `+ Add Grocery Card ($50)` and `+ Add Teen Card ($25)` buttons to add cards when handing them out.
+
 ## [0.67.9] - 2026-12-19
 
 ### Improved

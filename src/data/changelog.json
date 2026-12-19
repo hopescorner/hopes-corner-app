@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.10",
+    "date": "December 19, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Count gift cards only with recorded serial numbers",
+        "description": "Check-in (including fast and auto check-in) no longer adds gift cards automatically. Totals, the Holiday Report, the printed card report, and CSV exports count only cards with a recorded serial number, with quick + Add Grocery Card ($50) and + Add Teen Card ($25) buttons when handing cards out."
+      }
+    ]
+  },
+  {
     "version": "0.67.9",
     "date": "December 19, 2026",
     "highlights": [
