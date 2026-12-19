@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.67.2",
+    "date": "December 18, 2026",
+    "highlights": [
+      {
+        "type": "feature",
+        "title": "Camera flashlight toggle for holiday scanning",
+        "description": "Both the gift card barcode camera and the ticket QR scanner now include a Flashlight button on devices that support torch mode, turning off automatically when the camera closes."
+      },
+      {
+        "type": "improvement",
+        "title": "Shopper QR opens by default after check-in",
+        "description": "Show Shopper QR after check-in now starts checked for new check-ins so staff can hand off to shoppers faster, while still allowing opt-out."
+      },
+      {
+        "type": "improvement",
+        "title": "Safer mobile spacing for Undo Check-In",
+        "description": "On mobile and tablet cards, Undo Check-In is now separated onto its own row below Shopper QR and Cards with a visible label to prevent accidental taps."
+      }
+    ]
+  },
+  {
     "version": "0.67.1",
     "date": "December 18, 2026",
     "highlights": [

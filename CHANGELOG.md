@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.67.2] - 2026-12-18
+
+### Added
+
+- **Camera flashlight toggle for holiday scanning.** Both the gift card barcode camera and the ticket QR scanner now show a **Flashlight** toggle when the device camera supports torch mode, turning off automatically when the camera closes.
+
+### Improved
+
+- **Shopper QR shown by default after check-in.** **Show Shopper QR after check-in** now starts checked for new check-ins with a shopper ticket (staff can still uncheck it, and editing an already checked-in family never opens the Shopper QR modal).
+- **Safer mobile spacing for Undo Check-In.** On phone and tablet cards, **Undo Check-In** now sits on its own separated row below **Shopper QR** and **Cards** with a visible label and ≥44px touch targets.
+
 ## [0.67.1] - 2026-12-18
 
 ### Improved
