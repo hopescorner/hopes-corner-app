@@ -8,7 +8,7 @@ const sampleRegistrations: HolidayRegistration[] = [
     id: 'reg-139',
     ticketNumber: 139,
     eventYear: 2026,
-    parentName: 'Elena Morales-Rivera',
+    parentName: 'Sample Parent-Example',
     phone: '(650) 555-0139',
     city: 'Mountain View',
     housingStatus: 'house_apartment',
@@ -32,7 +32,7 @@ const sampleRegistrations: HolidayRegistration[] = [
     id: 'reg-140',
     ticketNumber: 140,
     eventYear: 2026,
-    parentName: 'Rosa Delgado',
+    parentName: 'Sample Guardian',
     phone: '(650) 555-0140',
     city: 'Sunnyvale',
     housingStatus: 'vehicle_rv_camper',
@@ -47,8 +47,8 @@ const sampleRegistrations: HolidayRegistration[] = [
     createdAt: '2026-11-01T10:05:00Z',
     updatedAt: '2026-11-01T10:05:00Z',
     children: [
-      { id: 'c5', name: 'Maya Delgado', age: 15, birthdate: '2011-03-15', ageGroup: 'teen_15', school: 'Fremont High' },
-      { id: 'c6', name: 'Lucas Delgado', age: 8, birthdate: '2017-12-19', ageGroup: 'child', school: 'Vargas Elementary' },
+      { id: 'c5', name: 'Teen Sample', age: 15, birthdate: '2011-03-15', ageGroup: 'teen_15', school: 'Fremont High' },
+      { id: 'c6', name: 'Child Sample', age: 8, birthdate: '2017-12-19', ageGroup: 'child', school: 'Vargas Elementary' },
     ],
   },
 ];
@@ -201,7 +201,7 @@ test.describe('HolidayProgramSection responsive layout & touch UX', () => {
           ticketNumber,
           eventYear: 2026,
           parentName: `Parent Family ${ticketNumber}`,
-          phone: `(650) 555-${String(1000 + ticketNumber).slice(-4)}`,
+          phone: `(650) 555-01${String(ticketNumber % 100).padStart(2, '0')}`,
           city: ticketNumber % 2 === 0 ? 'Mountain View' : 'Sunnyvale',
           housingStatus: 'house_apartment' as const,
           incomeRange: '0_40k' as const,
@@ -338,7 +338,7 @@ test('reads a Code 39 card from video, reopens the saved list and prints only th
   await expect(report.getByText('001234')).toBeVisible();
   await expect(report.getByText('1 families · 1 gift cards recorded')).toBeVisible();
   await expect(report.getByText(/missing/i)).toHaveCount(0);
-  await expect(report.getByText(/#139 · Elena/)).toBeVisible();
+  await expect(report.getByText(/#139 · Sample Parent-Example/)).toBeVisible();
   await page.emulateMedia({ media: 'print' });
   await expect(component).toBeHidden();
   await expect(report.getByText('001234')).toBeVisible();

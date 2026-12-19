@@ -110,7 +110,7 @@ describe('POST /api/holiday/staff/scan-ticket', () => {
                                     ticket_number: 10,
                                     event_year: HOLIDAY_EVENT_YEAR,
                                     parent_name: 'Bob Smith',
-                                    phone: '650-555-9999',
+                                    phone: '650-555-0199',
                                     city: 'Mountain View',
                                     housing_status: 'house_apartment',
                                     income_range: '0_40k',

@@ -30,7 +30,7 @@ describe('HolidayRegistrationClient', () => {
                             ticketNumber: 88,
                             eventYear: 2026,
                             parentName: 'Test Parent',
-                            phone: '650-555-1111',
+                            phone: '650-555-0111',
                             city: 'Mountain View',
                             housingStatus: 'house_apartment',
                             incomeRange: '0_40k',
@@ -136,7 +136,7 @@ describe('HolidayRegistrationClient', () => {
             target: { value: 'Test Parent' },
         });
         fireEvent.change(screen.getByPlaceholderText(/e\.g\. \(650\) 555-0123/i), {
-            target: { value: '650-555-1111' },
+            target: { value: '650-555-0111' },
         });
         fireEvent.change(screen.getByPlaceholderText(/e\.g\. Alexander Gonzalez/i), {
             target: { value: 'Child 1' },
@@ -167,7 +167,7 @@ describe('HolidayRegistrationClient', () => {
             target: { value: 'Test Parent' },
         });
         fireEvent.change(screen.getByPlaceholderText(/ej\. \(650\) 555-0123/i), {
-            target: { value: '650-555-1111' },
+            target: { value: '650-555-0111' },
         });
         fireEvent.change(screen.getByPlaceholderText(/ej\. Alexander González/i), {
             target: { value: 'Child 1' },
@@ -194,7 +194,7 @@ describe('HolidayRegistrationClient', () => {
 
         // Fill Phone
         const phoneInput = screen.getByPlaceholderText(/e\.g\. \(650\) 555-0123/i);
-        fireEvent.change(phoneInput, { target: { value: '650-555-1111' } });
+        fireEvent.change(phoneInput, { target: { value: '650-555-0111' } });
 
         // Fill Child Name
         const childNameInput = screen.getByPlaceholderText(/e\.g\. Alexander Gonzalez/i);
@@ -241,7 +241,7 @@ describe('HolidayRegistrationClient', () => {
         switchToEnglish();
 
         fireEvent.change(screen.getByPlaceholderText(/e\.g\. Maria Gonzalez/i), { target: { value: 'Test Parent' } });
-        fireEvent.change(screen.getByPlaceholderText(/e\.g\. \(650\) 555-0123/i), { target: { value: '650-555-1111' } });
+        fireEvent.change(screen.getByPlaceholderText(/e\.g\. \(650\) 555-0123/i), { target: { value: '650-555-0111' } });
 
         const childNameInput = screen.getByPlaceholderText(/e\.g\. Alexander Gonzalez/i) as HTMLInputElement;
         fireEvent.change(childNameInput, { target: { value: "  mary o'brien " } });
@@ -272,7 +272,7 @@ describe('HolidayRegistrationClient', () => {
             target: { value: 'Test Parent' },
         });
         fireEvent.change(screen.getByPlaceholderText(/e\.g\. \(650\) 555-0123/i), {
-            target: { value: '650-555-1111' },
+            target: { value: '650-555-0111' },
         });
         fireEvent.change(screen.getByPlaceholderText(/e\.g\. Alexander Gonzalez/i), {
             target: { value: 'Child 1' },
@@ -312,7 +312,7 @@ describe('HolidayRegistrationClient', () => {
             target: { value: 'Test Parent' },
         });
         fireEvent.change(screen.getByPlaceholderText(/e\.g\. \(650\) 555-0123/i), {
-            target: { value: '650-555-1111' },
+            target: { value: '650-555-0111' },
         });
         fireEvent.change(screen.getByPlaceholderText(/e\.g\. Alexander Gonzalez/i), {
             target: { value: 'Eligible Teen' },
@@ -343,7 +343,7 @@ describe('HolidayRegistrationClient', () => {
             target: { value: 'Test Parent' },
         });
         fireEvent.change(screen.getByPlaceholderText(/ej\. \(650\) 555-0123/i), {
-            target: { value: '650-555-1111' },
+            target: { value: '650-555-0111' },
         });
         fireEvent.change(screen.getByPlaceholderText(/ej\. Alexander González/i), {
             target: { value: 'Chico Grande' },
@@ -388,7 +388,7 @@ describe('HolidayRegistrationClient', () => {
             target: { value: 'Test Parent' },
         });
         fireEvent.change(screen.getByPlaceholderText(/e\.g\. \(650\) 555-0123/i), {
-            target: { value: '650-555-1111' },
+            target: { value: '650-555-0111' },
         });
         fireEvent.change(screen.getByPlaceholderText(/e\.g\. Alexander Gonzalez/i), {
             target: { value: 'Child 1' },
@@ -412,8 +412,8 @@ describe('HolidayRegistrationClient', () => {
         const phoneInput = screen.getByPlaceholderText(/ej\. \(650\) 555-0123/i) as HTMLInputElement;
 
         // Type 12 digits — should be capped at 10 digits
-        fireEvent.change(phoneInput, { target: { value: '650555123499' } });
-        expect(phoneInput.value).toBe('(650) 555-1234');
+        fireEvent.change(phoneInput, { target: { value: '650555012399' } });
+        expect(phoneInput.value).toBe('(650) 555-0123');
     });
 
     it('shows error when phone number has fewer than 10 digits', async () => {
@@ -448,7 +448,7 @@ describe('HolidayRegistrationClient', () => {
             target: { value: 'Test Parent' },
         });
         fireEvent.change(screen.getByPlaceholderText(/e\.g\. \(650\) 555-0123/i), {
-            target: { value: '650-555-1111' },
+            target: { value: '650-555-0111' },
         });
         fireEvent.change(screen.getByPlaceholderText(/e\.g\. Alexander Gonzalez/i), {
             target: { value: 'Child 1' },
@@ -504,7 +504,7 @@ describe('HolidayRegistrationClient', () => {
             target: { value: 'Quick Clicker' },
         });
         fireEvent.change(screen.getByPlaceholderText(/e\.g\. \(650\) 555-0123/i), {
-            target: { value: '650-555-1111' },
+            target: { value: '650-555-0111' },
         });
         fireEvent.change(screen.getByPlaceholderText(/e\.g\. Alexander Gonzalez/i), {
             target: { value: 'Child 1' },
@@ -546,7 +546,7 @@ describe('HolidayRegistrationClient', () => {
             target: { value: 'Test Parent' },
         });
         fireEvent.change(screen.getByPlaceholderText(/ej\. \(650\) 555-0123/i), {
-            target: { value: '650-555-1111' },
+            target: { value: '650-555-0111' },
         });
         fireEvent.change(screen.getByPlaceholderText(/ej\. Alexander González/i), {
             target: { value: 'Child 1' },
@@ -589,9 +589,9 @@ describe('HolidayRegistrationClient', () => {
         switchToEnglish();
 
         const phoneInput = screen.getByPlaceholderText(/e\.g\. \(650\) 555-0123/i) as HTMLInputElement;
-        fireEvent.change(phoneInput, { target: { value: '+1 (650) 555-1234' } });
+        fireEvent.change(phoneInput, { target: { value: '+1 (650) 555-0123' } });
 
-        expect(phoneInput.value).toBe('(650) 555-1234');
+        expect(phoneInput.value).toBe('(650) 555-0123');
     });
 
     it('bounds the birthdate field and rejects a future date', async () => {
@@ -606,7 +606,7 @@ describe('HolidayRegistrationClient', () => {
             target: { value: 'Test Parent' },
         });
         fireEvent.change(screen.getByPlaceholderText(/e\.g\. \(650\) 555-0123/i), {
-            target: { value: '650-555-1111' },
+            target: { value: '650-555-0111' },
         });
         fireEvent.change(screen.getByPlaceholderText(/e\.g\. Alexander Gonzalez/i), {
             target: { value: 'Child 1' },
@@ -636,7 +636,7 @@ describe('HolidayRegistrationClient', () => {
             target: { value: 'Test Parent' },
         });
         fireEvent.change(screen.getByPlaceholderText(/e\.g\. \(650\) 555-0123/i), {
-            target: { value: '650-555-1111' },
+            target: { value: '650-555-0111' },
         });
         fireEvent.change(screen.getByPlaceholderText(/e\.g\. Alexander Gonzalez/i), {
             target: { value: 'Toddler' },
@@ -692,7 +692,7 @@ describe('HolidayRegistrationClient', () => {
             `holiday-registration-draft-${currentYear}`,
             JSON.stringify({
                 language: 'en',
-                parentName: 'Rosa Delgado',
+                parentName: 'Sample Parent',
                 phone: '(650) 555-0109',
                 selectedCity: 'Mountain View',
                 housingStatus: 'house_apartment',
@@ -700,7 +700,7 @@ describe('HolidayRegistrationClient', () => {
                 children: [
                     {
                         id: '1',
-                        name: 'Maya Delgado',
+                        name: 'Sample Teen',
                         birthdate: bday15,
                         age: 0,
                         school: 'Mountain View High',
@@ -736,7 +736,7 @@ describe('HolidayRegistrationClient', () => {
         switchToEnglish();
 
         const phoneInput = screen.getByPlaceholderText(/e\.g\. \(650\) 555-0123/i);
-        fireEvent.change(phoneInput, { target: { value: '6505551111' } });
+        fireEvent.change(phoneInput, { target: { value: '6505550111' } });
         fireEvent.blur(phoneInput);
 
         await waitFor(() => {
@@ -746,7 +746,7 @@ describe('HolidayRegistrationClient', () => {
         const duplicateCall = (global.fetch as any).mock.calls.find(
             (call: any[]) => String(call[0]).includes('/api/holiday/duplicate-check')
         );
-        expect(JSON.parse(duplicateCall[1].body).phone).toBe('(650) 555-1111');
+        expect(JSON.parse(duplicateCall[1].body).phone).toBe('(650) 555-0111');
     });
 
     it('finds an existing ticket by phone and parent name', async () => {
@@ -758,8 +758,8 @@ describe('HolidayRegistrationClient', () => {
                         registration: {
                             ticketNumber: 77,
                             timeSlot: '10:00 AM - 10:20 AM',
-                            parentName: 'Maria Lopez',
-                            phone: '(650) 555-2222',
+                            parentName: 'Example Parent',
+                            phone: '(650) 555-0122',
                             city: 'Mountain View',
                             childrenCount: 2,
                             language: 'es',
@@ -777,10 +777,10 @@ describe('HolidayRegistrationClient', () => {
 
         const dialog = screen.getByRole('dialog');
         fireEvent.change(within(dialog).getByLabelText(/Nombre del Padre \/ Tutor/i), {
-            target: { value: 'Maria Lopez' },
+            target: { value: 'Example Parent' },
         });
         fireEvent.change(within(dialog).getByLabelText(/Número de Teléfono/i), {
-            target: { value: '650-555-2222' },
+            target: { value: '650-555-0122' },
         });
 
         fireEvent.submit(within(dialog).getByRole('button', { name: /Buscar Boleto/i }).closest('form')!);
@@ -795,7 +795,7 @@ describe('HolidayRegistrationClient', () => {
         );
         const lookupBody = JSON.parse(lookupCall[1].body);
         expect(lookupBody.language).toBe('es');
-        expect(lookupBody.parentName).toBe('Maria Lopez');
+        expect(lookupBody.parentName).toBe('Example Parent');
     });
 
     it('shows the privacy notice about the information collected', () => {
@@ -817,8 +817,8 @@ describe('HolidayRegistrationClient', () => {
         fireEvent.click(screen.getByRole('button', { name: /Buscar Mi Boleto/i }));
 
         const dialog = within(screen.getByRole('dialog'));
-        fireEvent.change(dialog.getByLabelText(/Nombre del Padre \/ Tutor/i), { target: { value: 'Maria Lopez' } });
-        fireEvent.change(dialog.getByLabelText(/Número de Teléfono/i), { target: { value: '650-555-2222' } });
+        fireEvent.change(dialog.getByLabelText(/Nombre del Padre \/ Tutor/i), { target: { value: 'Example Parent' } });
+        fireEvent.change(dialog.getByLabelText(/Número de Teléfono/i), { target: { value: '650-555-0122' } });
         fireEvent.submit(dialog.getByRole('button', { name: /Buscar Boleto/i }).closest('form')!);
 
         expect(await dialog.findByRole('status')).toHaveTextContent('Su familia está en la lista de espera.');
@@ -833,11 +833,11 @@ describe('HolidayRegistrationClient', () => {
             setItemMock.mockClear();
 
             const nameInput = screen.getByPlaceholderText(/ej\. María González/i);
-            fireEvent.change(nameInput, { target: { value: 'M' } });
-            fireEvent.change(nameInput, { target: { value: 'Ma' } });
-            fireEvent.change(nameInput, { target: { value: 'Mar' } });
-            fireEvent.change(nameInput, { target: { value: 'Mari' } });
-            fireEvent.change(nameInput, { target: { value: 'Maria' } });
+            fireEvent.change(nameInput, { target: { value: 'D' } });
+            fireEvent.change(nameInput, { target: { value: 'Dr' } });
+            fireEvent.change(nameInput, { target: { value: 'Dra' } });
+            fireEvent.change(nameInput, { target: { value: 'Draf' } });
+            fireEvent.change(nameInput, { target: { value: 'Draft' } });
 
             // Not written synchronously on every keystroke
             expect(setItemMock).not.toHaveBeenCalled();
@@ -845,7 +845,7 @@ describe('HolidayRegistrationClient', () => {
             // Unmounting before debounce expires still flushes the latest value
             view.unmount();
             expect(setItemMock).toHaveBeenCalledTimes(1);
-            expect(setItemMock.mock.calls[0][1]).toContain('"parentName":"Maria"');
+            expect(setItemMock.mock.calls[0][1]).toContain('"parentName":"Draft"');
         } finally {
             vi.useRealTimers();
         }

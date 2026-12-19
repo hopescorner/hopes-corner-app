@@ -23,8 +23,8 @@ describe('HolidayQRScannerModal', () => {
         id: 'reg-scan-1',
         ticketNumber: 77,
         eventYear: 2026,
-        parentName: 'Maria Lopez',
-        phone: '650-555-4321',
+        parentName: 'Example Parent',
+        phone: '650-555-0143',
         city: 'Mountain View',
         housingStatus: 'house_apartment' as const,
         incomeRange: '0_40k' as const,
@@ -99,7 +99,7 @@ describe('HolidayQRScannerModal', () => {
         await waitFor(() => {
             expect(screen.getByText('Verified Official Ticket')).toBeDefined();
             expect(screen.getByText('#77')).toBeDefined();
-            expect(screen.getByText('Maria Lopez')).toBeDefined();
+            expect(screen.getByText('Example Parent')).toBeDefined();
             expect(screen.getByText(/Complete Check-In/i)).toBeDefined();
         });
 

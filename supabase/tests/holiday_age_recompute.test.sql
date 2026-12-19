@@ -30,7 +30,7 @@ select is(public.holiday_child_age('2026-12-20'::date, 0, '2026-12-20'::date), 0
 -- RPC + table trigger enforcement when client supplies age = 0 with an older birthdate
 with reg as (
     select public.register_holiday_family(
-        'Rosa Delgado',
+        'Sample Parent',
         '(650) 555-0109',
         'Mountain View',
         'house_apartment',
@@ -39,7 +39,7 @@ with reg as (
         'es',
         jsonb_build_array(
             jsonb_build_object(
-                'name', 'Maya Delgado',
+                'name', 'Sample Teen',
                 'birthdate', (((now() at time zone 'America/Los_Angeles')::date - interval '15 years')::date)::text,
                 'age', 0,
                 'school', 'Mountain View High'
@@ -55,14 +55,14 @@ select is(c.age, 15,
     'holiday_children stores recomputed age 15 instead of client 0')
 from public.holiday_children c
 join public.holiday_registrations r on r.id = c.registration_id
-where r.parent_name = 'Rosa Delgado'
+where r.parent_name = 'Sample Parent'
 limit 1;
 
 select is(c.age_group, 'teen_15',
     'holiday_children stores recomputed age_group teen_15 instead of infant')
 from public.holiday_children c
 join public.holiday_registrations r on r.id = c.registration_id
-where r.parent_name = 'Rosa Delgado'
+where r.parent_name = 'Sample Parent'
 limit 1;
 
 -- Direct table insert with age = 0 and older birthdate is corrected by trigger
@@ -74,7 +74,7 @@ select
     0,
     'infant'
 from public.holiday_registrations r
-where r.parent_name = 'Rosa Delgado'
+where r.parent_name = 'Sample Parent'
 limit 1;
 
 select is(

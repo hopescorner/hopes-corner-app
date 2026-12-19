@@ -18,7 +18,7 @@ select
   n,
   2026,
   'Existing Family ' || n,
-  '650555' || lpad(n::text, 4, '0'),
+  '65055501' || lpad((n % 100)::text, 2, '0'),
   'Mountain View',
   to_char(time '09:00' + interval '20 minutes' * ((n - 1) / 16), 'HH12:MI AM')
     || ' - ' || to_char(time '09:00' + interval '20 minutes' * ((n - 1) / 16 + 1), 'HH12:MI AM'),
@@ -34,7 +34,7 @@ select is(
 create temp table waitlist_result as
 select public.create_holiday_waitlist_family(
   'Waitlist Family',
-  '6505559999',
+  '6505550199',
   'Mountain View',
   'outside',
   '0_40k',
@@ -85,7 +85,7 @@ create temp table updated_waitlist as
 select public.update_holiday_family(
   (select payload->>'id' from waitlist_result)::uuid,
   'Edited Waitlist Family',
-  '6505559998',
+  '6505550198',
   'Mountain View',
   'outside',
   '0_40k',
@@ -157,7 +157,7 @@ select is(
 
 create temp table next_waitlist as
 select public.create_holiday_waitlist_family(
-  'Next Family', '6505559997', 'Mountain View',
+  'Next Family', '6505550197', 'Mountain View',
   p_children => '[{"name":"Next Child","age":8}]'
 ) as payload;
 
@@ -168,7 +168,7 @@ delete from public.holiday_registrations where ticket_number = 17;
 
 select is(
   (public.register_holiday_family(
-    'Regular Family', '6505559996', 'Mountain View',
+    'Regular Family', '6505550196', 'Mountain View',
     p_time_slot => '09:20 AM - 09:40 AM',
     p_children => '[{"name":"Regular Child","age":8}]'
   )->>'ticketNumber')::integer,
@@ -180,7 +180,7 @@ select throws_ok(
   format(
     'select public.update_holiday_family(%L, %L, %L, %L, p_children => %L)',
     (select payload->>'id' from next_waitlist),
-    'Edited Parent', '6505559997', 'Mountain View',
+    'Edited Parent', '6505550197', 'Mountain View',
     '[{"name":"Replacement Child","age":8},{"name":"","age":7}]'
   ),
   '22023',

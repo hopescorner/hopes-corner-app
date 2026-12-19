@@ -128,7 +128,7 @@ describe('Holiday API Routes', () => {
                 method: 'POST',
                 body: JSON.stringify({
                     parentName: 'Jane Doe',
-                    phone: '6505551234',
+                    phone: '6505550123',
                     city: 'Mountain View',
                     children: [],
                 }),
@@ -146,7 +146,7 @@ describe('Holiday API Routes', () => {
                 method: 'POST',
                 body: JSON.stringify({
                     parentName: 'Bot Parent',
-                    phone: '6505551234',
+                    phone: '6505550123',
                     city: 'Mountain View',
                     website: 'http://spam.com',
                     children: [{ name: 'Child A', age: 5 }],
@@ -173,7 +173,7 @@ describe('Holiday API Routes', () => {
                 headers: { 'x-forwarded-for': '203.0.113.10' },
                 body: JSON.stringify({
                     parentName: 'Jane Doe',
-                    phone: '6505551234',
+                    phone: '6505550123',
                     city: 'Mountain View',
                     children: [{ name: 'Child A', age: 7 }],
                 }),
@@ -191,7 +191,7 @@ describe('Holiday API Routes', () => {
                 method: 'POST',
                 body: JSON.stringify({
                     parentName: 'Jane Doe',
-                    phone: '6505551234',
+                    phone: '6505550123',
                     city: 'Mountain View',
                     language: 'es',
                     children: Array.from({ length: 4 }, (_, index) => ({
@@ -221,7 +221,7 @@ describe('Holiday API Routes', () => {
                             ticketNumber: 4,
                             eventYear: 2026,
                             parentName: 'Jane Doe',
-                            phone: '6505551234',
+                            phone: '6505550123',
                             city: 'Mountain View',
                             housingStatus: 'house_apartment',
                             incomeRange: '0_40k',
@@ -247,7 +247,7 @@ describe('Holiday API Routes', () => {
                 method: 'POST',
                 body: JSON.stringify({
                     parentName: 'Jane Doe',
-                    phone: '6505551234',
+                    phone: '6505550123',
                     city: 'Mountain View',
                     children: [1, 2, 3].map((n) => ({
                         name: `Child ${n}`,
@@ -270,7 +270,7 @@ describe('Holiday API Routes', () => {
                 method: 'POST',
                 body: JSON.stringify({
                     parentName: 'Jane Doe',
-                    phone: '6505551234',
+                    phone: '6505550123',
                     city: 'Mountain View',
                     children: [{ name: 'Child A', birthdate: '2019-03-15', age: 7 }],
                 }),
@@ -290,7 +290,7 @@ describe('Holiday API Routes', () => {
                 method: 'POST',
                 body: JSON.stringify({
                     parentName: 'Jane Doe',
-                    phone: '6505551234',
+                    phone: '6505550123',
                     city: 'Mountain View',
                     timeSlot: 900,
                     children: [{ name: 'Child A', age: 7 }],
@@ -311,7 +311,7 @@ describe('Holiday API Routes', () => {
                     ticketNumber: 1,
                     eventYear: 2026,
                     parentName: 'Jane Doe',
-                    phone: '6505551234',
+                    phone: '6505550123',
                     city: 'Mountain View',
                     housingStatus: 'house_apartment',
                     incomeRange: '0_40k',
@@ -333,7 +333,7 @@ describe('Holiday API Routes', () => {
                 method: 'POST',
                 body: JSON.stringify({
                     parentName: 'Jane Doe',
-                    phone: '6505551234',
+                    phone: '6505550123',
                     city: 'Mountain View',
                     language: 'en',
                     children: [{ name: '  child   a  ', birthdate: '2019-03-15', age: 7, school: 'Mountain View High' }],
@@ -345,7 +345,7 @@ describe('Holiday API Routes', () => {
             const json = await res.json();
             expect(mockRpc).toHaveBeenCalledWith('register_holiday_family', expect.objectContaining({
                 p_parent_name: 'Jane Doe',
-                p_phone: '6505551234',
+                p_phone: '6505550123',
                 p_city: 'Mountain View',
                 p_children: [expect.objectContaining({ name: 'Child A' })],
             }));
@@ -367,7 +367,7 @@ describe('Holiday API Routes', () => {
                 method: 'POST',
                 body: JSON.stringify({
                     parentName: 'Late Parent',
-                    phone: '6505550000',
+                    phone: '6505550100',
                     city: 'Mountain View',
                     children: [{ name: 'Child C', birthdate: '2021-04-10', age: 5, school: 'Castro Elementary' }],
                 }),
@@ -391,7 +391,7 @@ describe('Holiday API Routes', () => {
                 method: 'POST',
                 body: JSON.stringify({
                     parentName: 'Late Parent',
-                    phone: '6505550000',
+                    phone: '6505550100',
                     city: 'Mountain View',
                     timeSlot: '09:00 AM - 09:20 AM',
                     children: [{ name: 'Child C', birthdate: '2021-04-10', age: 5, school: 'Castro Elementary' }],
@@ -409,8 +409,8 @@ describe('Holiday API Routes', () => {
             const req = new NextRequest('http://localhost:3000/api/holiday/register', {
                 method: 'POST',
                 body: JSON.stringify({
-                    parentName: 'María López',
-                    phone: '6505551234',
+                    parentName: 'Familia Ejemplo',
+                    phone: '6505550123',
                     city: 'Mountain View',
                     language: 'es',
                     children: [{ name: 'Niño', birthdate: '2019-03-15', age: 7 }],
@@ -430,8 +430,8 @@ describe('Holiday API Routes', () => {
             id: 'reg-lookup',
             ticket_number: 77,
             event_year: 2026,
-            parent_name: 'Maria Lopez',
-            phone: '(650) 555-2222',
+            parent_name: 'Example Parent',
+            phone: '(650) 555-0122',
             city: 'Mountain View',
             time_slot: '10:00 AM - 10:20 AM',
             language: 'es',
@@ -470,8 +470,8 @@ describe('Holiday API Routes', () => {
             const req = new NextRequest('http://localhost:3000/api/holiday/lookup', {
                 method: 'POST',
                 body: JSON.stringify({
-                    phone: '+1 (650) 555-2222',
-                    parentName: 'maria lopez',
+                    phone: '+1 (650) 555-0122',
+                    parentName: 'example parent',
                     language: 'es',
                 }),
             });
@@ -485,7 +485,7 @@ describe('Holiday API Routes', () => {
             expect(json.registration.language).toBe('es');
             expect(json.registration.qrCodeDataUrl).toMatch(/^data:image\/png;base64,/);
             expect(json.registration.children).toBeUndefined();
-            expect(json.registration.phone).toBe('(650) 555-2222');
+            expect(json.registration.phone).toBe('(650) 555-0122');
         });
 
         it('does not issue a ticket with zero children if the child lookup fails', async () => {
@@ -506,8 +506,8 @@ describe('Holiday API Routes', () => {
             const req = new NextRequest('http://localhost:3000/api/holiday/lookup', {
                 method: 'POST',
                 body: JSON.stringify({
-                    phone: '(650) 555-2222',
-                    parentName: 'Maria Lopez',
+                    phone: '(650) 555-0122',
+                    parentName: 'Example Parent',
                     language: 'es',
                 }),
             });
@@ -561,8 +561,8 @@ describe('Holiday API Routes', () => {
             const req = new NextRequest('http://localhost:3000/api/holiday/lookup', {
                 method: 'POST',
                 body: JSON.stringify({
-                    phone: '(650) 555-2222',
-                    parentName: 'Maria Lopez',
+                    phone: '(650) 555-0122',
+                    parentName: 'Example Parent',
                     language: 'es',
                 }),
             });
@@ -581,7 +581,7 @@ describe('Holiday API Routes', () => {
                     return {
                         select: () => ({
                             eq: () => Promise.resolve({
-                                data: [{ phone: '(650) 555-1234' }],
+                                data: [{ phone: '(650) 555-0123' }],
                                 error: null,
                             }),
                         }),
@@ -593,7 +593,7 @@ describe('Holiday API Routes', () => {
             const { POST } = await import('../duplicate-check/route');
             const req = new NextRequest('http://localhost:3000/api/holiday/duplicate-check', {
                 method: 'POST',
-                body: JSON.stringify({ phone: '+1 650 555 1234', language: 'es' }),
+                body: JSON.stringify({ phone: '+1 650 555 0123', language: 'es' }),
             });
 
             const res = await POST(req);
@@ -609,7 +609,7 @@ describe('Holiday API Routes', () => {
                     return {
                         select: () => ({
                             eq: () => Promise.resolve({
-                                data: [{ phone: '(408) 555-9999' }],
+                                data: [{ phone: '(408) 555-0199' }],
                                 error: null,
                             }),
                         }),
@@ -621,7 +621,7 @@ describe('Holiday API Routes', () => {
             const { POST } = await import('../duplicate-check/route');
             const req = new NextRequest('http://localhost:3000/api/holiday/duplicate-check', {
                 method: 'POST',
-                body: JSON.stringify({ phone: '6505551234', language: 'en' }),
+                body: JSON.stringify({ phone: '6505550123', language: 'en' }),
             });
 
             const res = await POST(req);
@@ -686,7 +686,7 @@ describe('Holiday API Routes', () => {
                                                 ticket_number: 1,
                                                 event_year: 2026,
                                                 parent_name: 'Parent One',
-                                                phone: '650-555-1111',
+                                                phone: '650-555-0111',
                                                 city: 'Mountain View',
                                                 housing_status: 'house_apartment',
                                                 income_range: '0_40k',
@@ -737,7 +737,7 @@ describe('Holiday API Routes', () => {
                                                     id: 'reg-9',
                                                     ticket_number: 9,
                                                     event_year: currentYear,
-                                                    parent_name: 'Rosa Delgado',
+                                                    parent_name: 'Sample Parent',
                                                     phone: '(650) 555-0109',
                                                     city: 'Mountain View',
                                                     housing_status: 'house_apartment',
@@ -750,7 +750,7 @@ describe('Holiday API Routes', () => {
                                                     holiday_children: [{
                                                         id: 'child-maya',
                                                         registration_id: 'reg-9',
-                                                        name: 'Maya Delgado',
+                                                        name: 'Sample Teen',
                                                         birthdate: bday15,
                                                         age: 0,
                                                         age_group: 'infant',
@@ -819,7 +819,7 @@ describe('Holiday API Routes', () => {
                                     ticket_number: 241,
                                     event_year: currentYear,
                                     parent_name: 'Waitlisted Family',
-                                    phone: '(650) 555-0241',
+                                    phone: '(650) 555-0141',
                                     city: 'Sunnyvale',
                                     housing_status: 'outside',
                                     income_range: '0_40k',
@@ -1093,7 +1093,7 @@ describe('Holiday API Routes', () => {
                         ticketNumber: 7,
                         eventYear: 2026,
                         parentName: 'Walk In Parent',
-                        phone: '6505551234',
+                        phone: '6505550123',
                         city: 'Mountain View',
                         housingStatus: 'house_apartment',
                         incomeRange: '0_40k',
@@ -1123,7 +1123,7 @@ describe('Holiday API Routes', () => {
                     method: 'POST',
                     body: JSON.stringify({
                         parentName: 'Walk In Parent',
-                        phone: '6505551234',
+                        phone: '6505550123',
                         city: 'Mountain View',
                         children: [{
                             name: 'walk in kid',
@@ -1154,7 +1154,7 @@ describe('Holiday API Routes', () => {
                     method: 'POST',
                     body: JSON.stringify({
                         parentName: 'Walk In Parent',
-                        phone: '6505551234',
+                        phone: '6505550123',
                         city: 'Mountain View',
                         children: [{ name: 'Walk In Kid', age: 9 }],
                     }),
@@ -1175,7 +1175,7 @@ describe('Holiday API Routes', () => {
                         ticketNumber: 241,
                         eventYear: 2026,
                         parentName: 'Waitlist Parent',
-                        phone: '6505552410',
+                        phone: '6505550141',
                         city: 'Mountain View',
                         housingStatus: 'outside',
                         incomeRange: '0_40k',
@@ -1206,7 +1206,7 @@ describe('Holiday API Routes', () => {
                     method: 'POST',
                     body: JSON.stringify({
                         parentName: 'Waitlist Parent',
-                        phone: '6505552410',
+                        phone: '6505550141',
                         city: 'Mountain View',
                         children: [{
                             name: 'wait kid',
@@ -1238,7 +1238,7 @@ describe('Holiday API Routes', () => {
                     method: 'POST',
                     body: JSON.stringify({
                         parentName: 'Preview Parent',
-                        phone: '6505552410',
+                        phone: '6505550141',
                         city: 'Mountain View',
                         children: [{
                             name: 'Preview Child',
@@ -1366,7 +1366,7 @@ describe('Holiday API Routes', () => {
         describe('PATCH /api/holiday/staff/registrations/[id]', () => {
             const validBody = {
                 parentName: 'Jane Doe',
-                phone: '6505551234',
+                phone: '6505550123',
                 city: 'Mountain View',
                 housingStatus: 'house_apartment',
                 incomeRange: '0_40k',
@@ -1381,7 +1381,7 @@ describe('Holiday API Routes', () => {
                         ticketNumber: 5,
                         eventYear: 2026,
                         parentName: 'Jane Doe',
-                        phone: '6505551234',
+                        phone: '6505550123',
                         city: 'Mountain View',
                         housingStatus: 'house_apartment',
                         incomeRange: '0_40k',
@@ -1424,7 +1424,7 @@ describe('Holiday API Routes', () => {
                         ticketNumber: 241,
                         eventYear: 2026,
                         parentName: 'Waitlist Family Updated',
-                        phone: '6505551234',
+                        phone: '6505550123',
                         city: 'Mountain View',
                         housingStatus: 'house_apartment',
                         incomeRange: '0_40k',
@@ -1471,7 +1471,7 @@ describe('Holiday API Routes', () => {
                         id: 'reg-9',
                         ticketNumber: 9,
                         eventYear: currentYear,
-                        parentName: 'Rosa Delgado',
+                        parentName: 'Sample Parent',
                         phone: '(650) 555-0109',
                         city: 'Mountain View',
                         housingStatus: 'house_apartment',
@@ -1491,7 +1491,7 @@ describe('Holiday API Routes', () => {
                     method: 'PATCH',
                     body: JSON.stringify({
                         ...validBody,
-                        children: [{ name: 'Maya Delgado', age: 0, birthdate: bday15 }],
+                        children: [{ name: 'Sample Teen', age: 0, birthdate: bday15 }],
                     }),
                 });
 
@@ -1502,7 +1502,7 @@ describe('Holiday API Routes', () => {
                     expect.objectContaining({
                         p_children: [
                             expect.objectContaining({
-                                name: 'Maya Delgado',
+                                name: 'Sample Teen',
                                 birthdate: bday15,
                                 age: 15,
                             }),
@@ -1599,7 +1599,7 @@ describe('Holiday API Routes', () => {
                 return POST(new NextRequest('http://localhost/api/holiday/staff/walk-in', {
                     method: 'POST',
                     body: JSON.stringify({
-                        parentName: 'Parent', phone: '6505551234', city: 'Mountain View',
+                        parentName: 'Parent', phone: '6505550123', city: 'Mountain View',
                         children: [{ name: 'Child', age: 7 }],
                     }),
                 }));
@@ -1609,7 +1609,7 @@ describe('Holiday API Routes', () => {
                 return POST(new NextRequest('http://localhost/api/holiday/staff/waitlist', {
                     method: 'POST',
                     body: JSON.stringify({
-                        parentName: 'Parent', phone: '6505551234', city: 'Mountain View',
+                        parentName: 'Parent', phone: '6505550123', city: 'Mountain View',
                         children: [{ name: 'Child', birthdate: '2019-01-01', age: 7, school: 'School' }],
                     }),
                 }));
@@ -1627,7 +1627,7 @@ describe('Holiday API Routes', () => {
                     new NextRequest('http://localhost/api/holiday/staff/registrations/reg-1', {
                         method: 'PATCH',
                         body: JSON.stringify({
-                            parentName: 'Parent', phone: '6505551234', city: 'Mountain View',
+                            parentName: 'Parent', phone: '6505550123', city: 'Mountain View',
                             children: [{ name: 'Child', age: 7 }],
                         }),
                     }),

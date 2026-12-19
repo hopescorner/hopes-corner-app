@@ -3,7 +3,7 @@ import { holidayRegistrationValidationError, holidayValidationMessage } from '..
 
 const validRegistration = {
     parentName: 'Jane Doe',
-    phone: '6505551234',
+    phone: '6505550123',
     city: 'Mountain View',
     housingStatus: 'house_apartment',
     incomeRange: '0_40k',

@@ -12,7 +12,7 @@ const mockRegistrations: HolidayRegistration[] = [
         id: 'reg-1',
         ticketNumber: 1,
         eventYear: 2026,
-        parentName: 'Maria Garcia',
+        parentName: 'Example Alpha',
         phone: '650-555-0101',
         city: 'Mountain View',
         housingStatus: 'house_apartment',
@@ -24,8 +24,8 @@ const mockRegistrations: HolidayRegistration[] = [
         teenCards: 1,
         notes: 'Grandmother pickup',
         children: [
-            { id: 'c1', name: 'Lucas', age: 1, ageGroup: 'infant' },
-            { id: 'c2', name: 'Sofia', age: 14, ageGroup: 'teen_14' },
+            { id: 'c1', name: 'Infant Alpha', age: 1, ageGroup: 'infant' },
+            { id: 'c2', name: 'Teen Alpha', age: 14, ageGroup: 'teen_14' },
         ],
         createdAt: '2026-11-01T10:00:00Z',
         updatedAt: '2026-11-01T10:00:00Z',
@@ -34,8 +34,8 @@ const mockRegistrations: HolidayRegistration[] = [
         id: 'reg-2',
         ticketNumber: 2,
         eventYear: 2026,
-        parentName: 'David Chen',
-        phone: '408-555-0202',
+        parentName: 'Example Beta',
+        phone: '408-555-0102',
         city: 'Sunnyvale',
         housingStatus: 'vehicle_rv_camper',
         incomeRange: '41_65k',
@@ -45,7 +45,7 @@ const mockRegistrations: HolidayRegistration[] = [
         groceryCards: 1,
         teenCards: 0,
         children: [
-            { id: 'c3', name: 'Emily', age: 6, ageGroup: 'child' },
+            { id: 'c3', name: 'Child Beta', age: 6, ageGroup: 'child' },
         ],
         createdAt: '2026-11-01T10:05:00Z',
         updatedAt: '2026-11-01T10:05:00Z',
@@ -54,8 +54,8 @@ const mockRegistrations: HolidayRegistration[] = [
         id: 'reg-3',
         ticketNumber: 3,
         eventYear: 2026,
-        parentName: 'John Smith',
-        phone: '650-555-0303',
+        parentName: 'Example Gamma',
+        phone: '650-555-0103',
         city: 'Palo Alto',
         housingStatus: 'temp_shelter_motel',
         incomeRange: '0_40k',
@@ -65,8 +65,8 @@ const mockRegistrations: HolidayRegistration[] = [
         groceryCards: 1,
         teenCards: 2,
         children: [
-            { id: 'c4', name: 'Jake', age: 15, ageGroup: 'teen_15' },
-            { id: 'c5', name: 'Mia', age: 18, ageGroup: 'teen_16_18' },
+            { id: 'c4', name: 'Teen Gamma', age: 15, ageGroup: 'teen_15' },
+            { id: 'c5', name: 'Teen Delta', age: 18, ageGroup: 'teen_16_18' },
         ],
         createdAt: '2026-11-01T10:10:00Z',
         updatedAt: '2026-11-01T10:10:00Z',
@@ -76,7 +76,7 @@ const mockRegistrations: HolidayRegistration[] = [
         ticketNumber: 4,
         eventYear: 2026,
         parentName: 'Cancelled Family',
-        phone: '555-000-0000',
+        phone: '650-555-0104',
         city: 'Mountain View',
         housingStatus: 'outside',
         incomeRange: '0_40k',
@@ -147,7 +147,7 @@ describe('useHolidayStore & Selectors', () => {
                     id: 'reg-zero-age',
                     ticketNumber: 9,
                     eventYear: currentYear,
-                    parentName: 'Rosa Delgado',
+                    parentName: 'Sample Parent',
                     phone: '(650) 555-0109',
                     city: 'Mountain View',
                     housingStatus: 'house_apartment',
@@ -158,9 +158,9 @@ describe('useHolidayStore & Selectors', () => {
                     groceryCards: 1,
                     teenCards: 0,
                     children: [
-                        { id: 'c1', name: 'Maya', age: 0, birthdate: `${currentYear - 15}-01-01`, ageGroup: 'infant' },
-                        { id: 'c2', name: 'Camila', age: 0, birthdate: `${currentYear - 13}-01-01`, ageGroup: 'infant' },
-                        { id: 'c3', name: 'Lucas', age: 0, birthdate: `${currentYear - 8}-01-01`, ageGroup: 'infant' },
+                        { id: 'c1', name: 'Kid One', age: 0, birthdate: `${currentYear - 15}-01-01`, ageGroup: 'infant' },
+                        { id: 'c2', name: 'Kid Two', age: 0, birthdate: `${currentYear - 13}-01-01`, ageGroup: 'infant' },
+                        { id: 'c3', name: 'Kid Three', age: 0, birthdate: `${currentYear - 8}-01-01`, ageGroup: 'infant' },
                     ],
                     createdAt: '2026-11-01T10:00:00Z',
                     updatedAt: '2026-11-01T10:00:00Z',
@@ -183,7 +183,7 @@ describe('useHolidayStore & Selectors', () => {
                     ticketNumber: 241,
                     eventYear: 2026,
                     parentName: 'Waitlist Parent',
-                    phone: '650-555-2410',
+                    phone: '650-555-0141',
                     city: 'Mountain View',
                     housingStatus: 'outside',
                     incomeRange: '0_40k',
@@ -210,7 +210,7 @@ describe('useHolidayStore & Selectors', () => {
                 ticketNumber: 241,
                 eventYear: 2026,
                 parentName: 'Waitlist Parent',
-                phone: '650-555-2410',
+                phone: '650-555-0141',
                 city: 'Mountain View',
                 housingStatus: 'outside',
                 incomeRange: '0_40k',
@@ -324,9 +324,9 @@ describe('useHolidayStore & Selectors', () => {
         it('searches by ticket number, parent name, phone, or child name', () => {
             expect(selectFilteredHolidayRegistrations(mockRegistrations, '#2', null, 'all')).toHaveLength(1);
             expect(selectFilteredHolidayRegistrations(mockRegistrations, '2', null, 'all')).toHaveLength(1);
-            expect(selectFilteredHolidayRegistrations(mockRegistrations, 'chen', null, 'all')).toHaveLength(1);
-            expect(selectFilteredHolidayRegistrations(mockRegistrations, '0303', null, 'all')).toHaveLength(1);
-            expect(selectFilteredHolidayRegistrations(mockRegistrations, 'sofia', null, 'all')).toHaveLength(1);
+            expect(selectFilteredHolidayRegistrations(mockRegistrations, 'beta', null, 'all')).toHaveLength(1);
+            expect(selectFilteredHolidayRegistrations(mockRegistrations, '0103', null, 'all')).toHaveLength(1);
+            expect(selectFilteredHolidayRegistrations(mockRegistrations, 'teen alpha', null, 'all')).toHaveLength(1);
         });
     });
 
@@ -546,7 +546,7 @@ describe('useHolidayStore & Selectors', () => {
                         ticketNumber: 50,
                         eventYear: 2026,
                         parentName: 'Walk-In Parent',
-                        phone: '650-555-4321',
+                        phone: '650-555-0143',
                         city: 'Mountain View',
                         housingStatus: 'house_apartment',
                         incomeRange: '0_40k',
@@ -564,7 +564,7 @@ describe('useHolidayStore & Selectors', () => {
 
             const result = await useHolidayStore.getState().addWalkInRegistration({
                 parentName: 'Walk-In Parent',
-                phone: '650-555-4321',
+                phone: '650-555-0143',
                 city: 'Mountain View',
                 housingStatus: 'house_apartment',
                 incomeRange: '0_40k',
@@ -586,7 +586,7 @@ describe('useHolidayStore & Selectors', () => {
                         ticketNumber: 241,
                         eventYear: 2026,
                         parentName: 'Waitlist Parent',
-                        phone: '650-555-2410',
+                        phone: '650-555-0141',
                         city: 'Mountain View',
                         housingStatus: 'outside',
                         incomeRange: '0_40k',
@@ -604,7 +604,7 @@ describe('useHolidayStore & Selectors', () => {
 
             const result = await useHolidayStore.getState().addWaitlistRegistration({
                 parentName: 'Waitlist Parent',
-                phone: '650-555-2410',
+                phone: '650-555-0141',
                 city: 'Mountain View',
                 housingStatus: 'outside',
                 incomeRange: '0_40k',
@@ -638,7 +638,7 @@ describe('useHolidayStore & Selectors', () => {
 
             const result = await useHolidayStore.getState().updateFamilyRegistration('reg-1', {
                 parentName: 'Updated Parent',
-                phone: '650-555-1111',
+                phone: '650-555-0111',
                 city: 'Mountain View',
                 housingStatus: 'house_apartment',
                 incomeRange: '0_40k',
@@ -669,7 +669,7 @@ describe('useHolidayStore & Selectors', () => {
 
             const result = await useHolidayStore.getState().updateFamilyRegistration('reg-1', {
                 parentName: 'Updated Parent',
-                phone: '650-555-1111',
+                phone: '650-555-0111',
                 city: 'Mountain View',
                 housingStatus: 'house_apartment',
                 incomeRange: '0_40k',
@@ -721,7 +721,7 @@ describe('useHolidayStore & Selectors', () => {
                 ticketNumber: 99,
                 eventYear: 2026,
                 parentName: 'New Walk-In Family',
-                phone: '(650) 555-9999',
+                phone: '(650) 555-0199',
                 city: 'Mountain View',
                 housingStatus: 'house_apartment',
                 incomeRange: '0_40k',
@@ -752,7 +752,7 @@ describe('useHolidayStore & Selectors', () => {
 
             await useHolidayStore.getState().addWalkInRegistration({
                 parentName: 'New Walk-In Family',
-                phone: '(650) 555-9999',
+                phone: '(650) 555-0199',
                 city: 'Mountain View',
                 housingStatus: 'house_apartment',
                 incomeRange: '0_40k',
