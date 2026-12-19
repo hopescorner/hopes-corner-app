@@ -336,7 +336,10 @@ test('reads a Code 39 card from video, reopens the saved list and prints only th
   await component.getByText('Print Card Report').click();
   const report = page.getByRole('dialog', { name: 'Gift card report' });
   await expect(report.getByText('001234')).toBeVisible();
-  await expect(report.getByText('1 families · 1 gift cards recorded')).toBeVisible();
+  await expect(report.getByText('1 family · 1 gift card recorded · $50 total')).toBeVisible();
+  await expect(report.getByTestId('card-report-summary')).toContainText('Store not specified');
+  await expect(report.getByTestId('card-report-summary')).toContainText('Grand Total');
+  await expect(report.getByTestId('card-report-group').first()).toContainText('Group Subtotal');
   await expect(report.getByText(/missing/i)).toHaveCount(0);
   await expect(report.getByText(/#139 · Sample Parent-Example/)).toBeVisible();
   await page.emulateMedia({ media: 'print' });
@@ -442,8 +445,12 @@ test('saves the tapped store or a custom store and amount with each card, shows 
   await component.getByLabel('Close check-in').click();
   await component.getByText('Print Card Report').click();
   const report = page.getByRole('dialog', { name: 'Gift card report' });
-  await expect(report.getByText('Safeway · 000123')).toBeVisible();
-  await expect(report.getByText('Old Navy $20 · 000456')).toBeVisible();
+  await expect(report.getByText('1 family · 2 gift cards recorded · $70 total')).toBeVisible();
+  await expect(report.getByText('Safeway · $50')).toBeVisible();
+  await expect(report.getByText('Old Navy · $20')).toBeVisible();
+  await expect(report.getByText('000123')).toBeVisible();
+  await expect(report.getByText('000456')).toBeVisible();
+  await expect(report.getByTestId('card-report-summary')).toContainText('$70');
 
   expect(await page.evaluate(() => window.localStorage.getItem('hopes-corner:holiday-ticket-sort'))).toBe('ascending');
 });
@@ -478,4 +485,31 @@ test('defaults a waitlisted family to 0 cards at check-in and allows adding a ca
   expect(requests[0]).toMatchObject({ groceryCards: 0, teenCards: 0, cardNumbers: { grocery: [], teen: [] } });
   await component.getByRole('button', { name: /^Registrations$/i }).click();
   await expect(component.getByText('No GC', { exact: true })).toBeVisible();
+});
+
+test('shows compact header, search, and first family card above the fold on vertical mobile with collapsible stats', async ({ mount, page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-28T10:00:00-08:00'));
+  await page.setViewportSize({ width: 375, height: 812 });
+  const component = await mount(<HolidayProgramSectionStory registrations={sampleRegistrations} />);
+
+  const search = component.getByPlaceholder(/Search by ticket #/i);
+  const firstCard = component.getByTestId('mobile-reg-card-140');
+  const toggle = component.getByTestId('mobile-stats-toggle');
+  await expect(search).toBeVisible();
+  await expect(firstCard).toBeVisible();
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(component.getByTestId('holiday-grocery-cards-card')).toBeHidden();
+
+  const searchBox = await search.boundingBox();
+  const cardBox = await firstCard.boundingBox();
+  expect(searchBox!.y).toBeLessThan(260);
+  expect(cardBox!.y).toBeLessThan(420);
+
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(component.getByTestId('holiday-grocery-cards-card')).toBeVisible();
+
+  const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(hasOverflow).toBe(false);
 });

@@ -768,6 +768,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
     const [currentPage, setCurrentPage] = useState(1);
     const [showAllRows, setShowAllRows] = useState(false);
     const [activeRosterTab, setActiveRosterTab] = useState<'registrations' | 'waitlist'>('registrations');
+    const [mobileStatsOpen, setMobileStatsOpen] = useState(false);
 
     const todayIso = usePacificServiceDate();
     const isDesktopLg = useIsDesktopLg();
@@ -1128,330 +1129,316 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
     }, [registrations, todayIso]);
 
     return (
-        <div ref={rootRef} className="space-y-6">
+        <div ref={rootRef} className="flex flex-col gap-3 md:gap-5">
             {/* Top Hub Banner */}
-            <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+            <div className="order-1 relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
                 <div
                     className="h-1 w-full bg-gradient-to-r from-emerald-500 via-emerald-400 to-amber-400"
                     aria-hidden="true"
                 />
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 px-5 sm:px-7 py-6">
-                    <div className="max-w-xl space-y-2">
-                        <div className="flex items-start gap-3">
-                            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-amber-200/90 bg-amber-50/90 text-amber-600 shadow-sm">
-                                <Gift className="h-6 w-6" />
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 md:gap-5 px-3.5 py-3 md:px-7 md:py-6">
+                    <div className="max-w-xl md:space-y-2">
+                        <div className="flex items-center md:items-start gap-2.5 md:gap-3">
+                            <span className="inline-flex h-8 w-8 md:h-10 md:w-10 shrink-0 items-center justify-center rounded-xl border border-amber-200/90 bg-amber-50/90 text-amber-600 shadow-sm">
+                                <Gift className="h-4 w-4 md:h-6 md:w-6" />
                             </span>
-                            <div className="space-y-1">
-                                <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+                            <div className="min-w-0 md:space-y-1">
+                                <h1 className="truncate md:whitespace-normal text-lg md:text-2xl lg:text-3xl font-black tracking-tight text-slate-900">
                                     Holiday Toy &amp; Gift Distribution Program
                                 </h1>
-                                <h2 className="text-sm sm:text-base font-semibold text-emerald-700">
+                                <h2 className="hidden md:block text-sm sm:text-base font-semibold text-emerald-700">
                                     Staff Event Management Hub
                                 </h2>
                             </div>
                         </div>
-                        <p className="text-sm text-slate-600 leading-relaxed">
+                        <p className="hidden md:block text-sm text-slate-600 leading-relaxed">
                             Manage parent check-ins, distribute grocery &amp; teen gift cards, and track toy inventory.
                         </p>
                     </div>
 
-                    <div className="flex flex-col gap-2.5 lg:items-end">
-                        <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="flex items-center gap-2 overflow-x-auto pb-0.5 md:flex-col md:overflow-visible md:pb-0 md:gap-2.5 lg:items-end">
+                        <div className="flex items-center gap-2 md:flex-wrap md:gap-2.5 shrink-0">
                             <button
                                 type="button"
                                 onClick={() => setIsScanModalOpen(true)}
-                                className="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-700 text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-sm shadow-emerald-200/80"
+                                className="inline-flex shrink-0 whitespace-nowrap items-center justify-center gap-1.5 md:gap-2 bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-700 text-xs md:text-sm font-semibold px-3 py-2 md:px-4 md:py-2.5 rounded-lg transition-colors shadow-sm shadow-emerald-200/80"
                                 title="Scan guest ticket QR code with camera or barcode scanner"
                             >
-                                <QrCode className="w-4 h-4" />
+                                <QrCode className="w-4 h-4 shrink-0" />
                                 <span>Scan Ticket QR</span>
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setIsWalkInModalOpen(true)}
-                                className="inline-flex items-center justify-center gap-2 bg-emerald-50/80 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-sm"
+                                className="inline-flex shrink-0 whitespace-nowrap items-center justify-center gap-1.5 md:gap-2 bg-emerald-50/80 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 text-xs md:text-sm font-semibold px-3 py-2 md:px-4 md:py-2.5 rounded-lg transition-colors shadow-sm"
                             >
-                                <Plus className="w-4 h-4" />
+                                <Plus className="w-4 h-4 shrink-0" />
                                 <span>Add Walk-In</span>
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setIsWaitlistModalOpen(true)}
-                                className="inline-flex items-center justify-center gap-2 bg-amber-50/80 hover:bg-amber-100 text-amber-700 border border-amber-300 text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-sm"
+                                className="inline-flex shrink-0 whitespace-nowrap items-center justify-center gap-1.5 md:gap-2 bg-amber-50/80 hover:bg-amber-100 text-amber-700 border border-amber-300 text-xs md:text-sm font-semibold px-3 py-2 md:px-4 md:py-2.5 rounded-lg transition-colors shadow-sm"
                             >
-                                <ClipboardClock className="w-4 h-4" aria-hidden="true" />
+                                <ClipboardClock className="w-4 h-4 shrink-0" aria-hidden="true" />
                                 <span>Add to Waitlist</span>
                             </button>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2.5 self-start">
+                        <div className="flex items-center gap-2 md:flex-wrap md:gap-2.5 md:self-start shrink-0">
                             <button
                                 type="button"
                                 onClick={() => setShowCardReport(true)}
-                                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-100"
+                                className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 md:gap-2 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 md:px-4 md:py-2.5 text-xs md:text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-100"
                             >
-                                <Printer className="size-4" /> Print Card Report
+                                <Printer className="size-4 shrink-0" /> Print Card Report
                             </button>
                             <button
                                 type="button"
                                 onClick={handleExportCSV}
-                                className="inline-flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-sm"
+                                className="inline-flex shrink-0 whitespace-nowrap items-center justify-center gap-1.5 md:gap-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs md:text-sm font-semibold px-3 py-2 md:px-4 md:py-2.5 rounded-lg transition-colors shadow-sm"
                                 title="Download distribution spreadsheet matching reporting format"
                             >
-                                <Download className="w-4 h-4" />
+                                <Download className="w-4 h-4 shrink-0" />
                                 <span>Export CSV</span>
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setIsShareModalOpen(true)}
-                                className="inline-flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors shadow-sm"
+                                className="inline-flex shrink-0 whitespace-nowrap items-center justify-center gap-1.5 md:gap-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs md:text-sm font-semibold px-3 py-2 md:px-4 md:py-2.5 rounded-lg transition-colors shadow-sm"
                                 title="Share public sign-up link & QR code"
                             >
-                                <Share2 className="w-4 h-4" />
+                                <Share2 className="w-4 h-4 shrink-0" />
                                 <span className="hidden sm:inline">Public Link</span>
                                 <span className="sm:hidden">Share</span>
                             </button>
                         </div>
                     </div>
                 </div>
-                <HolidaySleigh />
+                <div className="hidden md:block">
+                    <HolidaySleigh />
+                </div>
             </div>
 
-            {/* Live Stats Bar */}
-            <div className="space-y-3">
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                    <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
-                            Registered Families
-                        </span>
-                        <div className="text-2xl font-black text-slate-900 mt-1">
-                            {metrics.totalRegistrations}
-                        </div>
-                        <span className="text-xs text-emerald-600 font-semibold">
-                            {metrics.checkedInCount} Checked In ({metrics.pendingCount} Pending)
-                        </span>
-                    </div>
+            {/* Live Stats Bar, Age Breakdown & Time Slots (collapsed on vertical mobile) */}
+            <div className="order-4 md:order-2 space-y-3">
+                <button
+                    type="button"
+                    data-testid="mobile-stats-toggle"
+                    aria-expanded={mobileStatsOpen}
+                    onClick={() => setMobileStatsOpen((prev) => !prev)}
+                    className="md:hidden w-full flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-left text-xs font-semibold text-slate-700 shadow-sm"
+                >
+                    <span className="truncate">
+                        {metrics.checkedInCount}/{metrics.totalRegistrations} Checked In · {metrics.checkedInGroceryCardsCount} Grocery · {metrics.checkedInTeenCardsCount} Teen · Stats &amp; Slots
+                    </span>
+                    <span className="shrink-0 font-bold text-emerald-700">
+                        {mobileStatsOpen ? 'Hide' : 'Show'}
+                    </span>
+                </button>
 
-                    <div
-                        data-testid="holiday-gifts-handed-out-card"
-                        className="bg-emerald-50/70 p-4 rounded-xl border border-emerald-200 shadow-sm col-span-2 sm:col-span-1"
-                    >
-                        <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 block">
-                                Gifts Handed Out (est.)
+                <div className={mobileStatsOpen ? 'space-y-3' : 'hidden md:block md:space-y-3'}>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                                Registered Families
                             </span>
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                {metrics.totalGiftsCount > 0
-                                    ? `${Math.round((metrics.giftsHandedOutCount / metrics.totalGiftsCount) * 100)}%`
-                                    : '0%'}
-                            </span>
-                        </div>
-                        <div className="mt-1 flex items-baseline gap-1.5">
-                            <span className="text-2xl font-black text-emerald-950">
-                                {metrics.giftsHandedOutCount}
-                            </span>
-                            <span className="text-xs font-semibold text-emerald-700/80">
-                                / {metrics.totalGiftsCount}
+                            <div className="text-2xl font-black text-slate-900 mt-1">
+                                {metrics.totalRegistrations}
+                            </div>
+                            <span className="text-xs text-emerald-600 font-semibold">
+                                {metrics.checkedInCount} Checked In ({metrics.pendingCount} Pending)
                             </span>
                         </div>
-                        <span className="text-xs text-emerald-800 font-semibold block">
-                            {metrics.toysHandedOutCount} Toys · {metrics.checkedInTeenCardsCount} Teen Cards
-                        </span>
-                    </div>
 
-                    <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
-                            Total Children
-                        </span>
-                        <div className="text-2xl font-black text-purple-900 mt-1">
-                            {metrics.totalChildrenCount}
-                        </div>
-                        <span className="text-xs text-purple-600 font-semibold">
-                            {metrics.teen14PlusCount} Teens (14–18)
-                        </span>
-                    </div>
-
-                    <div
-                        data-testid="holiday-grocery-cards-card"
-                        className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"
-                    >
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
-                            Grocery Cards
-                        </span>
-                        <div className="text-2xl font-black text-emerald-900 mt-1">
-                            {metrics.groceryCardsCount}
-                        </div>
-                        <span className="text-xs text-emerald-700 font-semibold">
-                            {metrics.checkedInGroceryCardsCount} Handed Out
-                        </span>
-                    </div>
-
-                    <div
-                        data-testid="holiday-teen-cards-card"
-                        className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"
-                    >
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
-                            Teen 14+ Gift Cards
-                        </span>
-                        <div className="text-2xl font-black text-amber-900 mt-1">
-                            {metrics.teenCardsCount}
-                        </div>
-                        <span className="text-xs text-amber-700 font-semibold">
-                            {metrics.checkedInTeenCardsCount} Handed Out
-                        </span>
-                    </div>
-                </div>
-
-                <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
-                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                            Children Age Breakdown
-                        </span>
-                        {metrics.checkedInCount > 0 && (
-                            <span className="text-[11px] font-semibold text-emerald-700">
-                                Registered children and check-ins by age
+                        <div
+                            data-testid="holiday-gifts-handed-out-card"
+                            className="bg-emerald-50/70 p-4 rounded-xl border border-emerald-200 shadow-sm col-span-2 sm:col-span-1"
+                        >
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 block">
+                                    Gifts Handed Out (est.)
+                                </span>
+                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                    {metrics.totalGiftsCount > 0
+                                        ? `${Math.round((metrics.giftsHandedOutCount / metrics.totalGiftsCount) * 100)}%`
+                                        : '0%'}
+                                </span>
+                            </div>
+                            <div className="mt-1 flex items-baseline gap-1.5">
+                                <span className="text-2xl font-black text-emerald-950">
+                                    {metrics.giftsHandedOutCount}
+                                </span>
+                                <span className="text-xs font-semibold text-emerald-700/80">
+                                    / {metrics.totalGiftsCount}
+                                </span>
+                            </div>
+                            <span className="text-xs text-emerald-800 font-semibold block">
+                                {metrics.toysHandedOutCount} Toys · {metrics.checkedInTeenCardsCount} Teen Cards
                             </span>
-                        )}
+                        </div>
+
+                        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                                Total Children
+                            </span>
+                            <div className="text-2xl font-black text-purple-900 mt-1">
+                                {metrics.totalChildrenCount}
+                            </div>
+                            <span className="text-xs text-purple-600 font-semibold">
+                                {metrics.teen14PlusCount} Teens (14–18)
+                            </span>
+                        </div>
+
+                        <div
+                            data-testid="holiday-grocery-cards-card"
+                            className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"
+                        >
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                                Grocery Cards
+                            </span>
+                            <div className="text-2xl font-black text-emerald-900 mt-1">
+                                {metrics.groceryCardsCount}
+                            </div>
+                            <span className="text-xs text-emerald-700 font-semibold">
+                                {metrics.checkedInGroceryCardsCount} Handed Out
+                            </span>
+                        </div>
+
+                        <div
+                            data-testid="holiday-teen-cards-card"
+                            className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"
+                        >
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                                Teen 14+ Gift Cards
+                            </span>
+                            <div className="text-2xl font-black text-amber-900 mt-1">
+                                {metrics.teenCardsCount}
+                            </div>
+                            <span className="text-xs text-amber-700 font-semibold">
+                                {metrics.checkedInTeenCardsCount} Handed Out
+                            </span>
+                        </div>
                     </div>
-                    <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5 text-center">
-                        {[
-                            { label: 'Infant (0-1)', total: metrics.infantsCount, checkedIn: metrics.checkedInInfantsCount },
-                            { label: 'Toddler (2-4)', total: metrics.toddlersCount, checkedIn: metrics.checkedInToddlersCount },
-                            { label: 'Child (5-12)', total: metrics.childrenCount, checkedIn: metrics.checkedInChildrenCount },
-                            { label: 'Teen 13', total: metrics.teen13Count, checkedIn: metrics.checkedInTeen13Count },
-                            { label: 'Teen 14', total: metrics.teen14Count, checkedIn: metrics.checkedInTeen14Count },
-                            { label: 'Teen 15', total: metrics.teen15Count, checkedIn: metrics.checkedInTeen15Count },
-                            { label: 'Teen 16-18', total: metrics.teen16To18Count, checkedIn: metrics.checkedInTeen16To18Count },
-                        ].map((tier) => (
-                            <div
-                                key={tier.label}
-                                className="bg-slate-50 p-1.5 rounded-lg border border-slate-100"
-                            >
-                                <span className="text-[10px] text-slate-500 block">{tier.label}</span>
-                                <span className="font-bold text-xs text-slate-900 block">{tier.total}</span>
-                                {metrics.checkedInCount > 0 && (
-                                    <span className="text-[10px] font-semibold text-emerald-700 block">
-                                        {tier.checkedIn} checked in
-                                    </span>
+
+                    <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                Children Age Breakdown
+                            </span>
+                            {metrics.checkedInCount > 0 && (
+                                <span className="text-[11px] font-semibold text-emerald-700">
+                                    Registered children and check-ins by age
+                                </span>
+                            )}
+                        </div>
+                        <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5 text-center">
+                            {[
+                                { label: 'Infant (0-1)', total: metrics.infantsCount, checkedIn: metrics.checkedInInfantsCount },
+                                { label: 'Toddler (2-4)', total: metrics.toddlersCount, checkedIn: metrics.checkedInToddlersCount },
+                                { label: 'Child (5-12)', total: metrics.childrenCount, checkedIn: metrics.checkedInChildrenCount },
+                                { label: 'Teen 13', total: metrics.teen13Count, checkedIn: metrics.checkedInTeen13Count },
+                                { label: 'Teen 14', total: metrics.teen14Count, checkedIn: metrics.checkedInTeen14Count },
+                                { label: 'Teen 15', total: metrics.teen15Count, checkedIn: metrics.checkedInTeen15Count },
+                                { label: 'Teen 16-18', total: metrics.teen16To18Count, checkedIn: metrics.checkedInTeen16To18Count },
+                            ].map((tier) => (
+                                <div
+                                    key={tier.label}
+                                    className="bg-slate-50 p-1.5 rounded-lg border border-slate-100"
+                                >
+                                    <span className="text-[10px] text-slate-500 block">{tier.label}</span>
+                                    <span className="font-bold text-xs text-slate-900 block">{tier.total}</span>
+                                    {metrics.checkedInCount > 0 && (
+                                        <span className="text-[10px] font-semibold text-emerald-700 block">
+                                            {tier.checkedIn} checked in
+                                        </span>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="bg-white px-3.5 py-2.5 rounded-xl border border-slate-200 shadow-sm text-xs font-semibold text-slate-600">
+                        Waitlisted Families: <span className="font-bold text-slate-900">{waitlistFamiliesCount}</span> · Children:{' '}
+                        <span className="font-bold text-slate-900">{waitlistChildrenCount}</span>
+                    </div>
+
+                    {/* Time Slot Filter Pills */}
+                    {activeRosterTab === 'registrations' && (
+                        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2">
+                            <div className="flex items-center justify-between text-xs font-bold text-slate-600 uppercase tracking-wider">
+                                <span className="flex items-center gap-1.5">
+                                    <Clock className="w-3.5 h-3.5 text-slate-400" />
+                                    Time Slots (9:00 AM – 2:00 PM)
+                                </span>
+                                {selectedSlotFilter && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setSelectedSlotFilter(null);
+                                            setCurrentPage(1);
+                                        }}
+                                        className="text-emerald-700 hover:text-emerald-800 text-xs font-semibold lowercase"
+                                    >
+                                        clear slot filter
+                                    </button>
                                 )}
                             </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-
-            <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setActiveRosterTab('registrations');
-                            setCurrentPage(1);
-                        }}
-                        className={`min-h-9 px-3 py-1.5 rounded-md text-xs font-bold transition-all ${
-                            activeRosterTab === 'registrations'
-                                ? 'bg-white text-slate-900 shadow-xs'
-                                : 'text-slate-600 hover:text-slate-900'
-                        }`}
-                    >
-                        Registrations
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setActiveRosterTab('waitlist');
-                            setCurrentPage(1);
-                            setSelectedSlotFilter(null);
-                        }}
-                        className={`min-h-9 px-3 py-1.5 rounded-md text-xs font-bold transition-all ${
-                            activeRosterTab === 'waitlist'
-                                ? 'bg-white text-slate-900 shadow-xs'
-                                : 'text-slate-600 hover:text-slate-900'
-                        }`}
-                    >
-                        Waitlist
-                    </button>
-                </div>
-                <div className="text-xs font-semibold text-slate-600">
-                    Waitlisted Families: <span className="font-bold text-slate-900">{waitlistFamiliesCount}</span> · Children:{' '}
-                    <span className="font-bold text-slate-900">{waitlistChildrenCount}</span>
-                </div>
-            </div>
-
-            {/* Time Slot Filter Pills */}
-            {activeRosterTab === 'registrations' && (
-                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2">
-                <div className="flex items-center justify-between text-xs font-bold text-slate-600 uppercase tracking-wider">
-                    <span className="flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-slate-400" />
-                        Time Slots (9:00 AM – 2:00 PM)
-                    </span>
-                    {selectedSlotFilter && (
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setSelectedSlotFilter(null);
-                                setCurrentPage(1);
-                            }}
-                            className="text-emerald-700 hover:text-emerald-800 text-xs font-semibold lowercase"
-                        >
-                            clear slot filter
-                        </button>
-                    )}
-                </div>
-                <div className="flex items-center md:flex-wrap gap-2 overflow-x-auto md:overflow-visible pb-1 md:pb-0 scrollbar-thin">
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setSelectedSlotFilter(null);
-                            setCurrentPage(1);
-                        }}
-                        className={`min-h-9 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${selectedSlotFilter === null
-                            ? 'bg-slate-900 text-white shadow-sm'
-                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                            }`}
-                    >
-                        All Slots ({metrics.totalRegistrations})
-                    </button>
-                    {HOLIDAY_TIME_SLOTS.map((s) => {
-                        const count = slotCounts[s.id] || 0;
-                        const isSelected = selectedSlotFilter === s.id;
-                        const isFull = count >= MAX_PARENTS_PER_HOLIDAY_SLOT;
-
-                        return (
-                            <button
-                                key={s.id}
-                                type="button"
-                                onClick={() => {
-                                    setSelectedSlotFilter(s.id);
-                                    setCurrentPage(1);
-                                }}
-                                className={`min-h-9 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 border ${isSelected
-                                    ? 'bg-emerald-800 text-white border-emerald-900 shadow-sm'
-                                    : isFull
-                                        ? 'bg-rose-50 text-rose-800 border-rose-200'
-                                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                                    }`}
-                            >
-                                <span>{s.label}</span>
-                                <span
-                                    className={`text-[10px] px-1.5 py-0.5 rounded-full ${isSelected
-                                        ? 'bg-white/20 text-white'
-                                        : isFull
-                                            ? 'bg-rose-200 text-rose-900 font-extrabold'
-                                            : 'bg-slate-200 text-slate-700'
+                            <div className="flex items-center md:flex-wrap gap-2 overflow-x-auto md:overflow-visible pb-1 md:pb-0 scrollbar-thin">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setSelectedSlotFilter(null);
+                                        setCurrentPage(1);
+                                    }}
+                                    className={`min-h-9 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${selectedSlotFilter === null
+                                        ? 'bg-slate-900 text-white shadow-sm'
+                                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                                         }`}
                                 >
-                                    {count}/{MAX_PARENTS_PER_HOLIDAY_SLOT}
-                                </span>
-                            </button>
-                        );
-                    })}
+                                    All Slots ({metrics.totalRegistrations})
+                                </button>
+                                {HOLIDAY_TIME_SLOTS.map((s) => {
+                                    const count = slotCounts[s.id] || 0;
+                                    const isSelected = selectedSlotFilter === s.id;
+                                    const isFull = count >= MAX_PARENTS_PER_HOLIDAY_SLOT;
+
+                                    return (
+                                        <button
+                                            key={s.id}
+                                            type="button"
+                                            onClick={() => {
+                                                setSelectedSlotFilter(s.id);
+                                                setCurrentPage(1);
+                                            }}
+                                            className={`min-h-9 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 border ${isSelected
+                                                ? 'bg-emerald-800 text-white border-emerald-900 shadow-sm'
+                                                : isFull
+                                                    ? 'bg-rose-50 text-rose-800 border-rose-200'
+                                                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                                                }`}
+                                        >
+                                            <span>{s.label}</span>
+                                            <span
+                                                className={`text-[10px] px-1.5 py-0.5 rounded-full ${isSelected
+                                                    ? 'bg-white/20 text-white'
+                                                    : isFull
+                                                        ? 'bg-rose-200 text-rose-900 font-extrabold'
+                                                        : 'bg-slate-200 text-slate-700'
+                                                    }`}
+                                            >
+                                                {count}/{MAX_PARENTS_PER_HOLIDAY_SLOT}
+                                            </span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
-            )}
 
-            {/* Search & Filter Controls */}
-            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            {/* Sticky Search, Tabs & Filter Controls */}
+            <div className="order-2 md:order-5 sticky top-0 z-20 md:static bg-white p-2.5 md:p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-2 md:gap-3">
                 {/* Search Input & Quick Scan Button */}
                 <div className="flex items-center gap-2 w-full lg:max-w-md xl:max-w-lg min-w-0">
                     <div className="relative flex-1 min-w-0">
@@ -1487,7 +1474,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                     <button
                         type="button"
                         onClick={() => setIsScanModalOpen(true)}
-                        className="min-h-10 inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shadow-2xs shrink-0"
+                        className="min-h-10 inline-flex items-center gap-1.5 px-3 py-2 md:px-3.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shadow-2xs shrink-0"
                         title="Scan Ticket QR code"
                     >
                         <QrCode className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -1495,10 +1482,41 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                     </button>
                 </div>
 
-                {/* Status Tabs & Suspicious Entry Filter */}
-                <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-between sm:justify-end">
+                {/* Roster Tabs, Status Pills, Flagged Filter & Sort Toggle */}
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 md:pb-0 md:flex-wrap md:overflow-visible md:gap-2 w-full lg:w-auto lg:justify-end">
+                    <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg shrink-0">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setActiveRosterTab('registrations');
+                                setCurrentPage(1);
+                            }}
+                            className={`min-h-8 md:min-h-9 px-2.5 md:px-3 py-1 md:py-1.5 rounded-md text-xs font-bold whitespace-nowrap transition-all ${
+                                activeRosterTab === 'registrations'
+                                    ? 'bg-white text-slate-900 shadow-xs'
+                                    : 'text-slate-600 hover:text-slate-900'
+                            }`}
+                        >
+                            Registrations
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setActiveRosterTab('waitlist');
+                                setCurrentPage(1);
+                                setSelectedSlotFilter(null);
+                            }}
+                            className={`min-h-8 md:min-h-9 px-2.5 md:px-3 py-1 md:py-1.5 rounded-md text-xs font-bold whitespace-nowrap transition-all ${
+                                activeRosterTab === 'waitlist'
+                                    ? 'bg-white text-slate-900 shadow-xs'
+                                    : 'text-slate-600 hover:text-slate-900'
+                            }`}
+                        >
+                            Waitlist
+                        </button>
+                    </div>
                     {activeRosterTab === 'registrations' && (
-                        <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-lg">
+                        <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg shrink-0">
                             {(['all', 'registered', 'checked_in'] as const).map((st) => (
                                 <button
                                     key={st}
@@ -1507,7 +1525,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                                         setStatusFilter(st);
                                         setCurrentPage(1);
                                     }}
-                                    className={`min-h-9 px-3 py-1.5 rounded-md text-xs font-bold transition-all ${statusFilter === st
+                                    className={`min-h-8 md:min-h-9 px-2.5 md:px-3 py-1 md:py-1.5 rounded-md text-xs font-bold whitespace-nowrap transition-all ${statusFilter === st
                                         ? 'bg-white text-slate-900 shadow-xs'
                                         : 'text-slate-600 hover:text-slate-900'
                                         }`}
@@ -1524,7 +1542,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                             setFlaggedOnly((prev) => !prev);
                             setCurrentPage(1);
                         }}
-                        className={`min-h-10 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-all ${
+                        className={`min-h-9 md:min-h-10 shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 md:px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-all ${
                             flaggedOnly
                                 ? 'bg-amber-600 text-white border-amber-700 shadow-xs'
                                 : flaggedCount > 0
@@ -1549,7 +1567,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                                 ? 'Showing newest tickets first (descending). Click for ascending.'
                                 : 'Showing oldest tickets first (ascending). Click for descending.'
                         }
-                        className="min-h-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors whitespace-nowrap"
+                        className="min-h-9 md:min-h-10 shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors whitespace-nowrap"
                     >
                         {ticketSortDirection === 'descending' ? (
                             <>
@@ -1571,7 +1589,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             </div>
 
             {loadFailed && (
-                <div role="alert" className="flex items-center justify-between gap-3 rounded-xl bg-amber-50 px-4 py-2 text-sm text-amber-950">
+                <div role="alert" className="order-3 md:order-6 flex items-center justify-between gap-3 rounded-xl bg-amber-50 px-4 py-2 text-sm text-amber-950">
                     {isLoaded ? 'Couldn’t refresh the roster. These details may be out of date.' : 'Couldn’t load the roster.'}
                     <button type="button" className="min-h-11 shrink-0 font-bold underline"
                         onClick={() => void loadFromSupabase({ force: true })}>
@@ -1581,7 +1599,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             )}
 
             {/* Registrations List / Table */}
-            <div className="holiday-panel-contain bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div className="order-3 md:order-6 holiday-panel-contain bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 {isLoading && !isLoaded ? (
                     <div className="py-12 text-center text-slate-400 text-sm animate-pulse">
                         Loading registrations...
