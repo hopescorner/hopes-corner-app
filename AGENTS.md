@@ -342,7 +342,7 @@ and skips `npm ci` on a hit.
 4. **playwright-chromium**: Chromium CT tests, sharded 4 ways with 4 workers per shard, using
    the runner's Google Chrome (no browser download or apt install)
 5. **playwright-webkit**: WebKit/iPad (gen 7) project for Showers, Laundry, Holiday Program
-   and their booking modals, sharded 4 ways with 4 workers per shard — everything else is Chromium-only
+   and their booking modals, sharded 6 ways with 2 workers per shard — everything else is Chromium-only
 6. **database**: Postgres 17 service → `scripts/testSlotBlockingDb.sh` → `supabase/tests/*.test.sql`
 
 The reusable workflow's overall result gates all jobs; there is no separate `ci-pass` job.
