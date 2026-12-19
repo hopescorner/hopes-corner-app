@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.9] - 2026-12-19
+
+### Improved
+
+- **Sharper gift card barcode scanning on phones and tablets.** The gift card camera now requests HD 1080p video, turns on continuous autofocus with tap-to-focus, starts at 2× zoom (with a `1× / 2×` toggle) so cards stay in focus 6–8 inches away, frames and crops scanning to a horizontal aiming band, uses native `BarcodeDetector` when available (with ZXing `TRY_HARDER` fallback), and requires two matching reads with subtle confirmation feedback to prevent blurry misreads.
+
 ## [0.67.8] - 2026-12-19
 
 ### Added

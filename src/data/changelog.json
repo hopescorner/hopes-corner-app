@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.9",
+    "date": "December 19, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Sharper gift card barcode scanning",
+        "description": "The gift card camera now uses HD video, continuous autofocus with tap-to-focus, a default 2× zoom toggle for close-up focus on phones and tablets, a horizontal aiming box that ignores neighboring barcodes, faster native barcode detection with ZXing TRY_HARDER fallback, and two-read confirmation with feedback."
+      }
+    ]
+  },
+  {
     "version": "0.67.8",
     "date": "December 19, 2026",
     "highlights": [
