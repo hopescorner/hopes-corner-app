@@ -857,6 +857,50 @@ describe('Holiday API Routes', () => {
                 expect(json.registrations[1].groceryCards).toBe(0);
                 expect(json.registrations[1].teenCards).toBe(0);
             });
+
+            it('normalizes checked-in registrations with no recorded gift cards to zero counts', async () => {
+                const currentYear = new Date().getFullYear();
+                mockFrom.mockReturnValueOnce({
+                    select: vi.fn().mockReturnValue({
+                        eq: () => ({
+                            order: () => Promise.resolve({
+                                data: [{
+                                    id: 'reg-no-serials',
+                                    ticket_number: 11,
+                                    event_year: currentYear,
+                                    parent_name: 'No Serials Family',
+                                    phone: '(650) 555-0111',
+                                    city: 'Mountain View',
+                                    housing_status: 'house_apartment',
+                                    income_range: '0_40k',
+                                    time_slot: '09:00 AM - 09:20 AM',
+                                    language: 'en',
+                                    status: 'checked_in',
+                                    grocery_cards: 1,
+                                    teen_cards: 1,
+                                    holiday_children: [{
+                                        id: 'c1',
+                                        name: 'Teen One',
+                                        birthdate: `${currentYear - 15}-01-01`,
+                                        age: 15,
+                                        age_group: 'teen_15',
+                                    }],
+                                    holiday_gift_cards: [],
+                                }],
+                                error: null,
+                            }),
+                        }),
+                    }),
+                });
+
+                const { GET } = await import('../staff/registrations/route');
+                const res = await GET();
+                expect(res.status).toBe(200);
+                const json = await res.json();
+                expect(json.registrations[0].groceryCards).toBe(0);
+                expect(json.registrations[0].teenCards).toBe(0);
+                expect(json.registrations[0].recordedCardCount).toBe(0);
+            });
         });
 
         it('loads only checked-in card assignments for the event and groups serials in scan order', async () => {
@@ -993,7 +1037,7 @@ describe('Holiday API Routes', () => {
                 expect(getStatus()).toBe('waitlisted');
             });
 
-            it('passes null groceryCards to Postgres when omitted so waitlist defaults to 0', async () => {
+            it('passes null groceryCards and teenCards to Postgres when omitted', async () => {
                 mockRpc.mockResolvedValueOnce({ data: { id: 'reg-1', status: 'checked_in' }, error: null });
                 const { POST } = await import('../staff/check-in/route');
                 const res = await POST(new NextRequest('http://localhost/api/holiday/staff/check-in', {
@@ -1003,7 +1047,7 @@ describe('Holiday API Routes', () => {
                 expect(res.status).toBe(200);
                 expect(mockRpc).toHaveBeenCalledWith('save_holiday_check_in', expect.objectContaining({
                     p_grocery: null,
-                    p_teen: 0,
+                    p_teen: null,
                 }));
             });
 

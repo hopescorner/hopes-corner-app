@@ -358,9 +358,24 @@ describe('CardNumberFields store choice', () => {
         expect(img).toHaveAttribute('aria-hidden', 'true');
     });
 
-    it('shows guidance text when both card counts are zero', () => {
-        render(<CardNumberFields cards={{ grocery: [], teen: [] }} grocery={0} teen={0} onChange={vi.fn()} />);
-        expect(screen.getByText(/Increase Grocery or Teen card counts above/i)).toBeInTheDocument();
+    it('shows guidance text when both card counts are zero and supports quick add buttons', () => {
+        const onAddCard = vi.fn();
+        render(
+            <CardNumberFields
+                cards={{ grocery: [], teen: [] }}
+                grocery={0}
+                teen={0}
+                onChange={vi.fn()}
+                onAddCard={onAddCard}
+            />
+        );
+        expect(screen.getByText('0 counted')).toBeInTheDocument();
+        expect(screen.getByText(/No gift cards added yet/i)).toBeInTheDocument();
         expect(screen.queryByRole('group')).toBeNull();
+
+        fireEvent.click(screen.getByRole('button', { name: '+ Add Grocery Card ($50)' }));
+        fireEvent.click(screen.getByRole('button', { name: '+ Add Teen Card ($25)' }));
+        expect(onAddCard).toHaveBeenNthCalledWith(1, 'grocery');
+        expect(onAddCard).toHaveBeenNthCalledWith(2, 'teen');
     });
 });

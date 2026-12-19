@@ -3649,11 +3649,13 @@ create or replace function public.save_holiday_check_in(
 ) returns jsonb language plpgsql set search_path = '' as $$
 declare
   saved public.holiday_registrations;
+  v_grocery integer := case when p_grocery_numbers is null or p_teen_numbers is null then 0 else cardinality(p_grocery_numbers) end;
+  v_teen integer := case when p_grocery_numbers is null or p_teen_numbers is null then 0 else cardinality(p_teen_numbers) end;
 begin
   update public.holiday_registrations
   set status = 'checked_in',
-      grocery_cards = coalesce(p_grocery, case when time_slot = 'Waitlist' then 0 else 1 end),
-      teen_cards = coalesce(p_teen, 0),
+      grocery_cards = v_grocery,
+      teen_cards = v_teen,
       notes = p_notes,
       checked_in_at = case when p_editing then checked_in_at else now() end,
       checked_in_by = case when p_editing then checked_in_by else p_staff end
@@ -3669,7 +3671,8 @@ begin
       raise exception 'Reopen the check-in to review its cards' using errcode = '40001';
     end if;
   else
-    if cardinality(p_grocery_numbers) > saved.grocery_cards or cardinality(p_teen_numbers) > saved.teen_cards then
+    if (p_grocery is not null and v_grocery > p_grocery)
+      or (p_teen is not null and v_teen > p_teen) then
       raise exception 'Too many card numbers' using errcode = '23514';
     end if;
     delete from public.holiday_gift_cards where registration_id = p_id;

@@ -237,9 +237,10 @@ describe('HolidayReport Component', () => {
         expect(within(gcSection).getByText('Old Navy ($20)')).toBeInTheDocument();
         expect(within(gcSection).getByText('Unrecorded Family')).toBeInTheDocument();
         expect(within(gcSection).getByText('Walmart ($50)')).toBeInTheDocument();
-        expect(within(gcSection).getByText('1 unrecorded ($25)')).toBeInTheDocument();
-        expect(within(gcSection).getByText('$145')).toBeInTheDocument();
-        expect(within(gcSection).getByText('4 cards across 2 families')).toBeInTheDocument();
+        expect(within(gcSection).queryByText(/\d+ unrecorded/i)).toBeNull();
+        expect(within(gcSection).queryByText('Unrecorded')).toBeNull();
+        expect(within(gcSection).getByText('$120')).toBeInTheDocument();
+        expect(within(gcSection).getByText('3 cards across 2 families')).toBeInTheDocument();
         expect(within(gcSection).queryByText('Waitlist No Cards')).toBeNull();
         expect(within(gcSection).queryByText('#1')).toBeNull();
         expect(within(gcSection).queryByText('#99')).toBeNull();
@@ -258,6 +259,16 @@ describe('HolidayReport Component', () => {
                 status: 'waitlisted',
                 groceryCards: 1,
                 teenCards: 1,
+            },
+            {
+                ...mockRegistrations[1],
+                id: 'reg-no-serial',
+                ticketNumber: 120,
+                parentName: 'Checked In No Serials',
+                status: 'checked_in',
+                groceryCards: 1,
+                teenCards: 1,
+                giftCards: [],
             },
         ];
         const originalBlob = global.Blob;
@@ -299,13 +310,16 @@ describe('HolidayReport Component', () => {
         const rowForMaria = dataRows.find((row) => row.startsWith('Maria Garcia,'));
         const rowForJohn = dataRows.find((row) => row.startsWith('John Doe,'));
         const rowForWaitlist = dataRows.find((row) => row.startsWith('Waitlist CSV Family,'));
+        const rowForNoSerials = dataRows.find((row) => row.startsWith('Checked In No Serials,'));
         expect(rowForMaria).toBeDefined();
         expect(rowForJohn).toBeDefined();
         expect(rowForWaitlist).toBeDefined();
+        expect(rowForNoSerials).toBeDefined();
 
         const mariaCols = splitCsvRow(rowForMaria!);
         const johnCols = splitCsvRow(rowForJohn!);
         const waitlistCols = splitCsvRow(rowForWaitlist!);
+        const noSerialCols = splitCsvRow(rowForNoSerials!);
         expect(mariaCols).toHaveLength(headers.length);
         expect(mariaCols[headers.indexOf('Estimated Toys (All Ages)')]).toBe('7');
         expect(mariaCols[headers.indexOf('Teen Cards Handed Out')]).toBe('1');
@@ -321,6 +335,9 @@ describe('HolidayReport Component', () => {
         expect(johnCols[headers.indexOf('Gift Card Total ($)')]).toBe('0');
         expect(waitlistCols[headers.indexOf('Grocery Cards')]).toBe('0');
         expect(waitlistCols[headers.indexOf('Teen Gift Cards')]).toBe('0');
+        expect(noSerialCols[headers.indexOf('Grocery Cards Handed Out')]).toBe('0');
+        expect(noSerialCols[headers.indexOf('Teen Cards Handed Out')]).toBe('0');
+        expect(noSerialCols[headers.indexOf('Gift Card Total ($)')]).toBe('0');
 
         createElementSpy.mockRestore();
         global.Blob = originalBlob;

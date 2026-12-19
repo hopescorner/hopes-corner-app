@@ -236,6 +236,40 @@ describe('useHolidayStore & Selectors', () => {
             expect(withEnteredCard.checkedInGroceryCardsCount).toBe(1);
             expect(withEnteredCard.teenCardsCount).toBe(0);
         });
+
+        it('counts checked-in cards strictly from recorded giftCards while preserving planned counts', () => {
+            const regularCheckedIn: HolidayRegistration = {
+                ...mockRegistrations[0],
+                groceryCards: 1,
+                teenCards: 1,
+                giftCards: [],
+            };
+            const noSerials = selectHolidayMetrics([regularCheckedIn]);
+            expect(noSerials.groceryCardsCount).toBe(1);
+            expect(noSerials.teenCardsCount).toBe(1);
+            expect(noSerials.checkedInGroceryCardsCount).toBe(0);
+            expect(noSerials.checkedInTeenCardsCount).toBe(0);
+            expect(noSerials.giftsHandedOutCount).toBe(5);
+
+            const oneGrocery = selectHolidayMetrics([{
+                ...regularCheckedIn,
+                giftCards: [{ kind: 'grocery', brand: 'safeway', amount: 50 }],
+            }]);
+            expect(oneGrocery.checkedInGroceryCardsCount).toBe(1);
+            expect(oneGrocery.checkedInTeenCardsCount).toBe(0);
+            expect(oneGrocery.giftsHandedOutCount).toBe(5);
+
+            const bothRecorded = selectHolidayMetrics([{
+                ...regularCheckedIn,
+                giftCards: [
+                    { kind: 'grocery', brand: 'safeway', amount: 50 },
+                    { kind: 'teen', brand: 'target', amount: 25 },
+                ],
+            }]);
+            expect(bothRecorded.checkedInGroceryCardsCount).toBe(1);
+            expect(bothRecorded.checkedInTeenCardsCount).toBe(1);
+            expect(bothRecorded.giftsHandedOutCount).toBe(6);
+        });
     });
 
     describe('selectSlotCounts', () => {

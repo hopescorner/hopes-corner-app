@@ -37,7 +37,7 @@ import {
     resolveHolidayChildAge,
     resolveHolidayChildAgeGroup,
 } from '@/lib/holiday/ageGroups';
-import { MAX_HOLIDAY_CARD_COUNT, MAX_HOLIDAY_NOTES_LENGTH } from '@/lib/holiday/validation';
+import { MAX_HOLIDAY_CARD_COUNT, MAX_HOLIDAY_NOTES_LENGTH, isValidHolidayCardCount } from '@/lib/holiday/validation';
 import { formatHolidayPhone, normalizeHolidayPhoneDigits } from '@/lib/holiday/phone';
 import { normalizeHolidayChildName } from '@/lib/holiday/childName';
 import { formatHolidaySchoolLabel } from '@/lib/holiday/display';
@@ -226,7 +226,11 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
         void loadCardRecords(controller.signal, registration.id).then(([record]) => {
             if (!record || record.id !== registration.id || record.updatedAt !== registration.updatedAt ||
                 record.cardNumbers.grocery.length + record.cardNumbers.teen.length !== registration.recordedCardCount ||
-                cardNumberError(record.cardNumbers, registration.groceryCards, registration.teenCards)) {
+                cardNumberError(
+                    record.cardNumbers,
+                    record.cardNumbers.grocery.length,
+                    record.cardNumbers.teen.length
+                )) {
                 throw new Error('Incomplete or stale card list');
             }
             if (!controller.signal.aborted) setCards(record.cardNumbers);
@@ -239,23 +243,30 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
     const checkinTeenCardsId = useId();
     const checkinNotesId = useId();
 
+    const allocationDate = holidayAllocationDate(registration);
     const isWaitlist = registration.status === 'waitlisted' || registration.timeSlot === HOLIDAY_WAITLIST_TIME_SLOT;
+    const eligible = useMemo(
+        () => (isWaitlist ? { groceryCards: 0, teenCards: 0 } : calculateRecommendedCards(registration.children || [], allocationDate)),
+        [isWaitlist, registration.children, allocationDate]
+    );
     const initialCards = useMemo(() => {
-        if (registration.status === 'checked_in') {
+        if (editing) {
+            if (Array.isArray(registration.giftCards)) {
+                let grocery = 0;
+                let teen = 0;
+                for (const card of registration.giftCards) {
+                    if (card.kind === 'grocery') grocery += 1;
+                    else teen += 1;
+                }
+                return { grocery, teen };
+            }
             return {
                 grocery: registration.groceryCards,
                 teen: registration.teenCards,
             };
         }
-        if (isWaitlist) {
-            return { grocery: 0, teen: 0 };
-        }
-        const rec = calculateRecommendedCards(registration.children || []);
-        return {
-            grocery: Math.max(registration.groceryCards || 0, rec.groceryCards),
-            teen: Math.max(registration.teenCards ?? 0, rec.teenCards),
-        };
-    }, [registration, isWaitlist]);
+        return { grocery: 0, teen: 0 };
+    }, [editing, registration]);
 
     const [checkInGroceryCards, setCheckInGroceryCards] = useState(String(initialCards.grocery));
     const [checkInTeenCards, setCheckInTeenCards] = useState(String(initialCards.teen));
@@ -267,7 +278,6 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
         [registration.children]
     );
 
-    const allocationDate = holidayAllocationDate(registration);
     const resolvedChildren = useMemo(
         () =>
             (registration.children || []).map((c, idx) => ({
@@ -282,14 +292,18 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
 
     const handleConfirmCheckIn = async () => {
         if (isSubmitting || scanning || !cards) return;
+        if (checkInGroceryCards === '' || checkInTeenCards === '') return;
+        const groceryCount = Number(checkInGroceryCards);
+        const teenCount = Number(checkInTeenCards);
+        if (!isValidHolidayCardCount(groceryCount) || !isValidHolidayCardCount(teenCount)) return;
         const cardNumbers = compactNumbers(cards);
-        if (cardNumberError(cardNumbers, Number(checkInGroceryCards), Number(checkInTeenCards))) return;
+        if (cardNumberError(cardNumbers, groceryCount, teenCount)) return;
         setIsSubmitting(true);
         setSaveError('');
         try {
             const success = await onCheckIn(registration.id, {
-                groceryCards: Number(checkInGroceryCards),
-                teenCards: Number(checkInTeenCards),
+                groceryCards: cardNumbers.grocery.length,
+                teenCards: cardNumbers.teen.length,
                 cardNumbers,
                 notes: checkInNotes,
                 editing,
@@ -399,9 +413,14 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                         Check-in counts <strong>{holidayToyCount(registration)} toys</strong> from the shopper list
                         plus the cards below. Shopper progress stays on their device.
                     </p>
-                    {isWaitlist && (
+                    {isWaitlist ? (
                         <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
-                            Waitlist families are not guaranteed gift cards. Counts start at 0 until entered at the gift card table.
+                            Waitlist families are not guaranteed gift cards. Only cards with a serial number are counted.
+                        </p>
+                    ) : (
+                        <p role="status" className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800">
+                            Eligible: {eligible.groceryCards} Grocery ($50)
+                            {eligible.teenCards > 0 ? ` · ${eligible.teenCards} Teen ($25)` : ''}. Cards are not added automatically at check-in—only cards with a serial number are counted.
                         </p>
                     )}
                     <div className="grid grid-cols-2 gap-4">
@@ -450,8 +469,8 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                         </div>
                     </div>
 
-                    {registration.shopperToken && checkInTeenCards !== '' &&
-                        Number(checkInTeenCards) !== (isWaitlist ? 0 : calculateRecommendedCards(registration.children || [], allocationDate).teenCards) && (
+                    {editing && registration.shopperToken && checkInTeenCards !== '' &&
+                        Number(checkInTeenCards) > 0 && Number(checkInTeenCards) !== eligible.teenCards && (
                         <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
                             The shopper checklist uses one card per eligible teen. Tell the shopper about this change.
                         </p>
@@ -460,6 +479,17 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                     {cards ? (
                         <CardNumberFields cards={cards} grocery={Number(checkInGroceryCards)} teen={Number(checkInTeenCards)}
                             onScanningChange={setScanning}
+                            onAddCard={(kind) => {
+                                if (kind === 'grocery') {
+                                    setCheckInGroceryCards((prev) =>
+                                        String(Math.min(MAX_HOLIDAY_CARD_COUNT, Math.max(0, Math.floor(Number(prev) || 0)) + 1))
+                                    );
+                                } else {
+                                    setCheckInTeenCards((prev) =>
+                                        String(Math.min(MAX_HOLIDAY_CARD_COUNT, Math.max(0, Math.floor(Number(prev) || 0)) + 1))
+                                    );
+                                }
+                            }}
                             onChange={next => { setCards(next); setSaveError(''); }} />
                     ) : !saveError && <p role="status">Loading card numbers…</p>}
 

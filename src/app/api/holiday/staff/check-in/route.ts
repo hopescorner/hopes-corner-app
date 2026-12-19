@@ -57,7 +57,7 @@ async function saveCheckIn(req: NextRequest, editing: boolean) {
             p_staff: session.user.name || session.user.email || 'Staff',
             p_notes: notes ?? null,
             p_grocery: groceryCards ?? null,
-            p_teen: teenCards ?? 0,
+            p_teen: teenCards ?? null,
             p_grocery_numbers: cardNumbers?.grocery ?? null,
             p_teen_numbers: cardNumbers?.teen ?? null,
             p_grocery_brands: cardNumbers?.brands?.grocery ?? null,

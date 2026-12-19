@@ -313,29 +313,31 @@ test('reads a Code 39 card from video, reopens the saved list and prints only th
   await page.route('**/api/holiday/staff/check-in', async route => {
     expect(route.request().postDataJSON().cardNumbers).toEqual({ grocery: ['001234'], teen: [] });
     await route.fulfill({ json: { registration: {
-      checked_in_at: saved, updated_at: saved, grocery_cards: 1, teen_cards: 1,
+      checked_in_at: saved, updated_at: saved, grocery_cards: 1, teen_cards: 0,
     } } });
   });
   await page.route('**/api/holiday/staff/gift-cards*', async route => {
     await route.fulfill({ json: { records: [{
-      id: reg.id, ticketNumber: 139, parentName: reg.parentName, groceryCards: 1, teenCards: 1,
+      id: reg.id, ticketNumber: 139, parentName: reg.parentName, groceryCards: 1, teenCards: 0,
       updatedAt: saved, cardNumbers: { grocery: ['001234'], teen: [] },
     }] } });
   });
   const component = await mount(<HolidayProgramSectionStory registrations={[reg]} />);
   await component.getByRole('button', { name: 'Check In' }).click();
+  await component.getByRole('button', { name: '+ Add Grocery Card ($50)' }).click();
   await component.getByRole('button', { name: 'Scan Grocery card 1' }).click();
   await expect(component.getByText(/Hold card 6–8 in away/i)).toBeVisible();
   await expect(component.getByLabel('Grocery card 1', { exact: true })).toHaveValue('001234');
   await component.getByText('Complete Check-In').click();
-  await expect(component.getByText('1/2 numbers recorded')).toBeVisible();
+  await expect(component.getByText('1/1 numbers recorded')).toBeVisible();
   await component.getByLabel('Edit cards or notes for Ticket #139').click();
   await expect(component.getByLabel('Grocery card 1', { exact: true })).toHaveValue('001234');
   await component.getByLabel('Close check-in').click();
   await component.getByText('Print Card Report').click();
   const report = page.getByRole('dialog', { name: 'Gift card report' });
   await expect(report.getByText('001234')).toBeVisible();
-  await expect(report.getByText('1 missing')).toBeVisible();
+  await expect(report.getByText('1 families · 1 gift cards recorded')).toBeVisible();
+  await expect(report.getByText(/missing/i)).toHaveCount(0);
   await expect(report.getByText(/#139 · Elena/)).toBeVisible();
   await page.emulateMedia({ media: 'print' });
   await expect(component).toBeHidden();
@@ -350,6 +352,7 @@ test('allows manual serial entry after camera permission is denied', async ({ mo
   });
   const component = await mount(<HolidayProgramSectionStory registrations={[sampleRegistrations[0]]} />);
   await component.getByRole('button', { name: 'Check In' }).click();
+  await component.getByRole('button', { name: '+ Add Grocery Card ($50)' }).click();
   await component.getByRole('button', { name: 'Scan Grocery card 1' }).click();
   await expect(component.getByText(/Camera unavailable/)).toBeVisible();
   await component.getByLabel('Grocery card 1', { exact: true }).fill('000123');
@@ -359,13 +362,14 @@ test('allows manual serial entry after camera permission is denied', async ({ mo
 test('records cards immediately after auto check-in when the scan is newer than the roster', async ({ mount, page }) => {
   const reg = { ...sampleRegistrations[0], updatedAt: '2026-12-20T17:01:00Z' };
   const saved = '2026-12-20T17:02:00Z';
-  const requests: Array<{ expectedUpdatedAt: string; cardNumbers?: unknown }> = [];
+  const requests: Array<{ expectedUpdatedAt: string; groceryCards?: number; teenCards?: number; cardNumbers?: unknown }> = [];
   await page.route('**/api/holiday/staff/scan-ticket', route =>
     route.fulfill({ json: { success: true, registration: reg } }));
   await page.route('**/api/holiday/staff/check-in', async route => {
-    requests.push(route.request().postDataJSON());
+    const body = route.request().postDataJSON();
+    requests.push(body);
     await route.fulfill({ json: { success: true, registration: {
-      checked_in_at: saved, updated_at: saved, grocery_cards: 1, teen_cards: 1, notes: reg.notes,
+      checked_in_at: saved, updated_at: saved, grocery_cards: body.groceryCards, teen_cards: body.teenCards, notes: reg.notes,
     } } });
   });
   const component = await mount(<HolidayProgramSectionStory registrations={[sampleRegistrations[0]]} />);
@@ -374,11 +378,13 @@ test('records cards immediately after auto check-in when the scan is newer than 
   await component.getByPlaceholder(/Scan with USB reader/).fill('HCT1.example.signature');
   await component.getByRole('button', { name: 'Verify' }).click();
   await component.getByRole('button', { name: 'Record cards' }).click({ timeout: 4000 });
+  await component.getByRole('button', { name: '+ Add Grocery Card ($50)' }).click();
   await component.getByLabel('Grocery card 1', { exact: true }).fill('000123');
   await component.getByRole('button', { name: 'Save Changes' }).click();
   await expect(component.getByText('Edit Cards and Notes')).toBeHidden();
   expect(requests.map(r => r.expectedUpdatedAt)).toEqual([reg.updatedAt, saved]);
-  expect(requests[1].cardNumbers).toEqual({ grocery: ['000123'], teen: [] });
+  expect(requests[0]).toMatchObject({ groceryCards: 0, teenCards: 0, cardNumbers: { grocery: [], teen: [] } });
+  expect(requests[1]).toMatchObject({ groceryCards: 1, teenCards: 0, cardNumbers: { grocery: ['000123'], teen: [] } });
 });
 
 test('saves the tapped store or a custom store and amount with each card, shows it on reopen and in the report, and stores the sort choice on the device', async ({ mount, page }) => {
@@ -403,6 +409,8 @@ test('saves the tapped store or a custom store and amount with each card, shows 
   const component = await mount(<HolidayProgramSectionStory registrations={[reg]} />);
   await component.getByTestId('holiday-ticket-sort-toggle').click();
   await component.getByRole('button', { name: 'Check In' }).click();
+  await component.getByRole('button', { name: '+ Add Grocery Card ($50)' }).click();
+  await component.getByRole('button', { name: '+ Add Teen Card ($25)' }).click();
 
   const groceryStore = component.getByRole('group', { name: 'Grocery card 1 store ($50)' });
   const teenStore = component.getByRole('group', { name: 'Teen card 1 store ($25)' });

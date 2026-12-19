@@ -24,8 +24,15 @@ select throws_ok($$select public.save_holiday_check_in('10000000-0000-4000-8000-
 select is(public.save_holiday_check_in('10000000-0000-4000-8000-000000000001', 2026, true, now()-interval '1 second',
  'Other', '', 1, 0, '{}', '{}'), null::jsonb, 'stale edit rejected');
 select is((select count(*) from public.holiday_gift_cards where registration_id='10000000-0000-4000-8000-000000000001'), 3::bigint, 'failed edits preserve assignments');
-select is(public.save_holiday_check_in('10000000-0000-4000-8000-000000000001', 2026, true, now(),
- 'Other', 'Test note', 3, 2, array['000001'], array['TEEN-02'])->>'checked_in_by', 'Staff', 'editing preserves check-in attribution');
+select ok(
+  (select
+    (s->>'checked_in_by') = 'Staff'
+    and (s->>'grocery_cards')::integer = 1
+    and (s->>'teen_cards')::integer = 1
+   from (select public.save_holiday_check_in('10000000-0000-4000-8000-000000000001', 2026, true, now(),
+     'Other', 'Test note', 3, 2, array['000001'], array['TEEN-02']) as s) e),
+  'editing preserves check-in attribution and stores counts matching recorded serials'
+);
 select is((select count(*) from public.holiday_gift_cards where serial='TEEN-01'), 0::bigint, 'edit releases replaced cards');
 
 select is(public.undo_holiday_check_in('10000000-0000-4000-8000-000000000001', 2026, now()-interval '1 second'),
@@ -53,8 +60,15 @@ select is(public.save_holiday_check_in('10000000-0000-4000-8000-000000000002', 2
  'Staff', '', 1, 0, array['000001'], '{}')->>'status', 'checked_in', 'released serial can be reassigned after undo');
 select is(public.undo_holiday_check_in('10000000-0000-4000-8000-000000000001', 2026, null),
  null::jsonb, 'undo rejects non-checked-in family');
-select is(public.save_holiday_check_in('10000000-0000-4000-8000-000000000003', 2026, false, now(),
- 'Staff', 'Waitlist note', 2, 0, '{}', '{}')->>'status', 'checked_in', 'waitlist check-in before undo');
+select ok(
+  (select
+    (s->>'status') = 'checked_in'
+    and (s->>'grocery_cards')::integer = 0
+    and (s->>'teen_cards')::integer = 0
+   from (select public.save_holiday_check_in('10000000-0000-4000-8000-000000000003', 2026, false, now(),
+     'Staff', 'Waitlist note', 2, 0, '{}', '{}') as s) wc),
+  'waitlist check-in without serials stores zero cards before undo'
+);
 select ok(
   (select
     (u->>'status') = 'waitlisted'
@@ -99,8 +113,15 @@ values (
   0,
   'infant'
 );
-select is(public.save_holiday_check_in('10000000-0000-4000-8000-000000000001', 2026, false, now(),
- 'Staff', '', 2, 0, '{}', '{}')->>'status', 'checked_in', 'regular family re-check-in before undo');
+select ok(
+  (select
+    (s->>'status') = 'checked_in'
+    and (s->>'grocery_cards')::integer = 0
+    and (s->>'teen_cards')::integer = 0
+   from (select public.save_holiday_check_in('10000000-0000-4000-8000-000000000001', 2026, false, now(),
+     'Staff', '', 2, 0, '{}', '{}') as s) rc),
+  'regular family check-in without serials stores zero cards before undo'
+);
 select ok(
   (select
     (u->>'status') = 'registered'

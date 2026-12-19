@@ -260,8 +260,8 @@ export const useHolidayStore = create<HolidayStoreState>()(
                         status: 'checked_in',
                         checkedInAt: registration.checked_in_at,
                         checkedInBy: registration.checked_in_by,
-                        groceryCards: registration.grocery_cards,
-                        teenCards: registration.teen_cards,
+                        groceryCards: registration.grocery_cards ?? data.cardNumbers?.grocery.length ?? 0,
+                        teenCards: registration.teen_cards ?? data.cardNumbers?.teen.length ?? 0,
                         recordedCardCount: data.cardNumbers
                             ? data.cardNumbers.grocery.length + data.cardNumbers.teen.length : 0,
                         giftCards: summarizeHolidayCardNumbers(data.cardNumbers),
@@ -661,21 +661,35 @@ export function selectHolidayMetrics(
             }
         }
 
-        const effectiveTeenCards = isCheckedIn
-            ? reg.teenCards || 0
-            : Math.max(reg.teenCards || 0, regTeen14Plus);
+        const isWaitlist = reg.timeSlot === HOLIDAY_WAITLIST_TIME_SLOT;
+        let recordedGrocery = 0;
+        let recordedTeen = 0;
+        if (Array.isArray(reg.giftCards)) {
+            for (const card of reg.giftCards) {
+                if (card.kind === 'grocery') recordedGrocery++;
+                else if (card.kind === 'teen') recordedTeen++;
+            }
+        } else if (isCheckedIn) {
+            recordedGrocery = reg.groceryCards || 0;
+            recordedTeen = reg.teenCards || 0;
+        }
+        const plannedGrocery = isWaitlist ? 0 : (children.length > 0 ? 1 : 0);
+        const plannedTeen = isWaitlist ? 0 : regTeen14Plus;
 
         const toys = holidayToyCount(reg, referenceDate);
         totalToyCount += toys;
         if (isCheckedIn) toysHandedOutCount += toys;
 
-        const regGroceryCards = reg.groceryCards || 0;
-        groceryCardsCount += regGroceryCards;
-        teenCardsCount += effectiveTeenCards;
+        groceryCardsCount += isCheckedIn
+            ? Math.max(plannedGrocery, recordedGrocery)
+            : Math.max(reg.groceryCards || 0, plannedGrocery);
+        teenCardsCount += isCheckedIn
+            ? Math.max(plannedTeen, recordedTeen)
+            : Math.max(reg.teenCards || 0, plannedTeen);
 
         if (isCheckedIn) {
-            checkedInGroceryCardsCount += regGroceryCards;
-            checkedInTeenCardsCount += reg.teenCards || 0;
+            checkedInGroceryCardsCount += recordedGrocery;
+            checkedInTeenCardsCount += recordedTeen;
         }
     }
 

@@ -44,7 +44,6 @@ import { formatTimeInPacific } from '@/lib/utils/date';
 import { holidayAllocationDate, holidayToyCount } from '@/lib/holiday/distribution';
 import {
     HOLIDAY_CARD_BRAND_NAMES,
-    HOLIDAY_CARD_OPTIONS,
     formatHolidayGiftCardLabel,
 } from '@/lib/holiday/giftCardBrands';
 import { HolidayCardBrandLogo } from '@/components/services/HolidayCardBrandPicker';
@@ -79,8 +78,6 @@ interface GiftCardFamilyRow {
     city: string;
     groceryCards: HolidayGiftCardSummary[];
     teenCards: HolidayGiftCardSummary[];
-    unrecordedGroceryCount: number;
-    unrecordedTeenCount: number;
     totalValue: number;
 }
 
@@ -95,30 +92,21 @@ interface GiftCardStoreTotal {
 function summarizeRegistrationGiftCards(reg: HolidayRegistration) {
     const groceryCards: HolidayGiftCardSummary[] = [];
     const teenCards: HolidayGiftCardSummary[] = [];
-    let recordedValue = 0;
+    let totalValue = 0;
     for (const card of reg.giftCards ?? []) {
         if (card.kind === 'grocery') groceryCards.push(card);
         else teenCards.push(card);
-        recordedValue += card.amount;
+        totalValue += card.amount;
     }
-    const unrecordedGroceryCount = Math.max(0, (reg.groceryCards || 0) - groceryCards.length);
-    const unrecordedTeenCount = Math.max(0, (reg.teenCards || 0) - teenCards.length);
-    const totalValue = recordedValue
-        + unrecordedGroceryCount * HOLIDAY_CARD_OPTIONS.grocery.amount
-        + unrecordedTeenCount * HOLIDAY_CARD_OPTIONS.teen.amount;
     return {
         groceryCards,
         teenCards,
-        unrecordedGroceryCount,
-        unrecordedTeenCount,
         totalValue,
     };
 }
 
-function formatGiftCardStoreList(cards: HolidayGiftCardSummary[], unrecordedCount: number, defaultAmount: number): string {
-    const parts = cards.map(formatHolidayGiftCardLabel);
-    if (unrecordedCount > 0) parts.push(`${unrecordedCount} unrecorded ($${defaultAmount})`);
-    return parts.join('; ');
+function formatGiftCardStoreList(cards: HolidayGiftCardSummary[]): string {
+    return cards.map(formatHolidayGiftCardLabel).join('; ');
 }
 
 const reportRowCache = new WeakMap<
@@ -456,10 +444,7 @@ export function HolidayReport() {
         for (const reg of registrations) {
             if (reg.status !== 'checked_in') continue;
             const summary = summarizeRegistrationGiftCards(reg);
-            const cardCount = summary.groceryCards.length
-                + summary.teenCards.length
-                + summary.unrecordedGroceryCount
-                + summary.unrecordedTeenCount;
+            const cardCount = summary.groceryCards.length + summary.teenCards.length;
             if (cardCount === 0) continue;
 
             totalCards += cardCount;
@@ -489,33 +474,12 @@ export function HolidayReport() {
                 }
             }
 
-            const unrecordedCount = summary.unrecordedGroceryCount + summary.unrecordedTeenCount;
-            if (unrecordedCount > 0) {
-                const unrecordedAmount = summary.unrecordedGroceryCount * HOLIDAY_CARD_OPTIONS.grocery.amount
-                    + summary.unrecordedTeenCount * HOLIDAY_CARD_OPTIONS.teen.amount;
-                const existing = storeTotalsMap.get('unrecorded');
-                if (existing) {
-                    existing.count += unrecordedCount;
-                    existing.totalAmount += unrecordedAmount;
-                } else {
-                    storeTotalsMap.set('unrecorded', {
-                        key: 'unrecorded',
-                        brand: null,
-                        label: 'Unrecorded',
-                        count: unrecordedCount,
-                        totalAmount: unrecordedAmount,
-                    });
-                }
-            }
-
             families.push({
                 id: reg.id,
                 parentName: reg.parentName,
                 city: reg.city,
                 groceryCards: summary.groceryCards,
                 teenCards: summary.teenCards,
-                unrecordedGroceryCount: summary.unrecordedGroceryCount,
-                unrecordedTeenCount: summary.unrecordedTeenCount,
                 totalValue: summary.totalValue,
             });
         }
@@ -603,23 +567,16 @@ export function HolidayReport() {
                     ? r.teenCards || 0
                     : Math.max(r.teenCards || 0, calculateRecommendedCards(children, todayIso).teenCards);
             const toysHandedOut = isCheckedIn ? holidayToyCount(r, todayIso) : 0;
-            const teenCardsHandedOut = isCheckedIn ? r.teenCards || 0 : 0;
-            const groceryCardsHandedOut = isCheckedIn ? r.groceryCards || 0 : 0;
             const gcSummary = isCheckedIn ? summarizeRegistrationGiftCards(r) : null;
-            const groceryCardStores = gcSummary
-                ? formatGiftCardStoreList(
-                    gcSummary.groceryCards,
-                    gcSummary.unrecordedGroceryCount,
-                    HOLIDAY_CARD_OPTIONS.grocery.amount
-                )
-                : '';
-            const teenCardStores = gcSummary
-                ? formatGiftCardStoreList(
-                    gcSummary.teenCards,
-                    gcSummary.unrecordedTeenCount,
-                    HOLIDAY_CARD_OPTIONS.teen.amount
-                )
-                : '';
+            const hasGiftCardSummaries = Array.isArray(r.giftCards);
+            const teenCardsHandedOut = isCheckedIn
+                ? (hasGiftCardSummaries ? gcSummary!.teenCards.length : r.teenCards || 0)
+                : 0;
+            const groceryCardsHandedOut = isCheckedIn
+                ? (hasGiftCardSummaries ? gcSummary!.groceryCards.length : r.groceryCards || 0)
+                : 0;
+            const groceryCardStores = gcSummary ? formatGiftCardStoreList(gcSummary.groceryCards) : '';
+            const teenCardStores = gcSummary ? formatGiftCardStoreList(gcSummary.teenCards) : '';
             const giftCardTotal = gcSummary ? gcSummary.totalValue : 0;
             let boyCount = 0;
             let girlCount = 0;
@@ -971,12 +928,7 @@ export function HolidayReport() {
                                                         <span>{formatHolidayGiftCardLabel(card)}</span>
                                                     </span>
                                                 ))}
-                                                {family.unrecordedGroceryCount > 0 && (
-                                                    <span className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 px-2 py-1 font-medium text-slate-700">
-                                                        {family.unrecordedGroceryCount} unrecorded (${HOLIDAY_CARD_OPTIONS.grocery.amount})
-                                                    </span>
-                                                )}
-                                                {family.groceryCards.length === 0 && family.unrecordedGroceryCount === 0 && (
+                                                {family.groceryCards.length === 0 && (
                                                     <span className="text-slate-400">—</span>
                                                 )}
                                             </div>
@@ -992,12 +944,7 @@ export function HolidayReport() {
                                                         <span>{formatHolidayGiftCardLabel(card)}</span>
                                                     </span>
                                                 ))}
-                                                {family.unrecordedTeenCount > 0 && (
-                                                    <span className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 px-2 py-1 font-medium text-slate-700">
-                                                        {family.unrecordedTeenCount} unrecorded (${HOLIDAY_CARD_OPTIONS.teen.amount})
-                                                    </span>
-                                                )}
-                                                {family.teenCards.length === 0 && family.unrecordedTeenCount === 0 && (
+                                                {family.teenCards.length === 0 && (
                                                     <span className="text-slate-400">—</span>
                                                 )}
                                             </div>

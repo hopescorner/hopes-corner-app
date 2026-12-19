@@ -918,13 +918,10 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
 
     const handleFastCheckIn = useCallback(
         async (reg: HolidayRegistration): Promise<false | HolidayRegistration> => {
-            const isWaitlist = reg.status === 'waitlisted' || reg.timeSlot === HOLIDAY_WAITLIST_TIME_SLOT;
-            const rec = isWaitlist ? { groceryCards: 0, teenCards: 0 } : calculateRecommendedCards(reg.children || []);
-            const grocery = isWaitlist ? 0 : (Math.max(reg.groceryCards || 0, rec.groceryCards) || 1);
-            const teen = isWaitlist ? 0 : Math.max(reg.teenCards ?? 0, rec.teenCards);
             const saved = await checkInRegistration(reg.id, {
-                groceryCards: grocery,
-                teenCards: teen,
+                groceryCards: 0,
+                teenCards: 0,
+                cardNumbers: { grocery: [], teen: [] },
                 notes: reg.notes || '',
                 expectedUpdatedAt: reg.updatedAt,
             });
@@ -1057,8 +1054,21 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                     ? r.teenCards || 0
                     : Math.max(r.teenCards || 0, calculateRecommendedCards(children, todayIso).teenCards);
             const toysHandedOut = isCheckedIn ? holidayToyCount(r, todayIso) : 0;
-            const teenCardsHandedOut = isCheckedIn ? r.teenCards || 0 : 0;
-            const groceryCardsHandedOut = isCheckedIn ? r.groceryCards || 0 : 0;
+            const hasGiftCardSummaries = Array.isArray(r.giftCards);
+            let recordedGrocery = 0;
+            let recordedTeen = 0;
+            if (isCheckedIn && hasGiftCardSummaries) {
+                for (const card of r.giftCards!) {
+                    if (card.kind === 'grocery') recordedGrocery++;
+                    else recordedTeen++;
+                }
+            }
+            const teenCardsHandedOut = isCheckedIn
+                ? (hasGiftCardSummaries ? recordedTeen : r.teenCards || 0)
+                : 0;
+            const groceryCardsHandedOut = isCheckedIn
+                ? (hasGiftCardSummaries ? recordedGrocery : r.groceryCards || 0)
+                : 0;
             let boyCount = 0;
             let girlCount = 0;
             let preferNotToSayCount = 0;

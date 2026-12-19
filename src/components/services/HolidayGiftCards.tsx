@@ -24,7 +24,7 @@ import {
 } from '@/lib/holiday/cardCameraControls';
 import { HOLIDAY_CARD_BRAND_NAMES, HOLIDAY_CARD_OPTIONS, MAX_CUSTOM_CARD_NAME_LENGTH } from '@/lib/holiday/giftCardBrands';
 import { HolidayCardBrandPicker } from './HolidayCardBrandPicker';
-import type { HolidayCardBrand, HolidayCardNumbers, HolidayCustomCard, HolidayCardRecord, HolidayRegistration } from '@/types/holiday';
+import type { HolidayCardBrand, HolidayCardKind, HolidayCardNumbers, HolidayCustomCard, HolidayCardRecord, HolidayRegistration } from '@/types/holiday';
 
 export async function loadCardRecords(signal: AbortSignal, id?: string): Promise<HolidayCardRecord[]> {
     const url = '/api/holiday/staff/gift-cards' + (id ? '?id=' + encodeURIComponent(id) : '');
@@ -433,11 +433,12 @@ export function compactNumbers(cards: HolidayCardNumbers): HolidayCardNumbers {
     return numbers;
 }
 
-export function CardNumberFields({ cards, grocery, teen, onChange, onScanningChange }: {
+export function CardNumberFields({ cards, grocery, teen, onChange, onAddCard, onScanningChange }: {
     cards: HolidayCardNumbers;
     grocery: number;
     teen: number;
     onChange: (cards: HolidayCardNumbers) => void;
+    onAddCard?: (kind: HolidayCardKind) => void;
     onScanningChange?: (scanning: boolean) => void;
 }) {
     const [camera, setCamera] = useState<string | null>(null);
@@ -457,13 +458,33 @@ export function CardNumberFields({ cards, grocery, teen, onChange, onScanningCha
         <div ref={inputs} className="space-y-2 rounded-xl border border-slate-200 p-3">
             <div className="flex items-center justify-between gap-2 text-sm font-bold text-slate-800">
                 <span>Gift card numbers</span>
-                <span aria-live="polite">{recorded} of {grocery + teen} recorded</span>
+                <span aria-live="polite">{recorded} counted</span>
             </div>
             <p className="text-xs text-slate-600">
                 {grocery + teen === 0 && cards.grocery.length + cards.teen.length === 0
-                    ? 'Increase Grocery or Teen card counts above to pick a store and scan a card.'
-                    : 'Tap the store on the card, then scan or type its unique serial. Verify it against the card. Skip product codes and PINs. You can add missing numbers after check-in.'}
+                    ? 'No gift cards added yet. Add a card below or at the gift card table—only cards with a serial number are counted.'
+                    : 'Tap the store on the card, then scan or type its unique serial. Only cards with a serial number are counted in totals.'}
             </p>
+            {onAddCard && (
+                <div className="flex flex-wrap gap-2">
+                    <button
+                        type="button"
+                        disabled={grocery >= MAX_HOLIDAY_CARD_COUNT}
+                        onClick={() => onAddCard('grocery')}
+                        className="min-h-11 rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-xs font-bold text-emerald-900 hover:bg-emerald-100 disabled:opacity-50"
+                    >
+                        + Add Grocery Card ($50)
+                    </button>
+                    <button
+                        type="button"
+                        disabled={teen >= MAX_HOLIDAY_CARD_COUNT}
+                        onClick={() => onAddCard('teen')}
+                        className="min-h-11 rounded-lg border border-amber-200 bg-amber-50 px-3 text-xs font-bold text-amber-900 hover:bg-amber-100 disabled:opacity-50"
+                    >
+                        + Add Teen Card ($25)
+                    </button>
+                </div>
+            )}
             {(['grocery', 'teen'] as const).map(kind => {
                 const count = kind === 'grocery' ? grocery : teen;
                 const size = Math.min(MAX_HOLIDAY_CARD_COUNT, Math.max(count, cards[kind].length));
@@ -589,8 +610,7 @@ export function HolidayCardReport({ onClose }: { onClose: () => void }) {
         });
         return () => controller.abort();
     }, []);
-    const rows = records?.filter(r => r.groceryCards + r.teenCards > 0);
-    const expected = rows?.reduce((n, r) => n + r.groceryCards + r.teenCards, 0);
+    const rows = records?.filter(r => r.cardNumbers.grocery.length + r.cardNumbers.teen.length > 0);
     const recorded = rows?.reduce((n, r) => n + r.cardNumbers.grocery.length + r.cardNumbers.teen.length, 0);
     return createPortal(
         <div id="holiday-card-report" role="dialog" aria-modal="true" aria-label="Gift card report"
@@ -611,7 +631,7 @@ export function HolidayCardReport({ onClose }: { onClose: () => void }) {
                 {failed ? <p role="alert">Could not load the report. Close and reopen to retry.</p>
                     : !rows ? <p>Loading…</p> : !rows.length ? <p>No gift cards handed out yet.</p> : (
                         <>
-                            <p>{rows.length} families · {recorded} of {expected} card numbers recorded</p>
+                            <p>{rows.length} families · {recorded} gift cards recorded</p>
                             <table className="w-full table-fixed text-left text-xs sm:text-sm print:text-xs">
                                 <thead><tr className="border-b-2">
                                     <th className="p-2">Ticket / Family</th><th className="p-2">Grocery cards ($50)</th><th className="p-2">Teen cards ($25)</th>
@@ -619,8 +639,8 @@ export function HolidayCardReport({ onClose }: { onClose: () => void }) {
                                 <tbody>{rows.map(r => (
                                     <tr key={r.id} className="break-inside-avoid border-b border-slate-300">
                                         <td className="break-words p-2 align-top">#{r.ticketNumber} · {r.parentName}</td>
-                                        <PrintedNumbers numbers={r.cardNumbers.grocery} brands={r.cardNumbers.brands?.grocery} custom={r.cardNumbers.custom?.grocery} count={r.groceryCards} />
-                                        <PrintedNumbers numbers={r.cardNumbers.teen} brands={r.cardNumbers.brands?.teen} custom={r.cardNumbers.custom?.teen} count={r.teenCards} />
+                                        <PrintedNumbers numbers={r.cardNumbers.grocery} brands={r.cardNumbers.brands?.grocery} custom={r.cardNumbers.custom?.grocery} count={r.cardNumbers.grocery.length} />
+                                        <PrintedNumbers numbers={r.cardNumbers.teen} brands={r.cardNumbers.brands?.teen} custom={r.cardNumbers.custom?.teen} count={r.cardNumbers.teen.length} />
                                     </tr>
                                 ))}</tbody>
                             </table>

@@ -67,15 +67,21 @@ export function staffRegistration(row: Record<string, any>): HolidayRegistration
             createdAt: child.created_at,
         };
     });
+    const giftCards = mapGiftCardSummaries(row.holiday_gift_cards);
+    let recordedGrocery = 0;
+    let recordedTeen = 0;
+    for (const card of giftCards) {
+        if (card.kind === 'grocery') recordedGrocery += 1;
+        else if (card.kind === 'teen') recordedTeen += 1;
+    }
     const isWaitlisted = row.status === 'waitlisted';
     const isCheckedIn = row.status === 'checked_in';
-    const groceryCards = isWaitlisted ? 0 : (row.grocery_cards ?? 0);
+    const groceryCards = isWaitlisted ? 0 : isCheckedIn ? recordedGrocery : (row.grocery_cards ?? 0);
     const teenCards = isWaitlisted
         ? 0
         : isCheckedIn
-            ? (row.teen_cards ?? 0)
+            ? recordedTeen
             : Math.max(row.teen_cards ?? 0, children.filter((child) => isTeen14Plus(child.age)).length);
-    const giftCards = mapGiftCardSummaries(row.holiday_gift_cards);
 
     return {
         id: row.id,
