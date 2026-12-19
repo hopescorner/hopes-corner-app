@@ -14,6 +14,7 @@ import {
 import {
     calculateRecommendedCards,
     getHolidayAgeGroup,
+    getTeenCardCountForAge,
     isTeen14Plus,
     resolveHolidayChildAge,
 } from '@/lib/holiday/ageGroups';
@@ -615,7 +616,7 @@ export function selectHolidayMetrics(
 
         const children = reg.children || [];
         const allocationDate = holidayAllocationDate(reg, referenceDate);
-        let regTeen14Plus = 0;
+        let regPlannedTeenCards = 0;
 
         for (const child of children) {
             totalChildrenCount++;
@@ -623,7 +624,7 @@ export function selectHolidayMetrics(
             const age = resolveHolidayChildAge(child, allocationDate);
             if (isTeen14Plus(age)) {
                 teen14PlusCount++;
-                regTeen14Plus++;
+                regPlannedTeenCards += getTeenCardCountForAge(age);
                 if (isCheckedIn) {
                     teen14PlusCheckedInCount++;
                 }
@@ -674,7 +675,7 @@ export function selectHolidayMetrics(
             recordedTeen = reg.teenCards || 0;
         }
         const plannedGrocery = isWaitlist ? 0 : (children.length > 0 ? 1 : 0);
-        const plannedTeen = isWaitlist ? 0 : regTeen14Plus;
+        const plannedTeen = isWaitlist ? 0 : regPlannedTeenCards;
 
         const toys = holidayToyCount(reg, referenceDate);
         totalToyCount += toys;

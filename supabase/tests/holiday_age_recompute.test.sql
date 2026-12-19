@@ -1,6 +1,6 @@
 begin;
 
-select plan(12);
+select plan(13);
 
 -- helper exists
 select has_function('public', 'holiday_child_age', array['date', 'integer', 'date']);
@@ -82,6 +82,29 @@ select is(
     '(8,child)',
     'trigger corrects direct holiday_children insert with age 0 and older birthdate'
 );
+
+with reg_older as (
+    select public.register_holiday_family(
+        'Older Teen Parent',
+        '(650) 555-0118',
+        'Mountain View',
+        'house_apartment',
+        '0_40k',
+        '09:20 AM - 09:40 AM',
+        'en',
+        jsonb_build_array(
+            jsonb_build_object(
+                'name', 'Older Teen',
+                'birthdate', (((now() at time zone 'America/Los_Angeles')::date - interval '17 years')::date)::text,
+                'age', 0,
+                'school', 'Mountain View High'
+            )
+        )
+    ) as payload
+)
+select is((payload->>'teenCards')::integer, 2,
+    'register_holiday_family allocates 2 teen cards when birthdate is 17 even if client sent age 0')
+from reg_older;
 
 select * from finish();
 

@@ -654,7 +654,7 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                     {editing && registration.shopperToken && checkInTeenCards !== '' &&
                         Number(checkInTeenCards) > 0 && Number(checkInTeenCards) !== eligible.teenCards && (
                         <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
-                            The shopper checklist uses one card per eligible teen. Tell the shopper about this change.
+                            The shopper checklist uses 1 card for ages 14–15 and 2 cards for ages 16–18. Tell the shopper about this change.
                         </p>
                     )}
 

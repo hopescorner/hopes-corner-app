@@ -173,6 +173,12 @@ export function isTeen14Plus(age: number): boolean {
     return age >= 14 && age <= MAX_HOLIDAY_CHILD_AGE;
 }
 
+export function getTeenCardCountForAge(age: number): number {
+    if (age >= 16 && age <= MAX_HOLIDAY_CHILD_AGE) return 2;
+    if (age >= 14 && age <= 15) return 1;
+    return 0;
+}
+
 export function calculateRecommendedCards(
     children: Array<HolidayChildAgeSource>,
     referenceDate?: Date | string
@@ -180,9 +186,10 @@ export function calculateRecommendedCards(
     groceryCards: number;
     teenCards: number;
 } {
-    const teenCards = children.filter((c) =>
-        isTeen14Plus(resolveHolidayChildAge(c, referenceDate))
-    ).length;
+    let teenCards = 0;
+    for (const child of children) {
+        teenCards += getTeenCardCountForAge(resolveHolidayChildAge(child, referenceDate));
+    }
     return {
         groceryCards: children.length > 0 ? 1 : 0,
         teenCards,

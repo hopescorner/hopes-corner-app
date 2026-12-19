@@ -26,7 +26,7 @@ describe('ShopperChecklistClient', () => {
 
         expect(screen.getByText('#104')).toBeDefined();
         expect(screen.getByText('3 children')).toBeInTheDocument();
-        expect(screen.getByText('11 toys · 2 gift cards left')).toBeInTheDocument();
+        expect(screen.getByText('11 toys · 3 gift cards left')).toBeInTheDocument();
         expect(screen.getByText('10:00 AM - 10:20 AM')).toBeDefined();
         expect(screen.getByText(/Volunteer Shopper/i)).toBeDefined();
 
@@ -47,8 +47,10 @@ describe('ShopperChecklistClient', () => {
         expect(screen.getByText('Child (5-12)')).toBeDefined();
         expect(screen.getByText('Teen (13-18)')).toBeDefined();
 
-        expect(screen.getByText('Teen Gift Card')).toBeDefined();
-        expect(screen.getByLabelText('Gift card collected for Child 3')).toBeDefined();
+        expect(screen.getByText('Teen Gift Card 1 ($25)')).toBeDefined();
+        expect(screen.getByText('Teen Gift Card 2 ($25)')).toBeDefined();
+        expect(screen.getByLabelText('Gift card 1 collected for Child 3')).toBeDefined();
+        expect(screen.getByLabelText('Gift card 2 collected for Child 3')).toBeDefined();
         expect(screen.queryByText(/no toy gift/i)).toBeNull();
 
         expect(screen.queryByText(/Carlos/i)).toBeNull();
@@ -83,8 +85,10 @@ describe('ShopperChecklistClient', () => {
         expect(screen.getAllByText('Teen (13-18)')).toHaveLength(2);
         // Gift cards apply only to ages 14-18
         expect(screen.queryByLabelText('Gift card collected for Child 4')).toBeNull();
-        expect(screen.getByLabelText('Gift card collected for Child 5')).toBeDefined();
-        expect(screen.getAllByText('Teen Gift Card')).toHaveLength(1);
+        expect(screen.getByLabelText('Gift card 1 collected for Child 5')).toBeDefined();
+        expect(screen.getByLabelText('Gift card 2 collected for Child 5')).toBeDefined();
+        expect(screen.getByText('Teen Gift Card 1 ($25)')).toBeInTheDocument();
+        expect(screen.getByText('Teen Gift Card 2 ($25)')).toBeInTheDocument();
     });
 
     it('tracks per-child toy progress and teen gift card completion', () => {
@@ -112,14 +116,15 @@ describe('ShopperChecklistClient', () => {
             fireEvent.click(increaseChild3);
         }
 
-        expect(screen.getByText('2 gift cards left')).toBeInTheDocument();
+        expect(screen.getByText('3 gift cards left')).toBeInTheDocument();
         expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '11');
-        // Teen child still requires gift card checkbox to be complete
         expect(screen.getByText('2 of 4 done')).toBeDefined();
 
-        const giftCardCheckbox = screen.getByLabelText('Gift card collected for Child 3');
-        fireEvent.click(giftCardCheckbox);
+        fireEvent.click(screen.getByLabelText('Gift card 1 collected for Child 3'));
+        expect(screen.getByText('2 gift cards left')).toBeInTheDocument();
+        expect(screen.getByText('2 of 4 done')).toBeDefined();
 
+        fireEvent.click(screen.getByLabelText('Gift card 2 collected for Child 3'));
         expect(screen.getByText('1 gift card left')).toBeInTheDocument();
         expect(screen.getByText('3 of 4 done')).toBeDefined();
         expect(screen.queryByTestId('shopper-complete-card')).toBeNull();
@@ -142,11 +147,11 @@ describe('ShopperChecklistClient', () => {
         expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2');
         view.unmount();
         render(<ShopperChecklistClient data={mockData} />);
-        expect(screen.getByText('10 toys · 1 gift card left')).toBeInTheDocument();
+        expect(screen.getByText('10 toys · 2 gift cards left')).toBeInTheDocument();
         expect(screen.getByLabelText('Grocery gift card collected for family')).toBeChecked();
         expect(screen.getByLabelText('Decrease toys for Child 1')).toBeDisabled();
         fireEvent.click(screen.getByLabelText('Grocery gift card collected for family'));
-        expect(screen.getByText('10 toys · 2 gift cards left')).toBeInTheDocument();
+        expect(screen.getByText('10 toys · 3 gift cards left')).toBeInTheDocument();
         fireEvent.click(screen.getByLabelText('Decrease toys for Child 2'));
         expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
     });
@@ -244,5 +249,27 @@ describe('ShopperChecklistClient', () => {
         expect(screen.getByLabelText('Grocery gift card collected for family')).not.toBeChecked();
         expect(screen.getByText('0 of 2 done')).toBeInTheDocument();
         expect(screen.getByText('4 toys · 1 gift card left')).toBeInTheDocument();
+    });
+
+    it('shows 1 teen card for ages 14-15 and 2 teen cards for ages 16-18', () => {
+        render(
+            <ShopperChecklistClient
+                data={{
+                    ...mockData,
+                    ticketNumber: 109,
+                    children: [
+                        { id: 't15', age: 15, ageGroup: 'teen_15' },
+                        { id: 't17', age: 17, ageGroup: 'teen_16_18' },
+                    ],
+                }}
+            />
+        );
+        expect(screen.getByText('6 toys · 4 gift cards left')).toBeInTheDocument();
+        expect(screen.getByLabelText('Gift card collected for Child 1')).toBeInTheDocument();
+        expect(screen.getByText('Teen Gift Card')).toBeInTheDocument();
+        expect(screen.getByLabelText('Gift card 1 collected for Child 2')).toBeInTheDocument();
+        expect(screen.getByLabelText('Gift card 2 collected for Child 2')).toBeInTheDocument();
+        expect(screen.getByText('Teen Gift Card 1 ($25)')).toBeInTheDocument();
+        expect(screen.getByText('Teen Gift Card 2 ($25)')).toBeInTheDocument();
     });
 });

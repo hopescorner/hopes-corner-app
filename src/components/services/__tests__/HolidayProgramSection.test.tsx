@@ -118,8 +118,8 @@ describe('HolidayProgramSection', () => {
         const giftsCard = screen.getByTestId('holiday-gifts-handed-out-card');
         expect(giftsCard.textContent).toContain('Gifts Handed Out');
         expect(giftsCard.textContent).toContain('4');
-        expect(giftsCard.textContent).toContain('/ 8');
-        expect(giftsCard.textContent).toContain('50%');
+        expect(giftsCard.textContent).toContain('/ 9');
+        expect(giftsCard.textContent).toContain('44%');
         expect(giftsCard.textContent).toContain('4 Toys · 0 Teen Cards');
         expect(screen.getByTestId('holiday-grocery-cards-card').textContent).toContain('1 Handed Out');
         expect(screen.getByTestId('holiday-teen-cards-card').textContent).toContain('0 Handed Out');
@@ -302,7 +302,7 @@ describe('HolidayProgramSection', () => {
         expect(screen.getByLabelText('Teen 14+ Cards')).toHaveValue(0);
         expect(screen.queryByText(/Tell the shopper/)).toBeNull();
         fireEvent.click(screen.getByText('Complete Check-In'));
-        expect(await screen.findByText(/Teen cards on the checklist: 1. Staff recorded: 0/)).toBeVisible();
+        expect(await screen.findByText(/Teen cards on the checklist: 2. Staff recorded: 0/)).toBeVisible();
     });
 
     it('rejects partial card data before a notes edit can replace saved numbers', async () => {
@@ -388,7 +388,7 @@ describe('HolidayProgramSection', () => {
         render(<HolidayProgramSection />);
         fireEvent.click(screen.getByRole('button', { name: 'Check In' }));
 
-        expect(screen.getByText(/Eligible: 1 Grocery \(\$50\) · 1 Teen \(\$25\)/i)).toBeVisible();
+        expect(screen.getByText(/Eligible: 1 Grocery \(\$50\) · 2 Teen \(\$25\)/i)).toBeVisible();
         expect(screen.getByLabelText('Grocery Cards')).toHaveValue(0);
         expect(screen.getByLabelText('Teen 14+ Cards')).toHaveValue(0);
 
@@ -423,11 +423,11 @@ describe('HolidayProgramSection', () => {
         const groceryTile = screen.getByTestId('gc-status-grocery');
         const teenTile = screen.getByTestId('gc-status-teen');
 
-        expect(within(statusPanel).getByRole('status')).toHaveTextContent(/2 more gift cards left to scan/i);
+        expect(within(statusPanel).getByRole('status')).toHaveTextContent(/3 more gift cards left to scan/i);
         expect(groceryTile).toHaveTextContent('0 / 1');
         expect(groceryTile).toHaveTextContent('1 more left');
-        expect(teenTile).toHaveTextContent('0 / 1');
-        expect(teenTile).toHaveTextContent('1 more left');
+        expect(teenTile).toHaveTextContent('0 / 2');
+        expect(teenTile).toHaveTextContent('2 more left');
 
         fireEvent.click(screen.getByRole('button', { name: '+ Add Grocery Card ($50)' }));
         expect(groceryTile).toHaveTextContent('0 / 1');
@@ -438,13 +438,19 @@ describe('HolidayProgramSection', () => {
         expect(groceryTile).toHaveTextContent('1 / 1');
         expect(groceryTile).toHaveTextContent('Limit reached');
         expect(screen.getByText('Counted')).toBeVisible();
-        expect(within(statusPanel).getByRole('status')).toHaveTextContent(/1 more gift card left to scan/i);
+        expect(within(statusPanel).getByRole('status')).toHaveTextContent(/2 more gift cards left to scan/i);
 
         fireEvent.click(screen.getByRole('button', { name: '+ Add Teen Card ($25)' }));
         fireEvent.change(screen.getByLabelText('Teen card 1'), { target: { value: '002200' } });
-        expect(teenTile).toHaveTextContent('1 / 1');
+        expect(teenTile).toHaveTextContent('1 / 2');
+        expect(teenTile).toHaveTextContent('1 more left');
+        expect(within(statusPanel).getByRole('status')).toHaveTextContent(/1 more gift card left to scan/i);
+
+        fireEvent.click(screen.getByRole('button', { name: '+ Add Teen Card ($25)' }));
+        fireEvent.change(screen.getByLabelText('Teen card 2'), { target: { value: '002201' } });
+        expect(teenTile).toHaveTextContent('2 / 2');
         expect(teenTile).toHaveTextContent('Limit reached');
-        expect(within(statusPanel).getByRole('status')).toHaveTextContent(/Limit reached — all 2 eligible gift cards recorded/i);
+        expect(within(statusPanel).getByRole('status')).toHaveTextContent(/Limit reached — all 3 eligible gift cards recorded/i);
 
         fireEvent.click(screen.getByRole('button', { name: '+ Add Grocery Card ($50)' }));
         expect(screen.getByText('Extra (over limit)')).toBeVisible();

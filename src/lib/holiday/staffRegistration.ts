@@ -5,7 +5,7 @@ import type {
     HolidayGiftCardSummary,
     HolidayRegistration,
 } from '@/types/holiday';
-import { getHolidayAgeGroup, isTeen14Plus, resolveHolidayChildAge } from './ageGroups';
+import { getHolidayAgeGroup, getTeenCardCountForAge, resolveHolidayChildAge } from './ageGroups';
 import { pacificDateStringFrom } from '@/lib/utils/date';
 import { HOLIDAY_CARD_OPTIONS } from './giftCardBrands';
 import { generateHolidayShopperToken } from './shopperToken';
@@ -53,8 +53,10 @@ export function staffRegistration(row: Record<string, any>): HolidayRegistration
     const allocationDate = row.status === 'checked_in' && row.checked_in_at
         ? pacificDateStringFrom(row.checked_in_at) : undefined;
     const rows: ChildRow[] = row.holiday_children;
+    let recommendedTeenCards = 0;
     const children: HolidayChild[] = rows.map((child) => {
         const age = resolveHolidayChildAge(child, allocationDate);
+        recommendedTeenCards += getTeenCardCountForAge(age);
         return {
             id: child.id,
             registrationId: row.id,
@@ -81,7 +83,7 @@ export function staffRegistration(row: Record<string, any>): HolidayRegistration
         ? 0
         : isCheckedIn
             ? recordedTeen
-            : Math.max(row.teen_cards ?? 0, children.filter((child) => isTeen14Plus(child.age)).length);
+            : Math.max(row.teen_cards ?? 0, recommendedTeenCards);
 
     return {
         id: row.id,

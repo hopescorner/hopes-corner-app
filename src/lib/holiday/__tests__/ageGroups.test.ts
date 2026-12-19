@@ -4,6 +4,7 @@ import {
     getHolidayAgeGroup,
     getToysForAgeGroup,
     isTeen14Plus,
+    getTeenCardCountForAge,
     calculateRecommendedCards,
     formatAgeGroupLabel,
     resolveHolidayChildAge,
@@ -97,6 +98,19 @@ describe('Holiday ageGroups utilities', () => {
         });
     });
 
+    describe('getTeenCardCountForAge', () => {
+        it('returns 0 for ages 0-13, 1 for ages 14-15, 2 for ages 16-18, and 0 above 18', () => {
+            for (const age of [0, 5, 12, 13, 19]) {
+                expect(getTeenCardCountForAge(age)).toBe(0);
+            }
+            expect(getTeenCardCountForAge(14)).toBe(1);
+            expect(getTeenCardCountForAge(15)).toBe(1);
+            expect(getTeenCardCountForAge(16)).toBe(2);
+            expect(getTeenCardCountForAge(17)).toBe(2);
+            expect(getTeenCardCountForAge(18)).toBe(2);
+        });
+    });
+
     describe('calculateRecommendedCards', () => {
         it('returns 0 cards if no children', () => {
             expect(calculateRecommendedCards([])).toEqual({ groceryCards: 0, teenCards: 0 });
@@ -107,16 +121,16 @@ describe('Holiday ageGroups utilities', () => {
             expect(calculateRecommendedCards(children)).toEqual({ groceryCards: 1, teenCards: 0 });
         });
 
-        it('allocates 1 grocery card and counts children aged 14-18 for teen cards, including from birthdate when stored age is 0', () => {
+        it('allocates 1 grocery card, 1 teen card for ages 14-15, and 2 teen cards for ages 16-18', () => {
             const ref = new Date(2026, 11, 20);
             const children = [
                 { age: 3 },
                 { age: 14 },
-                { age: 0, birthdate: '2011-03-15' }, // 15 from birthdate
+                { age: 0, birthdate: '2011-03-15' },
                 { age: 17 },
                 { age: 18 },
             ];
-            expect(calculateRecommendedCards(children, ref)).toEqual({ groceryCards: 1, teenCards: 4 });
+            expect(calculateRecommendedCards(children, ref)).toEqual({ groceryCards: 1, teenCards: 6 });
         });
     });
 

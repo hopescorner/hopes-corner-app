@@ -111,10 +111,9 @@ describe('useHolidayStore & Selectors', () => {
             expect(metrics.teen14PlusCount).toBe(3);
 
             expect(metrics.groceryCardsCount).toBe(3);
-            expect(metrics.teenCardsCount).toBe(3);
+            expect(metrics.teenCardsCount).toBe(4);
 
-            // Only reg-1 is checked_in (1 infant + 1 teen_14, 1 grocery card, 1 teen card)
-            expect(metrics.totalGiftsCount).toBe(18);
+            expect(metrics.totalGiftsCount).toBe(19);
             expect(metrics.giftsHandedOutCount).toBe(6);
             expect(metrics.toysHandedOutCount).toBe(5);
             expect(metrics.teen14PlusCheckedInCount).toBe(1);
@@ -175,6 +174,35 @@ describe('useHolidayStore & Selectors', () => {
             expect(metrics.teenCardsCount).toBe(1);
         });
 
+        it('plans 2 teen cards per 16-18 year old while keeping teen headcount at 1 per child', () => {
+            const metrics = selectHolidayMetrics([
+                {
+                    id: 'reg-16-18',
+                    ticketNumber: 12,
+                    eventYear: 2026,
+                    parentName: 'Older Teen Family',
+                    phone: '(650) 555-0112',
+                    city: 'Mountain View',
+                    housingStatus: 'house_apartment',
+                    incomeRange: '0_40k',
+                    timeSlot: '09:00 AM - 09:20 AM',
+                    language: 'en',
+                    status: 'registered',
+                    groceryCards: 1,
+                    teenCards: 1,
+                    children: [
+                        { id: 'ot-1', name: 'Teen Sixteen', age: 16, ageGroup: 'teen_16_18' },
+                        { id: 'ot-2', name: 'Teen Fourteen', age: 14, ageGroup: 'teen_14' },
+                    ],
+                    createdAt: '2026-11-01T10:00:00Z',
+                    updatedAt: '2026-11-01T10:00:00Z',
+                },
+            ]);
+            expect(metrics.teen14PlusCount).toBe(2);
+            expect(metrics.teenCardsCount).toBe(3);
+            expect(metrics.totalGiftsCount).toBe(9);
+        });
+
         it('excludes waitlisted families from registration and gift totals until check-in', () => {
             const metrics = selectHolidayMetrics([
                 ...mockRegistrations,
@@ -201,7 +229,7 @@ describe('useHolidayStore & Selectors', () => {
             expect(metrics.totalRegistrations).toBe(3);
             expect(metrics.totalChildrenCount).toBe(5);
             expect(metrics.groceryCardsCount).toBe(3);
-            expect(metrics.teenCardsCount).toBe(3);
+            expect(metrics.teenCardsCount).toBe(4);
         });
 
         it('counts checked-in waitlist family toys without guaranteed cards until cards are entered', () => {

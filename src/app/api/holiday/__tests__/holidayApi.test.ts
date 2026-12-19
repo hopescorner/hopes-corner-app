@@ -901,6 +901,48 @@ describe('Holiday API Routes', () => {
                 expect(json.registrations[0].teenCards).toBe(0);
                 expect(json.registrations[0].recordedCardCount).toBe(0);
             });
+
+            it('normalizes a registered 16-18 year old to 2 teen cards even when stored teen_cards is stale', async () => {
+                const currentYear = new Date().getFullYear();
+                mockFrom.mockReturnValueOnce({
+                    select: vi.fn().mockReturnValue({
+                        eq: vi.fn().mockReturnValue({
+                            order: vi.fn().mockResolvedValue({
+                                data: [{
+                                    id: 'reg-teen-17',
+                                    ticket_number: 21,
+                                    event_year: currentYear,
+                                    parent_name: 'Sample Parent',
+                                    phone: '(650) 555-0121',
+                                    city: 'Mountain View',
+                                    housing_status: 'house_apartment',
+                                    income_range: '0_40k',
+                                    time_slot: '09:00 AM - 09:20 AM',
+                                    language: 'en',
+                                    status: 'registered',
+                                    grocery_cards: 1,
+                                    teen_cards: 1,
+                                    holiday_children: [{
+                                        id: 'c1',
+                                        name: 'Teen Seventeen',
+                                        birthdate: `${currentYear - 17}-01-01`,
+                                        age: 17,
+                                        age_group: 'teen_16_18',
+                                    }],
+                                    holiday_gift_cards: [],
+                                }],
+                                error: null,
+                            }),
+                        }),
+                    }),
+                });
+
+                const { GET } = await import('../staff/registrations/route');
+                const res = await GET();
+                expect(res.status).toBe(200);
+                const json = await res.json();
+                expect(json.registrations[0].teenCards).toBe(2);
+            });
         });
 
         it('loads only checked-in card assignments for the event and groups serials in scan order', async () => {
