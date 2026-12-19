@@ -283,6 +283,10 @@ test('reads a Code 39 card from video, reopens the saved list and prints only th
     const canvas = document.createElement('canvas');
     canvas.width = 480;
     canvas.height = 240;
+    // WebKit only advances captureStream frames reliably for a rendered canvas.
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0.01;pointer-events:none';
+    document.body.appendChild(canvas);
     const ctx = canvas.getContext('2d')!;
     ctx.fillStyle = 'white';
     ctx.fillRect(0, 0, 480, 240);
