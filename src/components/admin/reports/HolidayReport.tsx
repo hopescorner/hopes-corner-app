@@ -42,7 +42,13 @@ import {
 import { csvCell } from '@/lib/utils/csv';
 import { formatTimeInPacific } from '@/lib/utils/date';
 import { holidayAllocationDate, holidayToyCount } from '@/lib/holiday/distribution';
-import { HolidayRegistration } from '@/types/holiday';
+import {
+    HOLIDAY_CARD_BRAND_NAMES,
+    HOLIDAY_CARD_OPTIONS,
+    formatHolidayGiftCardLabel,
+} from '@/lib/holiday/giftCardBrands';
+import { HolidayCardBrandLogo } from '@/components/services/HolidayCardBrandPicker';
+import { HolidayCardBrand, HolidayGiftCardSummary, HolidayRegistration } from '@/types/holiday';
 import { HOLIDAY_TIME_SLOTS, MAX_PARENTS_PER_HOLIDAY_SLOT } from '@/lib/holiday/constants';
 import {
     calculateRecommendedCards,
@@ -63,6 +69,56 @@ interface ReportRowViewModel {
     checkedInTimeLabel: string;
     suspicion: HolidaySuspicionReport;
     childrenDisplay: Array<{ key: string; name: string; age: number; isFlagged: boolean }>;
+    groceryCardLabels: string[];
+    teenCardLabels: string[];
+}
+
+interface GiftCardFamilyRow {
+    id: string;
+    parentName: string;
+    city: string;
+    groceryCards: HolidayGiftCardSummary[];
+    teenCards: HolidayGiftCardSummary[];
+    unrecordedGroceryCount: number;
+    unrecordedTeenCount: number;
+    totalValue: number;
+}
+
+interface GiftCardStoreTotal {
+    key: string;
+    brand: HolidayCardBrand | null;
+    label: string;
+    count: number;
+    totalAmount: number;
+}
+
+function summarizeRegistrationGiftCards(reg: HolidayRegistration) {
+    const groceryCards: HolidayGiftCardSummary[] = [];
+    const teenCards: HolidayGiftCardSummary[] = [];
+    let recordedValue = 0;
+    for (const card of reg.giftCards ?? []) {
+        if (card.kind === 'grocery') groceryCards.push(card);
+        else teenCards.push(card);
+        recordedValue += card.amount;
+    }
+    const unrecordedGroceryCount = Math.max(0, (reg.groceryCards || 0) - groceryCards.length);
+    const unrecordedTeenCount = Math.max(0, (reg.teenCards || 0) - teenCards.length);
+    const totalValue = recordedValue
+        + unrecordedGroceryCount * HOLIDAY_CARD_OPTIONS.grocery.amount
+        + unrecordedTeenCount * HOLIDAY_CARD_OPTIONS.teen.amount;
+    return {
+        groceryCards,
+        teenCards,
+        unrecordedGroceryCount,
+        unrecordedTeenCount,
+        totalValue,
+    };
+}
+
+function formatGiftCardStoreList(cards: HolidayGiftCardSummary[], unrecordedCount: number, defaultAmount: number): string {
+    const parts = cards.map(formatHolidayGiftCardLabel);
+    if (unrecordedCount > 0) parts.push(`${unrecordedCount} unrecorded ($${defaultAmount})`);
+    return parts.join('; ');
 }
 
 const reportRowCache = new WeakMap<
@@ -77,14 +133,26 @@ function getReportRowViewModel(reg: HolidayRegistration, todayIso: string): Repo
     }
 
     const isCheckedIn = reg.status === 'checked_in';
+    const isWaitlisted = reg.status === 'waitlisted';
     const children = reg.children || [];
     const allocationDate = holidayAllocationDate(reg, todayIso);
     const suspicion = analyzeHolidayChildrenSuspicion(children);
-    const displayTeenCards = isCheckedIn
-        ? reg.teenCards
-        : Math.max(reg.teenCards || 0, calculateRecommendedCards(children, todayIso).teenCards);
+    const displayTeenCards = isWaitlisted
+        ? 0
+        : isCheckedIn
+            ? reg.teenCards
+            : Math.max(reg.teenCards || 0, calculateRecommendedCards(children, todayIso).teenCards);
 
     const checkedInTimeLabel = formatTimeInPacific(reg.checkedInAt);
+    const groceryCardLabels: string[] = [];
+    const teenCardLabels: string[] = [];
+    if (isCheckedIn) {
+        for (const card of reg.giftCards ?? []) {
+            const label = formatHolidayGiftCardLabel(card);
+            if (card.kind === 'grocery') groceryCardLabels.push(label);
+            else teenCardLabels.push(label);
+        }
+    }
 
     const vm: ReportRowViewModel = {
         registration: reg,
@@ -98,6 +166,8 @@ function getReportRowViewModel(reg: HolidayRegistration, todayIso: string): Repo
             age: resolveHolidayChildAge(c, allocationDate),
             isFlagged: suspicion.flaggedChildIndices.has(idx),
         })),
+        groceryCardLabels,
+        teenCardLabels,
     };
 
     reportRowCache.set(reg, { dateKey: todayIso, vm });
@@ -105,7 +175,16 @@ function getReportRowViewModel(reg: HolidayRegistration, todayIso: string): Repo
 }
 
 const HolidayReportRow = memo(function HolidayReportRow({ vm }: { vm: ReportRowViewModel }) {
-    const { registration: reg, isCheckedIn, displayTeenCards, checkedInTimeLabel, suspicion, childrenDisplay } = vm;
+    const {
+        registration: reg,
+        isCheckedIn,
+        displayTeenCards,
+        checkedInTimeLabel,
+        suspicion,
+        childrenDisplay,
+        groceryCardLabels,
+        teenCardLabels,
+    } = vm;
 
     return (
         <tr
@@ -117,23 +196,16 @@ const HolidayReportRow = memo(function HolidayReportRow({ vm }: { vm: ReportRowV
                         : 'bg-white border-slate-200 lg:hover:bg-slate-50/80'
             }`}
         >
-            <td className="block lg:table-cell lg:py-3 lg:px-4 space-y-1">
-                <div className="flex items-center justify-between lg:justify-start gap-2">
-                    <span className="font-mono font-black text-sm text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
-                        #{reg.ticketNumber}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 bg-slate-100/90 px-2 py-0.5 rounded-md">
-                        <Clock className="w-3 h-3 text-slate-500 shrink-0" aria-hidden="true" />
-                        <span>{reg.timeSlot}</span>
-                    </span>
-                </div>
-            </td>
-            <td className="block lg:table-cell lg:py-3 lg:px-4 min-w-0 space-y-0.5">
+            <td className="block lg:table-cell lg:py-3 lg:px-4 min-w-0 space-y-1">
                 <div className="font-bold text-slate-900 wrap-break-word">{reg.parentName}</div>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-600 lg:block">
                     <div className="text-slate-700 wrap-break-word">{reg.city}</div>
                     <div className="text-slate-500 text-[11px]">{reg.phone}</div>
                 </div>
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 bg-slate-100/90 px-2 py-0.5 rounded-md">
+                    <Clock className="w-3 h-3 text-slate-500 shrink-0" aria-hidden="true" />
+                    <span>{reg.timeSlot}</span>
+                </span>
             </td>
             <td className="block lg:table-cell lg:py-3 lg:px-4 text-xs min-w-0">
                 <div className="space-y-1.5">
@@ -187,13 +259,33 @@ const HolidayReportRow = memo(function HolidayReportRow({ vm }: { vm: ReportRowV
             </td>
             <td className="block lg:table-cell lg:py-3 lg:px-3 text-xs">
                 <div className="flex flex-wrap lg:flex-col items-start gap-1">
-                    <span className="inline-block bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[11px]">
-                        {reg.groceryCards} Grocery
-                    </span>
-                    {displayTeenCards > 0 && (
-                        <span className="inline-block bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[11px]">
-                            {displayTeenCards} Teen
+                    {isCheckedIn && reg.groceryCards === 0 && displayTeenCards === 0 ? (
+                        <span className="inline-block bg-slate-100 text-slate-600 font-semibold px-2 py-0.5 rounded text-[11px]">
+                            No GC
                         </span>
+                    ) : (
+                        <>
+                            {(reg.groceryCards > 0 || !isCheckedIn) && (
+                                <span className="inline-block bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[11px]">
+                                    {reg.groceryCards} Grocery
+                                </span>
+                            )}
+                            {groceryCardLabels.map((label, idx) => (
+                                <span key={`g-${idx}`} className="inline-block bg-emerald-50 text-emerald-900 border border-emerald-200 px-1.5 py-0.5 rounded text-[10px] font-medium">
+                                    {label}
+                                </span>
+                            ))}
+                            {displayTeenCards > 0 && (
+                                <span className="inline-block bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[11px]">
+                                    {displayTeenCards} Teen
+                                </span>
+                            )}
+                            {teenCardLabels.map((label, idx) => (
+                                <span key={`t-${idx}`} className="inline-block bg-amber-50 text-amber-900 border border-amber-200 px-1.5 py-0.5 rounded text-[10px] font-medium">
+                                    {label}
+                                </span>
+                            ))}
+                        </>
                     )}
                 </div>
             </td>
@@ -355,6 +447,86 @@ export function HolidayReport() {
         return counts;
     }, [registrations]);
 
+    const giftCardSummary = useMemo(() => {
+        const families: GiftCardFamilyRow[] = [];
+        const storeTotalsMap = new Map<string, GiftCardStoreTotal>();
+        let totalCards = 0;
+        let totalDollars = 0;
+
+        for (const reg of registrations) {
+            if (reg.status !== 'checked_in') continue;
+            const summary = summarizeRegistrationGiftCards(reg);
+            const cardCount = summary.groceryCards.length
+                + summary.teenCards.length
+                + summary.unrecordedGroceryCount
+                + summary.unrecordedTeenCount;
+            if (cardCount === 0) continue;
+
+            totalCards += cardCount;
+            totalDollars += summary.totalValue;
+
+            for (const card of [...summary.groceryCards, ...summary.teenCards]) {
+                const key = card.brand === 'custom'
+                    ? `custom:${(card.brandName || 'other').trim().toLowerCase()}`
+                    : (card.brand ?? 'unspecified');
+                const label = card.brand === 'custom'
+                    ? (card.brandName || HOLIDAY_CARD_BRAND_NAMES.custom)
+                    : card.brand
+                        ? HOLIDAY_CARD_BRAND_NAMES[card.brand]
+                        : 'Store not specified';
+                const existing = storeTotalsMap.get(key);
+                if (existing) {
+                    existing.count += 1;
+                    existing.totalAmount += card.amount;
+                } else {
+                    storeTotalsMap.set(key, {
+                        key,
+                        brand: card.brand,
+                        label,
+                        count: 1,
+                        totalAmount: card.amount,
+                    });
+                }
+            }
+
+            const unrecordedCount = summary.unrecordedGroceryCount + summary.unrecordedTeenCount;
+            if (unrecordedCount > 0) {
+                const unrecordedAmount = summary.unrecordedGroceryCount * HOLIDAY_CARD_OPTIONS.grocery.amount
+                    + summary.unrecordedTeenCount * HOLIDAY_CARD_OPTIONS.teen.amount;
+                const existing = storeTotalsMap.get('unrecorded');
+                if (existing) {
+                    existing.count += unrecordedCount;
+                    existing.totalAmount += unrecordedAmount;
+                } else {
+                    storeTotalsMap.set('unrecorded', {
+                        key: 'unrecorded',
+                        brand: null,
+                        label: 'Unrecorded',
+                        count: unrecordedCount,
+                        totalAmount: unrecordedAmount,
+                    });
+                }
+            }
+
+            families.push({
+                id: reg.id,
+                parentName: reg.parentName,
+                city: reg.city,
+                groceryCards: summary.groceryCards,
+                teenCards: summary.teenCards,
+                unrecordedGroceryCount: summary.unrecordedGroceryCount,
+                unrecordedTeenCount: summary.unrecordedTeenCount,
+                totalValue: summary.totalValue,
+            });
+        }
+
+        families.sort((a, b) => a.parentName.localeCompare(b.parentName));
+        const storeTotals = Array.from(storeTotalsMap.values()).sort(
+            (a, b) => b.count - a.count || a.label.localeCompare(b.label)
+        );
+        return { families, storeTotals, totalCards, totalDollars };
+    }, [registrations]);
+
     const checkInRate = useMemo(() => {
         if (metrics.totalRegistrations === 0) return 0;
         return Math.round((metrics.checkedInCount / metrics.totalRegistrations) * 100);
@@ -367,7 +539,6 @@ export function HolidayReport() {
         }
 
         const headers = [
-            'Ticket Number',
             'Parent / Guardian Name',
             'Phone',
             'City of Residence',
@@ -395,6 +566,9 @@ export function HolidayReport() {
             'Estimated Toys (All Ages)',
             'Teen Cards Handed Out',
             'Grocery Cards Handed Out',
+            'Grocery Card Stores',
+            'Teen Card Stores',
+            'Gift Card Total ($)',
         ];
 
         const rows = registrations.map((r) => {
@@ -421,12 +595,32 @@ export function HolidayReport() {
             }
 
             const isCheckedIn = r.status === 'checked_in';
-            const effectiveTeenCards = isCheckedIn
-                ? r.teenCards || 0
-                : Math.max(r.teenCards || 0, calculateRecommendedCards(children, todayIso).teenCards);
+            const isWaitlisted = r.status === 'waitlisted';
+            const effectiveGroceryCards = isWaitlisted ? 0 : r.groceryCards || 0;
+            const effectiveTeenCards = isWaitlisted
+                ? 0
+                : isCheckedIn
+                    ? r.teenCards || 0
+                    : Math.max(r.teenCards || 0, calculateRecommendedCards(children, todayIso).teenCards);
             const toysHandedOut = isCheckedIn ? holidayToyCount(r, todayIso) : 0;
             const teenCardsHandedOut = isCheckedIn ? r.teenCards || 0 : 0;
             const groceryCardsHandedOut = isCheckedIn ? r.groceryCards || 0 : 0;
+            const gcSummary = isCheckedIn ? summarizeRegistrationGiftCards(r) : null;
+            const groceryCardStores = gcSummary
+                ? formatGiftCardStoreList(
+                    gcSummary.groceryCards,
+                    gcSummary.unrecordedGroceryCount,
+                    HOLIDAY_CARD_OPTIONS.grocery.amount
+                )
+                : '';
+            const teenCardStores = gcSummary
+                ? formatGiftCardStoreList(
+                    gcSummary.teenCards,
+                    gcSummary.unrecordedTeenCount,
+                    HOLIDAY_CARD_OPTIONS.teen.amount
+                )
+                : '';
+            const giftCardTotal = gcSummary ? gcSummary.totalValue : 0;
             let boyCount = 0;
             let girlCount = 0;
             let preferNotToSayCount = 0;
@@ -439,7 +633,6 @@ export function HolidayReport() {
             }
 
             return [
-                r.ticketNumber,
                 r.parentName,
                 r.phone,
                 r.city,
@@ -457,7 +650,7 @@ export function HolidayReport() {
                 boyCount,
                 girlCount,
                 preferNotToSayCount,
-                r.groceryCards || 0,
+                effectiveGroceryCards,
                 effectiveTeenCards,
                 r.status,
                 formatTimeInPacific(r.checkedInAt, { dateStyle: 'short', timeStyle: 'medium' }),
@@ -467,6 +660,9 @@ export function HolidayReport() {
                 toysHandedOut,
                 teenCardsHandedOut,
                 groceryCardsHandedOut,
+                groceryCardStores,
+                teenCardStores,
+                giftCardTotal,
             ].map(csvCell).join(',');
         });
 
@@ -698,6 +894,122 @@ export function HolidayReport() {
                         {scheduledFamilies} / {HOLIDAY_TIME_SLOTS.length * MAX_PARENTS_PER_HOLIDAY_SLOT}
                     </div>
                     <span className="text-xs text-indigo-700 font-semibold">Across 15 Time Windows</span>
+                </div>
+            </div>
+
+            {/* Gift Card Distribution by Store & Family */}
+            <div
+                data-testid="holiday-report-gift-cards-section"
+                className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden space-y-4 p-6"
+            >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 className="text-base font-bold text-slate-900">Gift Card Distribution by Store &amp; Family</h3>
+                        <p className="text-xs text-slate-500">
+                            Checked-in families and the gift cards they received. Ticket numbers and card serials are omitted.
+                        </p>
+                    </div>
+                    <div className="text-left sm:text-right">
+                        <span className="text-lg font-black text-emerald-900">
+                            ${giftCardSummary.totalDollars.toLocaleString()}
+                        </span>
+                        <span className="block text-[11px] font-semibold text-slate-500">
+                            {giftCardSummary.totalCards} cards across {giftCardSummary.families.length} families
+                        </span>
+                    </div>
+                </div>
+
+                {giftCardSummary.storeTotals.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                        {giftCardSummary.storeTotals.map((store) => (
+                            <div
+                                key={store.key}
+                                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
+                            >
+                                {store.brand && <HolidayCardBrandLogo brand={store.brand} className="size-5 shrink-0" />}
+                                <span className="font-bold text-slate-900">{store.label}</span>
+                                <span className="text-slate-600">
+                                    {store.count} · ${store.totalAmount.toLocaleString()}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+                )}
+
+                <div className="border border-slate-200 rounded-xl overflow-hidden">
+                    <table className="w-full lg:table-fixed text-left text-sm block lg:table">
+                        <thead className="hidden lg:table-header-group bg-slate-50 text-slate-600 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
+                            <tr>
+                                <th scope="col" className="py-3 px-4 w-56">Family</th>
+                                <th scope="col" className="py-3 px-4">Grocery Cards</th>
+                                <th scope="col" className="py-3 px-4">Teen Gift Cards</th>
+                                <th scope="col" className="py-3 px-4 w-28 text-right">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 block lg:table-row-group">
+                            {giftCardSummary.families.length === 0 ? (
+                                <tr className="block lg:table-row">
+                                    <td colSpan={4} className="block lg:table-cell py-8 text-center text-slate-400 text-xs">
+                                        No gift cards handed out yet.
+                                    </td>
+                                </tr>
+                            ) : (
+                                giftCardSummary.families.map((family) => (
+                                    <tr key={family.id} className="flex flex-col gap-2 p-4 lg:table-row lg:p-0 lg:align-top">
+                                        <td className="block lg:table-cell lg:py-3 lg:px-4 min-w-0">
+                                            <div className="font-bold text-slate-900 wrap-break-word">{family.parentName}</div>
+                                            <div className="text-xs text-slate-500">{family.city}</div>
+                                        </td>
+                                        <td className="block lg:table-cell lg:py-3 lg:px-4 text-xs">
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {family.groceryCards.map((card, idx) => (
+                                                    <span
+                                                        key={`g-${idx}`}
+                                                        className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1 font-semibold text-emerald-950"
+                                                    >
+                                                        {card.brand && <HolidayCardBrandLogo brand={card.brand} className="size-4 shrink-0" />}
+                                                        <span>{formatHolidayGiftCardLabel(card)}</span>
+                                                    </span>
+                                                ))}
+                                                {family.unrecordedGroceryCount > 0 && (
+                                                    <span className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 px-2 py-1 font-medium text-slate-700">
+                                                        {family.unrecordedGroceryCount} unrecorded (${HOLIDAY_CARD_OPTIONS.grocery.amount})
+                                                    </span>
+                                                )}
+                                                {family.groceryCards.length === 0 && family.unrecordedGroceryCount === 0 && (
+                                                    <span className="text-slate-400">—</span>
+                                                )}
+                                            </div>
+                                        </td>
+                                        <td className="block lg:table-cell lg:py-3 lg:px-4 text-xs">
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {family.teenCards.map((card, idx) => (
+                                                    <span
+                                                        key={`t-${idx}`}
+                                                        className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 font-semibold text-amber-950"
+                                                    >
+                                                        {card.brand && <HolidayCardBrandLogo brand={card.brand} className="size-4 shrink-0" />}
+                                                        <span>{formatHolidayGiftCardLabel(card)}</span>
+                                                    </span>
+                                                ))}
+                                                {family.unrecordedTeenCount > 0 && (
+                                                    <span className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 px-2 py-1 font-medium text-slate-700">
+                                                        {family.unrecordedTeenCount} unrecorded (${HOLIDAY_CARD_OPTIONS.teen.amount})
+                                                    </span>
+                                                )}
+                                                {family.teenCards.length === 0 && family.unrecordedTeenCount === 0 && (
+                                                    <span className="text-slate-400">—</span>
+                                                )}
+                                            </div>
+                                        </td>
+                                        <td className="block lg:table-cell lg:py-3 lg:px-4 text-sm font-bold text-slate-900 lg:text-right">
+                                            ${family.totalValue.toLocaleString()}
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
@@ -937,14 +1249,14 @@ export function HolidayReport() {
                         <div className="relative flex-1 sm:w-72">
                             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                             <label htmlFor={searchInputId} className="sr-only">
-                                Search roster by parent, ticket, child, or city
+                                Search roster by parent, child, or city
                             </label>
                             <input
                                 id={searchInputId}
                                 type="text"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                placeholder="Search by ticket #, parent, child, city..."
+                                placeholder="Search by parent, child, city..."
                                 className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
                             />
                             {searchQuery && (
@@ -980,17 +1292,16 @@ export function HolidayReport() {
                     <table className="w-full lg:table-fixed text-left text-sm block lg:table">
                         <thead className="hidden lg:table-header-group sticky top-0 z-10 bg-slate-50 text-slate-600 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
                             <tr>
-                                <th scope="col" className="py-3 px-4 w-44">Ticket &amp; Arrival</th>
-                                <th scope="col" className="py-3 px-4 w-52">Family &amp; Contact</th>
+                                <th scope="col" className="py-3 px-4 w-56">Family &amp; Contact</th>
                                 <th scope="col" className="py-3 px-4">Registered Children &amp; Notes</th>
-                                <th scope="col" className="py-3 px-3 w-28">Cards</th>
+                                <th scope="col" className="py-3 px-3 w-40">Gift Cards</th>
                                 <th scope="col" className="py-3 px-4 w-44">Status &amp; Check-In</th>
                             </tr>
                         </thead>
                         <tbody className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 sm:p-4 bg-slate-50/60 lg:bg-white lg:p-0 lg:table-row-group lg:divide-y lg:divide-slate-100">
                             {filteredViewModels.length === 0 ? (
                                 <tr className="col-span-full block lg:table-row">
-                                    <td colSpan={5} className="block lg:table-cell py-12 text-center text-slate-400 text-xs">
+                                    <td colSpan={4} className="block lg:table-cell py-12 text-center text-slate-400 text-xs">
                                         No registration records match your filter criteria.
                                     </td>
                                 </tr>

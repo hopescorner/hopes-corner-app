@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import React from 'react';
 import { HolidayReport } from '../HolidayReport';
 import type { HolidayRegistration } from '@/types/holiday';
@@ -30,6 +30,10 @@ const mockRegistrations = [
         status: 'checked_in' as const,
         groceryCards: 1,
         teenCards: 1,
+        giftCards: [
+            { kind: 'grocery' as const, brand: 'safeway' as const, amount: 50 },
+            { kind: 'teen' as const, brand: 'custom' as const, brandName: 'Old Navy', amount: 20 },
+        ],
         notes: 'Needs Spanish info',
         checkedInAt: '2026-12-15T17:15:00.000Z',
         checkedInBy: 'Staff Member',
@@ -133,8 +137,8 @@ describe('HolidayReport Component', () => {
         expect(screen.getByText('Export CSV Report')).toBeDefined();
         expect(screen.getByText('Registered Families')).toBeDefined();
         expect(screen.getByText('Total Children (0-18)')).toBeDefined();
-        expect(screen.getByText('Grocery Cards')).toBeDefined();
-        expect(screen.getByText('Teen Gift Cards')).toBeDefined();
+        expect(screen.getAllByText('Grocery Cards').length).toBeGreaterThan(0);
+        expect(screen.getAllByText('Teen Gift Cards').length).toBeGreaterThan(0);
         expect(screen.getByText('Attendance Rate')).toBeDefined();
 
         const giftsSummary = screen.getByTestId('report-gifts-handed-out-summary');
@@ -188,17 +192,74 @@ describe('HolidayReport Component', () => {
         expect(screen.getByText('2 / 240')).toBeInTheDocument();
     });
 
-    it('renders the family distribution roster table with participant details', () => {
+    it('renders the family distribution roster table with participant details and without ticket numbers', () => {
         render(<HolidayReport />);
 
         expect(screen.getByText('Family Distribution Roster')).toBeDefined();
-        expect(screen.getByText('#1')).toBeDefined();
-        expect(screen.getByText('Maria Garcia')).toBeDefined();
-        expect(screen.getByText('#2')).toBeDefined();
-        expect(screen.getByText('John Doe')).toBeDefined();
+        expect(screen.queryByText('#1')).toBeNull();
+        expect(screen.queryByText('#2')).toBeNull();
+        expect(screen.queryByText('Ticket & Arrival')).toBeNull();
+        expect(screen.getAllByText('Maria Garcia').length).toBeGreaterThan(0);
+        expect(screen.getAllByText('John Doe').length).toBeGreaterThan(0);
     });
 
-    it('handles CSV report download on button click with gender category counts', () => {
+    it('shows checked-in families with their gift card stores and amounts without ticket numbers or serials', () => {
+        mockRoster = [
+            ...mockRegistrations,
+            {
+                ...mockRegistrations[1],
+                id: 'reg-3',
+                ticketNumber: 241,
+                parentName: 'Waitlist No Cards',
+                timeSlot: 'Waitlist',
+                status: 'checked_in',
+                groceryCards: 0,
+                teenCards: 0,
+                giftCards: [],
+            },
+            {
+                ...mockRegistrations[1],
+                id: 'reg-4',
+                ticketNumber: 99,
+                parentName: 'Unrecorded Family',
+                status: 'checked_in',
+                groceryCards: 1,
+                teenCards: 1,
+                giftCards: [{ kind: 'grocery', brand: 'walmart', amount: 50 }],
+            },
+        ];
+
+        render(<HolidayReport />);
+
+        const gcSection = screen.getByTestId('holiday-report-gift-cards-section');
+        expect(within(gcSection).getByText('Maria Garcia')).toBeInTheDocument();
+        expect(within(gcSection).getByText('Safeway ($50)')).toBeInTheDocument();
+        expect(within(gcSection).getByText('Old Navy ($20)')).toBeInTheDocument();
+        expect(within(gcSection).getByText('Unrecorded Family')).toBeInTheDocument();
+        expect(within(gcSection).getByText('Walmart ($50)')).toBeInTheDocument();
+        expect(within(gcSection).getByText('1 unrecorded ($25)')).toBeInTheDocument();
+        expect(within(gcSection).getByText('$145')).toBeInTheDocument();
+        expect(within(gcSection).getByText('4 cards across 2 families')).toBeInTheDocument();
+        expect(within(gcSection).queryByText('Waitlist No Cards')).toBeNull();
+        expect(within(gcSection).queryByText('#1')).toBeNull();
+        expect(within(gcSection).queryByText('#99')).toBeNull();
+        expect(within(gcSection).queryByText('#241')).toBeNull();
+    });
+
+    it('handles CSV report download on button click with gift card breakdown and no ticket numbers', () => {
+        mockRoster = [
+            ...mockRegistrations,
+            {
+                ...mockRegistrations[1],
+                id: 'reg-wait',
+                ticketNumber: 241,
+                parentName: 'Waitlist CSV Family',
+                timeSlot: 'Waitlist',
+                status: 'waitlisted',
+                groceryCards: 1,
+                teenCards: 1,
+            },
+        ];
         const originalBlob = global.Blob;
         const originalCreateObjectUrl = global.URL.createObjectURL;
         let capturedCsv = '';
@@ -229,27 +290,37 @@ describe('HolidayReport Component', () => {
         const boyIndex = headers.indexOf('Boy');
         const girlIndex = headers.indexOf('Girl');
         const preferNotToSayIndex = headers.indexOf('Prefer Not to Say');
+        expect(headers).not.toContain('Ticket Number');
         expect(boyIndex).toBeGreaterThan(-1);
         expect(girlIndex).toBeGreaterThan(-1);
         expect(preferNotToSayIndex).toBeGreaterThan(-1);
         expect(headers).not.toContain('Child 1 Gender');
 
-        const rowForTicket1 = dataRows.find((row) => row.startsWith('1,'));
-        const rowForTicket2 = dataRows.find((row) => row.startsWith('2,'));
-        expect(rowForTicket1).toBeDefined();
-        expect(rowForTicket2).toBeDefined();
+        const rowForMaria = dataRows.find((row) => row.startsWith('Maria Garcia,'));
+        const rowForJohn = dataRows.find((row) => row.startsWith('John Doe,'));
+        const rowForWaitlist = dataRows.find((row) => row.startsWith('Waitlist CSV Family,'));
+        expect(rowForMaria).toBeDefined();
+        expect(rowForJohn).toBeDefined();
+        expect(rowForWaitlist).toBeDefined();
 
-        const ticket1Columns = splitCsvRow(rowForTicket1!);
-        const ticket2Columns = splitCsvRow(rowForTicket2!);
-        expect(ticket1Columns).toHaveLength(headers.length);
-        expect(ticket1Columns[headers.indexOf('Estimated Toys (All Ages)')]).toBe('7');
-        expect(ticket1Columns[headers.indexOf('Teen Cards Handed Out')]).toBe('1');
-        expect(ticket1Columns[boyIndex]).toBe('1');
-        expect(ticket1Columns[girlIndex]).toBe('1');
-        expect(ticket1Columns[preferNotToSayIndex]).toBe('0');
-        expect(ticket2Columns[boyIndex]).toBe('0');
-        expect(ticket2Columns[girlIndex]).toBe('0');
-        expect(ticket2Columns[preferNotToSayIndex]).toBe('0');
+        const mariaCols = splitCsvRow(rowForMaria!);
+        const johnCols = splitCsvRow(rowForJohn!);
+        const waitlistCols = splitCsvRow(rowForWaitlist!);
+        expect(mariaCols).toHaveLength(headers.length);
+        expect(mariaCols[headers.indexOf('Estimated Toys (All Ages)')]).toBe('7');
+        expect(mariaCols[headers.indexOf('Teen Cards Handed Out')]).toBe('1');
+        expect(mariaCols[headers.indexOf('Grocery Card Stores')]).toBe('Safeway ($50)');
+        expect(mariaCols[headers.indexOf('Teen Card Stores')]).toBe('Old Navy ($20)');
+        expect(mariaCols[headers.indexOf('Gift Card Total ($)')]).toBe('70');
+        expect(mariaCols[boyIndex]).toBe('1');
+        expect(mariaCols[girlIndex]).toBe('1');
+        expect(mariaCols[preferNotToSayIndex]).toBe('0');
+        expect(johnCols[boyIndex]).toBe('0');
+        expect(johnCols[girlIndex]).toBe('0');
+        expect(johnCols[preferNotToSayIndex]).toBe('0');
+        expect(johnCols[headers.indexOf('Gift Card Total ($)')]).toBe('0');
+        expect(waitlistCols[headers.indexOf('Grocery Cards')]).toBe('0');
+        expect(waitlistCols[headers.indexOf('Teen Gift Cards')]).toBe('0');
 
         createElementSpy.mockRestore();
         global.Blob = originalBlob;
