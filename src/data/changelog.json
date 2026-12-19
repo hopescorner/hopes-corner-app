@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.67.12",
+    "date": "December 19, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Two $25 teen gift cards for ages 16–18",
+        "description": "Teens ages 16–18 now receive 2 × $25 teen gift cards across registration, edits, undo check-in, metrics, live check-in eligibility tracking, and the Volunteer Shopper checklist. Ages 14–15 remain 1 × $25 and waitlist families remain excluded until cards are entered."
+      },
+      {
+        "type": "improvement",
+        "title": "Accountant-friendly Print Card Report",
+        "description": "The Holiday Print Card Report now groups cards by store and dollar amount with serial numbers, an Accounting Summary table, per-group subtotals, and a Grand Total."
+      },
+      {
+        "type": "improvement",
+        "title": "Compact mobile vertical layout for the GC station",
+        "description": "On portrait phones, the Holiday distribution page keeps a compact header, sticky search and QR scan bar, and family cards right at the top, collapsing stats and time slots behind a toggle while preserving the full iPad and desktop layout."
+      }
+    ]
+  },
+  {
     "version": "0.67.11",
     "date": "December 19, 2026",
     "highlights": [

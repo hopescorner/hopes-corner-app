@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.67.12] - 2026-12-19
+
+### Changed
+
+- **Teens ages 16–18 are now eligible for 2 × $25 teen gift cards.** Registration, edits, undo check-in, staff normalization, metrics, the live check-in status panel, and the Volunteer Shopper QR checklist all allocate 1 teen gift card for ages 14–15 and 2 teen gift cards for ages 16–18 (waitlist families remain excluded until cards are entered). Includes a migration backfilling existing `registered` non-waitlist rows without altering `checked_in`, `waitlisted`, or `cancelled` rows.
+
+### Improved
+
+- **Accountant-friendly Print Card Report grouped by store and amount.** The Holiday gift card report now opens with an Accounting Summary table and Grand Total, followed by print-safe sections grouped by store and dollar amount with serial numbers, card types, family tickets, and per-group subtotals.
+- **Compact mobile vertical layout for the GC station.** On portrait phones, the Holiday Toy & Gift Distribution hub now shows a compact header with scrollable action chips, a sticky search/scan/tab/filter bar, and family cards right above the fold, collapsing stats, age breakdown, and time slots behind a toggle while keeping the full desktop and iPad layout unchanged.
+
 ## [0.67.11] - 2026-12-19
 
 ### Added
