@@ -1,0 +1,56 @@
+.track {
+    display: none;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .track {
+        --sleigh-width: 61px;
+        --sleigh-height: 18px;
+
+        display: block;
+        position: absolute;
+        inset: auto 0 3px;
+        height: var(--sleigh-height);
+        pointer-events: none;
+    }
+
+    .sprite {
+        position: absolute;
+        right: 100%;
+        width: var(--sleigh-width);
+        height: 100%;
+        background: url('/holiday-santa-sleigh.webp') left top / 100% 400% no-repeat;
+    }
+
+    .track[data-flying] {
+        animation: sleigh-flyby 4s linear both;
+    }
+
+    .track[data-flying] .sprite {
+        animation: reindeer-gallop 560ms steps(4) infinite;
+    }
+}
+
+@keyframes sleigh-flyby {
+    0% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translate(calc((100% + var(--sleigh-width)) * 0.25), -2px);
+    }
+    50% {
+        transform: translateX(calc((100% + var(--sleigh-width)) * 0.5));
+    }
+    75% {
+        transform: translate(calc((100% + var(--sleigh-width)) * 0.75), -2px);
+    }
+    100% {
+        transform: translateX(calc(100% + var(--sleigh-width)));
+    }
+}
+
+@keyframes reindeer-gallop {
+    to {
+        background-position-y: calc(-4 * var(--sleigh-height));
+    }
+}

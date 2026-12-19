@@ -62,6 +62,7 @@ import {
 import { HolidayQRScannerModal } from '@/components/services/HolidayQRScannerModal';
 import { CardProgress, HolidayCardReport } from './HolidayGiftCards';
 import { HolidayShopperQRModal } from '@/components/services/HolidayShopperQRModal';
+import { HolidaySleigh } from './HolidaySleigh';
 import toast from 'react-hot-toast';
 
 const OFFSCREEN_CARD_START_INDEX = 12;
@@ -1077,7 +1078,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
     return (
         <div ref={rootRef} className="space-y-6">
             {/* Top Hub Banner */}
-            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+            <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
                 <div
                     className="h-1 w-full bg-gradient-to-r from-emerald-500 via-emerald-400 to-amber-400"
                     aria-hidden="true"
@@ -1160,6 +1161,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                         </div>
                     </div>
                 </div>
+                <HolidaySleigh />
             </div>
 
             {/* Live Stats Bar */}
