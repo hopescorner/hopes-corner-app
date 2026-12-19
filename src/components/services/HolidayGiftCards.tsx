@@ -222,6 +222,9 @@ function CardCamera({ onRead, onClose, onScanningChange }: {
                 return;
             }
             streamRef.current = stream;
+            // Bring the preview into view before play(): WebKit can leave play() pending
+            // for a MediaStream whose video is still below the fold in a scrolling modal.
+            preview.current.scrollIntoView?.({ block: 'center' });
             preview.current.srcObject = stream;
             await preview.current.play();
             if (stopped) return;
