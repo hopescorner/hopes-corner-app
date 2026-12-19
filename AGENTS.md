@@ -338,10 +338,10 @@ and skips `npm ci` on a hit.
 
 1. **lint**: `version:check` + ESLint
 2. **typecheck**: `npm run typecheck`
-3. **vitest**: `npm test`, sharded 5 ways
+3. **vitest**: `npm test`, sharded 3 ways
 4. **playwright-chromium**: Chromium CT tests, sharded 3 ways, 4 workers per shard
 5. **playwright-webkit**: WebKit/iPad (gen 7) project for Showers, Laundry, Holiday Program
-   and their booking modals, sharded 4 ways with 4 workers per shard — everything else is Chromium-only
+   and their booking modals, sharded 3 ways with 4 workers per shard — everything else is Chromium-only
 6. **database**: Postgres 17 service → `scripts/testSlotBlockingDb.sh` → `supabase/tests/*.test.sql`
 
 The reusable workflow's overall result gates all jobs; there is no separate `ci-pass` job.
