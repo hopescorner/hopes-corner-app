@@ -91,9 +91,13 @@ jobs:
           if-no-files-found: ignore
 
   playwright-webkit:
-    name: playwright webkit (iPad)
+    name: playwright webkit (${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: ./.github/actions/setup-node
@@ -120,13 +124,14 @@ jobs:
         run: >-
           npx playwright test -c playwright-ct.config.ts
           --project=webkit-services
-          --workers=4
+          --shard=${{ matrix.shard }}/3
+          --workers=2
 
       - name: Upload Playwright failure artifacts
         if: failure()
         uses: actions/upload-artifact@v7.0.1
         with:
-          name: playwright-webkit-failure
+          name: playwright-webkit-${{ matrix.shard }}-failure
           path: |
             playwright-report/
             test-results/
