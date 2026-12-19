@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.67.11] - 2026-12-19
+
+### Added
+
+- **Family Grocery Card on the Volunteer Shopper QR checklist.** Non-waitlist families with children now show a dedicated 1-per-family Grocery Gift Card checkbox on the shopper checklist alongside Teen Gift Cards, included in progress and reset. Waitlist families remain excluded.
+
+### Improved
+
+- **Live gift card eligibility and limit status at check-in.** The Holiday Check-In modal now displays live Grocery ($50) and Teen 14+ ($25) progress tiles showing how many more cards are left to scan, when a family reaches its limit, when an extra card exceeds the limit, and per-row `Needs serial` / `Counted` / `Extra (over limit)` indicators.
+
 ## [0.67.10] - 2026-12-19
 
 ### Changed

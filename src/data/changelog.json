@@ -1,5 +1,21 @@
 [
   {
+    "version": "0.67.11",
+    "date": "December 19, 2026",
+    "highlights": [
+      {
+        "type": "feature",
+        "title": "Family Grocery Card on Volunteer Shopper checklist",
+        "description": "Non-waitlist families with children now include a dedicated 1-per-family Grocery Gift Card checkbox alongside Teen Gift Cards, tracked in progress and reset. Waitlist families remain excluded."
+      },
+      {
+        "type": "improvement",
+        "title": "Live gift card eligibility and limit status at check-in",
+        "description": "The Holiday Check-In modal now displays live Grocery ($50) and Teen 14+ ($25) progress tiles showing how many more cards are left to scan, when the eligible limit is reached, when an extra card exceeds the limit, and per-row Needs serial / Counted / Extra (over limit) badges."
+      }
+    ]
+  },
+  {
     "version": "0.67.10",
     "date": "December 19, 2026",
     "highlights": [
