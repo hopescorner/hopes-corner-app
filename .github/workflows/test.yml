@@ -28,55 +28,40 @@ jobs:
         run: npm run typecheck
 
   vitest:
-    name: vitest (${{ matrix.shard }}/3)
+    name: vitest (${{ matrix.shard }}/5)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: ./.github/actions/setup-node
 
       - name: Test
-        run: npm test -- --shard=${{ matrix.shard }}/3
+        run: npm test -- --shard=${{ matrix.shard }}/5
 
   playwright-chromium:
-    name: playwright chromium (${{ matrix.shard }}/3)
+    name: playwright chromium (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: ./.github/actions/setup-node
 
-      - name: Get Playwright version
-        id: playwright-version
-        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-
-      - name: Cache Playwright Chromium
-        id: playwright-cache
-        uses: actions/cache@v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-chromium-${{ steps.playwright-version.outputs.version }}
-
-      - name: Install Playwright system dependencies
-        run: npx playwright install-deps chromium
-
-      - name: Install Playwright browser
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install chromium
-
       - name: Run Playwright component tests
+        env:
+          # The runner image ships Google Chrome; skip browser downloads and apt installs.
+          PLAYWRIGHT_CHANNEL: chrome
         run: >-
           npx playwright test -c playwright-ct.config.ts
           --project=chromium
-          --shard=${{ matrix.shard }}/3
+          --shard=${{ matrix.shard }}/4
           --workers=4
 
       - name: Upload Playwright failure artifacts
@@ -91,13 +76,13 @@ jobs:
           if-no-files-found: ignore
 
   playwright-webkit:
-    name: playwright webkit (${{ matrix.shard }}/3)
+    name: playwright webkit (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: ./.github/actions/setup-node
@@ -124,7 +109,7 @@ jobs:
         run: >-
           npx playwright test -c playwright-ct.config.ts
           --project=webkit-services
-          --shard=${{ matrix.shard }}/3
+          --shard=${{ matrix.shard }}/4
           --workers=4
 
       - name: Upload Playwright failure artifacts
