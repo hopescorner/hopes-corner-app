@@ -1,12 +1,27 @@
 'use client';
 
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { ScanBarcode, Printer, X, Flashlight, FlashlightOff } from 'lucide-react';
+import { ScanBarcode, Printer, X, Flashlight, FlashlightOff, ZoomIn, ZoomOut } from 'lucide-react';
 import { HOLIDAY_EVENT_YEAR } from '@/lib/holiday/constants';
 import { MAX_HOLIDAY_CARD_COUNT } from '@/lib/holiday/validation';
 import { cardNumberError } from '@/lib/holiday/distribution';
 import { findTorchTrack, setTrackTorch, type TorchCapableTrack } from '@/lib/holiday/cameraTorch';
+import {
+    BARCODE_DETECTOR_FORMATS,
+    CARD_SCAN_INTERVAL_MS,
+    canTapToFocus,
+    computeBarcodeCropRect,
+    createBarcodeConfirmer,
+    enableContinuousAutofocus,
+    formatZoomLabel,
+    getCameraZoomCapability,
+    openBarcodeCameraStream,
+    playCardScanFeedback,
+    setTrackZoom,
+    triggerTapFocus,
+    type CameraZoomCapability,
+} from '@/lib/holiday/cardCameraControls';
 import { HOLIDAY_CARD_BRAND_NAMES, HOLIDAY_CARD_OPTIONS, MAX_CUSTOM_CARD_NAME_LENGTH } from '@/lib/holiday/giftCardBrands';
 import { HolidayCardBrandPicker } from './HolidayCardBrandPicker';
 import type { HolidayCardBrand, HolidayCardNumbers, HolidayCustomCard, HolidayCardRecord, HolidayRegistration } from '@/types/holiday';
@@ -18,17 +33,31 @@ export async function loadCardRecords(signal: AbortSignal, id?: string): Promise
     return (await response.json()).records;
 }
 
+interface NativeOneDBarcodeDetector {
+    detect: (source: ImageBitmapSource) => Promise<Array<{ rawValue?: string }>>;
+}
+
 function CardCamera({ onRead, onClose, onScanningChange }: {
     onRead: (value: string) => void;
     onClose: () => void;
     onScanningChange?: (scanning: boolean) => void;
 }) {
     const preview = useRef<HTMLVideoElement>(null);
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+    const canvasCtxRef = useRef<CanvasRenderingContext2D | null>(null);
+    const streamRef = useRef<MediaStream | null>(null);
+    const videoTrackRef = useRef<MediaStreamTrack | null>(null);
     const torchTrackRef = useRef<TorchCapableTrack | null>(null);
     const torchOnRef = useRef(false);
+    const focusTimerRef = useRef<number | null>(null);
     const [failed, setFailed] = useState(false);
     const [torchSupported, setTorchSupported] = useState(false);
     const [torchOn, setTorchOn] = useState(false);
+    const [zoomCapability, setZoomCapability] = useState<CameraZoomCapability | null>(null);
+    const [isZoomed, setIsZoomed] = useState(false);
+    const [focusSupported, setFocusSupported] = useState(false);
+    const [focusRing, setFocusRing] = useState<{ x: number; y: number } | null>(null);
+    const [confirming, setConfirming] = useState(false);
     const accept = useEffectEvent(onRead);
 
     const handleToggleTorch = async () => {
@@ -42,47 +71,238 @@ function CardCamera({ onRead, onClose, onScanningChange }: {
         }
     };
 
+    const handleToggleZoom = async () => {
+        const track = videoTrackRef.current;
+        if (!track || !zoomCapability) return;
+        const next = !isZoomed;
+        const applied = await setTrackZoom(track, next ? zoomCapability.closeupZoom : zoomCapability.baseZoom);
+        if (applied && videoTrackRef.current === track) {
+            setIsZoomed(next);
+        }
+    };
+
+    const handleFocusTap = (event: MouseEvent<HTMLButtonElement>) => {
+        const track = videoTrackRef.current;
+        if (!track || !focusSupported) return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        const xRatio = rect.width > 0 ? (event.clientX - rect.left) / rect.width : 0.5;
+        const yRatio = rect.height > 0 ? (event.clientY - rect.top) / rect.height : 0.5;
+        setFocusRing({
+            x: Math.min(94, Math.max(6, xRatio * 100)),
+            y: Math.min(94, Math.max(6, yRatio * 100)),
+        });
+        if (focusTimerRef.current !== null) {
+            window.clearTimeout(focusTimerRef.current);
+        }
+        focusTimerRef.current = window.setTimeout(() => {
+            focusTimerRef.current = null;
+            setFocusRing(null);
+        }, 700);
+        void triggerTapFocus(track, xRatio, yRatio);
+    };
+
     useEffect(() => {
         onScanningChange?.(true);
         let stopped = false;
-        let controls: { stop: () => void } | undefined;
-        async function start() {
-            const { BrowserMultiFormatOneDReader } = await import('@zxing/browser');
-            if (stopped || !preview.current) return;
-            const reader = new BrowserMultiFormatOneDReader();
-            controls = await reader.decodeFromConstraints(
-                { video: { facingMode: { ideal: 'environment' } }, audio: false },
-                preview.current,
-                (result) => {
-                    if (result && !stopped) {
-                        stopped = true;
-                        accept(result.getText());
+        let scanTimer: number | null = null;
+        let rafId: number | null = null;
+        let detector: NativeOneDBarcodeDetector | null = null;
+        let detectorFailed = false;
+        let zxingReader: { decodeFromCanvas: (canvas: HTMLCanvasElement) => { getText: () => string } } | null = null;
+        const confirmer = createBarcodeConfirmer(2, 700);
+
+        const scheduleNextScan = () => {
+            if (stopped) return;
+            scanTimer = window.setTimeout(() => {
+                scanTimer = null;
+                if (stopped) return;
+                rafId = requestAnimationFrame(() => {
+                    rafId = null;
+                    void scanFrame();
+                });
+            }, CARD_SCAN_INTERVAL_MS);
+        };
+
+        const ensureZxingReader = async () => {
+            if (zxingReader) return zxingReader;
+            const zxing = await import('@zxing/browser');
+            const formats = zxing.BarcodeFormat
+                ? [
+                    zxing.BarcodeFormat.CODE_128,
+                    zxing.BarcodeFormat.CODE_39,
+                    zxing.BarcodeFormat.CODE_93,
+                    zxing.BarcodeFormat.ITF,
+                    zxing.BarcodeFormat.CODABAR,
+                    zxing.BarcodeFormat.EAN_13,
+                    zxing.BarcodeFormat.UPC_A,
+                ].filter((value) => value !== undefined)
+                : [];
+            const hints = new Map<any, any>([[3, true]]);
+            if (formats.length > 0) hints.set(2, formats);
+            zxingReader = new zxing.BrowserMultiFormatOneDReader(hints);
+            return zxingReader;
+        };
+
+        const scanFrame = async () => {
+            if (stopped) return;
+            const video = preview.current;
+            const canvas = canvasRef.current;
+            if (
+                video
+                && canvas
+                && video.readyState >= video.HAVE_CURRENT_DATA
+                && video.videoWidth > 0
+                && video.videoHeight > 0
+            ) {
+                const crop = computeBarcodeCropRect(
+                    video.videoWidth,
+                    video.videoHeight,
+                    video.clientWidth,
+                    video.clientHeight,
+                );
+                if (canvas.width !== crop.dw || canvas.height !== crop.dh) {
+                    canvas.width = crop.dw;
+                    canvas.height = crop.dh;
+                    canvasCtxRef.current = null;
+                }
+                const ctx = canvasCtxRef.current || canvas.getContext('2d', { willReadFrequently: true });
+                canvasCtxRef.current = ctx;
+
+                if (ctx) {
+                    ctx.drawImage(video, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, crop.dw, crop.dh);
+                    let decodedText: string | null = null;
+                    let usedNativeDetector = false;
+
+                    if (detector && !detectorFailed) {
+                        try {
+                            const barcodes = await detector.detect(canvas);
+                            if (stopped) return;
+                            usedNativeDetector = true;
+                            if (barcodes.length > 0 && barcodes[0].rawValue) {
+                                decodedText = barcodes[0].rawValue;
+                            }
+                        } catch {
+                            detector = null;
+                            detectorFailed = true;
+                        }
                     }
-                },
-            );
-            if (stopped) {
-                controls.stop();
+
+                    if (!decodedText && !usedNativeDetector) {
+                        try {
+                            const reader = await ensureZxingReader();
+                            if (stopped) return;
+                            decodedText = reader.decodeFromCanvas(canvas).getText();
+                        } catch {
+                            decodedText = null;
+                        }
+                    }
+
+                    if (stopped) return;
+                    if (decodedText) {
+                        const confirmed = confirmer.push(decodedText);
+                        if (confirmed) {
+                            stopped = true;
+                            playCardScanFeedback();
+                            accept(confirmed);
+                            return;
+                        }
+                        setConfirming(true);
+                    } else if (!confirmer.hasPending()) {
+                        setConfirming(false);
+                    }
+                }
+            }
+            scheduleNextScan();
+        };
+
+        async function start() {
+            const stream = await openBarcodeCameraStream();
+            if (stopped || !preview.current) {
+                stream.getTracks().forEach((track) => track.stop());
                 return;
             }
-            const track = findTorchTrack(preview.current?.srcObject as MediaStream | null);
-            torchTrackRef.current = track;
+            streamRef.current = stream;
+            preview.current.srcObject = stream;
+            await preview.current.play();
+            if (stopped) return;
+
+            const primaryTrack = stream.getVideoTracks?.()[0] ?? null;
+            videoTrackRef.current = primaryTrack;
+            void enableContinuousAutofocus(primaryTrack);
+            setFocusSupported(canTapToFocus(primaryTrack));
+
+            const zoomCap = getCameraZoomCapability(primaryTrack);
+            setZoomCapability(zoomCap);
+            if (zoomCap && primaryTrack) {
+                const applied = await setTrackZoom(primaryTrack, zoomCap.closeupZoom);
+                if (!stopped) setIsZoomed(applied);
+            } else {
+                setIsZoomed(false);
+            }
+            if (stopped) return;
+
+            const torchTrack = findTorchTrack(stream);
+            torchTrackRef.current = torchTrack;
             torchOnRef.current = false;
-            setTorchSupported(Boolean(track));
+            setTorchSupported(Boolean(torchTrack));
             setTorchOn(false);
+
+            if ('BarcodeDetector' in window) {
+                try {
+                    const DetectorCtor = (window as unknown as {
+                        BarcodeDetector: {
+                            new (opts: { formats: string[] }): NativeOneDBarcodeDetector;
+                            getSupportedFormats?: () => Promise<string[]>;
+                        };
+                    }).BarcodeDetector;
+                    const supported = typeof DetectorCtor.getSupportedFormats === 'function'
+                        ? await DetectorCtor.getSupportedFormats()
+                        : [...BARCODE_DETECTOR_FORMATS];
+                    if (stopped) return;
+                    const formats = BARCODE_DETECTOR_FORMATS.filter((format) => supported.includes(format));
+                    if (formats.length > 0) {
+                        detector = new DetectorCtor({ formats });
+                    }
+                } catch {
+                    detector = null;
+                    detectorFailed = true;
+                }
+            }
+
+            rafId = requestAnimationFrame(() => {
+                rafId = null;
+                void scanFrame();
+            });
         }
+
         void start().catch(() => {
             if (stopped) return;
             setFailed(true);
             onScanningChange?.(false);
         });
+
         return () => {
             stopped = true;
+            if (scanTimer !== null) window.clearTimeout(scanTimer);
+            if (rafId !== null) cancelAnimationFrame(rafId);
+            if (focusTimerRef.current !== null) {
+                window.clearTimeout(focusTimerRef.current);
+                focusTimerRef.current = null;
+            }
+            canvasCtxRef.current = null;
             if (torchTrackRef.current && torchOnRef.current) {
                 void setTrackTorch(torchTrackRef.current, false);
             }
             torchTrackRef.current = null;
             torchOnRef.current = false;
-            controls?.stop();
+            videoTrackRef.current = null;
+            if (streamRef.current) {
+                streamRef.current.getTracks().forEach((track) => track.stop());
+                streamRef.current = null;
+            }
+            if (preview.current) {
+                preview.current.srcObject = null;
+            }
             onScanningChange?.(false);
         };
     }, [onScanningChange]);
@@ -91,11 +311,70 @@ function CardCamera({ onRead, onClose, onScanningChange }: {
         <div className="space-y-2 rounded-xl bg-slate-900 p-3 text-sm text-white">
             {failed ? <p role="alert">Camera unavailable. Use a barcode reader or type the number.</p> : (
                 <>
-                    <p>Center the serial barcode. Cover any other barcodes.</p>
-                    <video ref={preview} muted playsInline className="max-h-52 w-full rounded-lg" />
+                    <p>Hold card 6–8 in away, line up the serial barcode inside the box, and tilt slightly to avoid glare.</p>
+                    <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
+                        <video ref={preview} muted playsInline autoPlay className="h-full w-full object-cover" />
+                        <canvas ref={canvasRef} className="hidden" />
+                        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+                            <div className="h-[23%] w-full bg-slate-950/55" />
+                            <div className="relative h-[54%] w-full border-y border-emerald-400/70">
+                                <div className="absolute top-0 left-3 h-4 w-4 border-t-2 border-l-2 border-emerald-400" />
+                                <div className="absolute top-0 right-3 h-4 w-4 border-t-2 border-r-2 border-emerald-400" />
+                                <div className="absolute bottom-0 left-3 h-4 w-4 border-b-2 border-l-2 border-emerald-400" />
+                                <div className="absolute bottom-0 right-3 h-4 w-4 border-b-2 border-r-2 border-emerald-400" />
+                                <div className="absolute inset-x-4 top-1/2 h-px bg-emerald-400/80" />
+                            </div>
+                            <div className="h-[23%] w-full bg-slate-950/55" />
+                        </div>
+                        {focusRing && (
+                            <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute size-12 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-amber-300 motion-safe:animate-ping"
+                                style={{ left: `${focusRing.x}%`, top: `${focusRing.y}%` }}
+                            />
+                        )}
+                        {focusSupported && (
+                            <button
+                                type="button"
+                                onClick={handleFocusTap}
+                                aria-label="Tap to focus camera"
+                                className="absolute inset-0 z-10 cursor-crosshair focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-400"
+                            />
+                        )}
+                        {(confirming || focusSupported) && (
+                            <span
+                                role="status"
+                                className="pointer-events-none absolute bottom-2 left-1/2 z-20 -translate-x-1/2 rounded-full bg-slate-950/80 px-2.5 py-0.5 text-xs font-semibold text-emerald-300"
+                            >
+                                {confirming ? 'Hold steady…' : 'Tap to focus'}
+                            </span>
+                        )}
+                    </div>
                 </>
             )}
             <div className="flex flex-wrap gap-2">
+                {!failed && zoomCapability && (
+                    <button
+                        type="button"
+                        onClick={() => void handleToggleZoom()}
+                        aria-pressed={isZoomed}
+                        aria-label={isZoomed
+                            ? `Switch to ${formatZoomLabel(zoomCapability.baseZoom)} zoom`
+                            : `Switch to ${formatZoomLabel(zoomCapability.closeupZoom)} zoom`}
+                        className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg px-3 font-semibold transition-colors ${
+                            isZoomed
+                                ? 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'
+                                : 'bg-slate-700 text-white hover:bg-slate-600'
+                        }`}
+                    >
+                        {isZoomed ? (
+                            <ZoomOut className="size-4 shrink-0" aria-hidden="true" />
+                        ) : (
+                            <ZoomIn className="size-4 shrink-0" aria-hidden="true" />
+                        )}
+                        <span>{formatZoomLabel(isZoomed ? zoomCapability.closeupZoom : zoomCapability.baseZoom)} Zoom</span>
+                    </button>
+                )}
                 {!failed && torchSupported && (
                     <button
                         type="button"

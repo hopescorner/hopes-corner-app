@@ -325,6 +325,7 @@ test('reads a Code 39 card from video, reopens the saved list and prints only th
   const component = await mount(<HolidayProgramSectionStory registrations={[reg]} />);
   await component.getByRole('button', { name: 'Check In' }).click();
   await component.getByRole('button', { name: 'Scan Grocery card 1' }).click();
+  await expect(component.getByText(/Hold card 6–8 in away/i)).toBeVisible();
   await expect(component.getByLabel('Grocery card 1', { exact: true })).toHaveValue('001234');
   await component.getByText('Complete Check-In').click();
   await expect(component.getByText('1/2 numbers recorded')).toBeVisible();

@@ -1,43 +1,87 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 import { CardNumberFields, compactNumbers } from '../HolidayGiftCards';
 import { HolidayCardBrandLogo } from '../HolidayCardBrandPicker';
 
-const mockDecodeFromConstraints = vi.fn();
-const mockStop = vi.fn();
+const mockDecodeFromCanvas = vi.fn();
+const mockReaderHints: Array<Map<number, unknown> | undefined> = [];
 
 vi.mock('@zxing/browser', () => ({
+    BarcodeFormat: {
+        CODE_128: 4,
+        CODE_39: 2,
+        CODE_93: 3,
+        ITF: 8,
+        CODABAR: 1,
+        EAN_13: 7,
+        UPC_A: 14,
+    },
     BrowserMultiFormatOneDReader: class {
-        decodeFromConstraints = mockDecodeFromConstraints;
+        constructor(hints?: Map<number, unknown>) {
+            mockReaderHints.push(hints);
+        }
+        decodeFromCanvas = mockDecodeFromCanvas;
     },
 }));
 
-describe('CardNumberFields camera flashlight toggle', () => {
+function stubVideoStream(track: Record<string, unknown>) {
+    const fakeStream = {
+        getVideoTracks: () => [track],
+        getTracks: () => [track],
+    } as unknown as MediaStream;
+    const getUserMedia = vi.fn().mockResolvedValue(fakeStream);
+    Object.defineProperty(navigator, 'mediaDevices', {
+        value: { getUserMedia },
+        configurable: true,
+    });
+    return { fakeStream, getUserMedia };
+}
+
+describe('CardNumberFields camera controls and decoding', () => {
+    const originalMediaDevices = navigator.mediaDevices;
+    const originalPlay = HTMLMediaElement.prototype.play;
+    const originalGetContext = HTMLCanvasElement.prototype.getContext;
+    const mockDrawImage = vi.fn();
+
     beforeEach(() => {
         vi.clearAllMocks();
-        mockStop.mockReset();
+        mockReaderHints.length = 0;
+        mockDecodeFromCanvas.mockImplementation(() => {
+            throw new Error('NotFound');
+        });
+        delete (window as unknown as { BarcodeDetector?: unknown }).BarcodeDetector;
+        HTMLMediaElement.prototype.play = vi.fn().mockImplementation(function (this: HTMLVideoElement) {
+            Object.defineProperty(this, 'readyState', { value: 2, configurable: true });
+            Object.defineProperty(this, 'HAVE_CURRENT_DATA', { value: 2, configurable: true });
+            Object.defineProperty(this, 'videoWidth', { value: 1920, configurable: true });
+            Object.defineProperty(this, 'videoHeight', { value: 1080, configurable: true });
+            return Promise.resolve();
+        });
+        HTMLCanvasElement.prototype.getContext = vi.fn(() => ({
+            drawImage: mockDrawImage,
+        })) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+    });
+
+    afterEach(() => {
+        Object.defineProperty(navigator, 'mediaDevices', {
+            value: originalMediaDevices,
+            configurable: true,
+        });
+        HTMLMediaElement.prototype.play = originalPlay;
+        HTMLCanvasElement.prototype.getContext = originalGetContext;
+        delete (window as unknown as { BarcodeDetector?: unknown }).BarcodeDetector;
     });
 
     it('shows flashlight toggle when torch is supported, toggles on/off, and turns off on close', async () => {
         const applyConstraints = vi.fn().mockResolvedValue(undefined);
+        const stop = vi.fn();
         const videoTrack = {
             getCapabilities: () => ({ torch: true }),
             applyConstraints,
-            stop: vi.fn(),
+            stop,
         };
-        const fakeStream = {
-            getVideoTracks: () => [videoTrack],
-            getTracks: () => [videoTrack],
-        } as unknown as MediaStream;
-
-        mockDecodeFromConstraints.mockImplementation(async (_constraints: unknown, videoEl: HTMLVideoElement) => {
-            Object.defineProperty(videoEl, 'srcObject', {
-                value: fakeStream,
-                configurable: true,
-            });
-            return { stop: mockStop };
-        });
+        stubVideoStream(videoTrack);
 
         render(
             <CardNumberFields
@@ -75,28 +119,17 @@ describe('CardNumberFields camera flashlight toggle', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Close camera' }));
         await waitFor(() => {
             expect(applyConstraints).toHaveBeenLastCalledWith({ advanced: [{ torch: false }] });
-            expect(mockStop).toHaveBeenCalled();
+            expect(stop).toHaveBeenCalled();
         });
     });
 
-    it('hides flashlight toggle when torch is not supported', async () => {
+    it('hides flashlight and zoom toggles when unsupported', async () => {
         const videoTrack = {
             getCapabilities: () => ({ torch: false }),
             applyConstraints: vi.fn(),
             stop: vi.fn(),
         };
-        const fakeStream = {
-            getVideoTracks: () => [videoTrack],
-            getTracks: () => [videoTrack],
-        } as unknown as MediaStream;
-
-        mockDecodeFromConstraints.mockImplementation(async (_constraints: unknown, videoEl: HTMLVideoElement) => {
-            Object.defineProperty(videoEl, 'srcObject', {
-                value: fakeStream,
-                configurable: true,
-            });
-            return { stop: mockStop };
-        });
+        const { getUserMedia } = stubVideoStream(videoTrack);
 
         render(
             <CardNumberFields
@@ -109,9 +142,135 @@ describe('CardNumberFields camera flashlight toggle', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Scan Grocery card 1' }));
 
-        await waitFor(() => expect(mockDecodeFromConstraints).toHaveBeenCalled());
+        await waitFor(() => expect(getUserMedia).toHaveBeenCalled());
         expect(screen.queryByRole('button', { name: /flashlight/i })).toBeNull();
+        expect(screen.queryByRole('button', { name: /zoom/i })).toBeNull();
         expect(screen.getByRole('button', { name: 'Close camera' })).toBeInTheDocument();
+    });
+
+    it('applies default 2x zoom, enables continuous autofocus, and supports toggling zoom and tap-to-focus', async () => {
+        const applyConstraints = vi.fn().mockResolvedValue(undefined);
+        const videoTrack = {
+            getCapabilities: () => ({
+                zoom: { min: 1, max: 4, step: 0.5 },
+                focusMode: ['single-shot', 'continuous'],
+                pointsOfInterest: true,
+            }),
+            applyConstraints,
+            stop: vi.fn(),
+        };
+        stubVideoStream(videoTrack);
+
+        render(
+            <CardNumberFields
+                cards={{ grocery: [], teen: [] }}
+                grocery={1}
+                teen={0}
+                onChange={vi.fn()}
+            />
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Scan Grocery card 1' }));
+
+        const zoomBtn = await screen.findByRole('button', { name: 'Switch to 1× zoom' });
+        expect(zoomBtn).toHaveAttribute('aria-pressed', 'true');
+        expect(zoomBtn).toHaveTextContent('2× Zoom');
+        expect(applyConstraints).toHaveBeenCalledWith({ advanced: [{ focusMode: 'continuous' }] });
+        expect(applyConstraints).toHaveBeenCalledWith({ advanced: [{ zoom: 2 }] });
+
+        fireEvent.click(zoomBtn);
+        await waitFor(() => {
+            expect(applyConstraints).toHaveBeenCalledWith({ advanced: [{ zoom: 1 }] });
+            expect(screen.getByRole('button', { name: 'Switch to 2× zoom' })).toHaveAttribute('aria-pressed', 'false');
+        });
+
+        const focusOverlay = screen.getByRole('button', { name: 'Tap to focus camera' });
+        fireEvent.click(focusOverlay, { clientX: 100, clientY: 50 });
+        await waitFor(() => {
+            expect(applyConstraints).toHaveBeenCalledWith({
+                advanced: [{ focusMode: 'single-shot', pointsOfInterest: [expect.any(Object)] }],
+            });
+        });
+    });
+
+    it('confirms two matching cropped ZXing reads with TRY_HARDER and ignores a single misread', async () => {
+        const onChange = vi.fn();
+        const reads = ['MISREAD', '001234', '001234'];
+        let index = 0;
+        mockDecodeFromCanvas.mockImplementation(() => {
+            const text = reads[index++];
+            if (!text) throw new Error('NotFound');
+            return { getText: () => text };
+        });
+        stubVideoStream({ getCapabilities: () => ({}), applyConstraints: vi.fn(), stop: vi.fn() });
+
+        render(
+            <CardNumberFields
+                cards={{ grocery: [], teen: [] }}
+                grocery={1}
+                teen={0}
+                onChange={onChange}
+            />
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Scan Grocery card 1' }));
+        expect(await screen.findByText('Hold steady…')).toBeInTheDocument();
+        await waitFor(() => {
+            expect(onChange).toHaveBeenCalledWith({ grocery: ['001234'], teen: [] });
+        });
+        expect(mockReaderHints[0]?.get(3)).toBe(true);
+        expect(mockReaderHints[0]?.get(2)).toContain(4);
+        expect(mockDrawImage).toHaveBeenCalled();
+    });
+
+    it('uses native BarcodeDetector fast path when supported and requires two matching reads', async () => {
+        const onChange = vi.fn();
+        const detect = vi.fn()
+            .mockResolvedValueOnce([{ rawValue: '998877' }])
+            .mockResolvedValueOnce([{ rawValue: '998877' }]);
+        const detectorCtor = vi.fn().mockImplementation(function () {
+            return { detect };
+        });
+        Object.assign(detectorCtor, {
+            getSupportedFormats: vi.fn().mockResolvedValue(['code_128', 'qr_code']),
+        });
+        (window as unknown as { BarcodeDetector: unknown }).BarcodeDetector = detectorCtor;
+        stubVideoStream({ getCapabilities: () => ({}), applyConstraints: vi.fn(), stop: vi.fn() });
+
+        render(
+            <CardNumberFields
+                cards={{ grocery: [], teen: [] }}
+                grocery={1}
+                teen={0}
+                onChange={onChange}
+            />
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Scan Grocery card 1' }));
+        await waitFor(() => {
+            expect(onChange).toHaveBeenCalledWith({ grocery: ['998877'], teen: [] });
+        });
+        expect(detectorCtor).toHaveBeenCalledWith({ formats: ['code_128'] });
+        expect(mockDecodeFromCanvas).not.toHaveBeenCalled();
+    });
+
+    it('shows camera unavailable alert when getUserMedia rejects', async () => {
+        Object.defineProperty(navigator, 'mediaDevices', {
+            value: { getUserMedia: vi.fn().mockRejectedValue(new DOMException('Denied', 'NotAllowedError')) },
+            configurable: true,
+        });
+
+        render(
+            <CardNumberFields
+                cards={{ grocery: [], teen: [] }}
+                grocery={1}
+                teen={0}
+                onChange={vi.fn()}
+            />
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Scan Grocery card 1' }));
+        expect(await screen.findByRole('alert')).toHaveTextContent(/Camera unavailable/i);
     });
 });
 
