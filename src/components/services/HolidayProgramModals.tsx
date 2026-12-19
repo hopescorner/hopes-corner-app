@@ -206,6 +206,89 @@ export interface HolidayCheckInModalProps {
     onUndoCheckIn?: (registration: HolidayRegistration) => Promise<boolean>;
 }
 
+type CheckoutCardTone = 'neutral' | 'info' | 'remaining' | 'done' | 'over';
+
+const CHECKOUT_TONE_STYLES: Record<CheckoutCardTone, {
+    tile: string;
+    badge: string;
+    bar: string;
+    input: string;
+    caption: string;
+}> = {
+    neutral: {
+        tile: 'border-slate-200 bg-slate-50',
+        badge: 'bg-slate-200 text-slate-700',
+        bar: 'bg-slate-300',
+        input: 'border-slate-300 bg-slate-50 text-slate-900',
+        caption: 'text-slate-500',
+    },
+    info: {
+        tile: 'border-sky-200 bg-sky-50',
+        badge: 'bg-sky-100 text-sky-900',
+        bar: 'bg-sky-500',
+        input: 'border-sky-300 bg-sky-50 text-slate-900',
+        caption: 'text-sky-800',
+    },
+    remaining: {
+        tile: 'border-sky-200 bg-sky-50/70',
+        badge: 'bg-sky-600 text-white',
+        bar: 'bg-sky-500',
+        input: 'border-slate-300 bg-slate-50 text-slate-900',
+        caption: 'text-sky-800 font-semibold',
+    },
+    done: {
+        tile: 'border-emerald-300 bg-emerald-50',
+        badge: 'bg-emerald-700 text-white',
+        bar: 'bg-emerald-600',
+        input: 'border-emerald-400 bg-emerald-50 text-emerald-950',
+        caption: 'text-emerald-800 font-semibold',
+    },
+    over: {
+        tile: 'border-rose-300 bg-rose-50',
+        badge: 'bg-rose-700 text-white',
+        bar: 'bg-rose-600',
+        input: 'border-rose-400 bg-rose-50 text-rose-950',
+        caption: 'text-rose-800 font-semibold',
+    },
+};
+
+function getCheckoutCardStatus(
+    recorded: number,
+    eligible: number,
+    isWaitlist: boolean,
+    kind: 'grocery' | 'teen'
+): { tone: CheckoutCardTone; badge: string; caption: string } {
+    if (isWaitlist) {
+        return recorded === 0
+            ? { tone: 'neutral', badge: 'Not guaranteed', caption: 'Not guaranteed for waitlist' }
+            : { tone: 'info', badge: `${recorded} recorded`, caption: 'Waitlist override' };
+    }
+    if (eligible === 0 && recorded === 0) {
+        return {
+            tone: 'neutral',
+            badge: 'Not eligible',
+            caption: kind === 'teen' ? 'No eligible teens (ages 14–18)' : 'Not eligible',
+        };
+    }
+    if (recorded < eligible) {
+        const left = eligible - recorded;
+        return { tone: 'remaining', badge: `${left} more left`, caption: `${left} more left` };
+    }
+    if (recorded === eligible) {
+        return {
+            tone: 'done',
+            badge: 'Limit reached',
+            caption: `Limit reached (${recorded} of ${eligible})`,
+        };
+    }
+    const over = recorded - eligible;
+    return {
+        tone: 'over',
+        badge: `${over} over limit`,
+        caption: `${over} over eligible limit`,
+    };
+}
+
 export const HolidayCheckInModal = memo(function HolidayCheckInModal({
     registration,
     onShowShopperQR,
@@ -289,6 +372,46 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
             })),
         [registration.children, allocationDate]
     );
+
+    const compactedCards = useMemo(
+        () => (cards ? compactNumbers(cards) : { grocery: [], teen: [] }),
+        [cards]
+    );
+    const recordedGrocery = compactedCards.grocery.length;
+    const recordedTeen = compactedCards.teen.length;
+    const grocerySlots = Math.max(0, Math.floor(Number(checkInGroceryCards) || 0));
+    const teenSlots = Math.max(0, Math.floor(Number(checkInTeenCards) || 0));
+    const openGrocerySlots = Math.max(0, grocerySlots - recordedGrocery);
+    const openTeenSlots = Math.max(0, teenSlots - recordedTeen);
+    const groceryStatus = getCheckoutCardStatus(recordedGrocery, eligible.groceryCards, isWaitlist, 'grocery');
+    const teenStatus = getCheckoutCardStatus(recordedTeen, eligible.teenCards, isWaitlist, 'teen');
+    const totalEligible = eligible.groceryCards + eligible.teenCards;
+    const totalRecorded = recordedGrocery + recordedTeen;
+    const totalRemaining =
+        Math.max(0, eligible.groceryCards - recordedGrocery) +
+        Math.max(0, eligible.teenCards - recordedTeen);
+    const isOverLimit = !isWaitlist && (recordedGrocery > eligible.groceryCards || recordedTeen > eligible.teenCards);
+    const eligibleSummary = `${eligible.groceryCards} Grocery ($50)${eligible.teenCards > 0 ? ` · ${eligible.teenCards} Teen ($25)` : ''}`;
+    const cardTiles = [
+        {
+            key: 'grocery',
+            testId: 'gc-status-grocery',
+            label: 'Grocery ($50)',
+            recorded: recordedGrocery,
+            eligible: eligible.groceryCards,
+            openSlots: openGrocerySlots,
+            status: groceryStatus,
+        },
+        {
+            key: 'teen',
+            testId: 'gc-status-teen',
+            label: 'Teen 14+ ($25)',
+            recorded: recordedTeen,
+            eligible: eligible.teenCards,
+            openSlots: openTeenSlots,
+            status: teenStatus,
+        },
+    ];
 
     const handleConfirmCheckIn = async () => {
         if (isSubmitting || scanning || !cards) return;
@@ -413,16 +536,75 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                         Check-in counts <strong>{holidayToyCount(registration)} toys</strong> from the shopper list
                         plus the cards below. Shopper progress stays on their device.
                     </p>
-                    {isWaitlist ? (
-                        <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
-                            Waitlist families are not guaranteed gift cards. Only cards with a serial number are counted.
-                        </p>
-                    ) : (
-                        <p role="status" className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800">
-                            Eligible: {eligible.groceryCards} Grocery ($50)
-                            {eligible.teenCards > 0 ? ` · ${eligible.teenCards} Teen ($25)` : ''}. Cards are not added automatically at check-in—only cards with a serial number are counted.
-                        </p>
-                    )}
+                    <div data-testid="gift-card-checkout-status" className="space-y-2.5">
+                        {isWaitlist ? (
+                            <p role="status" className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-950">
+                                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+                                <span>
+                                    Waitlist families are not guaranteed gift cards.{' '}
+                                    {totalRecorded > 0
+                                        ? `${totalRecorded} card${totalRecorded === 1 ? '' : 's'} recorded.`
+                                        : 'Only cards with a serial number are counted.'}
+                                </span>
+                            </p>
+                        ) : isOverLimit ? (
+                            <p role="status" className="flex items-start gap-2 rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm font-bold text-rose-950">
+                                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
+                                <span>
+                                    Over eligible limit — check cards before handing out. Eligible: {eligibleSummary}.
+                                </span>
+                            </p>
+                        ) : totalRemaining === 0 && totalEligible > 0 ? (
+                            <p role="status" className="flex items-start gap-2 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-sm font-bold text-emerald-950">
+                                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                                <span>
+                                    Limit reached — all {totalEligible} eligible gift card{totalEligible === 1 ? '' : 's'} recorded. Eligible: {eligibleSummary}.
+                                </span>
+                            </p>
+                        ) : (
+                            <p role="status" className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm font-semibold text-sky-950">
+                                {totalRemaining} more gift card{totalRemaining === 1 ? '' : 's'} left to scan · Eligible: {eligibleSummary}. Only cards with a serial number are counted.
+                            </p>
+                        )}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            {cardTiles.map((tile) => {
+                                const styles = CHECKOUT_TONE_STYLES[tile.status.tone];
+                                const percent = isWaitlist || tile.eligible === 0
+                                    ? (tile.recorded > 0 ? 100 : 0)
+                                    : Math.min(100, Math.round((tile.recorded / tile.eligible) * 100));
+                                return (
+                                    <div
+                                        key={tile.key}
+                                        data-testid={tile.testId}
+                                        className={`rounded-xl border p-3 space-y-1.5 ${styles.tile}`}
+                                    >
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="text-xs font-bold text-slate-800">{tile.label}</span>
+                                            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap ${styles.badge}`}>
+                                                {tile.status.tone === 'done' && <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />}
+                                                {tile.status.tone === 'over' && <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />}
+                                                <span>{tile.status.badge}</span>
+                                            </span>
+                                        </div>
+                                        <div className="text-xl font-black tabular-nums text-slate-900">
+                                            {isWaitlist ? tile.recorded : `${tile.recorded} / ${tile.eligible}`}
+                                        </div>
+                                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/80">
+                                            <div
+                                                className={`h-full rounded-full transition-all ${styles.bar}`}
+                                                style={{ width: `${percent}%` }}
+                                            />
+                                        </div>
+                                        {tile.openSlots > 0 && (
+                                            <p className="text-[11px] font-medium text-slate-700">
+                                                {tile.openSlots} open — scan or type serial to count
+                                            </p>
+                                        )}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
                             <label htmlFor={checkinGroceryCardsId} className="block text-xs font-bold uppercase tracking-wider text-slate-700">
@@ -438,11 +620,11 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                                     max={MAX_HOLIDAY_CARD_COUNT}
                                     value={checkInGroceryCards}
                                     onChange={(e) => setCheckInGroceryCards(e.target.value)}
-                                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-center font-bold text-base text-slate-900 focus:ring-2 focus:ring-emerald-500"
+                                    className={`w-full border rounded-xl px-3 py-2 text-center font-bold text-base focus:ring-2 focus:ring-emerald-500 ${CHECKOUT_TONE_STYLES[groceryStatus.tone].input}`}
                                 />
                             </div>
-                            <span className="text-[10px] text-slate-500">
-                                {isWaitlist ? 'Not guaranteed for waitlist' : '1 per family'}
+                            <span className={`block text-[11px] ${CHECKOUT_TONE_STYLES[groceryStatus.tone].caption}`}>
+                                {groceryStatus.caption}
                             </span>
                         </div>
 
@@ -460,11 +642,11 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                                     max={MAX_HOLIDAY_CARD_COUNT}
                                     value={checkInTeenCards}
                                     onChange={(e) => setCheckInTeenCards(e.target.value)}
-                                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-center font-bold text-base text-slate-900 focus:ring-2 focus:ring-emerald-500"
+                                    className={`w-full border rounded-xl px-3 py-2 text-center font-bold text-base focus:ring-2 focus:ring-emerald-500 ${CHECKOUT_TONE_STYLES[teenStatus.tone].input}`}
                                 />
                             </div>
-                            <span className="text-[10px] text-slate-500">
-                                {isWaitlist ? 'Not guaranteed for waitlist' : '1 per teen (ages 14-18)'}
+                            <span className={`block text-[11px] ${CHECKOUT_TONE_STYLES[teenStatus.tone].caption}`}>
+                                {teenStatus.caption}
                             </span>
                         </div>
                     </div>
@@ -478,6 +660,9 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
 
                     {cards ? (
                         <CardNumberFields cards={cards} grocery={Number(checkInGroceryCards)} teen={Number(checkInTeenCards)}
+                            eligibleGrocery={eligible.groceryCards}
+                            eligibleTeen={eligible.teenCards}
+                            isWaitlist={isWaitlist}
                             onScanningChange={setScanning}
                             onAddCard={(kind) => {
                                 if (kind === 'grocery') {

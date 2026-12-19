@@ -378,4 +378,37 @@ describe('CardNumberFields store choice', () => {
         expect(onAddCard).toHaveBeenNthCalledWith(1, 'grocery');
         expect(onAddCard).toHaveBeenNthCalledWith(2, 'teen');
     });
+
+    it('shows eligible count, per-row Needs serial / Counted / Extra badges, and limit tooltip', () => {
+        const { rerender } = render(
+            <CardNumberFields
+                cards={{ grocery: [], teen: [] }}
+                grocery={1}
+                teen={0}
+                eligibleGrocery={1}
+                eligibleTeen={0}
+                onChange={vi.fn()}
+                onAddCard={vi.fn()}
+            />
+        );
+        expect(screen.getByText('0 / 1 counted')).toBeInTheDocument();
+        expect(screen.getByText('Needs serial')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: '+ Add Grocery Card ($50)' }))
+            .toHaveAttribute('title', 'Eligible limit reached — click to add an extra card');
+
+        rerender(
+            <CardNumberFields
+                cards={{ grocery: ['0001', '0002'], teen: [] }}
+                grocery={2}
+                teen={0}
+                eligibleGrocery={1}
+                eligibleTeen={0}
+                onChange={vi.fn()}
+                onAddCard={vi.fn()}
+            />
+        );
+        expect(screen.getByText('2 / 1 counted')).toBeInTheDocument();
+        expect(screen.getByText('Counted')).toBeInTheDocument();
+        expect(screen.getByText('Extra (over limit)')).toBeInTheDocument();
+    });
 });

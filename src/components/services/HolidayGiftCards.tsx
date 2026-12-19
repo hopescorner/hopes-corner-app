@@ -433,18 +433,24 @@ export function compactNumbers(cards: HolidayCardNumbers): HolidayCardNumbers {
     return numbers;
 }
 
-export function CardNumberFields({ cards, grocery, teen, onChange, onAddCard, onScanningChange }: {
+export function CardNumberFields({ cards, grocery, teen, onChange, onAddCard, onScanningChange, eligibleGrocery, eligibleTeen, isWaitlist }: {
     cards: HolidayCardNumbers;
     grocery: number;
     teen: number;
     onChange: (cards: HolidayCardNumbers) => void;
     onAddCard?: (kind: HolidayCardKind) => void;
     onScanningChange?: (scanning: boolean) => void;
+    eligibleGrocery?: number;
+    eligibleTeen?: number;
+    isWaitlist?: boolean;
 }) {
     const [camera, setCamera] = useState<string | null>(null);
     const numbers = compactNumbers(cards);
     const error = cardNumberError(numbers, grocery, teen);
     const recorded = numbers.grocery.length + numbers.teen.length;
+    const eligibleTotal = (eligibleGrocery ?? 0) + (eligibleTeen ?? 0);
+    const groceryAtLimit = !isWaitlist && eligibleGrocery !== undefined && grocery >= eligibleGrocery;
+    const teenAtLimit = !isWaitlist && eligibleTeen !== undefined && teen >= eligibleTeen;
     const inputs = useRef<HTMLDivElement>(null);
 
     function advance(input: HTMLInputElement) {
@@ -458,7 +464,9 @@ export function CardNumberFields({ cards, grocery, teen, onChange, onAddCard, on
         <div ref={inputs} className="space-y-2 rounded-xl border border-slate-200 p-3">
             <div className="flex items-center justify-between gap-2 text-sm font-bold text-slate-800">
                 <span>Gift card numbers</span>
-                <span aria-live="polite">{recorded} counted</span>
+                <span aria-live="polite">
+                    {!isWaitlist && eligibleTotal > 0 ? `${recorded} / ${eligibleTotal} counted` : `${recorded} counted`}
+                </span>
             </div>
             <p className="text-xs text-slate-600">
                 {grocery + teen === 0 && cards.grocery.length + cards.teen.length === 0
@@ -470,16 +478,26 @@ export function CardNumberFields({ cards, grocery, teen, onChange, onAddCard, on
                     <button
                         type="button"
                         disabled={grocery >= MAX_HOLIDAY_CARD_COUNT}
+                        title={groceryAtLimit ? 'Eligible limit reached — click to add an extra card' : undefined}
                         onClick={() => onAddCard('grocery')}
-                        className="min-h-11 rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-xs font-bold text-emerald-900 hover:bg-emerald-100 disabled:opacity-50"
+                        className={`min-h-11 rounded-lg border px-3 text-xs font-bold disabled:opacity-50 ${
+                            groceryAtLimit
+                                ? 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'
+                                : 'border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
+                        }`}
                     >
                         + Add Grocery Card ($50)
                     </button>
                     <button
                         type="button"
                         disabled={teen >= MAX_HOLIDAY_CARD_COUNT}
+                        title={teenAtLimit ? 'Eligible limit reached — click to add an extra card' : undefined}
                         onClick={() => onAddCard('teen')}
-                        className="min-h-11 rounded-lg border border-amber-200 bg-amber-50 px-3 text-xs font-bold text-amber-900 hover:bg-amber-100 disabled:opacity-50"
+                        className={`min-h-11 rounded-lg border px-3 text-xs font-bold disabled:opacity-50 ${
+                            teenAtLimit
+                                ? 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'
+                                : 'border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100'
+                        }`}
                     >
                         + Add Teen Card ($25)
                     </button>
@@ -487,10 +505,13 @@ export function CardNumberFields({ cards, grocery, teen, onChange, onAddCard, on
             )}
             {(['grocery', 'teen'] as const).map(kind => {
                 const count = kind === 'grocery' ? grocery : teen;
+                const eligibleCount = kind === 'grocery' ? eligibleGrocery : eligibleTeen;
                 const size = Math.min(MAX_HOLIDAY_CARD_COUNT, Math.max(count, cards[kind].length));
                 const option = HOLIDAY_CARD_OPTIONS[kind];
                 return Array.from({ length: size }, (_, index) => {
                     const label = `${kind === 'grocery' ? 'Grocery' : 'Teen'} card ${index + 1}`;
+                    const isExtra = !isWaitlist && eligibleCount !== undefined && index >= eligibleCount;
+                    const hasSerial = Boolean(cards[kind][index]);
                     function update(value: string) {
                         const list = [...cards[kind]];
                         list[index] = value.replace(/\s/g, '');
@@ -517,9 +538,22 @@ export function CardNumberFields({ cards, grocery, teen, onChange, onAddCard, on
                     }
                     return (
                         <div key={label} className="space-y-1.5 rounded-lg bg-slate-50 p-2">
-                            <p className="text-xs font-bold text-slate-700" aria-hidden="true">
-                                {label} · ${isCustom ? detail.amount || '—' : option.amount}
-                            </p>
+                            <div className="flex items-center justify-between gap-2">
+                                <p className="text-xs font-bold text-slate-700" aria-hidden="true">
+                                    {label} · ${isCustom ? detail.amount || '—' : option.amount}
+                                </p>
+                                <span
+                                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                                        isExtra
+                                            ? 'bg-rose-100 text-rose-900'
+                                            : hasSerial
+                                                ? 'bg-emerald-100 text-emerald-900'
+                                                : 'bg-amber-100 text-amber-900'
+                                    }`}
+                                >
+                                    {isExtra ? 'Extra (over limit)' : hasSerial ? 'Counted' : 'Needs serial'}
+                                </span>
+                            </div>
                             <HolidayCardBrandPicker label={`${label} store ($${option.amount})`} brands={option.brands}
                                 value={cards.brands?.[kind]?.[index] ?? null} onChange={chooseBrand} />
                             {isCustom && (

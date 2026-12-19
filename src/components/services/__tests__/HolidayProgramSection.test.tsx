@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act, within } from '@testing-library/react';
 import React from 'react';
 import { HolidayProgramSection } from '../HolidayProgramSection';
 import { useHolidayStore } from '@/stores/useHolidayStore';
@@ -25,7 +25,7 @@ const mockRegistrations: HolidayRegistration[] = [
         id: 'reg-1',
         ticketNumber: 1,
         eventYear: 2026,
-        parentName: 'Carlos Ramirez',
+        parentName: 'Example Parent A',
         phone: '650-555-0101',
         city: 'Mountain View',
         housingStatus: 'house_apartment',
@@ -37,7 +37,7 @@ const mockRegistrations: HolidayRegistration[] = [
         teenCards: 1,
         notes: undefined,
         children: [
-            { id: 'c1', name: 'Sofia', age: 18, ageGroup: 'teen_16_18', school: 'Graham Middle', gender: 'girl' },
+            { id: 'c1', name: 'Teen Sample', age: 18, ageGroup: 'teen_16_18', school: 'Graham Middle', gender: 'girl' },
         ],
         createdAt: '2026-11-01T10:00:00Z',
         updatedAt: '2026-11-01T10:00:00Z',
@@ -46,8 +46,8 @@ const mockRegistrations: HolidayRegistration[] = [
         id: 'reg-2',
         ticketNumber: 2,
         eventYear: 2026,
-        parentName: 'Amy Tan',
-        phone: '408-555-0202',
+        parentName: 'Example Parent B',
+        phone: '408-555-0102',
         city: 'Sunnyvale',
         housingStatus: 'vehicle_rv_camper',
         incomeRange: '41_65k',
@@ -60,7 +60,7 @@ const mockRegistrations: HolidayRegistration[] = [
         notes: 'Picked up early',
         checkedInAt: '2026-12-20T18:15:00Z',
         children: [
-            { id: 'c2', name: 'Leo', age: 7, ageGroup: 'child' },
+            { id: 'c2', name: 'Child Sample', age: 7, ageGroup: 'child' },
         ],
         createdAt: '2026-11-01T10:05:00Z',
         updatedAt: '2026-11-01T10:05:00Z',
@@ -111,10 +111,10 @@ describe('HolidayProgramSection', () => {
         expect(screen.getByText('Manage parent check-ins, distribute grocery & teen gift cards, and track toy inventory.')).toBeDefined();
         expect(screen.queryByText(/^Holiday Program$/)).toBeNull();
         expect(screen.getByText('Registered Families')).toBeDefined();
-        expect(screen.getAllByText('Carlos Ramirez').length).toBeGreaterThan(0);
-        expect(screen.getAllByText('Amy Tan').length).toBeGreaterThan(0);
+        expect(screen.getAllByText('Example Parent A').length).toBeGreaterThan(0);
+        expect(screen.getAllByText('Example Parent B').length).toBeGreaterThan(0);
 
-        // reg-2 (Amy Tan) is checked in with 1 child age 7 (toy) and 1 grocery card, 0 teen cards
+        // reg-2 (Example Parent B) is checked in with 1 child age 7 (toy) and 1 grocery card, 0 teen cards
         const giftsCard = screen.getByTestId('holiday-gifts-handed-out-card');
         expect(giftsCard.textContent).toContain('Gifts Handed Out');
         expect(giftsCard.textContent).toContain('4');
@@ -129,10 +129,10 @@ describe('HolidayProgramSection', () => {
         render(<HolidayProgramSection />);
 
         const searchInput = screen.getByPlaceholderText(/Search by ticket #/i);
-        fireEvent.change(searchInput, { target: { value: 'Carlos' } });
+        fireEvent.change(searchInput, { target: { value: 'Example Parent A' } });
 
-        expect(screen.getAllByText('Carlos Ramirez').length).toBeGreaterThan(0);
-        expect(screen.queryAllByText('Amy Tan').length).toBe(0);
+        expect(screen.getAllByText('Example Parent A').length).toBeGreaterThan(0);
+        expect(screen.queryAllByText('Example Parent B').length).toBe(0);
     });
 
     it('finds a formatted phone number with or without punctuation and country code', () => {
@@ -140,8 +140,8 @@ describe('HolidayProgramSection', () => {
         const search = screen.getByPlaceholderText(/Search by ticket #/i);
         for (const value of ['6505550101', '+1 (650) 555-0101', '0101', '#1']) {
             fireEvent.change(search, { target: { value } });
-            expect(screen.getByText('Carlos Ramirez')).toBeVisible();
-            expect(screen.queryByText('Amy Tan')).toBeNull();
+            expect(screen.getByText('Example Parent A')).toBeVisible();
+            expect(screen.queryByText('Example Parent B')).toBeNull();
         }
     });
 
@@ -366,7 +366,7 @@ describe('HolidayProgramSection', () => {
 
         await waitFor(() => {
             expect(screen.getByText('Event Day Check-In')).toBeDefined();
-            expect(screen.getByRole('heading', { name: /Ticket #1 – Carlos Ramirez/i })).toBeDefined();
+            expect(screen.getByRole('heading', { name: /Ticket #1 – Example Parent A/i })).toBeDefined();
             expect(screen.getByText('Teen (16-18)')).toBeDefined();
         });
 
@@ -413,6 +413,64 @@ describe('HolidayProgramSection', () => {
                 cardNumbers: { grocery: ['005500'], teen: [] },
             }));
         });
+    });
+
+    it('updates live checkout status as cards are added, counted, filled to limit, and over limit', () => {
+        render(<HolidayProgramSection />);
+        fireEvent.click(screen.getByRole('button', { name: 'Check In' }));
+
+        const statusPanel = screen.getByTestId('gift-card-checkout-status');
+        const groceryTile = screen.getByTestId('gc-status-grocery');
+        const teenTile = screen.getByTestId('gc-status-teen');
+
+        expect(within(statusPanel).getByRole('status')).toHaveTextContent(/2 more gift cards left to scan/i);
+        expect(groceryTile).toHaveTextContent('0 / 1');
+        expect(groceryTile).toHaveTextContent('1 more left');
+        expect(teenTile).toHaveTextContent('0 / 1');
+        expect(teenTile).toHaveTextContent('1 more left');
+
+        fireEvent.click(screen.getByRole('button', { name: '+ Add Grocery Card ($50)' }));
+        expect(groceryTile).toHaveTextContent('0 / 1');
+        expect(groceryTile).toHaveTextContent('1 open — scan or type serial to count');
+        expect(screen.getByText('Needs serial')).toBeVisible();
+
+        fireEvent.change(screen.getByLabelText('Grocery card 1'), { target: { value: '001100' } });
+        expect(groceryTile).toHaveTextContent('1 / 1');
+        expect(groceryTile).toHaveTextContent('Limit reached');
+        expect(screen.getByText('Counted')).toBeVisible();
+        expect(within(statusPanel).getByRole('status')).toHaveTextContent(/1 more gift card left to scan/i);
+
+        fireEvent.click(screen.getByRole('button', { name: '+ Add Teen Card ($25)' }));
+        fireEvent.change(screen.getByLabelText('Teen card 1'), { target: { value: '002200' } });
+        expect(teenTile).toHaveTextContent('1 / 1');
+        expect(teenTile).toHaveTextContent('Limit reached');
+        expect(within(statusPanel).getByRole('status')).toHaveTextContent(/Limit reached — all 2 eligible gift cards recorded/i);
+
+        fireEvent.click(screen.getByRole('button', { name: '+ Add Grocery Card ($50)' }));
+        expect(screen.getByText('Extra (over limit)')).toBeVisible();
+        fireEvent.change(screen.getByLabelText('Grocery card 2'), { target: { value: '003300' } });
+        expect(groceryTile).toHaveTextContent('2 / 1');
+        expect(groceryTile).toHaveTextContent('1 over limit');
+        expect(within(statusPanel).getByRole('status')).toHaveTextContent(/Over eligible limit/i);
+    });
+
+    it('shows Not eligible on Teen 14+ card tile when family has no eligible teens', () => {
+        useHolidayStore.setState({
+            registrations: [
+                {
+                    ...mockRegistrations[0],
+                    teenCards: 0,
+                    children: [{ id: 'kid-only', name: 'Kid Only', age: 8, ageGroup: 'child' }],
+                },
+            ],
+        });
+        render(<HolidayProgramSection />);
+        fireEvent.click(screen.getByRole('button', { name: 'Check In' }));
+
+        const teenTile = screen.getByTestId('gc-status-teen');
+        expect(teenTile).toHaveTextContent('0 / 0');
+        expect(teenTile).toHaveTextContent('Not eligible');
+        expect(screen.getByTestId('gc-status-grocery')).toHaveTextContent('1 more left');
     });
 
     it('renders only mobile cards on narrow viewports and opens shopper QR modal', async () => {
@@ -527,7 +585,7 @@ describe('HolidayProgramSection', () => {
             target: { value: 'Walk In Parent' },
         });
         fireEvent.change(screen.getByLabelText(/^Phone/i), {
-            target: { value: '(650) 555-1234' },
+            target: { value: '(650) 555-0123' },
         });
 
         fireEvent.submit(screen.getByRole('button', { name: /Save Walk-In/i }).closest('form')!);
@@ -568,7 +626,7 @@ describe('HolidayProgramSection', () => {
         const currentYear = new Date().getFullYear();
         const birthdate = `${currentYear - 10}-03-10`;
         fireEvent.change(screen.getByLabelText(/Parent Name/i), { target: { value: 'Waitlist Parent' } });
-        fireEvent.change(screen.getByLabelText(/^Phone/i), { target: { value: '(650) 555-2410' } });
+        fireEvent.change(screen.getByLabelText(/^Phone/i), { target: { value: '(650) 555-0141' } });
         fireEvent.change(screen.getByPlaceholderText('Child Name'), { target: { value: 'Wait Kid' } });
         fireEvent.change(screen.getByLabelText(/Child 1 birthdate/i), { target: { value: birthdate } });
         fireEvent.change(screen.getByPlaceholderText('School Name'), { target: { value: 'Castro Elementary' } });
@@ -607,7 +665,7 @@ describe('HolidayProgramSection', () => {
             target: { value: 'Walk In Parent' },
         });
         fireEvent.change(screen.getByLabelText(/^Phone/i), {
-            target: { value: '(650) 555-1234' },
+            target: { value: '(650) 555-0123' },
         });
         fireEvent.change(screen.getByPlaceholderText('Child Name'), {
             target: { value: 'Kid One' },
@@ -667,11 +725,11 @@ describe('HolidayProgramSection', () => {
         });
 
         fireEvent.change(screen.getByLabelText(/Parent Name/i), {
-            target: { value: 'Familia López' },
+            target: { value: 'Familia Ejemplo' },
         });
         const phoneInput = screen.getByLabelText(/^Phone/i) as HTMLInputElement;
-        fireEvent.change(phoneInput, { target: { value: '+1 (650) 555-1234' } });
-        expect(phoneInput.value).toBe('(650) 555-1234');
+        fireEvent.change(phoneInput, { target: { value: '+1 (650) 555-0123' } });
+        expect(phoneInput.value).toBe('(650) 555-0123');
 
         fireEvent.change(screen.getByLabelText(/Language/i), {
             target: { value: 'es' },
@@ -731,18 +789,18 @@ describe('HolidayProgramSection', () => {
         expect(genderOptions).toEqual(['Select gender', 'Girl', 'Boy', 'Prefer not to say']);
         fireEvent.change(genderSelect, { target: { value: 'boy' } });
 
-        const nameInput = screen.getByDisplayValue('Carlos Ramirez');
-        fireEvent.change(nameInput, { target: { value: 'Carlos R. Updated' } });
+        const nameInput = screen.getByDisplayValue('Example Parent A');
+        fireEvent.change(nameInput, { target: { value: 'Example Parent A Updated' } });
 
         fireEvent.click(screen.getByRole('button', { name: /Save Changes/i }));
 
         await waitFor(() => {
             expect(updateSpy).toHaveBeenCalledWith('reg-1', expect.objectContaining({
-                parentName: 'Carlos R. Updated',
+                parentName: 'Example Parent A Updated',
                 timeSlot: '09:00 AM - 09:20 AM',
                 children: [
                     expect.objectContaining({
-                        name: 'Sofia',
+                        name: 'Teen Sample',
                         gender: 'boy',
                     }),
                 ],
@@ -965,7 +1023,7 @@ describe('HolidayProgramSection', () => {
                 ticketNumber: 12,
                 eventYear: 2026,
                 parentName: 'Midnight Family',
-                phone: '650-555-1212',
+                phone: '650-555-0112',
                 city: 'Mountain View',
                 housingStatus: 'house_apartment',
                 incomeRange: '0_40k',
@@ -1065,7 +1123,7 @@ describe('age display parity (desktop + mobile)', () => {
                     ticketNumber: 9,
                     eventYear: 2026,
                     parentName: 'Age Family',
-                    phone: '650-555-9999',
+                    phone: '650-555-0199',
                     city: 'Mountain View',
                     housingStatus: 'house_apartment',
                     incomeRange: '0_40k',
@@ -1129,7 +1187,7 @@ describe('age display parity (desktop + mobile)', () => {
                     id: 'reg-ticket-9',
                     ticketNumber: 9,
                     eventYear: currentYear,
-                    parentName: 'Rosa Delgado',
+                    parentName: 'Sample Parent',
                     phone: '(650) 555-0109',
                     city: 'Mountain View',
                     housingStatus: 'house_apartment',
@@ -1142,9 +1200,9 @@ describe('age display parity (desktop + mobile)', () => {
                     createdAt: '2026-11-01T10:00:00Z',
                     updatedAt: '2026-11-01T10:00:00Z',
                     children: [
-                        { id: 'kid-1', name: 'Maya Delgado', age: 0, birthdate: bday15, ageGroup: 'infant' },
-                        { id: 'kid-2', name: 'Camila Delgado', age: 0, birthdate: bday13, ageGroup: 'infant' },
-                        { id: 'kid-3', name: 'Lucas Delgado', age: 0, birthdate: bday8, ageGroup: 'infant' },
+                        { id: 'kid-1', name: 'Sample Teen', age: 0, birthdate: bday15, ageGroup: 'infant' },
+                        { id: 'kid-2', name: 'Sample Preteen', age: 0, birthdate: bday13, ageGroup: 'infant' },
+                        { id: 'kid-3', name: 'Sample Child', age: 0, birthdate: bday8, ageGroup: 'infant' },
                     ],
                 },
             ],
@@ -1165,7 +1223,7 @@ describe('age display parity (desktop + mobile)', () => {
         expect(updatedAgeInputs[3].value).toBe('');
 
         fireEvent.change(screen.getAllByPlaceholderText('Child Name')[3], {
-            target: { value: 'Mateo Delgado' },
+            target: { value: 'Sample Kid' },
         });
         fireEvent.change(screen.getByLabelText('Child 4 birthdate'), {
             target: { value: bday6 },
@@ -1178,10 +1236,10 @@ describe('age display parity (desktop + mobile)', () => {
                 'reg-ticket-9',
                 expect.objectContaining({
                     children: [
-                        expect.objectContaining({ name: 'Maya Delgado', age: 15, birthdate: bday15 }),
-                        expect.objectContaining({ name: 'Camila Delgado', age: 13, birthdate: bday13 }),
-                        expect.objectContaining({ name: 'Lucas Delgado', age: 8, birthdate: bday8 }),
-                        expect.objectContaining({ name: 'Mateo Delgado', age: 6, birthdate: bday6 }),
+                        expect.objectContaining({ name: 'Sample Teen', age: 15, birthdate: bday15 }),
+                        expect.objectContaining({ name: 'Sample Preteen', age: 13, birthdate: bday13 }),
+                        expect.objectContaining({ name: 'Sample Child', age: 8, birthdate: bday8 }),
+                        expect.objectContaining({ name: 'Sample Kid', age: 6, birthdate: bday6 }),
                     ],
                 })
             );
@@ -1218,7 +1276,7 @@ describe('age display parity (desktop + mobile)', () => {
                     id: 'reg-ticket-139',
                     ticketNumber: 139,
                     eventYear: currentYear,
-                    parentName: 'Elena Morales',
+                    parentName: 'Flagged Example',
                     phone: '(650) 555-0139',
                     city: 'Mountain View',
                     housingStatus: 'house_apartment',
@@ -1248,8 +1306,8 @@ describe('age display parity (desktop + mobile)', () => {
 
         fireEvent.click(flaggedBtn);
         expect(flaggedBtn.getAttribute('aria-pressed')).toBe('true');
-        expect(screen.getAllByText('Elena Morales').length).toBeGreaterThan(0);
-        expect(screen.queryAllByText('Carlos Ramirez').length).toBe(0);
+        expect(screen.getAllByText('Flagged Example').length).toBeGreaterThan(0);
+        expect(screen.queryAllByText('Example Parent A').length).toBe(0);
 
         // Visible reason is rendered in the active view
         expect(
@@ -1267,7 +1325,7 @@ describe('age display parity (desktop + mobile)', () => {
         fireEvent.submit(screen.getByRole('button', { name: /Save Changes/i }).closest('form')!);
         await waitFor(() => {
             expect(updateSpy).toHaveBeenCalledWith('reg-ticket-139', expect.objectContaining({
-                parentName: 'Elena Morales',
+                parentName: 'Flagged Example',
             }));
         });
     });
