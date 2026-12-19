@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
-import { CardNumberFields, compactNumbers } from '../HolidayGiftCards';
+import { CardNumberFields, HolidayCardReport, compactNumbers, groupHolidayCardRecords } from '../HolidayGiftCards';
 import { HolidayCardBrandLogo } from '../HolidayCardBrandPicker';
 
 const mockDecodeFromCanvas = vi.fn();
@@ -410,5 +410,101 @@ describe('CardNumberFields store choice', () => {
         expect(screen.getByText('2 / 1 counted')).toBeInTheDocument();
         expect(screen.getByText('Counted')).toBeInTheDocument();
         expect(screen.getByText('Extra (over limit)')).toBeInTheDocument();
+    });
+});
+
+describe('groupHolidayCardRecords & HolidayCardReport', () => {
+    const sampleRecords = [
+        {
+            id: 'r1',
+            ticketNumber: 101,
+            parentName: 'Example Family One',
+            groceryCards: 2,
+            teenCards: 2,
+            updatedAt: '2026-12-20T18:00:00Z',
+            cardNumbers: {
+                grocery: ['W-G1', 'UNSPEC-1'],
+                teen: ['W-T1', 'C-1'],
+                brands: { grocery: ['walmart' as const, null], teen: ['walmart' as const, 'custom' as const] },
+                custom: { grocery: [null, null], teen: [null, { name: 'Old Navy', amount: 25 }] },
+            },
+        },
+        {
+            id: 'r2',
+            ticketNumber: 102,
+            parentName: 'Example Family Two',
+            groceryCards: 1,
+            teenCards: 1,
+            updatedAt: '2026-12-20T18:05:00Z',
+            cardNumbers: {
+                grocery: ['W-G2'],
+                teen: ['C-2'],
+                brands: { grocery: ['walmart' as const], teen: ['custom' as const] },
+                custom: { grocery: [null], teen: [{ name: ' old navy ', amount: 25 }] },
+            },
+        },
+        {
+            id: 'r3',
+            ticketNumber: 103,
+            parentName: 'Zero Card Family',
+            groceryCards: 0,
+            teenCards: 0,
+            updatedAt: '2026-12-20T18:10:00Z',
+            cardNumbers: { grocery: [], teen: [] },
+        },
+    ];
+
+    it('groups cards by brand and amount, merges custom names case-insensitively, and puts unspecified last', () => {
+        const grouped = groupHolidayCardRecords(sampleRecords);
+        expect(grouped.familyCount).toBe(2);
+        expect(grouped.totalCards).toBe(6);
+        expect(grouped.grandTotal).toBe(225);
+        expect(grouped.groups.map((g) => ({
+            brand: g.brandLabel,
+            amount: g.amount,
+            count: g.count,
+            subtotal: g.subtotal,
+        }))).toEqual([
+            { brand: 'Old Navy', amount: 25, count: 2, subtotal: 50 },
+            { brand: 'Walmart', amount: 50, count: 2, subtotal: 100 },
+            { brand: 'Walmart', amount: 25, count: 1, subtotal: 25 },
+            { brand: 'Store not specified', amount: 50, count: 1, subtotal: 50 },
+        ]);
+        expect(grouped.groups[1].items.map((i) => i.serial)).toEqual(['W-G1', 'W-G2']);
+    });
+
+    it('renders the accounting summary, grouped serial sections, group subtotals, and grand total', async () => {
+        const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValueOnce(Response.json({ records: sampleRecords }));
+        try {
+            render(<HolidayCardReport onClose={vi.fn()} />);
+            expect(await screen.findByText('2 families · 6 gift cards recorded · $225 total')).toBeInTheDocument();
+            const summary = screen.getByTestId('card-report-summary');
+            expect(summary).toHaveTextContent('Accounting Summary');
+            expect(summary).toHaveTextContent('Old Navy');
+            expect(summary).toHaveTextContent('$50');
+            expect(summary).toHaveTextContent('Walmart');
+            expect(summary).toHaveTextContent('$100');
+            expect(summary).toHaveTextContent('$25');
+            expect(summary).toHaveTextContent('Store not specified');
+            expect(summary).toHaveTextContent('Grand Total');
+            expect(summary).toHaveTextContent('$225');
+
+            const groups = screen.getAllByTestId('card-report-group');
+            expect(groups).toHaveLength(4);
+            expect(groups[0]).toHaveTextContent('Old Navy · $25');
+            expect(groups[0]).toHaveTextContent('2 cards · $50');
+            expect(groups[0]).toHaveTextContent('C-1');
+            expect(groups[0]).toHaveTextContent('C-2');
+            expect(groups[1]).toHaveTextContent('Walmart · $50');
+            expect(groups[1]).toHaveTextContent('W-G1');
+            expect(groups[1]).toHaveTextContent('W-G2');
+            expect(groups[1]).toHaveTextContent('Group Subtotal');
+            expect(groups[2]).toHaveTextContent('Walmart · $25');
+            expect(groups[2]).toHaveTextContent('W-T1');
+            expect(groups[3]).toHaveTextContent('Store not specified · $50');
+            expect(groups[3]).toHaveTextContent('UNSPEC-1');
+        } finally {
+            fetchSpy.mockRestore();
+        }
     });
 });

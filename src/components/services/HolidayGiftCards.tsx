@@ -606,32 +606,112 @@ export function CardNumberFields({ cards, grocery, teen, onChange, onAddCard, on
     );
 }
 
-function PrintedNumbers({ numbers, brands, custom, count }: {
-    numbers: string[];
-    brands?: (HolidayCardBrand | null)[];
-    custom?: (HolidayCustomCard | null)[];
+export interface HolidayCardReportItem {
+    serial: string;
+    kind: HolidayCardKind;
+    ticketNumber: number;
+    parentName: string;
+    amount: number;
+}
+
+export interface HolidayCardReportGroup {
+    key: string;
+    brandLabel: string;
+    amount: number;
+    isUnspecified: boolean;
     count: number;
-}) {
-    return (
-        <td className="p-2 align-top">
-            {numbers.map((number, index) => {
-                const brand = brands?.[index];
-                return (
-                    <div key={number} className="break-all">
-                        {brand && (
-                            <span className="font-semibold">
-                                {brand === 'custom' && custom?.[index]
-                                    ? `${custom[index].name} $${custom[index].amount}` : HOLIDAY_CARD_BRAND_NAMES[brand]} ·{' '}
-                            </span>
-                        )}
-                        <span className="font-mono">{number}</span>
-                    </div>
-                );
-            })}
-            {count === 0 && '—'}
-            {count > numbers.length && <strong className="text-amber-900">{count - numbers.length} missing</strong>}
-        </td>
-    );
+    subtotal: number;
+    items: HolidayCardReportItem[];
+}
+
+export interface GroupedHolidayCardReport {
+    groups: HolidayCardReportGroup[];
+    familyCount: number;
+    totalCards: number;
+    grandTotal: number;
+}
+
+export function groupHolidayCardRecords(records: HolidayCardRecord[]): GroupedHolidayCardReport {
+    const groupMap = new Map<string, HolidayCardReportGroup>();
+    let familyCount = 0;
+    let totalCards = 0;
+    let grandTotal = 0;
+
+    for (const record of records) {
+        const groceryCount = record.cardNumbers.grocery.length;
+        const teenCount = record.cardNumbers.teen.length;
+        if (groceryCount + teenCount === 0) continue;
+        familyCount += 1;
+
+        for (const kind of ['grocery', 'teen'] as const) {
+            const numbers = record.cardNumbers[kind];
+            const brands = record.cardNumbers.brands?.[kind];
+            const customList = record.cardNumbers.custom?.[kind];
+            const defaultAmount = HOLIDAY_CARD_OPTIONS[kind].amount;
+
+            for (let index = 0; index < numbers.length; index++) {
+                const serial = numbers[index];
+                const brand = brands?.[index] ?? null;
+                let key: string;
+                let brandLabel: string;
+                let amount: number;
+                let isUnspecified = false;
+
+                if (brand === 'custom') {
+                    const detail = customList?.[index];
+                    brandLabel = detail?.name?.trim() || HOLIDAY_CARD_BRAND_NAMES.custom;
+                    amount = typeof detail?.amount === 'number' && Number.isFinite(detail.amount)
+                        ? detail.amount
+                        : 0;
+                    key = `custom:${brandLabel.toLowerCase()}:${amount}`;
+                } else if (brand) {
+                    brandLabel = HOLIDAY_CARD_BRAND_NAMES[brand];
+                    amount = defaultAmount;
+                    key = `${brand}:${amount}`;
+                } else {
+                    brandLabel = 'Store not specified';
+                    amount = defaultAmount;
+                    key = `unspecified:${amount}`;
+                    isUnspecified = true;
+                }
+
+                let group = groupMap.get(key);
+                if (!group) {
+                    group = {
+                        key,
+                        brandLabel,
+                        amount,
+                        isUnspecified,
+                        count: 0,
+                        subtotal: 0,
+                        items: [],
+                    };
+                    groupMap.set(key, group);
+                }
+
+                group.count += 1;
+                group.subtotal += amount;
+                group.items.push({
+                    serial,
+                    kind,
+                    ticketNumber: record.ticketNumber,
+                    parentName: record.parentName,
+                    amount,
+                });
+                totalCards += 1;
+                grandTotal += amount;
+            }
+        }
+    }
+
+    const groups = Array.from(groupMap.values()).sort((a, b) => {
+        if (a.isUnspecified !== b.isUnspecified) return a.isUnspecified ? 1 : -1;
+        const labelCompare = a.brandLabel.localeCompare(b.brandLabel);
+        if (labelCompare !== 0) return labelCompare;
+        return b.amount - a.amount;
+    });
+
+    return { groups, familyCount, totalCards, grandTotal };
 }
 
 export function HolidayCardReport({ onClose }: { onClose: () => void }) {
@@ -644,15 +724,14 @@ export function HolidayCardReport({ onClose }: { onClose: () => void }) {
         });
         return () => controller.abort();
     }, []);
-    const rows = records?.filter(r => r.cardNumbers.grocery.length + r.cardNumbers.teen.length > 0);
-    const recorded = rows?.reduce((n, r) => n + r.cardNumbers.grocery.length + r.cardNumbers.teen.length, 0);
+    const report = records ? groupHolidayCardRecords(records) : undefined;
     return createPortal(
         <div id="holiday-card-report" role="dialog" aria-modal="true" aria-label="Gift card report"
             className="fixed inset-0 z-[100] overflow-y-auto bg-slate-900/60 p-3 print:static print:overflow-visible print:bg-white print:p-0">
             <style>{'@media print { body > :not(#holiday-card-report) { display: none !important } html, body { overflow: visible !important; height: auto !important } }'}</style>
-            <div className="mx-auto max-w-4xl space-y-4 rounded-xl bg-white p-4 text-slate-900 print:p-0">
+            <div className="mx-auto max-w-4xl space-y-5 rounded-xl bg-white p-4 text-slate-900 print:p-0">
                 <div className="flex items-center justify-between gap-3 print:hidden">
-                    <button type="button" onClick={() => window.print()} disabled={!rows?.length}
+                    <button type="button" onClick={() => window.print()} disabled={!report?.totalCards}
                         className="flex min-h-11 items-center gap-2 rounded-lg bg-emerald-700 px-4 font-bold text-white disabled:opacity-50">
                         <Printer className="size-4" /> Print / Save PDF
                     </button>
@@ -663,21 +742,84 @@ export function HolidayCardReport({ onClose }: { onClose: () => void }) {
                     <p className="text-sm">Confidential · Staff only · Checked-in families with cards</p>
                 </div>
                 {failed ? <p role="alert">Could not load the report. Close and reopen to retry.</p>
-                    : !rows ? <p>Loading…</p> : !rows.length ? <p>No gift cards handed out yet.</p> : (
+                    : !report ? <p>Loading…</p> : !report.totalCards ? <p>No gift cards handed out yet.</p> : (
                         <>
-                            <p>{rows.length} families · {recorded} gift cards recorded</p>
-                            <table className="w-full table-fixed text-left text-xs sm:text-sm print:text-xs">
-                                <thead><tr className="border-b-2">
-                                    <th className="p-2">Ticket / Family</th><th className="p-2">Grocery cards ($50)</th><th className="p-2">Teen cards ($25)</th>
-                                </tr></thead>
-                                <tbody>{rows.map(r => (
-                                    <tr key={r.id} className="break-inside-avoid border-b border-slate-300">
-                                        <td className="break-words p-2 align-top">#{r.ticketNumber} · {r.parentName}</td>
-                                        <PrintedNumbers numbers={r.cardNumbers.grocery} brands={r.cardNumbers.brands?.grocery} custom={r.cardNumbers.custom?.grocery} count={r.cardNumbers.grocery.length} />
-                                        <PrintedNumbers numbers={r.cardNumbers.teen} brands={r.cardNumbers.brands?.teen} custom={r.cardNumbers.custom?.teen} count={r.cardNumbers.teen.length} />
-                                    </tr>
-                                ))}</tbody>
-                            </table>
+                            <p className="text-sm font-semibold">
+                                {report.familyCount} {report.familyCount === 1 ? 'family' : 'families'} · {report.totalCards} gift {report.totalCards === 1 ? 'card' : 'cards'} recorded · ${report.grandTotal.toLocaleString()} total
+                            </p>
+                            <section data-testid="card-report-summary" className="break-inside-avoid-page space-y-2">
+                                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700">
+                                    Accounting Summary
+                                </h3>
+                                <table className="w-full text-left text-xs sm:text-sm print:text-xs">
+                                    <thead>
+                                        <tr className="border-b-2 border-slate-400">
+                                            <th className="p-2">Store / Brand</th>
+                                            <th className="p-2 text-right">Amount</th>
+                                            <th className="p-2 text-right">Cards</th>
+                                            <th className="p-2 text-right">Subtotal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {report.groups.map((group) => (
+                                            <tr key={group.key} className="border-b border-slate-200">
+                                                <td className="p-2 font-medium">{group.brandLabel}</td>
+                                                <td className="p-2 text-right tabular-nums">${group.amount.toLocaleString()}</td>
+                                                <td className="p-2 text-right tabular-nums">{group.count}</td>
+                                                <td className="p-2 text-right font-semibold tabular-nums">${group.subtotal.toLocaleString()}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                    <tfoot>
+                                        <tr className="border-t-2 border-slate-800 font-bold">
+                                            <td className="p-2" colSpan={2}>Grand Total</td>
+                                            <td className="p-2 text-right tabular-nums">{report.totalCards}</td>
+                                            <td className="p-2 text-right tabular-nums">${report.grandTotal.toLocaleString()}</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </section>
+                            <div className="space-y-4">
+                                {report.groups.map((group) => (
+                                    <section key={group.key} data-testid="card-report-group" className="break-inside-avoid-page space-y-1.5 rounded-lg border border-slate-200 p-3 print:rounded-none print:border-slate-400">
+                                        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-300 pb-1.5">
+                                            <h3 className="text-sm font-bold text-slate-900">
+                                                {group.brandLabel} · ${group.amount.toLocaleString()}
+                                            </h3>
+                                            <span className="text-xs font-semibold tabular-nums text-slate-700">
+                                                {group.count} {group.count === 1 ? 'card' : 'cards'} · ${group.subtotal.toLocaleString()}
+                                            </span>
+                                        </div>
+                                        <table className="w-full table-fixed text-left text-xs sm:text-sm print:text-xs">
+                                            <thead>
+                                                <tr className="border-b border-slate-300 text-slate-600">
+                                                    <th className="w-[38%] p-1.5">Card Number</th>
+                                                    <th className="w-[14%] p-1.5">Type</th>
+                                                    <th className="w-[34%] p-1.5">Ticket / Family</th>
+                                                    <th className="w-[14%] p-1.5 text-right">Amount</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {group.items.map((item) => (
+                                                    <tr key={`${group.key}-${item.serial}`} className="break-inside-avoid border-b border-slate-100">
+                                                        <td className="break-all p-1.5 font-mono">{item.serial}</td>
+                                                        <td className="p-1.5">{item.kind === 'grocery' ? 'Grocery' : 'Teen'}</td>
+                                                        <td className="break-words p-1.5">#{item.ticketNumber} · {item.parentName}</td>
+                                                        <td className="p-1.5 text-right tabular-nums">${item.amount.toLocaleString()}</td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                            <tfoot>
+                                                <tr className="border-t border-slate-400 font-bold">
+                                                    <td className="p-1.5" colSpan={2}>Group Subtotal</td>
+                                                    <td className="p-1.5 text-right tabular-nums">{group.count} {group.count === 1 ? 'card' : 'cards'}</td>
+                                                    <td className="p-1.5 text-right tabular-nums">${group.subtotal.toLocaleString()}</td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </section>
+                                ))}
+                            </div>
                         </>
                     )}
             </div>
