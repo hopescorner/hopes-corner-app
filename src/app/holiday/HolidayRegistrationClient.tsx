@@ -51,6 +51,7 @@ import {
 } from '@/lib/holiday/ageGroups';
 import { downloadTicketImage, downloadTicketPdf } from '@/lib/holiday/ticketImage';
 import { formatHolidayPhone, normalizeHolidayPhoneDigits } from '@/lib/holiday/phone';
+import { normalizeHolidayChildName } from '@/lib/holiday/childName';
 import { downloadHolidayEventIcs } from '@/lib/holiday/calendar';
 import { todayPacificDateString } from '@/lib/utils/date';
 
@@ -121,6 +122,7 @@ interface HolidayChildFieldsCardProps {
     errorField: string | null;
     t: HolidayTranslation;
     onChange: (index: number, field: keyof ChildFormState, value: string) => void;
+    onNameBlur: (index: number) => void;
     onNotInSchoolChange: (index: number, checked: boolean) => void;
     onRemove: (index: number) => void;
 }
@@ -135,6 +137,7 @@ const HolidayChildFieldsCard = memo(function HolidayChildFieldsCard({
     errorField,
     t,
     onChange,
+    onNameBlur,
     onNotInSchoolChange,
     onRemove,
 }: HolidayChildFieldsCardProps) {
@@ -187,6 +190,7 @@ const HolidayChildFieldsCard = memo(function HolidayChildFieldsCard({
                         required
                         value={child.name}
                         onChange={(e) => onChange(index, 'name', e.target.value)}
+                        onBlur={() => onNameBlur(index)}
                         placeholder={t.childNamePlaceholder}
                         aria-invalid={errorField === nameId || undefined}
                         aria-describedby={errorField === nameId ? 'holiday-form-error' : undefined}
@@ -862,6 +866,18 @@ export default function HolidayRegistrationClient() {
         });
     }, []);
 
+    const handleChildNameBlur = useCallback((index: number) => {
+        setChildren((prev) => {
+            const current = prev[index];
+            if (!current) return prev;
+            const normalized = normalizeHolidayChildName(current.name);
+            if (normalized === current.name) return prev;
+            const next = [...prev];
+            next[index] = { ...current, name: normalized };
+            return next;
+        });
+    }, []);
+
     const handleNotInSchoolChange = useCallback((index: number, checked: boolean) => {
         setChildren((prev) => {
             const current = prev[index];
@@ -926,7 +942,7 @@ export default function HolidayRegistrationClient() {
                 return;
             }
             if (computedAge > 18) {
-                const name = child.name.trim() || 'This child';
+                const name = normalizeHolidayChildName(child.name) || 'This child';
                 showError(t.errors.childOverAge.replace('{name}', name), childFieldId(index, 'birthdate'));
                 return;
             }
@@ -948,7 +964,7 @@ export default function HolidayRegistrationClient() {
                     children: children.map((c) => {
                         const birthdate = c.birthdate.trim();
                         return {
-                            name: c.name.trim(),
+                            name: normalizeHolidayChildName(c.name),
                             birthdate: birthdate || undefined,
                             age: calculateAge(birthdate, undefined, 120),
                             school: c.notInSchool ? HOLIDAY_NO_SCHOOL_VALUE : c.school.trim(),
@@ -1528,6 +1544,7 @@ export default function HolidayRegistrationClient() {
                                     errorField={errorField}
                                     t={t}
                                     onChange={handleChildChange}
+                                    onNameBlur={handleChildNameBlur}
                                     onNotInSchoolChange={handleNotInSchoolChange}
                                     onRemove={handleRemoveChild}
                                 />

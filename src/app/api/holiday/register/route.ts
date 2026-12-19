@@ -4,6 +4,7 @@ import { getHolidayServiceClient } from '@/lib/holiday/server';
 import { HolidayLanguage, HolidayRegistrationInput } from '@/types/holiday';
 import { HOLIDAY_EVENT_YEAR, MAX_PUBLIC_HOLIDAY_CHILDREN } from '@/lib/holiday/constants';
 import { resolveHolidayChildAge } from '@/lib/holiday/ageGroups';
+import { normalizeHolidayChildName } from '@/lib/holiday/childName';
 import {
     holidayRegistrationValidationErrorCode,
     holidayValidationMessage,
@@ -82,7 +83,7 @@ export async function POST(req: NextRequest) {
             p_children: body.children.map((c) => {
                 const birthdate = c.birthdate?.trim() || null;
                 return {
-                    name: c.name.trim(),
+                    name: normalizeHolidayChildName(c.name),
                     birthdate,
                     age: resolveHolidayChildAge({ age: c.age, birthdate }),
                     school: c.school?.trim() || null,

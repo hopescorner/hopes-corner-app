@@ -236,6 +236,34 @@ describe('HolidayRegistrationClient', () => {
         });
     });
 
+    it('title-cases child names on blur and in the submitted payload', async () => {
+        render(<HolidayRegistrationClient />);
+        switchToEnglish();
+
+        fireEvent.change(screen.getByPlaceholderText(/e\.g\. Maria Gonzalez/i), { target: { value: 'Test Parent' } });
+        fireEvent.change(screen.getByPlaceholderText(/e\.g\. \(650\) 555-0123/i), { target: { value: '650-555-1111' } });
+
+        const childNameInput = screen.getByPlaceholderText(/e\.g\. Alexander Gonzalez/i) as HTMLInputElement;
+        fireEvent.change(childNameInput, { target: { value: "  mary o'brien " } });
+        fireEvent.blur(childNameInput);
+        expect(childNameInput.value).toBe("Mary O'Brien");
+
+        fireEvent.change(childNameInput, { target: { value: 'hernandez' } });
+        fireEvent.change(document.querySelector('input[type="date"]') as HTMLInputElement, {
+            target: { value: '2012-05-15' },
+        });
+        fireEvent.change(screen.getByPlaceholderText(/e\.g\. Mountain View High/i), {
+            target: { value: 'Mountain View High' },
+        });
+
+        fireEvent.click(screen.getByRole('button', { name: /Complete Registration & Get Ticket/i }));
+
+        await waitFor(() => {
+            const requestBody = JSON.parse((global.fetch as any).mock.calls[0][1].body);
+            expect(requestBody.children[0].name).toBe('Hernandez');
+        });
+    });
+
     it('requires child birthdate and shows error when missing', async () => {
         render(<HolidayRegistrationClient />);
         switchToEnglish();

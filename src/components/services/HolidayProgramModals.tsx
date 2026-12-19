@@ -37,6 +37,7 @@ import {
 } from '@/lib/holiday/ageGroups';
 import { MAX_HOLIDAY_CARD_COUNT, MAX_HOLIDAY_NOTES_LENGTH } from '@/lib/holiday/validation';
 import { formatHolidayPhone, normalizeHolidayPhoneDigits } from '@/lib/holiday/phone';
+import { normalizeHolidayChildName } from '@/lib/holiday/childName';
 import { formatHolidaySchoolLabel } from '@/lib/holiday/display';
 import { analyzeHolidayChildrenSuspicion } from '@/lib/holiday/suspiciousEntries';
 import { todayPacificDateString } from '@/lib/utils/date';
@@ -137,6 +138,7 @@ const WalkInChildRow = memo(function WalkInChildRow({
                     required
                     value={child.name}
                     onChange={(e) => onNameChange(index, e.target.value)}
+                    onBlur={() => onNameChange(index, normalizeHolidayChildName(child.name))}
                     className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900"
                 />
                 <input
@@ -686,7 +688,7 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
             timeSlot: isWaitlistMode ? undefined : walkInSlot,
             language: walkInLanguage,
             children: walkInChildren.map((c) => ({
-                name: c.name.trim(),
+                name: normalizeHolidayChildName(c.name),
                 birthdate: c.birthdate,
                 age: calculateAge(c.birthdate, undefined, 120),
                 school: c.notInSchool ? HOLIDAY_NO_SCHOOL_VALUE : c.school.trim(),
@@ -1076,6 +1078,7 @@ const EditChildRow = memo(function EditChildRow({
                 required
                 value={child.name}
                 onChange={(e) => onNameChange(index, e.target.value)}
+                onBlur={() => onNameChange(index, normalizeHolidayChildName(child.name))}
                 className="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900"
             />
             <input
@@ -1295,7 +1298,7 @@ export const HolidayEditRegistrationModal = memo(function HolidayEditRegistratio
             timeSlot: registration.timeSlot,
             language: registration.language,
             children: editChildren.map((c) => ({
-                name: c.name.trim(),
+                name: normalizeHolidayChildName(c.name),
                 birthdate: c.birthdate || undefined,
                 age: c.birthdate ? calculateAge(c.birthdate, undefined, 120) : Number(c.age),
                 school: c.school.trim() || undefined,

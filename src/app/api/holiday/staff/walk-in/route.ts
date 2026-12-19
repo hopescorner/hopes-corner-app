@@ -5,6 +5,7 @@ import { HOLIDAY_EVENT_YEAR } from '@/lib/holiday/constants';
 import { requireHolidayStaff } from '@/lib/holiday/staffAuth';
 import { holidayRegistrationValidationError } from '@/lib/holiday/validation';
 import { resolveHolidayChildAge, resolveHolidayChildAgeGroup } from '@/lib/holiday/ageGroups';
+import { normalizeHolidayChildName } from '@/lib/holiday/childName';
 import { generateHolidayTicketToken, generateTicketQRCodeDataUrl } from '@/lib/holiday/ticketToken';
 import { generateHolidayShopperToken } from '@/lib/holiday/shopperToken';
 
@@ -35,7 +36,7 @@ export async function POST(req: NextRequest) {
             p_children: body.children.map((c) => {
                 const birthdate = c.birthdate?.trim() || null;
                 return {
-                    name: c.name.trim(),
+                    name: normalizeHolidayChildName(c.name),
                     birthdate,
                     age: resolveHolidayChildAge({ age: c.age, birthdate }),
                     school: c.school?.trim() || null,

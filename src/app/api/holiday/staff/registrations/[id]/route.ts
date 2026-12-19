@@ -4,6 +4,7 @@ import { requireHolidayStaff } from '@/lib/holiday/staffAuth';
 import { HolidayRegistrationInput } from '@/types/holiday';
 import { holidayRegistrationValidationError } from '@/lib/holiday/validation';
 import { resolveHolidayChildAge, resolveHolidayChildAgeGroup } from '@/lib/holiday/ageGroups';
+import { normalizeHolidayChildName } from '@/lib/holiday/childName';
 import { generateHolidayShopperToken } from '@/lib/holiday/shopperToken';
 
 export const dynamic = 'force-dynamic';
@@ -78,7 +79,7 @@ export async function PATCH(
             p_children: body.children.map((c) => {
                 const birthdate = c.birthdate?.trim() || null;
                 return {
-                    name: c.name.trim(),
+                    name: normalizeHolidayChildName(c.name),
                     birthdate,
                     age: resolveHolidayChildAge({ age: c.age, birthdate }),
                     school: c.school?.trim() || null,

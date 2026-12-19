@@ -335,7 +335,7 @@ describe('Holiday API Routes', () => {
                     phone: '6505551234',
                     city: 'Mountain View',
                     language: 'en',
-                    children: [{ name: 'Child A', birthdate: '2019-03-15', age: 7, school: 'Mountain View High' }],
+                    children: [{ name: '  child   a  ', birthdate: '2019-03-15', age: 7, school: 'Mountain View High' }],
                 }),
             });
 
@@ -346,6 +346,7 @@ describe('Holiday API Routes', () => {
                 p_parent_name: 'Jane Doe',
                 p_phone: '6505551234',
                 p_city: 'Mountain View',
+                p_children: [expect.objectContaining({ name: 'Child A' })],
             }));
             expect(json.registration.timeSlot).toBe('09:00 AM - 09:20 AM');
             expect(json.registration.ticketNumber).toBe(1);
@@ -928,7 +929,7 @@ describe('Holiday API Routes', () => {
                         phone: '6505551234',
                         city: 'Mountain View',
                         children: [{
-                            name: 'Walk In Kid',
+                            name: 'walk in kid',
                             birthdate: '2016-04-01',
                             age: 9,
                             school: 'Castro Elementary',
@@ -941,6 +942,7 @@ describe('Holiday API Routes', () => {
                 expect(res.status).toBe(200);
                 expect(mockRpc).toHaveBeenCalledWith('register_holiday_family', expect.objectContaining({
                     p_children: [expect.objectContaining({
+                        name: 'Walk In Kid',
                         birthdate: '2016-04-01',
                         school: 'Castro Elementary',
                         age: calculateAge('2016-04-01'),
@@ -1010,7 +1012,7 @@ describe('Holiday API Routes', () => {
                         phone: '6505552410',
                         city: 'Mountain View',
                         children: [{
-                            name: 'Wait Kid',
+                            name: 'wait kid',
                             birthdate: '2011-04-01',
                             age: 15,
                             school: 'MVHS',
@@ -1023,7 +1025,7 @@ describe('Holiday API Routes', () => {
 
                 expect(res.status).toBe(200);
                 expect(mockRpc).toHaveBeenCalledWith('create_holiday_waitlist_family', expect.objectContaining({
-                    p_children: [expect.objectContaining({ gender: 'girl' })],
+                    p_children: [expect.objectContaining({ name: 'Wait Kid', gender: 'girl' })],
                 }));
                 const json = await res.json();
                 expect(json.registration.ticketNumber).toBe(241);
@@ -1172,7 +1174,7 @@ describe('Holiday API Routes', () => {
                 housingStatus: 'house_apartment',
                 incomeRange: '0_40k',
                 language: 'en',
-                children: [{ name: 'Child A', age: 7 }],
+                children: [{ name: 'child a', age: 7 }],
             };
 
             it('updates parent info and children, keeping ticket and slot', async () => {
@@ -1210,6 +1212,7 @@ describe('Holiday API Routes', () => {
                 expect(mockRpc).toHaveBeenCalledWith('update_holiday_family', expect.objectContaining({
                     p_registration_id: 'reg-1',
                     p_parent_name: 'Jane Doe',
+                    p_children: [expect.objectContaining({ name: 'Child A' })],
                 }));
                 const json = await res.json();
                 expect(json.registration.ticketNumber).toBe(5);
