@@ -1,5 +1,21 @@
 [
   {
+    "version": "0.67.6",
+    "date": "December 19, 2026",
+    "highlights": [
+      {
+        "type": "feature",
+        "title": "Pick the store for each holiday gift card",
+        "description": "Tap the Walmart, Target, or Safeway logo for a $50 grocery card, or Target or Walmart for a $25 teen card. The store is saved with the card number and printed in the card report. You can still save a card without a store."
+      },
+      {
+        "type": "improvement",
+        "title": "The holiday roster remembers its sort order",
+        "description": "The Ticket # order you choose stays on that device after a refresh or an app update."
+      }
+    ]
+  },
+  {
     "version": "0.67.5",
     "date": "December 19, 2026",
     "highlights": [
