@@ -241,10 +241,30 @@ test.describe('HolidayProgramSection responsive layout & touch UX', () => {
     await expect(component.locator('tbody tr')).toHaveCount(50);
     const clearMs = Date.now() - clearStart;
 
-    const sortStart = Date.now();
-    await component.getByTestId('holiday-ticket-sort-toggle').click();
-    await expect(component.locator('tbody tr').first()).toContainText('#1');
-    const sortMs = Date.now() - sortStart;
+    // Time the real click through the DOM update, excluding Playwright's
+    // scrolling, actionability checks and assertion polling on the CI runner.
+    const sortButton = component.getByTestId('holiday-ticket-sort-toggle');
+    const roster = component.locator('tbody');
+    const firstTicket = roster.locator('tr td span').first();
+    await expect(firstTicket).toHaveText('#240');
+    const timing = await sortButton.evaluateHandle(button => {
+      const result = { duration: Number.NaN };
+      button.addEventListener('click', () => {
+        const start = performance.now();
+        const body = document.querySelector('tbody')!;
+        const observer = new MutationObserver(() => {
+          if (body.querySelector('tr td span')?.textContent !== '#1') return;
+          result.duration = performance.now() - start;
+          observer.disconnect();
+        });
+        observer.observe(body, { childList: true, subtree: true });
+      }, { capture: true, once: true });
+      return result;
+    });
+    await sortButton.click();
+    await expect(firstTicket).toHaveText('#1');
+    const sortMs = await timing.evaluate(result => result.duration);
+    await timing.dispose();
 
     console.log(
       `[240-family CT profile] mount=${mountMs}ms filter=${filterMs}ms clear=${clearMs}ms sort=${sortMs}ms`
