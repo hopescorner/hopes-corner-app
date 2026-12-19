@@ -79,6 +79,7 @@ function setViewportWidth(width: number) {
 describe('HolidayProgramSection', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        window.localStorage.clear();
         setViewportWidth(1280);
         useHolidayStore.setState({
             registrations: [...mockRegistrations],
@@ -442,6 +443,20 @@ describe('HolidayProgramSection', () => {
 
         fireEvent.click(screen.getByTestId('holiday-ticket-sort-toggle'));
         expect(getMobileCardOrder()).toEqual(['mobile-reg-card-1', 'mobile-reg-card-2']);
+    });
+
+    it('keeps the chosen ticket sort after the roster is reloaded', () => {
+        const ticketNumbers = (container: HTMLElement) =>
+            Array.from(container.querySelectorAll('tbody tr td:first-child span.font-black')).map(el => el.textContent);
+        const first = render(<HolidayProgramSection />);
+        fireEvent.click(screen.getByTestId('holiday-ticket-sort-toggle'));
+        const ascending = ticketNumbers(first.container);
+        expect(ascending.length).toBeGreaterThan(1);
+        first.unmount();
+
+        const reloaded = render(<HolidayProgramSection />);
+        expect(reloaded.container.querySelector('th[aria-sort]')?.getAttribute('aria-sort')).toBe('ascending');
+        expect(ticketNumbers(reloaded.container)).toEqual(ascending);
     });
 
     it('captures birthdate, auto-calculated age, and school name for walk-in children', async () => {

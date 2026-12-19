@@ -38,6 +38,12 @@ import { formatTimeInPacific } from '@/lib/utils/date';
 import { holidayAllocationDate, holidayToyCount } from '@/lib/holiday/distribution';
 import { HolidayRegistration } from '@/types/holiday';
 import {
+    readHolidayTicketSort,
+    saveHolidayTicketSort,
+    subscribeHolidayTicketSort,
+    type HolidayTicketSortDirection,
+} from '@/lib/holiday/rosterSortPreference';
+import {
     HOLIDAY_TIME_SLOTS,
     HOLIDAY_WAITLIST_TIME_SLOT,
     MAX_PARENTS_PER_HOLIDAY_SLOT,
@@ -724,7 +730,9 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
     const [isScanModalOpen, setIsScanModalOpen] = useState(false);
     const [shopperQRModalReg, setShopperQRModalReg] = useState<HolidayRegistration | null>(null);
     const [flaggedOnly, setFlaggedOnly] = useState(false);
-    const [ticketSortDirection, setTicketSortDirection] = useState<'descending' | 'ascending'>('descending');
+    const ticketSortDirection = useSyncExternalStore<HolidayTicketSortDirection>(
+        subscribeHolidayTicketSort, readHolidayTicketSort, () => 'descending'
+    );
     const [sortStatusAnnouncement, setSortStatusAnnouncement] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
     const [showAllRows, setShowAllRows] = useState(false);
@@ -826,13 +834,11 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
 
     const toggleTicketSortDirection = useCallback(() => {
         setCurrentPage(1);
-        setTicketSortDirection((prev) => {
-            const next = prev === 'descending' ? 'ascending' : 'descending';
-            setSortStatusAnnouncement(
-                `Sorted by Ticket & Arrival, ${next}, ${filteredViewModels.length} rows`
-            );
-            return next;
-        });
+        const next = readHolidayTicketSort() === 'descending' ? 'ascending' : 'descending';
+        saveHolidayTicketSort(next);
+        setSortStatusAnnouncement(
+            `Sorted by Ticket & Arrival, ${next}, ${filteredViewModels.length} rows`
+        );
     }, [filteredViewModels.length]);
 
     const openCheckInModal = useCallback((reg: HolidayRegistration) => {
