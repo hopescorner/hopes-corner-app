@@ -210,7 +210,7 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
     onUndoCheckIn,
 }: HolidayCheckInModalProps) {
     const editing = registration.status === 'checked_in';
-    const [showShopperQR, setShowShopperQR] = useState(false);
+    const [showShopperQR, setShowShopperQR] = useState(!editing && Boolean(registration.shopperToken));
     const [saveError, setSaveError] = useState('');
     const [cards, setCards] = useState<HolidayCardNumbers | null>(
         registration.recordedCardCount ? null : { grocery: [], teen: [] }
@@ -287,7 +287,7 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                     ? `Saved changes for Ticket #${registration.ticketNumber}`
                     : `Checked in Ticket #${registration.ticketNumber} (${registration.parentName})`);
                 onClose();
-                if (showShopperQR) onShowShopperQR(registration);
+                if (!editing && showShopperQR && registration.shopperToken) onShowShopperQR(registration);
             } else {
                 setSaveError('Couldn’t confirm the save. Check the roster and reopen this ticket before trying again.');
             }

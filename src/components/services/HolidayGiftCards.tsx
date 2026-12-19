@@ -2,10 +2,11 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ScanBarcode, Printer, X } from 'lucide-react';
+import { ScanBarcode, Printer, X, Flashlight, FlashlightOff } from 'lucide-react';
 import { HOLIDAY_EVENT_YEAR } from '@/lib/holiday/constants';
 import { MAX_HOLIDAY_CARD_COUNT } from '@/lib/holiday/validation';
 import { cardNumberError } from '@/lib/holiday/distribution';
+import { findTorchTrack, setTrackTorch, type TorchCapableTrack } from '@/lib/holiday/cameraTorch';
 import type { HolidayCardNumbers, HolidayCardRecord, HolidayRegistration } from '@/types/holiday';
 
 export async function loadCardRecords(signal: AbortSignal, id?: string): Promise<HolidayCardRecord[]> {
@@ -17,8 +18,24 @@ export async function loadCardRecords(signal: AbortSignal, id?: string): Promise
 
 function CardCamera({ onRead, onClose }: { onRead: (value: string) => void; onClose: () => void }) {
     const preview = useRef<HTMLVideoElement>(null);
+    const torchTrackRef = useRef<TorchCapableTrack | null>(null);
+    const torchOnRef = useRef(false);
     const [failed, setFailed] = useState(false);
+    const [torchSupported, setTorchSupported] = useState(false);
+    const [torchOn, setTorchOn] = useState(false);
     const accept = useEffectEvent(onRead);
+
+    const handleToggleTorch = async () => {
+        const track = torchTrackRef.current;
+        if (!track) return;
+        const next = !torchOnRef.current;
+        const applied = await setTrackTorch(track, next);
+        if (applied && torchTrackRef.current === track) {
+            torchOnRef.current = next;
+            setTorchOn(next);
+        }
+    };
+
     useEffect(() => {
         let stopped = false;
         let controls: { stop: () => void } | undefined;
@@ -36,11 +53,24 @@ function CardCamera({ onRead, onClose }: { onRead: (value: string) => void; onCl
                     }
                 },
             );
-            if (stopped) controls.stop();
+            if (stopped) {
+                controls.stop();
+                return;
+            }
+            const track = findTorchTrack(preview.current?.srcObject as MediaStream | null);
+            torchTrackRef.current = track;
+            torchOnRef.current = false;
+            setTorchSupported(Boolean(track));
+            setTorchOn(false);
         }
         void start().catch(() => { if (!stopped) setFailed(true); });
         return () => {
             stopped = true;
+            if (torchTrackRef.current && torchOnRef.current) {
+                void setTrackTorch(torchTrackRef.current, false);
+            }
+            torchTrackRef.current = null;
+            torchOnRef.current = false;
             controls?.stop();
         };
     }, []);
@@ -53,9 +83,31 @@ function CardCamera({ onRead, onClose }: { onRead: (value: string) => void; onCl
                     <video ref={preview} muted playsInline className="max-h-52 w-full rounded-lg" />
                 </>
             )}
-            <button type="button" onClick={onClose} className="min-h-11 w-full rounded-lg bg-slate-700 font-semibold">
-                Close camera
-            </button>
+            <div className="flex flex-wrap gap-2">
+                {!failed && torchSupported && (
+                    <button
+                        type="button"
+                        onClick={() => void handleToggleTorch()}
+                        aria-pressed={torchOn}
+                        aria-label={torchOn ? 'Turn off flashlight' : 'Turn on flashlight'}
+                        className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg px-3 font-semibold transition-colors ${
+                            torchOn
+                                ? 'bg-amber-400 text-slate-950 hover:bg-amber-300'
+                                : 'bg-slate-700 text-white hover:bg-slate-600'
+                        }`}
+                    >
+                        {torchOn ? (
+                            <Flashlight className="size-4 shrink-0" aria-hidden="true" />
+                        ) : (
+                            <FlashlightOff className="size-4 shrink-0" aria-hidden="true" />
+                        )}
+                        <span>{torchOn ? 'Flashlight On' : 'Flashlight'}</span>
+                    </button>
+                )}
+                <button type="button" onClick={onClose} className="min-h-11 flex-1 rounded-lg bg-slate-700 px-3 font-semibold hover:bg-slate-600">
+                    Close camera
+                </button>
+            </div>
         </div>
     );
 }

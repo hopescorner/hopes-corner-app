@@ -568,39 +568,53 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
             </div>
 
             {/* Touch-Friendly Action Bar (44px min-height targets) */}
-            <div className="flex items-center gap-2 pt-3 border-t border-slate-100">
-                <button
-                    type="button"
-                    onClick={() => onOpenShopperQR(reg)}
-                    className="min-h-11 flex-1 inline-flex items-center justify-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-2.5 rounded-xl text-xs font-bold transition-all shadow-2xs active:scale-95"
-                    title="View Volunteer Shopper QR Code (Non-PII)"
-                >
-                    <ShoppingBag className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
-                    <span>Shopper QR</span>
-                </button>
-
-                {isCheckedIn ? (
+            {isCheckedIn ? (
+                <div className="pt-3 border-t border-slate-100">
                     <div className="flex items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={() => onOpenShopperQR(reg)}
+                            className="min-h-11 flex-1 inline-flex items-center justify-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-2.5 rounded-xl text-xs font-bold transition-all shadow-2xs active:scale-95"
+                            title="View Volunteer Shopper QR Code (Non-PII)"
+                        >
+                            <ShoppingBag className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
+                            <span>Shopper QR</span>
+                        </button>
                         <button
                             type="button"
                             onClick={() => onOpenCheckIn(reg)}
                             aria-label={`Edit cards or notes for Ticket #${reg.ticketNumber}`}
-                            className="min-h-11 min-w-11 inline-flex items-center justify-center p-2.5 rounded-xl text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors"
+                            className="min-h-11 flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-slate-700 border border-slate-200 hover:bg-slate-50 transition-colors text-xs font-bold"
                             title="Edit cards or notes"
                         >
-                            <Edit3 className="w-4 h-4" /><span className="ml-1 text-xs font-bold">Cards</span>
+                            <Edit3 className="w-4 h-4" aria-hidden="true" />
+                            <span>Cards</span>
                         </button>
+                    </div>
+                    <div className="mt-3 pt-2.5 border-t border-slate-100 flex justify-end">
                         <button
                             type="button"
                             onClick={() => onUndoCheckIn(reg)}
                             aria-label={`Undo check-in for Ticket #${reg.ticketNumber}`}
-                            className="min-h-11 min-w-11 inline-flex items-center justify-center p-2.5 rounded-xl text-rose-600 border border-rose-200 hover:bg-rose-50 transition-colors"
+                            className="min-h-11 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-700 border border-rose-200 hover:bg-rose-50 transition-colors"
                             title="Undo Check-In"
                         >
-                            <RotateCcw className="w-4 h-4" />
+                            <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            <span>Undo Check-In</span>
                         </button>
                     </div>
-                ) : (
+                </div>
+            ) : (
+                <div className="flex items-center gap-2 pt-3 border-t border-slate-100">
+                    <button
+                        type="button"
+                        onClick={() => onOpenShopperQR(reg)}
+                        className="min-h-11 flex-1 inline-flex items-center justify-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-2.5 rounded-xl text-xs font-bold transition-all shadow-2xs active:scale-95"
+                        title="View Volunteer Shopper QR Code (Non-PII)"
+                    >
+                        <ShoppingBag className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
+                        <span>Shopper QR</span>
+                    </button>
                     <div className="flex flex-1 items-center gap-2">
                         <button
                             type="button"
@@ -631,8 +645,8 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
                             </button>
                         )}
                     </div>
-                )}
-            </div>
+                </div>
+            )}
         </div>
     );
 });

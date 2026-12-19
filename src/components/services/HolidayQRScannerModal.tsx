@@ -11,9 +11,12 @@ import {
     ShoppingBag,
     UserCheck,
     Keyboard,
+    Flashlight,
+    FlashlightOff,
 } from 'lucide-react';
 import jsQR from 'jsqr';
 import { HolidayRegistration } from '@/types/holiday';
+import { findTorchTrack, setTrackTorch, type TorchCapableTrack } from '@/lib/holiday/cameraTorch';
 import toast from 'react-hot-toast';
 
 export const QR_SCAN_INTERVAL_MS = 150;
@@ -47,8 +50,12 @@ export function HolidayQRScannerModal({
     const scanSessionRef = useRef<number>(0);
     const detectorRef = useRef<NativeBarcodeDetector | null>(null);
     const detectorFailedRef = useRef<boolean>(false);
+    const torchTrackRef = useRef<TorchCapableTrack | null>(null);
+    const torchOnRef = useRef<boolean>(false);
 
     const [cameraError, setCameraError] = useState<string | null>(null);
+    const [torchSupported, setTorchSupported] = useState<boolean>(false);
+    const [torchOn, setTorchOn] = useState<boolean>(false);
     const [autoSaved, setAutoSaved] = useState<false | 'current' | 'refreshing'>(false);
     const [manualCode, setManualCode] = useState<string>('');
     const [isVerifying, setIsVerifying] = useState<boolean>(false);
@@ -88,9 +95,27 @@ export function HolidayQRScannerModal({
             scanTimerRef.current = null;
         }
         canvasCtxRef.current = null;
+        if (torchTrackRef.current && torchOnRef.current) {
+            void setTrackTorch(torchTrackRef.current, false);
+        }
+        torchTrackRef.current = null;
+        torchOnRef.current = false;
+        setTorchOn(false);
+        setTorchSupported(false);
         if (streamRef.current) {
             streamRef.current.getTracks().forEach((track) => track.stop());
             streamRef.current = null;
+        }
+    }, []);
+
+    const handleToggleTorch = useCallback(async () => {
+        const track = torchTrackRef.current;
+        if (!track) return;
+        const next = !torchOnRef.current;
+        const applied = await setTrackTorch(track, next);
+        if (applied && torchTrackRef.current === track) {
+            torchOnRef.current = next;
+            setTorchOn(next);
         }
     }, []);
 
@@ -186,6 +211,12 @@ export function HolidayQRScannerModal({
             if (sessionId !== scanSessionRef.current) {
                 return;
             }
+
+            const torchTrack = findTorchTrack(stream);
+            torchTrackRef.current = torchTrack;
+            torchOnRef.current = false;
+            setTorchSupported(Boolean(torchTrack));
+            setTorchOn(false);
 
             // Lazily instantiate native BarcodeDetector once per scanner instance
             if (!detectorRef.current && !detectorFailedRef.current && 'BarcodeDetector' in window) {
@@ -367,6 +398,26 @@ export function HolidayQRScannerModal({
                                     <div className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-slate-900/80 px-3 py-1 text-center text-xs font-semibold text-emerald-300 backdrop-blur-xs">
                                         Align QR code inside box
                                     </div>
+                                    {torchSupported && (
+                                        <button
+                                            type="button"
+                                            onClick={() => void handleToggleTorch()}
+                                            aria-pressed={torchOn}
+                                            aria-label={torchOn ? 'Turn off flashlight' : 'Turn on flashlight'}
+                                            className={`absolute top-3 right-3 z-10 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold shadow-md backdrop-blur-xs transition-colors ${
+                                                torchOn
+                                                    ? 'bg-amber-400 text-slate-950 hover:bg-amber-300'
+                                                    : 'bg-slate-900/80 text-white hover:bg-slate-800/90'
+                                            }`}
+                                        >
+                                            {torchOn ? (
+                                                <Flashlight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                            ) : (
+                                                <FlashlightOff className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                            )}
+                                            <span>{torchOn ? 'Flashlight On' : 'Flashlight'}</span>
+                                        </button>
+                                    )}
                                 </>
                             ) : (
                                 <div className="p-6 text-center space-y-2 text-slate-300">

@@ -143,7 +143,7 @@ describe('HolidayProgramSection', () => {
         }
     });
 
-    it('only shows the requested shopper QR once check-in succeeds', async () => {
+    it('defaults Show Shopper QR on and only opens it once check-in succeeds', async () => {
         const save = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
         useHolidayStore.setState({
             checkInRegistration: save,
@@ -152,14 +152,59 @@ describe('HolidayProgramSection', () => {
         render(<HolidayProgramSection />);
         fireEvent.click(screen.getByRole('button', { name: 'Check In' }));
         const checkbox = screen.getByLabelText('Show Shopper QR after check-in');
-        expect(checkbox).not.toBeChecked();
-        fireEvent.click(checkbox);
+        expect(checkbox).toBeChecked();
         fireEvent.click(screen.getByText('Complete Check-In'));
         expect(await screen.findByRole('alert')).toHaveTextContent(/reopen this ticket/i);
         expect(screen.queryByText('Open View')).toBeNull();
         fireEvent.click(screen.getByText('Complete Check-In'));
         expect(await screen.findByRole('link', { name: 'Open View' })).toHaveAttribute('href', expect.stringContaining('HCS2.example.sig'));
         expect(screen.queryByText('Event Day Check-In')).toBeNull();
+    });
+
+    it('lets staff opt out of Shopper QR on check-in and never opens it when editing a checked-in family', async () => {
+        const save = vi.fn().mockResolvedValue(true);
+        useHolidayStore.setState({
+            checkInRegistration: save,
+            registrations: [
+                { ...mockRegistrations[0], shopperToken: 'HCS2.new.sig' },
+                { ...mockRegistrations[1], shopperToken: 'HCS2.existing.sig' },
+            ],
+        });
+        render(<HolidayProgramSection />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Check In' }));
+        const checkbox = screen.getByLabelText('Show Shopper QR after check-in');
+        expect(checkbox).toBeChecked();
+        fireEvent.click(checkbox);
+        expect(checkbox).not.toBeChecked();
+        fireEvent.click(screen.getByText('Complete Check-In'));
+        await waitFor(() => expect(screen.queryByText('Event Day Check-In')).toBeNull());
+        expect(screen.queryByRole('link', { name: 'Open View' })).toBeNull();
+
+        fireEvent.click(screen.getByLabelText('Edit cards or notes for Ticket #2'));
+        expect(screen.queryByLabelText('Show Shopper QR after check-in')).toBeNull();
+        fireEvent.click(screen.getByText('Save Changes'));
+        await waitFor(() => expect(screen.queryByText('Edit Cards and Notes')).toBeNull());
+        expect(screen.queryByRole('link', { name: 'Open View' })).toBeNull();
+    });
+
+    it('separates Cards and Undo Check-In into distinct rows on checked-in mobile cards', async () => {
+        const undoSpy = vi.fn().mockResolvedValue(true);
+        const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+        useHolidayStore.setState({ undoCheckIn: undoSpy });
+        setViewportWidth(375);
+
+        render(<HolidayProgramSection />);
+        const cardsBtn = screen.getByLabelText('Edit cards or notes for Ticket #2');
+        const undoBtn = screen.getByLabelText('Undo check-in for Ticket #2');
+
+        expect(undoBtn).toHaveTextContent('Undo Check-In');
+        expect(cardsBtn.parentElement).not.toBe(undoBtn.parentElement);
+
+        fireEvent.click(undoBtn);
+        expect(confirmSpy).toHaveBeenCalled();
+        await waitFor(() => expect(undoSpy).toHaveBeenCalledWith('reg-2'));
+        confirmSpy.mockRestore();
     });
 
     it('does not silently round a fractional card count or save a blank as zero', () => {

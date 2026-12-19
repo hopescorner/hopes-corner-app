@@ -123,6 +123,12 @@ test.describe('HolidayProgramSection responsive layout & touch UX', () => {
     expect(mobileEditBox!.width).toBeGreaterThanOrEqual(44);
     expect(mobileShopperBox!.height).toBeGreaterThanOrEqual(44);
 
+    const mobileCardsBox = await card140.getByRole('button', { name: /Edit cards or notes/i }).boundingBox();
+    const mobileUndoBox = await card140.getByRole('button', { name: /Undo check-in/i }).boundingBox();
+    expect(mobileCardsBox!.height).toBeGreaterThanOrEqual(44);
+    expect(mobileUndoBox!.height).toBeGreaterThanOrEqual(44);
+    expect(mobileUndoBox!.y).toBeGreaterThanOrEqual(mobileCardsBox!.y + mobileCardsBox!.height + 12);
+
     const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(mobileOverflow).toBe(false);
   });
@@ -142,7 +148,7 @@ test.describe('HolidayProgramSection responsive layout & touch UX', () => {
     });
     const component = await mount(<HolidayProgramSectionStory registrations={[registration]} />);
     await component.getByRole('button', { name: 'Check In' }).click();
-    await component.getByLabel('Show Shopper QR after check-in').check();
+    await expect(component.getByLabel('Show Shopper QR after check-in')).toBeChecked();
     await component.getByRole('button', { name: 'Complete Check-In' }).click();
     const image = component.getByAltText('Shopper QR Code for Ticket #139');
     await expect(image).toBeVisible();

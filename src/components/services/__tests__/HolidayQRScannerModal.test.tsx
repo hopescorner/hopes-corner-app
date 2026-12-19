@@ -384,4 +384,89 @@ describe('HolidayQRScannerModal', () => {
         getContextSpy.mockRestore();
         rafSpy.mockRestore();
     });
+
+    it('shows flashlight toggle when torch is supported, toggles on/off, and turns off on unmount', async () => {
+        const applyConstraints = vi.fn().mockResolvedValue(undefined);
+        const stopTrack = vi.fn();
+        const videoTrack = {
+            getCapabilities: () => ({ torch: true }),
+            applyConstraints,
+            stop: stopTrack,
+        };
+        Object.defineProperty(navigator, 'mediaDevices', {
+            configurable: true,
+            value: {
+                getUserMedia: vi.fn().mockResolvedValue({
+                    getVideoTracks: () => [videoTrack],
+                    getTracks: () => [videoTrack],
+                }),
+            },
+        });
+        const playSpy = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+
+        const view = render(
+            <HolidayQRScannerModal
+                isOpen={true}
+                onClose={mockOnClose}
+                onSelectRegistration={mockOnSelectRegistration}
+            />
+        );
+
+        const torchBtn = await screen.findByRole('button', { name: 'Turn on flashlight' });
+        expect(torchBtn).toHaveAttribute('aria-pressed', 'false');
+
+        fireEvent.click(torchBtn);
+        await waitFor(() => {
+            expect(applyConstraints).toHaveBeenCalledWith({ advanced: [{ torch: true }] });
+            expect(screen.getByRole('button', { name: 'Turn off flashlight' })).toHaveAttribute('aria-pressed', 'true');
+        });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Turn off flashlight' }));
+        await waitFor(() => {
+            expect(applyConstraints).toHaveBeenLastCalledWith({ advanced: [{ torch: false }] });
+            expect(screen.getByRole('button', { name: 'Turn on flashlight' })).toHaveAttribute('aria-pressed', 'false');
+        });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Turn on flashlight' }));
+        await waitFor(() => {
+            expect(screen.getByRole('button', { name: 'Turn off flashlight' })).toBeInTheDocument();
+        });
+
+        view.unmount();
+        expect(applyConstraints).toHaveBeenLastCalledWith({ advanced: [{ torch: false }] });
+        expect(stopTrack).toHaveBeenCalled();
+
+        playSpy.mockRestore();
+    });
+
+    it('hides flashlight toggle when camera stream does not support torch', async () => {
+        const videoTrack = {
+            getCapabilities: () => ({ torch: false }),
+            applyConstraints: vi.fn(),
+            stop: vi.fn(),
+        };
+        const getUserMedia = vi.fn().mockResolvedValue({
+            getVideoTracks: () => [videoTrack],
+            getTracks: () => [videoTrack],
+        });
+        Object.defineProperty(navigator, 'mediaDevices', {
+            configurable: true,
+            value: { getUserMedia },
+        });
+        const playSpy = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+
+        render(
+            <HolidayQRScannerModal
+                isOpen={true}
+                onClose={mockOnClose}
+                onSelectRegistration={mockOnSelectRegistration}
+            />
+        );
+
+        await waitFor(() => expect(getUserMedia).toHaveBeenCalled());
+        await waitFor(() => expect(playSpy).toHaveBeenCalled());
+        expect(screen.queryByRole('button', { name: /flashlight/i })).toBeNull();
+
+        playSpy.mockRestore();
+    });
 });
