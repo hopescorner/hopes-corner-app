@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
-import { CardNumberFields } from '../HolidayGiftCards';
+import { CardNumberFields, compactNumbers } from '../HolidayGiftCards';
 
 const mockDecodeFromConstraints = vi.fn();
 const mockStop = vi.fn();
@@ -111,5 +111,42 @@ describe('CardNumberFields camera flashlight toggle', () => {
         await waitFor(() => expect(mockDecodeFromConstraints).toHaveBeenCalled());
         expect(screen.queryByRole('button', { name: /flashlight/i })).toBeNull();
         expect(screen.getByRole('button', { name: 'Close camera' })).toBeInTheDocument();
+    });
+});
+
+describe('CardNumberFields store choice', () => {
+    it('offers $50 Walmart, Target and Safeway grocery cards and $25 Target or Walmart teen cards', () => {
+        render(<CardNumberFields cards={{ grocery: [], teen: [] }} grocery={1} teen={1} onChange={vi.fn()} />);
+        const names = (label: string) => Array.from(
+            screen.getByRole('group', { name: label }).querySelectorAll('button')
+        ).map(button => button.textContent);
+        expect(names('Grocery card 1 store ($50)')).toEqual(['Walmart', 'Target', 'Safeway']);
+        expect(names('Teen card 1 store ($25)')).toEqual(['Target', 'Walmart']);
+    });
+
+    it('records the tapped store for that card and clears it on a second tap', () => {
+        const onChange = vi.fn();
+        const { rerender } = render(
+            <CardNumberFields cards={{ grocery: ['0001', '0002'], teen: [] }} grocery={2} teen={0} onChange={onChange} />
+        );
+        const second = screen.getByRole('group', { name: 'Grocery card 2 store ($50)' });
+        fireEvent.click(second.querySelector('button:nth-child(3)')!);
+        const saved = onChange.mock.calls[0][0];
+        expect(compactNumbers(saved)).toEqual({
+            grocery: ['0001', '0002'], teen: [], brands: { grocery: [null, 'safeway'], teen: [] },
+        });
+
+        rerender(<CardNumberFields cards={saved} grocery={2} teen={0} onChange={onChange} />);
+        const safeway = second.querySelector('button:nth-child(3)')!;
+        expect(safeway).toHaveAttribute('aria-pressed', 'true');
+        fireEvent.click(safeway);
+        expect(compactNumbers(onChange.mock.calls[1][0])).toEqual({ grocery: ['0001', '0002'], teen: [] });
+    });
+
+    it('keeps each store with its serial when an earlier row is empty', () => {
+        expect(compactNumbers({
+            grocery: ['', '0002'], teen: ['T-01'],
+            brands: { grocery: ['walmart', 'target'], teen: ['walmart'] },
+        })).toEqual({ grocery: ['0002'], teen: ['T-01'], brands: { grocery: ['target'], teen: ['walmart'] } });
     });
 });

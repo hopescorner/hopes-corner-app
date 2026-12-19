@@ -66,9 +66,14 @@ export interface HolidayRegistration {
     updatedAt: string;
 }
 
+export type HolidayCardKind = 'grocery' | 'teen';
+export type HolidayCardBrand = 'walmart' | 'target' | 'safeway';
+
 export interface HolidayCardNumbers {
     grocery: string[];
     teen: string[];
+    /** Store for each serial, by the same index. Omitted when no store is recorded. */
+    brands?: Record<HolidayCardKind, (HolidayCardBrand | null)[]>;
 }
 
 export interface HolidayCardRecord {

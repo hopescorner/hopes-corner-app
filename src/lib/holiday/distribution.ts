@@ -1,5 +1,6 @@
 import type { HolidayCardNumbers, HolidayRegistration } from '@/types/holiday';
 import { pacificDateStringFrom } from '@/lib/utils/date';
+import { HOLIDAY_CARD_OPTIONS } from './giftCardBrands';
 import { getToysForAgeGroup, resolveHolidayChildAgeGroup } from './ageGroups';
 
 // Birthdays after check-in must not change the shopper list or reported age groups.
@@ -28,6 +29,15 @@ export function cardNumberError(cards: HolidayCardNumbers, grocery: number, teen
         if (key.length < 4) return 'Enter at least four letters or digits per card.';
         if (seen.has(key)) return 'This card number appears twice. Check each card.';
         seen.add(key);
+    }
+    if (cards.brands !== undefined) {
+        for (const kind of ['grocery', 'teen'] as const) {
+            const brands = cards.brands?.[kind];
+            if (!Array.isArray(brands) || brands.length > cards[kind].length ||
+                brands.some(brand => brand !== null && !HOLIDAY_CARD_OPTIONS[kind].brands.includes(brand))) {
+                return 'Choose a listed store for each card.';
+            }
+        }
     }
     return null;
 }

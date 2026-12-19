@@ -7,7 +7,9 @@ import { HOLIDAY_EVENT_YEAR } from '@/lib/holiday/constants';
 import { MAX_HOLIDAY_CARD_COUNT } from '@/lib/holiday/validation';
 import { cardNumberError } from '@/lib/holiday/distribution';
 import { findTorchTrack, setTrackTorch, type TorchCapableTrack } from '@/lib/holiday/cameraTorch';
-import type { HolidayCardNumbers, HolidayCardRecord, HolidayRegistration } from '@/types/holiday';
+import { HOLIDAY_CARD_BRAND_NAMES, HOLIDAY_CARD_OPTIONS } from '@/lib/holiday/giftCardBrands';
+import { HolidayCardBrandPicker } from './HolidayCardBrandPicker';
+import type { HolidayCardBrand, HolidayCardNumbers, HolidayCardRecord, HolidayRegistration } from '@/types/holiday';
 
 export async function loadCardRecords(signal: AbortSignal, id?: string): Promise<HolidayCardRecord[]> {
     const url = '/api/holiday/staff/gift-cards' + (id ? '?id=' + encodeURIComponent(id) : '');
@@ -131,8 +133,19 @@ export function CardProgress({ registration }: { registration: HolidayRegistrati
     </span>;
 }
 
+// Drop empty rows. Each store stays with its serial; a store without a serial is not saved.
 export function compactNumbers(cards: HolidayCardNumbers): HolidayCardNumbers {
-    return { grocery: cards.grocery.filter(Boolean), teen: cards.teen.filter(Boolean) };
+    const numbers: HolidayCardNumbers = { grocery: [], teen: [] };
+    const brands: NonNullable<HolidayCardNumbers['brands']> = { grocery: [], teen: [] };
+    for (const kind of ['grocery', 'teen'] as const) {
+        cards[kind].forEach((serial, index) => {
+            if (!serial) return;
+            numbers[kind].push(serial);
+            brands[kind].push(cards.brands?.[kind]?.[index] ?? null);
+        });
+    }
+    if ([...brands.grocery, ...brands.teen].some(Boolean)) numbers.brands = brands;
+    return numbers;
 }
 
 export function CardNumberFields({ cards, grocery, teen, onChange, onScanningChange }: {
@@ -162,12 +175,14 @@ export function CardNumberFields({ cards, grocery, teen, onChange, onScanningCha
                 <span aria-live="polite">{recorded} of {grocery + teen} recorded</span>
             </div>
             <p className="text-xs text-slate-600">
-                Scan or type each unique serial. Verify it against the card. Skip product codes and PINs.
+                Tap the store on the card, then scan or type its unique serial. Verify it against the card.
+                Skip product codes and PINs.
                 You can add missing numbers after check-in.
             </p>
             {(['grocery', 'teen'] as const).map(kind => {
                 const count = kind === 'grocery' ? grocery : teen;
                 const size = Math.min(MAX_HOLIDAY_CARD_COUNT, Math.max(count, cards[kind].length));
+                const option = HOLIDAY_CARD_OPTIONS[kind];
                 return Array.from({ length: size }, (_, index) => {
                     const label = `${kind === 'grocery' ? 'Grocery' : 'Teen'} card ${index + 1}`;
                     function update(value: string) {
@@ -176,11 +191,24 @@ export function CardNumberFields({ cards, grocery, teen, onChange, onScanningCha
                         while (list.length && !list[list.length - 1]) list.pop();
                         onChange({ ...cards, [kind]: list });
                     }
+                    function chooseBrand(brand: HolidayCardBrand | null) {
+                        const brands = {
+                            grocery: [...(cards.brands?.grocery ?? [])],
+                            teen: [...(cards.brands?.teen ?? [])],
+                        };
+                        brands[kind][index] = brand;
+                        onChange({ ...cards, brands });
+                    }
                     return (
-                        <div key={label} className="space-y-1">
+                        <div key={label} className="space-y-1.5 rounded-lg bg-slate-50 p-2">
+                            <p className="text-xs font-bold text-slate-700" aria-hidden="true">
+                                {label} · ${option.amount}
+                            </p>
+                            <HolidayCardBrandPicker label={`${label} store ($${option.amount})`} brands={option.brands}
+                                value={cards.brands?.[kind]?.[index] ?? null} onChange={chooseBrand} />
                             <div className="flex items-end gap-2">
                                 <label className="min-w-0 flex-1 text-xs font-semibold text-slate-700">
-                                    {label}
+                                    <span className="sr-only">{label}</span>
                                     <input type="text" autoComplete="off" autoCapitalize="none" spellCheck={false}
                                         value={cards[kind][index] ?? ''} onChange={e => update(e.target.value)}
                                         onKeyDown={e => {
@@ -189,7 +217,8 @@ export function CardNumberFields({ cards, grocery, teen, onChange, onScanningCha
                                                 advance(e.currentTarget);
                                             }
                                         }}
-                                        className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-2 font-mono text-base" />
+                                        placeholder="Card number"
+                                        className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2 font-mono text-base" />
                                 </label>
                                 <button type="button" aria-label={`Scan ${label}`} onClick={() => setCamera(label)}
                                     className="flex min-h-11 items-center gap-1 rounded-lg bg-emerald-100 px-3 text-sm font-bold text-emerald-900">
@@ -207,10 +236,22 @@ export function CardNumberFields({ cards, grocery, teen, onChange, onScanningCha
     );
 }
 
-function PrintedNumbers({ numbers, count }: { numbers: string[]; count: number }) {
+function PrintedNumbers({ numbers, brands, count }: {
+    numbers: string[];
+    brands?: (HolidayCardBrand | null)[];
+    count: number;
+}) {
     return (
         <td className="p-2 align-top">
-            {numbers.map(number => <div key={number} className="break-all font-mono">{number}</div>)}
+            {numbers.map((number, index) => {
+                const brand = brands?.[index];
+                return (
+                    <div key={number} className="break-all">
+                        {brand && <span className="font-semibold">{HOLIDAY_CARD_BRAND_NAMES[brand]} · </span>}
+                        <span className="font-mono">{number}</span>
+                    </div>
+                );
+            })}
             {count === 0 && '—'}
             {count > numbers.length && <strong className="text-amber-900">{count - numbers.length} missing</strong>}
         </td>
@@ -252,13 +293,13 @@ export function HolidayCardReport({ onClose }: { onClose: () => void }) {
                             <p>{rows.length} families · {recorded} of {expected} card numbers recorded</p>
                             <table className="w-full table-fixed text-left text-xs sm:text-sm print:text-xs">
                                 <thead><tr className="border-b-2">
-                                    <th className="p-2">Ticket / Family</th><th className="p-2">Grocery cards</th><th className="p-2">Teen cards</th>
+                                    <th className="p-2">Ticket / Family</th><th className="p-2">Grocery cards ($50)</th><th className="p-2">Teen cards ($25)</th>
                                 </tr></thead>
                                 <tbody>{rows.map(r => (
                                     <tr key={r.id} className="break-inside-avoid border-b border-slate-300">
                                         <td className="break-words p-2 align-top">#{r.ticketNumber} · {r.parentName}</td>
-                                        <PrintedNumbers numbers={r.cardNumbers.grocery} count={r.groceryCards} />
-                                        <PrintedNumbers numbers={r.cardNumbers.teen} count={r.teenCards} />
+                                        <PrintedNumbers numbers={r.cardNumbers.grocery} brands={r.cardNumbers.brands?.grocery} count={r.groceryCards} />
+                                        <PrintedNumbers numbers={r.cardNumbers.teen} brands={r.cardNumbers.brands?.teen} count={r.teenCards} />
                                     </tr>
                                 ))}</tbody>
                             </table>

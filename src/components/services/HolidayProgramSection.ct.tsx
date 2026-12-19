@@ -379,3 +379,52 @@ test('records cards immediately after auto check-in when the scan is newer than 
   expect(requests.map(r => r.expectedUpdatedAt)).toEqual([reg.updatedAt, saved]);
   expect(requests[1].cardNumbers).toEqual({ grocery: ['000123'], teen: [] });
 });
+
+test('saves the tapped store with each card, shows it on reopen and in the report, and stores the sort choice on the device', async ({ mount, page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const reg = sampleRegistrations[0];
+  const saved = '2026-12-20T17:00:00Z';
+  const cardNumbers = {
+    grocery: ['000123'], teen: ['000456'], brands: { grocery: ['safeway'], teen: ['target'] },
+  };
+  const requests: Array<{ cardNumbers?: unknown }> = [];
+  await page.route('**/api/holiday/staff/check-in', async route => {
+    requests.push(route.request().postDataJSON());
+    await route.fulfill({ json: { registration: {
+      checked_in_at: saved, updated_at: saved, grocery_cards: 1, teen_cards: 1,
+    } } });
+  });
+  await page.route('**/api/holiday/staff/gift-cards*', route => route.fulfill({ json: { records: [{
+    id: reg.id, ticketNumber: 139, parentName: reg.parentName, groceryCards: 1, teenCards: 1,
+    updatedAt: saved, cardNumbers,
+  }] } }));
+  const component = await mount(<HolidayProgramSectionStory registrations={[reg]} />);
+  await component.getByTestId('holiday-ticket-sort-toggle').click();
+  await component.getByRole('button', { name: 'Check In' }).click();
+
+  const groceryStore = component.getByRole('group', { name: 'Grocery card 1 store ($50)' });
+  const teenStore = component.getByRole('group', { name: 'Teen card 1 store ($25)' });
+  await expect(groceryStore.getByRole('button')).toHaveText(['Walmart', 'Target', 'Safeway']);
+  await expect(teenStore.getByRole('button')).toHaveText(['Target', 'Walmart']);
+  const safeway = groceryStore.getByRole('button', { name: 'Safeway' });
+  expect((await safeway.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await safeway.click();
+  await teenStore.getByRole('button', { name: 'Target' }).click();
+  await component.getByLabel('Grocery card 1', { exact: true }).fill('000123');
+  await component.getByLabel('Teen card 1', { exact: true }).fill('000456');
+  if (process.env.HOLIDAY_CARD_SHOT) await page.screenshot({ path: process.env.HOLIDAY_CARD_SHOT, fullPage: true });
+  await component.getByText('Complete Check-In').click();
+  await expect(component.getByText('2/2 numbers recorded')).toBeVisible();
+  expect(requests[0].cardNumbers).toEqual(cardNumbers);
+
+  await component.getByLabel('Edit cards or notes for Ticket #139').click();
+  await expect(groceryStore.getByRole('button', { name: 'Safeway' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(teenStore.getByRole('button', { name: 'Target' })).toHaveAttribute('aria-pressed', 'true');
+  await component.getByLabel('Close check-in').click();
+  await component.getByText('Print Card Report').click();
+  const report = page.getByRole('dialog', { name: 'Gift card report' });
+  await expect(report.getByText('Safeway · 000123')).toBeVisible();
+  await expect(report.getByText('Target · 000456')).toBeVisible();
+
+  expect(await page.evaluate(() => window.localStorage.getItem('hopes-corner:holiday-ticket-sort'))).toBe('ascending');
+});
