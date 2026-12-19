@@ -203,6 +203,39 @@ describe('useHolidayStore & Selectors', () => {
             expect(metrics.groceryCardsCount).toBe(3);
             expect(metrics.teenCardsCount).toBe(3);
         });
+
+        it('counts checked-in waitlist family toys without guaranteed cards until cards are entered', () => {
+            const waitlistCheckedIn: HolidayRegistration = {
+                id: 'reg-waitlist-checked-in',
+                ticketNumber: 241,
+                eventYear: 2026,
+                parentName: 'Waitlist Parent',
+                phone: '650-555-2410',
+                city: 'Mountain View',
+                housingStatus: 'outside',
+                incomeRange: '0_40k',
+                timeSlot: 'Waitlist',
+                language: 'en',
+                status: 'checked_in',
+                checkedInAt: '2026-12-20T18:00:00Z',
+                groceryCards: 0,
+                teenCards: 0,
+                children: [{ id: 'cw', name: 'Wait Teen', age: 15, ageGroup: 'teen_15' }],
+                createdAt: '2026-11-01T10:20:00Z',
+                updatedAt: '2026-11-01T10:20:00Z',
+            };
+            const withoutCards = selectHolidayMetrics([waitlistCheckedIn]);
+            expect(withoutCards.toysHandedOutCount).toBe(3);
+            expect(withoutCards.groceryCardsCount).toBe(0);
+            expect(withoutCards.checkedInGroceryCardsCount).toBe(0);
+            expect(withoutCards.teenCardsCount).toBe(0);
+            expect(withoutCards.checkedInTeenCardsCount).toBe(0);
+
+            const withEnteredCard = selectHolidayMetrics([{ ...waitlistCheckedIn, groceryCards: 1 }]);
+            expect(withEnteredCard.groceryCardsCount).toBe(1);
+            expect(withEnteredCard.checkedInGroceryCardsCount).toBe(1);
+            expect(withEnteredCard.teenCardsCount).toBe(0);
+        });
     });
 
     describe('selectSlotCounts', () => {
@@ -379,8 +412,8 @@ describe('useHolidayStore & Selectors', () => {
                     updatedAt: '2026-12-20T18:01:00Z',
                     registration: {
                         status: 'waitlisted',
-                        grocery_cards: 1,
-                        teen_cards: 1,
+                        grocery_cards: 0,
+                        teen_cards: 0,
                         notes: null,
                         checked_in_at: null,
                         checked_in_by: null,
@@ -393,9 +426,10 @@ describe('useHolidayStore & Selectors', () => {
 
             expect(useHolidayStore.getState().registrations[0]).toMatchObject({
                 status: 'waitlisted',
-                groceryCards: 1,
-                teenCards: 1,
+                groceryCards: 0,
+                teenCards: 0,
                 recordedCardCount: 0,
+                giftCards: [],
                 notes: undefined,
                 checkedInAt: undefined,
                 checkedInBy: undefined,
@@ -403,9 +437,10 @@ describe('useHolidayStore & Selectors', () => {
             expect(await undo).toBe(true);
             expect(useHolidayStore.getState().registrations[0]).toMatchObject({
                 status: 'waitlisted',
-                groceryCards: 1,
-                teenCards: 1,
+                groceryCards: 0,
+                teenCards: 0,
                 recordedCardCount: 0,
+                giftCards: [],
                 notes: undefined,
                 checkedInAt: undefined,
                 checkedInBy: undefined,

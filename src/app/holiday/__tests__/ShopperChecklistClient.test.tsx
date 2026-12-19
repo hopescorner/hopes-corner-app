@@ -161,4 +161,21 @@ describe('ShopperChecklistClient', () => {
         expect(screen.getAllByText('0/4 toys')).toHaveLength(2);
         expect(screen.getByText('0 of 3 done')).toBeDefined();
     });
+
+    it('omits guaranteed teen gift cards for waitlist families while keeping toy counts', () => {
+        render(
+            <ShopperChecklistClient
+                data={{
+                    ...mockData,
+                    ticketNumber: 241,
+                    timeSlot: 'Waitlist',
+                    children: [{ id: 'w1', age: 16, ageGroup: 'teen_16_18' }],
+                }}
+            />
+        );
+        expect(screen.getByText('0/3 toys')).toBeInTheDocument();
+        expect(screen.getByText('3 toys left')).toBeInTheDocument();
+        expect(screen.queryByText(/Teen Gift Card/i)).toBeNull();
+        expect(screen.queryByLabelText(/Gift card collected/i)).toBeNull();
+    });
 });

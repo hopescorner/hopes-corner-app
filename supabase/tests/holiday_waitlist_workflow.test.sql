@@ -1,6 +1,6 @@
 begin;
 
-select plan(18);
+select plan(20);
 
 -- Reset the disposable fixture sequence for both the fresh and migrated test runs.
 select setval('public.holiday_registrations_ticket_number_seq', 1, false);
@@ -51,6 +51,12 @@ select public.create_holiday_waitlist_family(
 select is((payload->>'ticketNumber')::integer, 241, 'waitlist ticket starts immediately after 240')
 from waitlist_result;
 
+select ok(
+    (payload->>'groceryCards')::integer = 0 and (payload->>'teenCards')::integer = 0,
+    'waitlist family starts with zero guaranteed gift cards'
+)
+from waitlist_result;
+
 select is(
     (select status from public.holiday_registrations where parent_name = 'Waitlist Family'),
     'waitlisted',
@@ -94,6 +100,12 @@ select public.update_holiday_family(
 ) as payload;
 
 select is(payload->>'status', 'waitlisted', 'waitlist family remains waitlisted after editing')
+from updated_waitlist;
+
+select ok(
+    (payload->>'groceryCards')::integer = 0 and (payload->>'teenCards')::integer = 0,
+    'editing a waitlist family keeps guaranteed gift cards at zero'
+)
 from updated_waitlist;
 
 select is(

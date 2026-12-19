@@ -1,5 +1,5 @@
 begin;
-select plan(29);
+select plan(32);
 insert into public.holiday_registrations(id, ticket_number, event_year, parent_name, phone, time_slot)
 values ('10000000-0000-4000-8000-000000000001', 801, 2026, 'One', '5550100', '09:00 AM'),
        ('10000000-0000-4000-8000-000000000002', 802, 2026, 'Two', '5550101', '09:20 AM'),
@@ -61,10 +61,10 @@ select ok(
     and u->'checked_in_at' = 'null'::jsonb
     and u->'checked_in_by' = 'null'::jsonb
     and u->'notes' = 'null'::jsonb
-    and (u->>'grocery_cards')::integer = 1
-    and (u->>'teen_cards')::integer = 1
+    and (u->>'grocery_cards')::integer = 0
+    and (u->>'teen_cards')::integer = 0
    from (select public.undo_holiday_check_in('10000000-0000-4000-8000-000000000003', 2026, now()) as u) w),
-  'waitlist clean undo restores waitlisted status and recomputes teen cards from birthdate'
+  'waitlist clean undo restores waitlisted status and resets cards to zero'
 );
 select is(public.save_holiday_check_in('10000000-0000-4000-8000-000000000003', 2026, false, now(),
  'Staff', '', 2, 1, array['GROC-1','GROC-2'], array['TEEN-9'], array['safeway', null], array['target'])->>'status',
@@ -91,6 +91,31 @@ select throws_ok($$select public.save_holiday_check_in('10000000-0000-4000-8000-
 select throws_ok($$select public.save_holiday_check_in('10000000-0000-4000-8000-000000000003', 2026, true, now(),
  'Staff', '', 2, 1, array['GROC-1'], '{}', array['target'], '{}', '[{"name":"Costco","amount":75}]'::jsonb, '[]'::jsonb)$$,
  '23514', null, 'listed stores cannot carry a custom amount');
+insert into public.holiday_children(registration_id, name, birthdate, age, age_group)
+values (
+  '10000000-0000-4000-8000-000000000001',
+  'Regular Teen',
+  ((now() at time zone 'America/Los_Angeles')::date - interval '15 years' - interval '1 day')::date,
+  0,
+  'infant'
+);
+select is(public.save_holiday_check_in('10000000-0000-4000-8000-000000000001', 2026, false, now(),
+ 'Staff', '', 2, 0, '{}', '{}')->>'status', 'checked_in', 'regular family re-check-in before undo');
+select ok(
+  (select
+    (u->>'status') = 'registered'
+    and (u->>'grocery_cards')::integer = 1
+    and (u->>'teen_cards')::integer = 1
+   from (select public.undo_holiday_check_in('10000000-0000-4000-8000-000000000001', 2026, now()) as u) r),
+  'regular clean undo still recomputes grocery and teen cards from birthdate'
+);
+select public.undo_holiday_check_in('10000000-0000-4000-8000-000000000003', 2026, now());
+select ok(
+  (select (s->>'grocery_cards')::integer = 0 and (s->>'teen_cards')::integer = 0
+   from (select public.save_holiday_check_in('10000000-0000-4000-8000-000000000003', 2026, false, now(),
+     'Staff', '', null, null, null, null) as s) w),
+  'omitting card counts on waitlist check-in defaults to zero'
+);
 select ok(not has_function_privilege('authenticated','public.undo_holiday_check_in(uuid, integer, timestamptz)','execute')
       and not has_function_privilege('anon','public.undo_holiday_check_in(uuid, integer, timestamptz)','execute'), 'undo RPC unavailable to client roles');
 select ok(not has_table_privilege('authenticated','public.holiday_gift_cards','select')

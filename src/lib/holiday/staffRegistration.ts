@@ -1,11 +1,16 @@
-import type { HolidayChild, HolidayRegistration } from '@/types/holiday';
+import type {
+    HolidayCardBrand,
+    HolidayCardKind,
+    HolidayChild,
+    HolidayGiftCardSummary,
+    HolidayRegistration,
+} from '@/types/holiday';
 import { getHolidayAgeGroup, isTeen14Plus, resolveHolidayChildAge } from './ageGroups';
 import { pacificDateStringFrom } from '@/lib/utils/date';
+import { HOLIDAY_CARD_OPTIONS } from './giftCardBrands';
 import { generateHolidayShopperToken } from './shopperToken';
 
-// Fetch one snapshot so a concurrent family edit can't mix two versions of a
-// registration. Nesting also avoids a long URL containing every registration ID.
-export const STAFF_REGISTRATION_SELECT = '*, holiday_children(*), holiday_gift_cards(kind)';
+export const STAFF_REGISTRATION_SELECT = '*, holiday_children(*), holiday_gift_cards(kind, position, brand, brand_name, amount)';
 
 interface ChildRow {
     id: string;
@@ -15,6 +20,33 @@ interface ChildRow {
     school: string | null;
     gender: string | null;
     created_at: string;
+}
+
+interface GiftCardRow {
+    kind: HolidayCardKind;
+    position?: number | null;
+    brand?: HolidayCardBrand | null;
+    brand_name?: string | null;
+    amount?: number | null;
+}
+
+function mapGiftCardSummaries(rows: GiftCardRow[] | undefined): HolidayGiftCardSummary[] {
+    if (!rows?.length) return [];
+    const sorted = [...rows].sort((a, b) => {
+        if (a.kind !== b.kind) return a.kind === 'grocery' ? -1 : 1;
+        return (a.position ?? 0) - (b.position ?? 0);
+    });
+    return sorted.map((card) => {
+        const brand = card.brand ?? null;
+        const defaultAmount = HOLIDAY_CARD_OPTIONS[card.kind]?.amount ?? 0;
+        const amount = brand === 'custom' && typeof card.amount === 'number' ? card.amount : defaultAmount;
+        return {
+            kind: card.kind,
+            brand,
+            ...(brand === 'custom' && card.brand_name ? { brandName: card.brand_name } : {}),
+            amount,
+        };
+    });
 }
 
 export function staffRegistration(row: Record<string, any>): HolidayRegistration {
@@ -35,9 +67,15 @@ export function staffRegistration(row: Record<string, any>): HolidayRegistration
             createdAt: child.created_at,
         };
     });
-    const teenCards = row.status === 'checked_in'
-        ? row.teen_cards
-        : Math.max(row.teen_cards ?? 0, children.filter((child) => isTeen14Plus(child.age)).length);
+    const isWaitlisted = row.status === 'waitlisted';
+    const isCheckedIn = row.status === 'checked_in';
+    const groceryCards = isWaitlisted ? 0 : (row.grocery_cards ?? 0);
+    const teenCards = isWaitlisted
+        ? 0
+        : isCheckedIn
+            ? (row.teen_cards ?? 0)
+            : Math.max(row.teen_cards ?? 0, children.filter((child) => isTeen14Plus(child.age)).length);
+    const giftCards = mapGiftCardSummaries(row.holiday_gift_cards);
 
     return {
         id: row.id,
@@ -51,8 +89,9 @@ export function staffRegistration(row: Record<string, any>): HolidayRegistration
         timeSlot: row.time_slot,
         language: row.language,
         status: row.status,
-        recordedCardCount: row.holiday_gift_cards?.length ?? 0,
-        groceryCards: row.grocery_cards,
+        recordedCardCount: giftCards.length,
+        giftCards,
+        groceryCards,
         teenCards,
         notes: row.notes,
         checkedInAt: row.checked_in_at,

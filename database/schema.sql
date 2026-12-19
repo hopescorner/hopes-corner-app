@@ -3248,20 +3248,6 @@ begin
     raise exception 'Registration field is too long' using errcode = '22023';
   end if;
 
-  if jsonb_array_length(p_children) > 0 then
-    v_grocery_cards := 1;
-  end if;
-
-  for v_child in select * from jsonb_array_elements(p_children) loop
-    v_child_age := public.holiday_child_age(
-      case when nullif(v_child->>'birthdate', '') is not null then (v_child->>'birthdate')::date else null end,
-      coalesce((v_child->>'age')::integer, 0)
-    );
-    if v_child_age >= 14 and v_child_age <= 18 then
-      v_teen_cards := v_teen_cards + 1;
-    end if;
-  end loop;
-
   -- The same sequence also backs the default for regular registrations.
   loop
     v_ticket_number := nextval('public.holiday_registrations_ticket_number_seq');
@@ -3489,20 +3475,21 @@ begin
     raise exception 'ALREADY_CHECKED_IN' using errcode = 'P0001';
   end if;
 
-  -- Card entitlement logic (same as registration)
-  if jsonb_array_length(p_children) > 0 then
-    v_grocery_cards := 1;
-  end if;
-
-  for v_child in select * from jsonb_array_elements(p_children) loop
-    v_child_age := public.holiday_child_age(
-      case when nullif(v_child->>'birthdate', '') is not null then (v_child->>'birthdate')::date else null end,
-      coalesce((v_child->>'age')::integer, 0)
-    );
-    if v_child_age >= 14 and v_child_age <= 18 then
-      v_teen_cards := v_teen_cards + 1;
+  if v_reg.status <> 'waitlisted' and v_reg.time_slot <> 'Waitlist' then
+    if jsonb_array_length(p_children) > 0 then
+      v_grocery_cards := 1;
     end if;
-  end loop;
+
+    for v_child in select * from jsonb_array_elements(p_children) loop
+      v_child_age := public.holiday_child_age(
+        case when nullif(v_child->>'birthdate', '') is not null then (v_child->>'birthdate')::date else null end,
+        coalesce((v_child->>'age')::integer, 0)
+      );
+      if v_child_age >= 14 and v_child_age <= 18 then
+        v_teen_cards := v_teen_cards + 1;
+      end if;
+    end loop;
+  end if;
 
   update public.holiday_registrations
   set
@@ -3664,7 +3651,10 @@ declare
   saved public.holiday_registrations;
 begin
   update public.holiday_registrations
-  set status = 'checked_in', grocery_cards = p_grocery, teen_cards = p_teen, notes = p_notes,
+  set status = 'checked_in',
+      grocery_cards = coalesce(p_grocery, case when time_slot = 'Waitlist' then 0 else 1 end),
+      teen_cards = coalesce(p_teen, 0),
+      notes = p_notes,
       checked_in_at = case when p_editing then checked_in_at else now() end,
       checked_in_by = case when p_editing then checked_in_by else p_staff end
   where id = p_id and event_year = p_year
@@ -3679,7 +3669,7 @@ begin
       raise exception 'Reopen the check-in to review its cards' using errcode = '40001';
     end if;
   else
-    if cardinality(p_grocery_numbers) > p_grocery or cardinality(p_teen_numbers) > p_teen then
+    if cardinality(p_grocery_numbers) > saved.grocery_cards or cardinality(p_teen_numbers) > saved.teen_cards then
       raise exception 'Too many card numbers' using errcode = '23514';
     end if;
     delete from public.holiday_gift_cards where registration_id = p_id;
@@ -3711,8 +3701,8 @@ begin
     status = case when r.time_slot = 'Waitlist' then 'waitlisted' else 'registered' end,
     checked_in_at = null,
     checked_in_by = null,
-    grocery_cards = stats.grocery_cards,
-    teen_cards = stats.teen_cards,
+    grocery_cards = case when r.time_slot = 'Waitlist' then 0 else stats.grocery_cards end,
+    teen_cards = case when r.time_slot = 'Waitlist' then 0 else stats.teen_cards end,
     notes = null
   from (
     select

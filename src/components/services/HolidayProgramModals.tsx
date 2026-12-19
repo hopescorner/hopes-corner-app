@@ -24,6 +24,7 @@ import {
     HOLIDAY_CITIES,
     HOLIDAY_NO_SCHOOL_VALUE,
     HOLIDAY_TIME_SLOTS,
+    HOLIDAY_WAITLIST_TIME_SLOT,
     MAX_PARENTS_PER_HOLIDAY_SLOT,
     getNextAvailableHolidaySlot,
 } from '@/lib/holiday/constants';
@@ -238,19 +239,23 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
     const checkinTeenCardsId = useId();
     const checkinNotesId = useId();
 
+    const isWaitlist = registration.status === 'waitlisted' || registration.timeSlot === HOLIDAY_WAITLIST_TIME_SLOT;
     const initialCards = useMemo(() => {
+        if (registration.status === 'checked_in') {
+            return {
+                grocery: registration.groceryCards,
+                teen: registration.teenCards,
+            };
+        }
+        if (isWaitlist) {
+            return { grocery: 0, teen: 0 };
+        }
         const rec = calculateRecommendedCards(registration.children || []);
         return {
-            grocery:
-                registration.status === 'checked_in'
-                    ? registration.groceryCards
-                    : Math.max(registration.groceryCards || 0, rec.groceryCards),
-            teen:
-                registration.status === 'checked_in'
-                    ? registration.teenCards
-                    : Math.max(registration.teenCards ?? 0, rec.teenCards),
+            grocery: Math.max(registration.groceryCards || 0, rec.groceryCards),
+            teen: Math.max(registration.teenCards ?? 0, rec.teenCards),
         };
-    }, [registration]);
+    }, [registration, isWaitlist]);
 
     const [checkInGroceryCards, setCheckInGroceryCards] = useState(String(initialCards.grocery));
     const [checkInTeenCards, setCheckInTeenCards] = useState(String(initialCards.teen));
@@ -394,6 +399,11 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                         Check-in counts <strong>{holidayToyCount(registration)} toys</strong> from the shopper list
                         plus the cards below. Shopper progress stays on their device.
                     </p>
+                    {isWaitlist && (
+                        <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
+                            Waitlist families are not guaranteed gift cards. Counts start at 0 until entered at the gift card table.
+                        </p>
+                    )}
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
                             <label htmlFor={checkinGroceryCardsId} className="block text-xs font-bold uppercase tracking-wider text-slate-700">
@@ -412,7 +422,9 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                                     className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-center font-bold text-base text-slate-900 focus:ring-2 focus:ring-emerald-500"
                                 />
                             </div>
-                            <span className="text-[10px] text-slate-500">1 per family</span>
+                            <span className="text-[10px] text-slate-500">
+                                {isWaitlist ? 'Not guaranteed for waitlist' : '1 per family'}
+                            </span>
                         </div>
 
                         <div className="space-y-1.5">
@@ -432,12 +444,14 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                                     className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-center font-bold text-base text-slate-900 focus:ring-2 focus:ring-emerald-500"
                                 />
                             </div>
-                            <span className="text-[10px] text-slate-500">1 per teen (ages 14-18)</span>
+                            <span className="text-[10px] text-slate-500">
+                                {isWaitlist ? 'Not guaranteed for waitlist' : '1 per teen (ages 14-18)'}
+                            </span>
                         </div>
                     </div>
 
                     {registration.shopperToken && checkInTeenCards !== '' &&
-                        Number(checkInTeenCards) !== calculateRecommendedCards(registration.children || [], allocationDate).teenCards && (
+                        Number(checkInTeenCards) !== (isWaitlist ? 0 : calculateRecommendedCards(registration.children || [], allocationDate).teenCards) && (
                         <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
                             The shopper checklist uses one card per eligible teen. Tell the shopper about this change.
                         </p>
@@ -786,10 +800,16 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                             <div className="text-xs font-medium text-emerald-900/80">
                                 {savedRegistration.parentName} · {savedRegistration.children?.length || 0}{' '}
                                 {(savedRegistration.children?.length || 0) === 1 ? 'Child' : 'Children'} ·{' '}
-                                {savedRegistration.groceryCards} Grocery
-                                {(savedRegistration.teenCards ?? 0) > 0
-                                    ? ` · ${savedRegistration.teenCards} Teen`
-                                    : ''}
+                                {savedRegistration.status === 'waitlisted' ? (
+                                    'No GC guaranteed'
+                                ) : (
+                                    <>
+                                        {savedRegistration.groceryCards} Grocery
+                                        {(savedRegistration.teenCards ?? 0) > 0
+                                            ? ` · ${savedRegistration.teenCards} Teen`
+                                            : ''}
+                                    </>
+                                )}
                             </div>
                         </div>
 
@@ -1484,7 +1504,7 @@ export const HolidayEditRegistrationModal = memo(function HolidayEditRegistratio
                         )}
                         <p className="text-[11px] text-slate-500">
                             {registration.status === 'waitlisted'
-                                ? `Ticket #${registration.ticketNumber} stays on the waitlist. Gift cards update automatically.`
+                                ? `Ticket #${registration.ticketNumber} stays on the waitlist. Gift cards are not guaranteed and must be entered at the gift card table.`
                                 : `Ticket #${registration.ticketNumber} and the arrival time stay the same. Gift cards update automatically.`}
                         </p>
                     </div>

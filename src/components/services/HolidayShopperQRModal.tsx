@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { X, Copy, ExternalLink, ShoppingBag, Check } from 'lucide-react';
 import { calculateRecommendedCards } from '@/lib/holiday/ageGroups';
 import { holidayAllocationDate } from '@/lib/holiday/distribution';
+import { HOLIDAY_WAITLIST_TIME_SLOT } from '@/lib/holiday/constants';
 import { HolidayRegistration } from '@/types/holiday';
 import { generateShopperQRCodeDataUrl } from '@/lib/holiday/shopperQRCode';
 import toast from 'react-hot-toast';
@@ -54,7 +55,9 @@ function ShopperCode({ registration, onClose }: {
     }, [shopperUrl]);
 
     const childrenCount = registration.children?.length || 0;
-    const checklistCards = calculateRecommendedCards(registration.children || [], holidayAllocationDate(registration)).teenCards;
+    const checklistCards = registration.timeSlot === HOLIDAY_WAITLIST_TIME_SLOT
+        ? 0
+        : calculateRecommendedCards(registration.children || [], holidayAllocationDate(registration)).teenCards;
 
     const handleCopy = async () => {
         if (!shopperUrl) return;

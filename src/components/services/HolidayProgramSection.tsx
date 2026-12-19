@@ -146,12 +146,15 @@ function getRegistrationViewModel(
     }
 
     const isCheckedIn = reg.status === 'checked_in';
+    const isWaitlisted = reg.status === 'waitlisted';
     const children = reg.children || [];
     const allocationDate = holidayAllocationDate(reg, todayIso);
     const suspicion = analyzeHolidayChildrenSuspicion(children);
-    const displayTeenCards = isCheckedIn
-        ? reg.teenCards
-        : Math.max(reg.teenCards || 0, calculateRecommendedCards(children, todayIso).teenCards);
+    const displayTeenCards = isWaitlisted
+        ? 0
+        : isCheckedIn
+            ? reg.teenCards
+            : Math.max(reg.teenCards || 0, calculateRecommendedCards(children, todayIso).teenCards);
 
     const childSearchTerms: string[] = [];
     const childrenDisplay: HolidayChildDisplayItem[] = children.map((child, cIdx) => {
@@ -325,13 +328,27 @@ const HolidayDesktopRow = memo(function HolidayDesktopRow({
             {/* Col 4: Cards */}
             <td className="py-3.5 px-3 text-xs">
                 <div className="flex flex-col items-start gap-1">
-                    <span className="inline-block bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[11px]">
-                        {reg.groceryCards} Grocery
-                    </span>
-                    {displayTeenCards > 0 && (
-                        <span className="inline-block bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[11px]">
-                            {displayTeenCards} Teen
+                    {reg.status === 'waitlisted' ? (
+                        <span className="inline-block bg-slate-100 text-slate-600 font-semibold px-2 py-0.5 rounded text-[11px]">
+                            No GC guaranteed
                         </span>
+                    ) : isCheckedIn && reg.groceryCards === 0 && displayTeenCards === 0 ? (
+                        <span className="inline-block bg-slate-100 text-slate-600 font-semibold px-2 py-0.5 rounded text-[11px]">
+                            No GC
+                        </span>
+                    ) : (
+                        <>
+                            {(reg.groceryCards > 0 || !isCheckedIn) && (
+                                <span className="inline-block bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[11px]">
+                                    {reg.groceryCards} Grocery
+                                </span>
+                            )}
+                            {displayTeenCards > 0 && (
+                                <span className="inline-block bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[11px]">
+                                    {displayTeenCards} Teen
+                                </span>
+                            )}
+                        </>
                     )}
                     <CardProgress registration={reg} />
                 </div>
@@ -493,13 +510,27 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
                             Children ({childrenDisplay.length})
                         </span>
                         <div className="flex items-center gap-1.5">
-                            <span className="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[11px]">
-                                {reg.groceryCards} Grocery
-                            </span>
-                            {displayTeenCards > 0 && (
-                                <span className="bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[11px]">
-                                    {displayTeenCards} Teen
+                            {reg.status === 'waitlisted' ? (
+                                <span className="bg-slate-100 text-slate-600 font-semibold px-2 py-0.5 rounded text-[11px]">
+                                    No GC guaranteed
                                 </span>
+                            ) : isCheckedIn && reg.groceryCards === 0 && displayTeenCards === 0 ? (
+                                <span className="bg-slate-100 text-slate-600 font-semibold px-2 py-0.5 rounded text-[11px]">
+                                    No GC
+                                </span>
+                            ) : (
+                                <>
+                                    {(reg.groceryCards > 0 || !isCheckedIn) && (
+                                        <span className="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[11px]">
+                                            {reg.groceryCards} Grocery
+                                        </span>
+                                    )}
+                                    {displayTeenCards > 0 && (
+                                        <span className="bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[11px]">
+                                            {displayTeenCards} Teen
+                                        </span>
+                                    )}
+                                </>
                             )}
                         </div>
                     </div>
@@ -887,9 +918,10 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
 
     const handleFastCheckIn = useCallback(
         async (reg: HolidayRegistration): Promise<false | HolidayRegistration> => {
-            const rec = calculateRecommendedCards(reg.children || []);
-            const grocery = Math.max(reg.groceryCards || 0, rec.groceryCards) || 1;
-            const teen = Math.max(reg.teenCards ?? 0, rec.teenCards);
+            const isWaitlist = reg.status === 'waitlisted' || reg.timeSlot === HOLIDAY_WAITLIST_TIME_SLOT;
+            const rec = isWaitlist ? { groceryCards: 0, teenCards: 0 } : calculateRecommendedCards(reg.children || []);
+            const grocery = isWaitlist ? 0 : (Math.max(reg.groceryCards || 0, rec.groceryCards) || 1);
+            const teen = isWaitlist ? 0 : Math.max(reg.teenCards ?? 0, rec.teenCards);
             const saved = await checkInRegistration(reg.id, {
                 groceryCards: grocery,
                 teenCards: teen,
@@ -1017,9 +1049,13 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             }
 
             const isCheckedIn = r.status === 'checked_in';
-            const effectiveTeenCards = isCheckedIn
-                ? r.teenCards || 0
-                : Math.max(r.teenCards || 0, calculateRecommendedCards(children, todayIso).teenCards);
+            const isWaitlisted = r.status === 'waitlisted';
+            const effectiveGroceryCards = isWaitlisted ? 0 : r.groceryCards || 0;
+            const effectiveTeenCards = isWaitlisted
+                ? 0
+                : isCheckedIn
+                    ? r.teenCards || 0
+                    : Math.max(r.teenCards || 0, calculateRecommendedCards(children, todayIso).teenCards);
             const toysHandedOut = isCheckedIn ? holidayToyCount(r, todayIso) : 0;
             const teenCardsHandedOut = isCheckedIn ? r.teenCards || 0 : 0;
             const groceryCardsHandedOut = isCheckedIn ? r.groceryCards || 0 : 0;
@@ -1053,7 +1089,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                 boyCount,
                 girlCount,
                 preferNotToSayCount,
-                r.groceryCards || 0,
+                effectiveGroceryCards,
                 effectiveTeenCards,
                 r.status,
                 formatTimeInPacific(r.checkedInAt, { dateStyle: 'short', timeStyle: 'medium' }),

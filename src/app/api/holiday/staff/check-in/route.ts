@@ -45,7 +45,7 @@ async function saveCheckIn(req: NextRequest, editing: boolean) {
 
         const { cardNumbers } = body;
         if (cardNumbers !== undefined) {
-            const error = cardNumberError(cardNumbers, groceryCards ?? 1, teenCards ?? 0);
+            const error = cardNumberError(cardNumbers, groceryCards ?? 0, teenCards ?? 0);
             if (error) return NextResponse.json({ error }, { status: 400 });
         }
 
@@ -56,7 +56,7 @@ async function saveCheckIn(req: NextRequest, editing: boolean) {
             p_expected: expectedUpdatedAt ?? null,
             p_staff: session.user.name || session.user.email || 'Staff',
             p_notes: notes ?? null,
-            p_grocery: groceryCards ?? 1,
+            p_grocery: groceryCards ?? null,
             p_teen: teenCards ?? 0,
             p_grocery_numbers: cardNumbers?.grocery ?? null,
             p_teen_numbers: cardNumbers?.teen ?? null,

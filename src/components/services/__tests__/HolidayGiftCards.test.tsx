@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 import { CardNumberFields, compactNumbers } from '../HolidayGiftCards';
+import { HolidayCardBrandLogo } from '../HolidayCardBrandPicker';
 
 const mockDecodeFromConstraints = vi.fn();
 const mockStop = vi.fn();
@@ -180,5 +181,27 @@ describe('CardNumberFields store choice', () => {
         rerender(view(cards));
         expect(screen.queryByLabelText('Grocery card 1 store name')).toBeNull();
         expect(compactNumbers(cards)).toEqual({ grocery: ['0001'], teen: [], brands: { grocery: ['target'], teen: [] } });
+    });
+
+    it('renders the official Safeway SVG mark and the custom brand image', () => {
+        const { container } = render(
+            <div>
+                <HolidayCardBrandLogo brand="safeway" className="size-6" />
+                <HolidayCardBrandLogo brand="custom" className="size-6" />
+            </div>
+        );
+        const svg = container.querySelector('svg');
+        expect(svg).toHaveAttribute('viewBox', '305 -5.6 84 84');
+        expect(svg?.querySelector('path')).toHaveAttribute('fill', '#D6232A');
+        const img = container.querySelector('img');
+        expect(img).toHaveAttribute('src', '/holiday-card-custom.webp');
+        expect(img).toHaveAttribute('alt', '');
+        expect(img).toHaveAttribute('aria-hidden', 'true');
+    });
+
+    it('shows guidance text when both card counts are zero', () => {
+        render(<CardNumberFields cards={{ grocery: [], teen: [] }} grocery={0} teen={0} onChange={vi.fn()} />);
+        expect(screen.getByText(/Increase Grocery or Teen card counts above/i)).toBeInTheDocument();
+        expect(screen.queryByRole('group')).toBeNull();
     });
 });

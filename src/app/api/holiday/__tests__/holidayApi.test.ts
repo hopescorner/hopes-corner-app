@@ -30,13 +30,14 @@ function mockRegistrationMutation(status: string, timeSlot = 'Waitlist') {
                 row.status === 'checked_in' &&
                 (!args.p_expected || args.p_expected === row.updated_at);
             if (!matches || !row) return { data: null, error: null };
+            const isWaitlist = row.time_slot === 'Waitlist';
             row = {
                 ...row,
-                status: row.time_slot === 'Waitlist' ? 'waitlisted' : 'registered',
+                status: isWaitlist ? 'waitlisted' : 'registered',
                 checked_in_at: null,
                 checked_in_by: null,
-                grocery_cards: 1,
-                teen_cards: 1,
+                grocery_cards: isWaitlist ? 0 : 1,
+                teen_cards: isWaitlist ? 0 : 1,
                 notes: null,
                 updated_at: '2026-12-20T18:02:00Z',
             };
@@ -780,6 +781,82 @@ describe('Holiday API Routes', () => {
                     expect(verifiedShopper.payload.children[0].ageGroup).toBe('teen_15');
                 }
             });
+
+            it('returns gift card summaries without serials and zeroes guaranteed cards for waitlisted families', async () => {
+                const currentYear = new Date().getFullYear();
+                const selectSpy = vi.fn().mockReturnValue({
+                    eq: () => ({
+                        order: () => Promise.resolve({
+                            data: [
+                                {
+                                    id: 'reg-checked',
+                                    ticket_number: 10,
+                                    event_year: currentYear,
+                                    parent_name: 'Checked In Family',
+                                    phone: '(650) 555-0110',
+                                    city: 'Mountain View',
+                                    housing_status: 'house_apartment',
+                                    income_range: '0_40k',
+                                    time_slot: '09:00 AM - 09:20 AM',
+                                    language: 'en',
+                                    status: 'checked_in',
+                                    grocery_cards: 1,
+                                    teen_cards: 1,
+                                    holiday_children: [{
+                                        id: 'c1',
+                                        name: 'Teen One',
+                                        birthdate: `${currentYear - 15}-01-01`,
+                                        age: 15,
+                                        age_group: 'teen_15',
+                                    }],
+                                    holiday_gift_cards: [
+                                        { kind: 'teen', position: 1, brand: 'custom', brand_name: 'Old Navy', amount: 20 },
+                                        { kind: 'grocery', position: 1, brand: 'safeway', brand_name: null, amount: null },
+                                    ],
+                                },
+                                {
+                                    id: 'reg-wait',
+                                    ticket_number: 241,
+                                    event_year: currentYear,
+                                    parent_name: 'Waitlisted Family',
+                                    phone: '(650) 555-0241',
+                                    city: 'Sunnyvale',
+                                    housing_status: 'outside',
+                                    income_range: '0_40k',
+                                    time_slot: 'Waitlist',
+                                    language: 'en',
+                                    status: 'waitlisted',
+                                    grocery_cards: 1,
+                                    teen_cards: 1,
+                                    holiday_children: [{
+                                        id: 'c2',
+                                        name: 'Wait Teen',
+                                        birthdate: `${currentYear - 16}-01-01`,
+                                        age: 16,
+                                        age_group: 'teen_16_18',
+                                    }],
+                                    holiday_gift_cards: [],
+                                },
+                            ],
+                            error: null,
+                        }),
+                    }),
+                });
+                mockFrom.mockReturnValueOnce({ select: selectSpy });
+
+                const { GET } = await import('../staff/registrations/route');
+                const res = await GET();
+                expect(res.status).toBe(200);
+                expect(selectSpy.mock.calls[0][0]).not.toContain('serial');
+                const json = await res.json();
+                expect(json.registrations[0].giftCards).toEqual([
+                    { kind: 'grocery', brand: 'safeway', amount: 50 },
+                    { kind: 'teen', brand: 'custom', brandName: 'Old Navy', amount: 20 },
+                ]);
+                expect(json.registrations[0].recordedCardCount).toBe(2);
+                expect(json.registrations[1].groceryCards).toBe(0);
+                expect(json.registrations[1].teenCards).toBe(0);
+            });
         });
 
         it('loads only checked-in card assignments for the event and groups serials in scan order', async () => {
@@ -914,6 +991,20 @@ describe('Holiday API Routes', () => {
                 }));
                 expect(res.status).toBe(409);
                 expect(getStatus()).toBe('waitlisted');
+            });
+
+            it('passes null groceryCards to Postgres when omitted so waitlist defaults to 0', async () => {
+                mockRpc.mockResolvedValueOnce({ data: { id: 'reg-1', status: 'checked_in' }, error: null });
+                const { POST } = await import('../staff/check-in/route');
+                const res = await POST(new NextRequest('http://localhost/api/holiday/staff/check-in', {
+                    method: 'POST',
+                    body: JSON.stringify({ id: 'reg-1' }),
+                }));
+                expect(res.status).toBe(200);
+                expect(mockRpc).toHaveBeenCalledWith('save_holiday_check_in', expect.objectContaining({
+                    p_grocery: null,
+                    p_teen: 0,
+                }));
             });
 
             it('updates registration to checked_in', async () => {
@@ -1121,9 +1212,9 @@ describe('Holiday API Routes', () => {
 
         describe('POST /api/holiday/staff/undo-checkin', () => {
             it.each([
-                ['09:00 AM - 09:20 AM', 'registered'],
-                ['Waitlist', 'waitlisted'],
-            ])('cleanly restores a checked-in family from %s to %s', async (timeSlot, status) => {
+                ['09:00 AM - 09:20 AM', 'registered', 1, 1],
+                ['Waitlist', 'waitlisted', 0, 0],
+            ])('cleanly restores a checked-in family from %s to %s', async (timeSlot, status, groceryCards, teenCards) => {
                 const getStatus = mockRegistrationMutation('checked_in', timeSlot);
                 const { POST } = await import('../staff/undo-checkin/route');
                 const res = await POST(new NextRequest('http://localhost/api/holiday/staff/undo-checkin', {
@@ -1145,8 +1236,8 @@ describe('Holiday API Routes', () => {
                         status,
                         checked_in_at: null,
                         checked_in_by: null,
-                        grocery_cards: 1,
-                        teen_cards: 1,
+                        grocery_cards: groceryCards,
+                        teen_cards: teenCards,
                         notes: null,
                     },
                 });

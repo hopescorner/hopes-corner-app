@@ -40,6 +40,13 @@ export interface HolidayChild {
     createdAt?: string;
 }
 
+export interface HolidayGiftCardSummary {
+    kind: HolidayCardKind;
+    brand: HolidayCardBrand | null;
+    brandName?: string;
+    amount: number;
+}
+
 export interface HolidayRegistration {
     id: string;
     ticketNumber: number;
@@ -55,6 +62,7 @@ export interface HolidayRegistration {
     groceryCards: number;
     teenCards: number;
     recordedCardCount?: number;
+    giftCards?: HolidayGiftCardSummary[];
     notes?: string;
     checkedInAt?: string;
     checkedInBy?: string;
@@ -97,7 +105,7 @@ export interface HolidayCardRecord {
 
 export type HolidayCheckInResult = Pick<HolidayRegistration,
     'status' | 'checkedInAt' | 'checkedInBy' | 'groceryCards' | 'teenCards' |
-    'recordedCardCount' | 'notes' | 'updatedAt'
+    'recordedCardCount' | 'giftCards' | 'notes' | 'updatedAt'
 >;
 
 export interface HolidayCheckInDetails {

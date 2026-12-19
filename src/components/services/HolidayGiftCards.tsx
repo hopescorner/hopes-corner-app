@@ -181,9 +181,9 @@ export function CardNumberFields({ cards, grocery, teen, onChange, onScanningCha
                 <span aria-live="polite">{recorded} of {grocery + teen} recorded</span>
             </div>
             <p className="text-xs text-slate-600">
-                Tap the store on the card, then scan or type its unique serial. Verify it against the card.
-                Skip product codes and PINs.
-                You can add missing numbers after check-in.
+                {grocery + teen === 0 && cards.grocery.length + cards.teen.length === 0
+                    ? 'Increase Grocery or Teen card counts above to pick a store and scan a card.'
+                    : 'Tap the store on the card, then scan or type its unique serial. Verify it against the card. Skip product codes and PINs. You can add missing numbers after check-in.'}
             </p>
             {(['grocery', 'teen'] as const).map(kind => {
                 const count = kind === 'grocery' ? grocery : teen;

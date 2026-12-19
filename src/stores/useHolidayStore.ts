@@ -18,6 +18,30 @@ import {
     resolveHolidayChildAge,
 } from '@/lib/holiday/ageGroups';
 import { HOLIDAY_WAITLIST_TIME_SLOT } from '@/lib/holiday/constants';
+import { summarizeHolidayCardNumbers } from '@/lib/holiday/giftCardBrands';
+import type { HolidayGiftCardSummary } from '@/types/holiday';
+
+function areHolidayGiftCardsEqual(
+    prevCards: HolidayGiftCardSummary[] | undefined,
+    nextCards: HolidayGiftCardSummary[] | undefined
+): boolean {
+    const a = prevCards ?? [];
+    const b = nextCards ?? [];
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) {
+        const ca = a[i];
+        const cb = b[i];
+        if (
+            ca.kind !== cb.kind ||
+            ca.brand !== cb.brand ||
+            (ca.brandName ?? null) !== (cb.brandName ?? null) ||
+            ca.amount !== cb.amount
+        ) {
+            return false;
+        }
+    }
+    return true;
+}
 
 function areHolidayChildrenEqual(
     prevChildren: HolidayChild[] | undefined,
@@ -63,6 +87,7 @@ function isSameHolidayRegistrationData(
         prev.groceryCards === next.groceryCards &&
         prev.teenCards === next.teenCards &&
         prev.recordedCardCount === next.recordedCardCount &&
+        areHolidayGiftCardsEqual(prev.giftCards, next.giftCards) &&
         (prev.notes ?? null) === (next.notes ?? null) &&
         (prev.checkedInAt ?? null) === (next.checkedInAt ?? null) &&
         (prev.checkedInBy ?? null) === (next.checkedInBy ?? null) &&
@@ -239,6 +264,7 @@ export const useHolidayStore = create<HolidayStoreState>()(
                         teenCards: registration.teen_cards,
                         recordedCardCount: data.cardNumbers
                             ? data.cardNumbers.grocery.length + data.cardNumbers.teen.length : 0,
+                        giftCards: summarizeHolidayCardNumbers(data.cardNumbers),
                         notes: registration.notes,
                         updatedAt: registration.updated_at,
                     };
@@ -269,9 +295,13 @@ export const useHolidayStore = create<HolidayStoreState>()(
                 set((state) => {
                     const item = state.registrations.find((r) => r.id === id);
                     if (item?.status === 'checked_in' && item.updatedAt === expectedUpdatedAt) {
-                        const recommended = calculateRecommendedCards(item.children || []);
-                        item.status = item.timeSlot === HOLIDAY_WAITLIST_TIME_SLOT ? 'waitlisted' : 'registered';
+                        const isWaitlist = item.timeSlot === HOLIDAY_WAITLIST_TIME_SLOT;
+                        const recommended = isWaitlist
+                            ? { groceryCards: 0, teenCards: 0 }
+                            : calculateRecommendedCards(item.children || []);
+                        item.status = isWaitlist ? 'waitlisted' : 'registered';
                         item.recordedCardCount = 0;
+                        item.giftCards = [];
                         item.checkedInAt = undefined;
                         item.checkedInBy = undefined;
                         item.groceryCards = recommended.groceryCards;
@@ -323,6 +353,7 @@ export const useHolidayStore = create<HolidayStoreState>()(
                             item.checkedInAt = registration.checked_in_at ?? undefined;
                             item.checkedInBy = registration.checked_in_by ?? undefined;
                             item.recordedCardCount = 0;
+                            item.giftCards = [];
                         }
                     });
                     return true;

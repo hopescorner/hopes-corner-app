@@ -7,6 +7,7 @@ import {
     CreditCard,
 } from 'lucide-react';
 import type { HolidayShopperPayload } from '@/lib/holiday/shopperToken';
+import { HOLIDAY_WAITLIST_TIME_SLOT } from '@/lib/holiday/constants';
 import {
     formatAgeGroupLabel,
     getToysForAgeGroup,
@@ -141,7 +142,7 @@ function Checklist({ data }: ShopperChecklistClientProps) {
     const items = children.map((child) => {
         const age = resolveHolidayChildAge(child);
         const group = getHolidayAgeGroup(age);
-        const needsCard = isTeen14Plus(age);
+        const needsCard = timeSlot !== HOLIDAY_WAITLIST_TIME_SLOT && isTeen14Plus(age);
         const toys = getToysForAgeGroup(group) ?? 0;
         const progress = store.getChildProgress(child.id, toys, needsCard);
         const toysLeft = toys - progress.toysCollected;

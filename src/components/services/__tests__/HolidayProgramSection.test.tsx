@@ -1232,4 +1232,128 @@ describe('age display parity (desktop + mobile)', () => {
             }));
         });
     });
+
+    it('defaults waitlist check-in to 0 grocery and 0 teen cards and counts them only when entered at the GC table', async () => {
+        const checkInSpy = vi.fn().mockImplementation(async (_id, data) => ({
+            status: 'checked_in',
+            checkedInAt: '2026-12-20T19:00:00Z',
+            checkedInBy: 'Staff',
+            groceryCards: data.groceryCards,
+            teenCards: data.teenCards,
+            recordedCardCount: data.cardNumbers ? data.cardNumbers.grocery.length + data.cardNumbers.teen.length : 0,
+            notes: data.notes,
+            updatedAt: '2026-12-20T19:00:01Z',
+        }));
+        const waitlistedReg: HolidayRegistration = {
+            ...mockRegistrations[0],
+            id: 'waitlist-teen',
+            ticketNumber: 241,
+            parentName: 'Waitlist Teen Family',
+            timeSlot: 'Waitlist',
+            status: 'waitlisted',
+            groceryCards: 0,
+            teenCards: 0,
+            children: [{ id: 'wt1', name: 'Alex', age: 16, ageGroup: 'teen_16_18', school: 'MVHS' }],
+        };
+        useHolidayStore.setState({
+            registrations: [waitlistedReg],
+            checkInRegistration: checkInSpy,
+        });
+
+        render(<HolidayProgramSection />);
+        fireEvent.click(screen.getByRole('button', { name: /^Waitlist$/i }));
+        expect(screen.getAllByText('No GC guaranteed').length).toBeGreaterThan(0);
+
+        fireEvent.click(screen.getByRole('button', { name: /^Check In$/i }));
+        expect(screen.getByText(/Waitlist families are not guaranteed gift cards/i)).toBeVisible();
+        expect(screen.getByLabelText('Grocery Cards')).toHaveValue(0);
+        expect(screen.getByLabelText('Teen 14+ Cards')).toHaveValue(0);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Complete Check-In' }));
+        await waitFor(() => {
+            expect(checkInSpy).toHaveBeenCalledWith('waitlist-teen', expect.objectContaining({
+                groceryCards: 0,
+                teenCards: 0,
+                cardNumbers: { grocery: [], teen: [] },
+            }));
+        });
+        expect(screen.getByTestId('holiday-grocery-cards-card').textContent).toContain('0 Handed Out');
+        expect(screen.getByTestId('holiday-teen-cards-card').textContent).toContain('0 Handed Out');
+
+        useHolidayStore.setState({
+            registrations: [{
+                ...waitlistedReg,
+                status: 'checked_in',
+                updatedAt: '2026-12-20T19:00:01Z',
+            }],
+        });
+        fireEvent.click(screen.getByRole('button', { name: /^Registrations$/i }));
+        expect(screen.getAllByText('No GC').length).toBeGreaterThan(0);
+
+        fireEvent.click(screen.getByLabelText('Edit cards or notes for Ticket #241'));
+        fireEvent.change(screen.getByLabelText('Grocery Cards'), { target: { value: '1' } });
+        fireEvent.click(screen.getByRole('group', { name: 'Grocery card 1 store ($50)' }).querySelector('button:nth-child(3)')!);
+        fireEvent.change(screen.getByLabelText('Grocery card 1'), { target: { value: '009911' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+        await waitFor(() => {
+            expect(checkInSpy).toHaveBeenLastCalledWith('waitlist-teen', expect.objectContaining({
+                editing: true,
+                groceryCards: 1,
+                teenCards: 0,
+                cardNumbers: { grocery: ['009911'], teen: [], brands: { grocery: ['safeway'], teen: [] } },
+            }));
+        });
+    });
+
+    it('exports 0 grocery and 0 teen cards for waitlisted families in CSV', () => {
+        const originalBlob = global.Blob;
+        const originalCreateObjectUrl = global.URL.createObjectURL;
+        let capturedCsv = '';
+        global.Blob = class extends originalBlob {
+            constructor(parts?: BlobPart[], options?: BlobPropertyBag) {
+                super(parts, options);
+                capturedCsv = (parts ?? []).join('');
+            }
+        } as typeof Blob;
+        global.URL.createObjectURL = vi.fn(() => 'blob:holiday-waitlist-export');
+
+        const originalCreateElement = Document.prototype.createElement.bind(document);
+        const createElementSpy = vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
+            const element = originalCreateElement(tag);
+            if (tag === 'a') {
+                Object.defineProperty(element, 'click', { value: vi.fn(), writable: true });
+            }
+            return element;
+        });
+
+        useHolidayStore.setState({
+            registrations: [
+                ...mockRegistrations,
+                {
+                    ...mockRegistrations[0],
+                    id: 'waitlist-csv',
+                    ticketNumber: 241,
+                    timeSlot: 'Waitlist',
+                    status: 'waitlisted',
+                    groceryCards: 1,
+                    teenCards: 1,
+                },
+            ],
+        });
+
+        render(<HolidayProgramSection />);
+        fireEvent.click(screen.getByRole('button', { name: /Export CSV/i }));
+
+        const [headerRow, ...dataRows] = capturedCsv.split('\n');
+        const headers = splitCsvRow(headerRow);
+        const waitlistRow = dataRows.find((row) => row.startsWith('241,'));
+        expect(waitlistRow).toBeDefined();
+        const cols = splitCsvRow(waitlistRow!);
+        expect(cols[headers.indexOf('Grocery Card')]).toBe('0');
+        expect(cols[headers.indexOf('Teen 14+ Cards')]).toBe('0');
+
+        createElementSpy.mockRestore();
+        global.Blob = originalBlob;
+        global.URL.createObjectURL = originalCreateObjectUrl;
+    });
 });

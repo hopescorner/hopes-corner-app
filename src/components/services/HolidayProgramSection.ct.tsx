@@ -409,6 +409,10 @@ test('saves the tapped store or a custom store and amount with each card, shows 
   await expect(teenStore.getByRole('button')).toHaveText(['Target', 'Walmart', 'Other']);
   const safeway = groceryStore.getByRole('button', { name: 'Safeway' });
   expect((await safeway.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await expect(safeway.locator('svg')).toHaveAttribute('viewBox', '305 -5.6 84 84');
+  const otherImg = groceryStore.getByRole('button', { name: 'Other' }).locator('img');
+  await expect(otherImg).toHaveAttribute('src', '/holiday-card-custom.webp');
+  expect(await otherImg.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
   await safeway.click();
   await expect(component.getByLabel('Teen card 1 amount in dollars')).toHaveCount(0);
   await teenStore.getByRole('button', { name: 'Other' }).click();
@@ -433,4 +437,36 @@ test('saves the tapped store or a custom store and amount with each card, shows 
   await expect(report.getByText('Old Navy $20 · 000456')).toBeVisible();
 
   expect(await page.evaluate(() => window.localStorage.getItem('hopes-corner:holiday-ticket-sort'))).toBe('ascending');
+});
+
+test('defaults a waitlisted family to 0 cards at check-in and allows adding a card later', async ({ mount, page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const reg: HolidayRegistration = {
+    ...sampleRegistrations[0],
+    id: 'waitlist-ct-1',
+    ticketNumber: 241,
+    timeSlot: 'Waitlist',
+    status: 'waitlisted',
+    groceryCards: 0,
+    teenCards: 0,
+  };
+  const saved = '2026-12-20T17:10:00Z';
+  const requests: Array<{ groceryCards?: number; teenCards?: number; cardNumbers?: unknown }> = [];
+  await page.route('**/api/holiday/staff/check-in', async route => {
+    const body = route.request().postDataJSON();
+    requests.push(body);
+    await route.fulfill({ json: { registration: {
+      checked_in_at: saved, updated_at: saved, grocery_cards: body.groceryCards, teen_cards: body.teenCards,
+    } } });
+  });
+  const component = await mount(<HolidayProgramSectionStory registrations={[reg]} />);
+  await component.getByRole('button', { name: /^Waitlist$/i }).click();
+  await expect(component.getByText('No GC guaranteed')).toBeVisible();
+  await component.getByRole('button', { name: 'Check In' }).click();
+  await expect(component.getByLabel('Grocery Cards')).toHaveValue('0');
+  await expect(component.getByLabel('Teen 14+ Cards')).toHaveValue('0');
+  await component.getByRole('button', { name: 'Complete Check-In' }).click();
+  expect(requests[0]).toMatchObject({ groceryCards: 0, teenCards: 0, cardNumbers: { grocery: [], teen: [] } });
+  await component.getByRole('button', { name: /^Registrations$/i }).click();
+  await expect(component.getByText('No GC', { exact: true })).toBeVisible();
 });
