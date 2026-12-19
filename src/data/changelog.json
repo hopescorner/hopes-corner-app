@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.67.8",
+    "date": "December 19, 2026",
+    "highlights": [
+      {
+        "type": "feature",
+        "title": "Official Safeway logo and custom gift card icon",
+        "description": "The Safeway gift card option now displays the official Safeway emblem, and the Other store option uses a custom gift card image."
+      },
+      {
+        "type": "feature",
+        "title": "Holiday Report gift card breakdown without ticket numbers",
+        "description": "The Dashboard Holiday Report and CSV export now show each checked-in family’s gift card stores and amounts plus store totals, without ticket numbers or card serial numbers."
+      },
+      {
+        "type": "improvement",
+        "title": "Waitlist families require explicit gift card entry",
+        "description": "Waitlist families now start with 0 grocery and 0 teen gift cards until staff enter them at the gift card table."
+      }
+    ]
+  },
+  {
     "version": "0.67.7",
     "date": "December 19, 2026",
     "highlights": [

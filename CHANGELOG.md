@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.67.8] - 2026-12-19
+
+### Added
+
+- **Official Safeway logo and custom gift card icon.** The Safeway gift card option now uses the official Safeway emblem, and the Other store option uses a custom gift card icon.
+- **Gift card breakdown by store and family in the Holiday Report.** The Dashboard Holiday Report and its CSV export now list which gift cards each checked-in family received along with store totals, while omitting ticket numbers and card serial numbers.
+
+### Changed
+
+- **Waitlist families are no longer guaranteed gift cards.** Waitlist entries start with 0 grocery and 0 teen gift cards until staff enter cards at the gift card table.
+
 ## [0.67.7] - 2026-12-19
 
 ### Added
