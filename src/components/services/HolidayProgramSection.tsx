@@ -33,7 +33,9 @@ import {
     selectHolidayMetrics,
     selectSlotCounts,
 } from '@/stores/useHolidayStore';
-import { holidayToyCount } from '@/lib/holiday/distribution';
+import { csvCell } from '@/lib/utils/csv';
+import { formatTimeInPacific } from '@/lib/utils/date';
+import { holidayAllocationDate, holidayToyCount } from '@/lib/holiday/distribution';
 import { HolidayRegistration } from '@/types/holiday';
 import {
     HOLIDAY_TIME_SLOTS,
@@ -101,11 +103,6 @@ function useIsDesktopLg(): boolean {
     );
 }
 
-const CHECKIN_TIME_FORMATTER = new Intl.DateTimeFormat(undefined, {
-    hour: 'numeric',
-    minute: '2-digit',
-});
-
 interface HolidayChildDisplayItem {
     key: string;
     name: string;
@@ -132,13 +129,6 @@ const viewModelCache = new WeakMap<
     { dateKey: string; vm: HolidayRegistrationViewModel }
 >();
 
-function formatCheckInTimeLabel(iso?: string): string {
-    if (!iso) return '';
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return '';
-    return CHECKIN_TIME_FORMATTER.format(d);
-}
-
 function getRegistrationViewModel(
     reg: HolidayRegistration,
     todayIso: string
@@ -150,6 +140,7 @@ function getRegistrationViewModel(
 
     const isCheckedIn = reg.status === 'checked_in';
     const children = reg.children || [];
+    const allocationDate = holidayAllocationDate(reg, todayIso);
     const suspicion = analyzeHolidayChildrenSuspicion(children);
     const displayTeenCards = isCheckedIn
         ? reg.teenCards
@@ -162,7 +153,7 @@ function getRegistrationViewModel(
         return {
             key: child.id || String(cIdx),
             name: child.name,
-            age: resolveHolidayChildAge(child, todayIso),
+            age: resolveHolidayChildAge(child, allocationDate),
             schoolLabel: child.school ? formatHolidaySchoolLabel(child.school) : '',
             isFlagged: suspicion.flaggedChildIndices.has(cIdx),
         };
@@ -172,7 +163,7 @@ function getRegistrationViewModel(
         registration: reg,
         isCheckedIn,
         displayTeenCards,
-        checkedInTimeLabel: isCheckedIn ? formatCheckInTimeLabel(reg.checkedInAt) : '',
+        checkedInTimeLabel: isCheckedIn ? formatTimeInPacific(reg.checkedInAt) : '',
         suspicion,
         childrenDisplay,
         parentNameLower: (reg.parentName || '').toLowerCase(),
@@ -888,7 +879,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
     }, []);
 
     const handleFastCheckIn = useCallback(
-        async (reg: HolidayRegistration): Promise<boolean | HolidayRegistration> => {
+        async (reg: HolidayRegistration): Promise<false | HolidayRegistration> => {
             const rec = calculateRecommendedCards(reg.children || []);
             const grocery = Math.max(reg.groceryCards || 0, rec.groceryCards) || 1;
             const teen = Math.max(reg.teenCards ?? 0, rec.teenCards);
@@ -898,9 +889,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                 notes: reg.notes || '',
                 expectedUpdatedAt: reg.updatedAt,
             });
-            if (!saved) return false;
-            const updated = useHolidayStore.getState().registrations.find(r => r.id === reg.id);
-            return updated?.status === 'checked_in' ? updated : true;
+            return saved && { ...reg, ...saved };
         },
         [checkInRegistration]
     );
@@ -918,11 +907,11 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             ) {
                 return false;
             }
-            const success = await undoCheckIn(reg.id);
+            const success = await undoCheckIn(reg.id, reg.updatedAt);
             if (success) {
                 toast.success(`Check-in undone for Ticket #${reg.ticketNumber}`);
             } else {
-                toast.error('Failed to undo check-in');
+                toast.error('Could not undo check-in. Refresh the roster and review the ticket again.');
             }
             return success;
         },
@@ -984,6 +973,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
         ];
 
         const rows = registrations.map((r) => {
+            const allocationDate = holidayAllocationDate(r, todayIso);
             const children = r.children || [];
             let infants = 0;
             let toddlers = 0;
@@ -994,7 +984,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             let t16_18 = 0;
 
             for (const c of children) {
-                switch (resolveHolidayChildAgeGroup(c, todayIso)) {
+                switch (resolveHolidayChildAgeGroup(c, allocationDate)) {
                     case 'infant':
                         infants++;
                         break;
@@ -1039,12 +1029,12 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
 
             return [
                 r.ticketNumber,
-                `"${(r.parentName || '').replace(/"/g, '""')}"`,
-                `"${r.phone || ''}"`,
-                `"${r.city || ''}"`,
-                `"${r.housingStatus || ''}"`,
-                `"${r.incomeRange || ''}"`,
-                `"${r.timeSlot || ''}"`,
+                r.parentName,
+                r.phone,
+                r.city,
+                r.housingStatus,
+                r.incomeRange,
+                r.timeSlot,
                 infants,
                 toddlers,
                 childCount,
@@ -1059,14 +1049,14 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                 r.groceryCards || 0,
                 effectiveTeenCards,
                 r.status,
-                r.checkedInAt ? new Date(r.checkedInAt).toLocaleString() : '',
-                `"${(r.checkedInBy || '').replace(/"/g, '""')}"`,
-                `"${(r.notes || '').replace(/"/g, '""')}"`,
+                formatTimeInPacific(r.checkedInAt, { dateStyle: 'short', timeStyle: 'medium' }),
+                r.checkedInBy,
+                r.notes,
                 toysHandedOut + teenCardsHandedOut,
                 toysHandedOut,
                 teenCardsHandedOut,
                 groceryCardsHandedOut,
-            ].join(',');
+            ].map(csvCell).join(',');
         });
 
         const csvContent = [headers.join(','), ...rows].join('\n');

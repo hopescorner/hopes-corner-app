@@ -437,7 +437,7 @@ describe('Holiday API Routes', () => {
             status: 'registered',
         };
 
-        function mockLookupSources(rows: any[] = [lookupRow]) {
+        function mockLookupSources(rows: any[] = [lookupRow], childReadFailed = false) {
             mockFrom.mockImplementation((table: string) => {
                 if (table === 'holiday_registrations') {
                     return {
@@ -452,8 +452,8 @@ describe('Holiday API Routes', () => {
                     return {
                         select: () => ({
                             eq: () => Promise.resolve({
-                                data: [{ id: 'c1' }, { id: 'c2' }],
-                                error: null,
+                                data: childReadFailed ? null : [{ id: 'c1' }, { id: 'c2' }],
+                                error: childReadFailed ? { code: 'ERR' } : null,
                             }),
                         }),
                     };
@@ -485,6 +485,17 @@ describe('Holiday API Routes', () => {
             expect(json.registration.qrCodeDataUrl).toMatch(/^data:image\/png;base64,/);
             expect(json.registration.children).toBeUndefined();
             expect(json.registration.phone).toBe('(650) 555-2222');
+        });
+
+        it('does not issue a ticket with zero children if the child lookup fails', async () => {
+            mockLookupSources([lookupRow], true);
+            const { POST } = await import('../lookup/route');
+            const res = await POST(new NextRequest('http://localhost/api/holiday/lookup', {
+                method: 'POST',
+                body: JSON.stringify({ phone: lookupRow.phone, parentName: lookupRow.parent_name }),
+            }));
+            expect(res.status).toBe(503);
+            expect((await res.json()).registration).toBeUndefined();
         });
 
         it('returns a localized 404 when the phone and name do not match', async () => {
@@ -621,6 +632,14 @@ describe('Holiday API Routes', () => {
     });
 
     describe('GET /api/holiday/slots', () => {
+        it('does not advertise 240 empty spots when capacity cannot be read', async () => {
+            mockRpc.mockResolvedValueOnce({ data: null, error: { code: 'ERR' } });
+            const { GET } = await import('../slots/route');
+            const res = await GET();
+            expect(res.status).toBe(503);
+            expect((await res.json()).slots).toBeUndefined();
+        });
+
         it('queries get_holiday_slot_capacities RPC and returns 15 20-minute time slots', async () => {
             mockRpc.mockResolvedValueOnce({
                 data: [
@@ -1091,11 +1110,11 @@ describe('Holiday API Routes', () => {
                 expect(getStatus()).toBe(status);
             });
 
-            it('rejects undo with malformed expectedUpdatedAt', async () => {
+            it.each([undefined, null, 'not-a-date'])('rejects undo without a valid reviewed timestamp (%s)', async (expectedUpdatedAt) => {
                 const { POST } = await import('../staff/undo-checkin/route');
                 const res = await POST(new NextRequest('http://localhost/api/holiday/staff/undo-checkin', {
                     method: 'POST',
-                    body: JSON.stringify({ id: 'reg-1', expectedUpdatedAt: 'not-a-date' }),
+                    body: JSON.stringify({ id: 'reg-1', expectedUpdatedAt }),
                 }));
 
                 expect(res.status).toBe(400);
@@ -1119,7 +1138,7 @@ describe('Holiday API Routes', () => {
                 const { POST } = await import('../staff/undo-checkin/route');
                 const res = await POST(new NextRequest('http://localhost/api/holiday/staff/undo-checkin', {
                     method: 'POST',
-                    body: JSON.stringify({ id: 'reg-1' }),
+                    body: JSON.stringify({ id: 'reg-1', expectedUpdatedAt: '2026-12-20T18:01:00Z' }),
                 }));
 
                 expect(res.status).toBe(409);
@@ -1131,7 +1150,7 @@ describe('Holiday API Routes', () => {
                 const { POST } = await import('../staff/undo-checkin/route');
                 const res = await POST(new NextRequest('http://localhost/api/holiday/staff/undo-checkin', {
                     method: 'POST',
-                    body: JSON.stringify({ id: 'reg-1' }),
+                    body: JSON.stringify({ id: 'reg-1', expectedUpdatedAt: '2026-12-20T18:01:00Z' }),
                 }));
 
                 expect(res.status).toBe(500);

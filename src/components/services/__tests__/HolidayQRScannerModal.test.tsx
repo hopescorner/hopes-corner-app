@@ -40,7 +40,7 @@ describe('HolidayQRScannerModal', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        mockOnFastCheckIn.mockResolvedValue(true);
+        mockOnFastCheckIn.mockResolvedValue({ ...mockVerifiedReg, status: 'checked_in' });
     });
 
     afterEach(() => {

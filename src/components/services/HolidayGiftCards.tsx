@@ -16,7 +16,11 @@ export async function loadCardRecords(signal: AbortSignal, id?: string): Promise
     return (await response.json()).records;
 }
 
-function CardCamera({ onRead, onClose }: { onRead: (value: string) => void; onClose: () => void }) {
+function CardCamera({ onRead, onClose, onScanningChange }: {
+    onRead: (value: string) => void;
+    onClose: () => void;
+    onScanningChange?: (scanning: boolean) => void;
+}) {
     const preview = useRef<HTMLVideoElement>(null);
     const torchTrackRef = useRef<TorchCapableTrack | null>(null);
     const torchOnRef = useRef(false);
@@ -37,6 +41,7 @@ function CardCamera({ onRead, onClose }: { onRead: (value: string) => void; onCl
     };
 
     useEffect(() => {
+        onScanningChange?.(true);
         let stopped = false;
         let controls: { stop: () => void } | undefined;
         async function start() {
@@ -63,7 +68,11 @@ function CardCamera({ onRead, onClose }: { onRead: (value: string) => void; onCl
             setTorchSupported(Boolean(track));
             setTorchOn(false);
         }
-        void start().catch(() => { if (!stopped) setFailed(true); });
+        void start().catch(() => {
+            if (stopped) return;
+            setFailed(true);
+            onScanningChange?.(false);
+        });
         return () => {
             stopped = true;
             if (torchTrackRef.current && torchOnRef.current) {
@@ -72,8 +81,9 @@ function CardCamera({ onRead, onClose }: { onRead: (value: string) => void; onCl
             torchTrackRef.current = null;
             torchOnRef.current = false;
             controls?.stop();
+            onScanningChange?.(false);
         };
-    }, []);
+    }, [onScanningChange]);
 
     return (
         <div className="space-y-2 rounded-xl bg-slate-900 p-3 text-sm text-white">
@@ -125,11 +135,12 @@ export function compactNumbers(cards: HolidayCardNumbers): HolidayCardNumbers {
     return { grocery: cards.grocery.filter(Boolean), teen: cards.teen.filter(Boolean) };
 }
 
-export function CardNumberFields({ cards, grocery, teen, onChange }: {
+export function CardNumberFields({ cards, grocery, teen, onChange, onScanningChange }: {
     cards: HolidayCardNumbers;
     grocery: number;
     teen: number;
     onChange: (cards: HolidayCardNumbers) => void;
+    onScanningChange?: (scanning: boolean) => void;
 }) {
     const [camera, setCamera] = useState<string | null>(null);
     const numbers = compactNumbers(cards);
@@ -185,7 +196,7 @@ export function CardNumberFields({ cards, grocery, teen, onChange }: {
                                     <ScanBarcode className="size-5" /> Scan
                                 </button>
                             </div>
-                            {camera === label && <CardCamera onClose={() => setCamera(null)}
+                            {camera === label && <CardCamera onScanningChange={onScanningChange} onClose={() => setCamera(null)}
                                 onRead={value => { update(value); setCamera(null); }} />}
                         </div>
                     );

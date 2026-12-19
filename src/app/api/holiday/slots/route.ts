@@ -13,22 +13,13 @@ export async function GET() {
             p_event_year: HOLIDAY_EVENT_YEAR,
         });
 
-        if (error) {
-            console.error('[holiday-slots] Error querying slot capacities:', error);
-            // Fallback to default slots with 0 bookings if query error
-            const fallbackSlots: HolidayTimeSlotInfo[] = HOLIDAY_TIME_SLOTS.map((s) => ({
-                slot: s.id,
-                label: s.label,
-                bookedCount: 0,
-                maxCapacity: MAX_PARENTS_PER_HOLIDAY_SLOT,
-                remaining: MAX_PARENTS_PER_HOLIDAY_SLOT,
-                isFull: false,
-            }));
-            return NextResponse.json({ slots: fallbackSlots });
+        if (error || !Array.isArray(data)) {
+            console.error('[holiday-slots] Could not load capacity', error?.code);
+            return NextResponse.json({ error: 'Slot availability is temporarily unavailable.' }, { status: 503 });
         }
 
         const countsBySlot: Record<string, number> = {};
-        for (const row of (data as Array<{ time_slot: string; booked_count: number }>) || []) {
+        for (const row of data) {
             if (row.time_slot) {
                 countsBySlot[row.time_slot] = Number(row.booked_count) || 0;
             }

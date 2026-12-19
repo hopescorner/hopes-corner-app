@@ -13,6 +13,7 @@ import {
 import {
     HolidayCardNumbers,
     HolidayCheckInDetails,
+    HolidayCheckInResult,
     HolidayHousingStatus,
     HolidayIncomeRange,
     HolidayLanguage,
@@ -43,7 +44,7 @@ import { analyzeHolidayChildrenSuspicion } from '@/lib/holiday/suspiciousEntries
 import { todayPacificDateString } from '@/lib/utils/date';
 import toast from 'react-hot-toast';
 import { DuplicateHolidayCardError } from '@/stores/useHolidayStore';
-import { cardNumberError, holidayToyCount } from '@/lib/holiday/distribution';
+import { cardNumberError, holidayAllocationDate, holidayToyCount } from '@/lib/holiday/distribution';
 import { CardNumberFields, compactNumbers, loadCardRecords } from './HolidayGiftCards';
 
 interface WalkInChildFormState {
@@ -200,7 +201,7 @@ export interface HolidayCheckInModalProps {
     onCheckIn: (
         id: string,
         data: HolidayCheckInDetails
-    ) => Promise<boolean>;
+    ) => Promise<HolidayCheckInResult | false>;
     onUndoCheckIn?: (registration: HolidayRegistration) => Promise<boolean>;
 }
 
@@ -214,6 +215,7 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
     const editing = registration.status === 'checked_in';
     const [showShopperQR, setShowShopperQR] = useState(!editing && Boolean(registration.shopperToken));
     const [saveError, setSaveError] = useState('');
+    const [scanning, setScanning] = useState(false);
     const [cards, setCards] = useState<HolidayCardNumbers | null>(
         registration.recordedCardCount ? null : { grocery: [], teen: [] }
     );
@@ -221,7 +223,11 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
         if (!registration.recordedCardCount) return;
         const controller = new AbortController();
         void loadCardRecords(controller.signal, registration.id).then(([record]) => {
-            if (!record || record.updatedAt !== registration.updatedAt) throw new Error('Stale ticket');
+            if (!record || record.id !== registration.id || record.updatedAt !== registration.updatedAt ||
+                record.cardNumbers.grocery.length + record.cardNumbers.teen.length !== registration.recordedCardCount ||
+                cardNumberError(record.cardNumbers, registration.groceryCards, registration.teenCards)) {
+                throw new Error('Incomplete or stale card list');
+            }
             if (!controller.signal.aborted) setCards(record.cardNumbers);
         }).catch(() => {
             if (!controller.signal.aborted) setSaveError('Could not verify saved cards. Refresh the roster and reopen this ticket.');
@@ -256,20 +262,21 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
         [registration.children]
     );
 
+    const allocationDate = holidayAllocationDate(registration);
     const resolvedChildren = useMemo(
         () =>
             (registration.children || []).map((c, idx) => ({
                 key: c.id || String(idx),
                 name: c.name,
                 schoolLabel: c.school ? formatHolidaySchoolLabel(c.school) : '',
-                age: resolveHolidayChildAge(c),
-                ageGroupLabel: formatAgeGroupLabel(resolveHolidayChildAgeGroup(c)),
+                age: resolveHolidayChildAge(c, allocationDate),
+                ageGroupLabel: formatAgeGroupLabel(resolveHolidayChildAgeGroup(c, allocationDate)),
             })),
-        [registration.children]
+        [registration.children, allocationDate]
     );
 
     const handleConfirmCheckIn = async () => {
-        if (isSubmitting || !cards) return;
+        if (isSubmitting || scanning || !cards) return;
         const cardNumbers = compactNumbers(cards);
         if (cardNumberError(cardNumbers, Number(checkInGroceryCards), Number(checkInTeenCards))) return;
         setIsSubmitting(true);
@@ -289,7 +296,7 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                     ? `Saved changes for Ticket #${registration.ticketNumber}`
                     : `Checked in Ticket #${registration.ticketNumber} (${registration.parentName})`);
                 onClose();
-                if (!editing && showShopperQR && registration.shopperToken) onShowShopperQR(registration);
+                if (!editing && showShopperQR && registration.shopperToken) onShowShopperQR({ ...registration, ...success });
             } else {
                 setSaveError('Couldn’t confirm the save. Check the roster and reopen this ticket before trying again.');
             }
@@ -305,7 +312,6 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
     const handleUndo = async () => {
         if (isSubmitting || !onUndoCheckIn) return;
         setIsSubmitting(true);
-        setSaveError('');
         try {
             const success = await onUndoCheckIn(registration);
             if (success) onClose();
@@ -430,8 +436,16 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                         </div>
                     </div>
 
+                    {registration.shopperToken && checkInTeenCards !== '' &&
+                        Number(checkInTeenCards) !== calculateRecommendedCards(registration.children || [], allocationDate).teenCards && (
+                        <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
+                            The shopper checklist uses one card per eligible teen. Tell the shopper about this change.
+                        </p>
+                    )}
+
                     {cards ? (
                         <CardNumberFields cards={cards} grocery={Number(checkInGroceryCards)} teen={Number(checkInTeenCards)}
+                            onScanningChange={setScanning}
                             onChange={next => { setCards(next); setSaveError(''); }} />
                     ) : !saveError && <p role="status">Loading card numbers…</p>}
 
@@ -457,6 +471,7 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                             Show Shopper QR after check-in
                         </label>
                     )}
+                    {scanning && <p role="status" className="text-sm text-slate-700">Finish scanning or close the camera before saving.</p>}
                     {saveError && (
                         <p role="alert" className="text-sm text-rose-800">
                             {saveError}
@@ -484,7 +499,7 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                             </button>
                             <button
                                 type="submit"
-                                disabled={isSubmitting || !cards}
+                                disabled={isSubmitting || scanning || !cards}
                                 className="px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl shadow-md transition-all active:scale-95 flex items-center gap-2 disabled:opacity-50"
                             >
                                 <CheckCircle2 className="w-4 h-4" />
@@ -733,6 +748,7 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                     <button
                         type="button"
                         onClick={onClose}
+                        disabled={isSubmitting}
                         aria-label="Close walk-in modal"
                         className="text-emerald-200 hover:text-white p-1 rounded-lg"
                     >
@@ -1018,6 +1034,7 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                     <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
                         <button
                             type="button"
+                            disabled={isSubmitting}
                             onClick={onClose}
                             className="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
                         >

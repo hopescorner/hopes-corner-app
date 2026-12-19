@@ -77,12 +77,15 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: t.findTicketNotFound }, { status: 404 });
         }
 
-        const { data: children } = await supabase
+        const { data: children, error: childError } = await supabase
             .from('holiday_children')
             .select('id')
             .eq('registration_id', match.id);
 
-        const childrenCount = Array.isArray(children) ? children.length : 0;
+        if (childError || !children?.length) {
+            return NextResponse.json({ error: t.errors.temporarilyUnavailable }, { status: 503 });
+        }
+        const childrenCount = children.length;
         const ticketToken = generateHolidayTicketToken({
             id: match.id,
             ticketNumber: match.ticket_number,

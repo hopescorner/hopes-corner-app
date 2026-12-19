@@ -134,6 +134,7 @@ describe('useHolidayStore & Selectors', () => {
             };
             expect(selectHolidayMetrics([family], '2026-12-25')).toMatchObject({
                 giftsHandedOutCount: 2, toysHandedOutCount: 2, checkedInGroceryCardsCount: 1,
+                checkedInInfantsCount: 1, checkedInToddlersCount: 0,
             });
             expect(selectHolidayMetrics([{ ...family, teenCards: 2 }]).giftsHandedOutCount).toBe(4);
             expect(selectHolidayMetrics([{ ...family, status: 'registered' }]).giftsHandedOutCount).toBe(0);
@@ -332,7 +333,7 @@ describe('useHolidayStore & Selectors', () => {
                 notes: 'Checked in by staff',
             });
 
-            expect(result).toBe(true);
+            expect(result).toMatchObject({ status: 'checked_in', updatedAt: '2026-12-20T18:00:01Z' });
             expect(global.fetch).toHaveBeenCalledWith('/api/holiday/staff/check-in', expect.objectContaining({
                 method: 'POST',
             }));
@@ -340,6 +341,22 @@ describe('useHolidayStore & Selectors', () => {
             expect(updated).toMatchObject({
                 status: 'checked_in', checkedInBy: 'Staff', updatedAt: '2026-12-20T18:00:01Z',
             });
+        });
+
+        it('uses the reviewed version for undo even after a roster refresh', async () => {
+            const reviewed = mockRegistrations[0];
+            const newer = { ...reviewed, updatedAt: '2026-12-20T19:00:00Z', recordedCardCount: 2 };
+            useHolidayStore.setState({ registrations: [newer] });
+            global.fetch = vi.fn()
+                .mockResolvedValueOnce({ ok: false, status: 409 })
+                .mockResolvedValueOnce(Response.json({ registrations: [newer] }));
+
+            const undo = useHolidayStore.getState().undoCheckIn(reviewed.id, reviewed.updatedAt);
+            expect(useHolidayStore.getState().registrations[0]).toEqual(newer);
+            expect(await undo).toBe(false);
+            expect(global.fetch).toHaveBeenCalledWith('/api/holiday/staff/undo-checkin', expect.objectContaining({
+                body: JSON.stringify({ id: reviewed.id, expectedUpdatedAt: reviewed.updatedAt }),
+            }));
         });
 
         it('cleanly returns a checked-in waitlist family to the waitlist and resets cards and notes on undo', async () => {
@@ -372,7 +389,7 @@ describe('useHolidayStore & Selectors', () => {
                 }),
             });
 
-            const undo = useHolidayStore.getState().undoCheckIn('reg-1');
+            const undo = useHolidayStore.getState().undoCheckIn('reg-1', mockRegistrations[0].updatedAt);
 
             expect(useHolidayStore.getState().registrations[0]).toMatchObject({
                 status: 'waitlisted',
@@ -429,7 +446,7 @@ describe('useHolidayStore & Selectors', () => {
             });
 
             const inFlightLoad = useHolidayStore.getState().loadFromSupabase();
-            const result = await useHolidayStore.getState().undoCheckIn('reg-1');
+            const result = await useHolidayStore.getState().undoCheckIn('reg-1', mockRegistrations[0].updatedAt);
 
             expect(result).toBe(false);
             expect(registrationsFetchCount).toBe(2);

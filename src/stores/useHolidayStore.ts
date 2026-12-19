@@ -1,4 +1,4 @@
-import { holidayToyCount } from '@/lib/holiday/distribution';
+import { holidayAllocationDate, holidayToyCount } from '@/lib/holiday/distribution';
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
@@ -6,6 +6,7 @@ import { holidayRosterQuery, normalizeHolidayPhoneDigits } from '@/lib/holiday/p
 import {
     HolidayChild,
     HolidayCheckInDetails,
+    HolidayCheckInResult,
     HolidayRegistration,
     HolidayRegistrationInput,
     HolidaySummaryMetrics,
@@ -95,8 +96,8 @@ interface HolidayStoreState {
     checkInRegistration: (
         id: string,
         data: HolidayCheckInDetails
-    ) => Promise<boolean>;
-    undoCheckIn: (id: string) => Promise<boolean>;
+    ) => Promise<HolidayCheckInResult | false>;
+    undoCheckIn: (id: string, expectedUpdatedAt: string) => Promise<boolean>;
     updateRegistration: (id: string, updates: Partial<HolidayRegistration>) => Promise<boolean>;
     updateFamilyRegistration: (id: string, input: HolidayRegistrationInput) => Promise<HolidayRegistration | null>;
     deleteRegistration: (id: string) => Promise<boolean>;
@@ -230,28 +231,30 @@ export const useHolidayStore = create<HolidayStoreState>()(
 
                     // Only show a completed check-in after the server confirms it.
                     const { registration } = await res.json();
+                    const saved: HolidayCheckInResult = {
+                        status: 'checked_in',
+                        checkedInAt: registration.checked_in_at,
+                        checkedInBy: registration.checked_in_by,
+                        groceryCards: registration.grocery_cards,
+                        teenCards: registration.teen_cards,
+                        recordedCardCount: data.cardNumbers
+                            ? data.cardNumbers.grocery.length + data.cardNumbers.teen.length : 0,
+                        notes: registration.notes,
+                        updatedAt: registration.updated_at,
+                    };
                     mutationVersion++;
-                    // A scan may be newer than the roster, or another station may
-                    // already have edited this check-in. Don't combine snapshots.
+                    // A scan can be newer than the roster. Return the committed fields
+                    // to the scanner immediately, but never merge different snapshots.
                     const current = get().registrations.find((r) => r.id === id);
                     if (!current || current.updatedAt !== data.expectedUpdatedAt) {
                         void get().loadFromSupabase({ force: true });
-                        return true;
+                    } else {
+                        set((state) => {
+                            const item = state.registrations.find((r) => r.id === id);
+                            if (item) Object.assign(item, saved);
+                        });
                     }
-                    set((state) => {
-                        const item = state.registrations.find((r) => r.id === id);
-                        if (!item) return;
-                        item.status = 'checked_in';
-                        item.checkedInAt = registration.checked_in_at;
-                        item.checkedInBy = registration.checked_in_by;
-                        item.groceryCards = registration.grocery_cards;
-                        item.teenCards = registration.teen_cards;
-                        item.recordedCardCount = data.cardNumbers
-                            ? data.cardNumbers.grocery.length + data.cardNumbers.teen.length : 0;
-                        item.notes = registration.notes;
-                        item.updatedAt = registration.updated_at;
-                    });
-                    return true;
+                    return saved;
                 } catch (error) {
                     if (error instanceof DuplicateHolidayCardError) throw error;
                     console.error('[useHolidayStore] Exception updating checkin:', error);
@@ -260,12 +263,12 @@ export const useHolidayStore = create<HolidayStoreState>()(
                 }
             },
 
-            undoCheckIn: async (id) => {
+            undoCheckIn: async (id, expectedUpdatedAt) => {
                 const previousReg = get().registrations.find((r) => r.id === id);
                 mutationVersion++;
                 set((state) => {
                     const item = state.registrations.find((r) => r.id === id);
-                    if (item?.status === 'checked_in') {
+                    if (item?.status === 'checked_in' && item.updatedAt === expectedUpdatedAt) {
                         const recommended = calculateRecommendedCards(item.children || []);
                         item.status = item.timeSlot === HOLIDAY_WAITLIST_TIME_SLOT ? 'waitlisted' : 'registered';
                         item.recordedCardCount = 0;
@@ -282,7 +285,7 @@ export const useHolidayStore = create<HolidayStoreState>()(
                         mutationVersion++;
                         set((state) => {
                             const idx = state.registrations.findIndex((r) => r.id === id);
-                            if (idx >= 0) {
+                            if (idx >= 0 && state.registrations[idx].updatedAt === expectedUpdatedAt) {
                                 state.registrations[idx] = previousReg;
                             }
                         });
@@ -294,7 +297,7 @@ export const useHolidayStore = create<HolidayStoreState>()(
                     const res = await fetch('/api/holiday/staff/undo-checkin', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ id, expectedUpdatedAt: previousReg?.updatedAt }),
+                        body: JSON.stringify({ id, expectedUpdatedAt }),
                     });
 
                     if (!res.ok) {
@@ -304,9 +307,13 @@ export const useHolidayStore = create<HolidayStoreState>()(
                     }
                     const { updatedAt, registration } = await res.json();
                     mutationVersion++;
+                    if (get().registrations.find(r => r.id === id)?.updatedAt !== expectedUpdatedAt) {
+                        void get().loadFromSupabase({ force: true });
+                        return true;
+                    }
                     set((state) => {
                         const item = state.registrations.find((r) => r.id === id);
-                        if (!item || item.updatedAt !== previousReg?.updatedAt) return;
+                        if (!item) return;
                         item.updatedAt = registration?.updated_at ?? updatedAt;
                         if (registration) {
                             item.status = registration.status;
@@ -576,12 +583,13 @@ export function selectHolidayMetrics(
         }
 
         const children = reg.children || [];
+        const allocationDate = holidayAllocationDate(reg, referenceDate);
         let regTeen14Plus = 0;
 
         for (const child of children) {
             totalChildrenCount++;
 
-            const age = resolveHolidayChildAge(child, referenceDate);
+            const age = resolveHolidayChildAge(child, allocationDate);
             if (isTeen14Plus(age)) {
                 teen14PlusCount++;
                 regTeen14Plus++;

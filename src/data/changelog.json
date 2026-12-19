@@ -1,5 +1,36 @@
 [
   {
+    "version": "0.67.4",
+    "date": "December 19, 2026",
+    "highlights": [
+      {
+        "type": "fix",
+        "title": "Safer holiday check-in and undo",
+        "description": "If another station changes a check-in, reopen the ticket before undoing it. This protects newly saved card numbers and notes. Walk-in and waitlist forms stay open while saving."
+      },
+      {
+        "type": "fix",
+        "title": "Gift card entry after scanning",
+        "description": "Record cards is available immediately after Auto Check-In, even when the roster is behind. Save waits for an active barcode scan to finish or close and protects saved numbers if only part of the list loads."
+      },
+      {
+        "type": "fix",
+        "title": "Consistent holiday reports",
+        "description": "CSV exports keep card totals in the correct columns. Reports and shopper QRs use each child’s age at check-in. Families still on the waitlist are excluded from demographic totals."
+      },
+      {
+        "type": "fix",
+        "title": "Clearer data errors",
+        "description": "The dashboard warns when holiday totals are unavailable or out of date. Failed lookups no longer show empty slots or issue a ticket with zero children."
+      },
+      {
+        "type": "improvement",
+        "title": "Teen card reminders for shoppers",
+        "description": "When staff change the teen card count, the check-in form and shopper QR screen flag the difference. Confirm the quantity with the volunteer because the checklist still uses age eligibility."
+      }
+    ]
+  },
+  {
     "version": "0.67.3",
     "date": "December 19, 2026",
     "highlights": [

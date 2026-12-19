@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { X, Copy, ExternalLink, ShoppingBag, Check } from 'lucide-react';
+import { calculateRecommendedCards } from '@/lib/holiday/ageGroups';
+import { holidayAllocationDate } from '@/lib/holiday/distribution';
 import { HolidayRegistration } from '@/types/holiday';
 import { generateShopperQRCodeDataUrl } from '@/lib/holiday/shopperQRCode';
 import toast from 'react-hot-toast';
@@ -52,6 +54,7 @@ function ShopperCode({ registration, onClose }: {
     }, [shopperUrl]);
 
     const childrenCount = registration.children?.length || 0;
+    const checklistCards = calculateRecommendedCards(registration.children || [], holidayAllocationDate(registration)).teenCards;
 
     const handleCopy = async () => {
         if (!shopperUrl) return;
@@ -102,6 +105,12 @@ function ShopperCode({ registration, onClose }: {
                         </p>
                     </div>
 
+                    {registration.status === 'checked_in' && registration.teenCards !== checklistCards && (
+                        <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
+                            Teen cards on the checklist: {checklistCards}. Staff recorded: {registration.teenCards}.
+                            Confirm the quantity with the shopper.
+                        </p>
+                    )}
                     <div className="flex justify-center">
                         <div className="relative aspect-square w-full max-w-xs bg-white flex items-center justify-center">
                             {!shopperUrl ? (

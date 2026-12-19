@@ -58,6 +58,7 @@ const mockRegistrations: HolidayRegistration[] = [
         groceryCards: 1,
         teenCards: 0,
         notes: 'Picked up early',
+        checkedInAt: '2026-12-20T18:15:00Z',
         children: [
             { id: 'c2', name: 'Leo', age: 7, ageGroup: 'child' },
         ],
@@ -203,7 +204,7 @@ describe('HolidayProgramSection', () => {
 
         fireEvent.click(undoBtn);
         expect(confirmSpy).toHaveBeenCalled();
-        await waitFor(() => expect(undoSpy).toHaveBeenCalledWith('reg-2'));
+        await waitFor(() => expect(undoSpy).toHaveBeenCalledWith('reg-2', mockRegistrations[1].updatedAt));
         confirmSpy.mockRestore();
     });
 
@@ -272,9 +273,48 @@ describe('HolidayProgramSection', () => {
         expect(undoSpy).not.toHaveBeenCalled();
 
         fireEvent.click(undoBtn);
-        await waitFor(() => expect(undoSpy).toHaveBeenCalledWith('reg-2'));
+        await waitFor(() => expect(undoSpy).toHaveBeenCalledWith('reg-2', mockRegistrations[1].updatedAt));
 
         confirmSpy.mockRestore();
+    });
+
+    it('blocks saving until a pending barcode scan finishes or staff close the camera', async () => {
+        render(<HolidayProgramSection />);
+        fireEvent.click(screen.getByRole('button', { name: 'Check In' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Scan Grocery card 1' }));
+        const submit = screen.getByRole('button', { name: 'Complete Check-In' });
+        expect(submit).toBeDisabled();
+        fireEvent.click(screen.getByRole('button', { name: 'Close camera' }));
+        expect(submit).toBeEnabled();
+    });
+
+    it('shows the saved override at QR handoff so staff can tell the shopper', async () => {
+        useHolidayStore.setState({
+            registrations: [{ ...mockRegistrations[0], shopperToken: 'HCS2.example.sig' }],
+            checkInRegistration: vi.fn().mockResolvedValue({ status: 'checked_in', teenCards: 0 }),
+        });
+        render(<HolidayProgramSection />);
+        fireEvent.click(screen.getByRole('button', { name: 'Check In' }));
+        fireEvent.change(screen.getByLabelText('Teen 14+ Cards'), { target: { value: '0' } });
+        expect(screen.getByText(/Tell the shopper/)).toBeVisible();
+        fireEvent.click(screen.getByText('Complete Check-In'));
+        expect(await screen.findByText(/Teen cards on the checklist: 1. Staff recorded: 0/)).toBeVisible();
+    });
+
+    it('rejects partial card data before a notes edit can replace saved numbers', async () => {
+        const reg = { ...mockRegistrations[1], groceryCards: 2, recordedCardCount: 2 };
+        useHolidayStore.setState({ registrations: [reg] });
+        const fetchCards = vi.spyOn(global, 'fetch').mockResolvedValueOnce(Response.json({ records: [{
+            id: reg.id, updatedAt: reg.updatedAt, cardNumbers: { grocery: ['0001'], teen: [] },
+        }] }));
+        try {
+            render(<HolidayProgramSection />);
+            fireEvent.click(screen.getByLabelText('Edit cards or notes for Ticket #2'));
+            expect(await screen.findByRole('alert')).toHaveTextContent(/Could not verify saved cards/);
+            expect(screen.getByRole('button', { name: 'Save Changes' })).toBeDisabled();
+        } finally {
+            fetchCards.mockRestore();
+        }
     });
 
     it('allows clean undo inside the edit check-in modal even when saved cards fail to load', async () => {
@@ -295,14 +335,16 @@ describe('HolidayProgramSection', () => {
         const undoBtn = await screen.findByRole('button', { name: 'Undo Check-In' });
         expect(undoBtn).not.toBeDisabled();
 
+        await screen.findByText(/Could not verify saved cards/);
         fireEvent.click(undoBtn);
         expect(confirmSpy).toHaveBeenCalledWith(expect.stringContaining('waitlisted'));
         expect(undoSpy).not.toHaveBeenCalled();
         expect(screen.getByText('Edit Cards and Notes')).toBeVisible();
         await waitFor(() => expect(undoBtn).not.toBeDisabled());
+        expect(screen.getByText(/Could not verify saved cards/)).toBeVisible();
 
         fireEvent.click(undoBtn);
-        await waitFor(() => expect(undoSpy).toHaveBeenCalledWith('reg-2'));
+        await waitFor(() => expect(undoSpy).toHaveBeenCalledWith('reg-2', mockRegistrations[1].updatedAt));
         await waitFor(() => expect(screen.queryByText('Edit Cards and Notes')).toBeNull());
 
         confirmSpy.mockRestore();
@@ -698,6 +740,9 @@ describe('HolidayProgramSection', () => {
         expect(ticket1Columns[boyIndex]).toBe('0');
         expect(ticket1Columns[girlIndex]).toBe('1');
         expect(ticket1Columns[preferNotToSayIndex]).toBe('0');
+        expect(ticket2Columns).toHaveLength(headers.length);
+        expect(ticket2Columns[headers.indexOf('Grocery Cards Handed Out')]).toBe('1');
+        expect(ticket2Columns[headers.indexOf('Teen Cards Handed Out')]).toBe('0');
         expect(ticket2Columns[boyIndex]).toBe('0');
         expect(ticket2Columns[girlIndex]).toBe('0');
         expect(ticket2Columns[preferNotToSayIndex]).toBe('0');

@@ -276,7 +276,10 @@ test('reads a Code 39 card from video, reopens the saved list and prints only th
       }
       x += 3;
     }
-    navigator.mediaDevices.getUserMedia = async () => {
+    // Keep the stub on a stable object across the lazy decoder import in WebKit.
+    const devices = navigator.mediaDevices;
+    Object.defineProperty(navigator, 'mediaDevices', { value: devices, configurable: true });
+    devices.getUserMedia = async () => {
       const stream = canvas.captureStream(10);
       const timer = setInterval(() => {
         if (!stream.active) clearInterval(timer);
@@ -316,4 +319,43 @@ test('reads a Code 39 card from video, reopens the saved list and prints only th
   await page.emulateMedia({ media: 'print' });
   await expect(component).toBeHidden();
   await expect(report.getByText('001234')).toBeVisible();
+});
+
+test('allows manual serial entry after camera permission is denied', async ({ mount, page }) => {
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: {
+      getUserMedia: async () => { throw new DOMException('Camera blocked', 'NotAllowedError'); },
+    } });
+  });
+  const component = await mount(<HolidayProgramSectionStory registrations={[sampleRegistrations[0]]} />);
+  await component.getByRole('button', { name: 'Check In' }).click();
+  await component.getByRole('button', { name: 'Scan Grocery card 1' }).click();
+  await expect(component.getByText(/Camera unavailable/)).toBeVisible();
+  await component.getByLabel('Grocery card 1', { exact: true }).fill('000123');
+  await expect(component.getByRole('button', { name: 'Complete Check-In' })).toBeEnabled();
+});
+
+test('records cards immediately after auto check-in when the scan is newer than the roster', async ({ mount, page }) => {
+  const reg = { ...sampleRegistrations[0], updatedAt: '2026-12-20T17:01:00Z' };
+  const saved = '2026-12-20T17:02:00Z';
+  const requests: Array<{ expectedUpdatedAt: string; cardNumbers?: unknown }> = [];
+  await page.route('**/api/holiday/staff/scan-ticket', route =>
+    route.fulfill({ json: { success: true, registration: reg } }));
+  await page.route('**/api/holiday/staff/check-in', async route => {
+    requests.push(route.request().postDataJSON());
+    await route.fulfill({ json: { success: true, registration: {
+      checked_in_at: saved, updated_at: saved, grocery_cards: 1, teen_cards: 1, notes: reg.notes,
+    } } });
+  });
+  const component = await mount(<HolidayProgramSectionStory registrations={[sampleRegistrations[0]]} />);
+  await component.getByText('Scan Ticket QR', { exact: true }).click();
+  await component.getByLabel('Auto Check-In').check();
+  await component.getByPlaceholder(/Scan with USB reader/).fill('HCT1.example.signature');
+  await component.getByRole('button', { name: 'Verify' }).click();
+  await component.getByRole('button', { name: 'Record cards' }).click({ timeout: 4000 });
+  await component.getByLabel('Grocery card 1', { exact: true }).fill('000123');
+  await component.getByRole('button', { name: 'Save Changes' }).click();
+  await expect(component.getByText('Edit Cards and Notes')).toBeHidden();
+  expect(requests.map(r => r.expectedUpdatedAt)).toEqual([reg.updatedAt, saved]);
+  expect(requests[1].cardNumbers).toEqual({ grocery: ['000123'], teen: [] });
 });

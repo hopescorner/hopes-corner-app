@@ -81,6 +81,11 @@ export interface HolidayCardRecord {
     cardNumbers: HolidayCardNumbers;
 }
 
+export type HolidayCheckInResult = Pick<HolidayRegistration,
+    'status' | 'checkedInAt' | 'checkedInBy' | 'groceryCards' | 'teenCards' |
+    'recordedCardCount' | 'notes' | 'updatedAt'
+>;
+
 export interface HolidayCheckInDetails {
     cardNumbers?: HolidayCardNumbers;
     groceryCards?: number;

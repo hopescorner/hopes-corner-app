@@ -187,6 +187,33 @@ describe('POST /api/holiday/staff/scan-ticket', () => {
         expect((await res.json()).registration).toBeUndefined();
     });
 
+    it('keeps a repeat scan and shopper QR at the Pacific age on pickup day', async () => {
+        const token = generateHolidayTicketToken({
+            id: 'reg-1', ticketNumber: 10, eventYear: HOLIDAY_EVENT_YEAR, parentName: 'Parent',
+            timeSlot: '09:00 AM', childrenCount: 1,
+        });
+        mockFrom.mockImplementation(() => ({
+            select: () => ({
+                eq: () => ({
+                    single: async () => ({ data: {
+                        id: 'reg-1', ticket_number: 10, event_year: HOLIDAY_EVENT_YEAR, status: 'checked_in',
+                        checked_in_at: '2026-01-02T02:00:00Z', teen_cards: 0,
+                        holiday_children: [{ id: 'c-1', birthdate: '2012-01-02', age: 14 }],
+                    } }),
+                }),
+            }),
+        }));
+        const { POST } = await import('../staff/scan-ticket/route');
+        const res = await POST(new NextRequest('http://localhost/api/holiday/staff/scan-ticket', {
+            method: 'POST', body: JSON.stringify({ token }),
+        }));
+        const { registration } = await res.json();
+        expect(registration.children[0].age).toBe(13);
+        expect(verifyHolidayShopperToken(registration.shopperToken)).toMatchObject({
+            valid: true, payload: { children: [{ age: 13, ageGroup: 'teen_13' }] },
+        });
+    });
+
     it('returns 404 when validly signed token is not found in database', async () => {
         const validToken = generateHolidayTicketToken({
             id: 'reg-nonexistent',

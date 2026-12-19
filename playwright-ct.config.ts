@@ -35,7 +35,7 @@ export default defineConfig({
     },
     {
       name: 'webkit-services',
-      testMatch: /(?:services\/(?:ShowersSection|LaundrySection)|modals\/(?:ShowerBookingModal|LaundryBookingModal))\.ct\.tsx$/,
+      testMatch: /(?:services\/(?:ShowersSection|LaundrySection|HolidayProgramSection)|modals\/(?:ShowerBookingModal|LaundryBookingModal))\.ct\.tsx$/,
       use: { ...devices['iPad (gen 7)'] },
     },
   ],

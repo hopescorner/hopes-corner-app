@@ -39,7 +39,9 @@ import {
     selectSlotCounts,
     selectFilteredHolidayRegistrations,
 } from '@/stores/useHolidayStore';
-import { holidayToyCount } from '@/lib/holiday/distribution';
+import { csvCell } from '@/lib/utils/csv';
+import { formatTimeInPacific } from '@/lib/utils/date';
+import { holidayAllocationDate, holidayToyCount } from '@/lib/holiday/distribution';
 import { HolidayRegistration } from '@/types/holiday';
 import { HOLIDAY_TIME_SLOTS, MAX_PARENTS_PER_HOLIDAY_SLOT } from '@/lib/holiday/constants';
 import {
@@ -53,11 +55,6 @@ import {
 } from '@/lib/holiday/suspiciousEntries';
 import { usePacificServiceDate } from '@/hooks/useServiceClock';
 import toast from 'react-hot-toast';
-
-const REPORT_TIME_FORMATTER = new Intl.DateTimeFormat(undefined, {
-    hour: 'numeric',
-    minute: '2-digit',
-});
 
 interface ReportRowViewModel {
     registration: HolidayRegistration;
@@ -81,18 +78,13 @@ function getReportRowViewModel(reg: HolidayRegistration, todayIso: string): Repo
 
     const isCheckedIn = reg.status === 'checked_in';
     const children = reg.children || [];
+    const allocationDate = holidayAllocationDate(reg, todayIso);
     const suspicion = analyzeHolidayChildrenSuspicion(children);
     const displayTeenCards = isCheckedIn
         ? reg.teenCards
         : Math.max(reg.teenCards || 0, calculateRecommendedCards(children, todayIso).teenCards);
 
-    let checkedInTimeLabel = '';
-    if (reg.checkedInAt) {
-        const d = new Date(reg.checkedInAt);
-        if (!Number.isNaN(d.getTime())) {
-            checkedInTimeLabel = REPORT_TIME_FORMATTER.format(d);
-        }
-    }
+    const checkedInTimeLabel = formatTimeInPacific(reg.checkedInAt);
 
     const vm: ReportRowViewModel = {
         registration: reg,
@@ -103,7 +95,7 @@ function getReportRowViewModel(reg: HolidayRegistration, todayIso: string): Repo
         childrenDisplay: children.map((c, idx) => ({
             key: c.id || String(idx),
             name: c.name,
-            age: resolveHolidayChildAge(c, todayIso),
+            age: resolveHolidayChildAge(c, allocationDate),
             isFlagged: suspicion.flaggedChildIndices.has(idx),
         })),
     };
@@ -259,8 +251,8 @@ export function HolidayReport() {
     const searchInputId = useId();
     const {
         registrations,
-        isLoading,
         isLoaded,
+        loadFailed,
         ensureLoaded,
         loadFromSupabase,
         selectedSlotFilter,
@@ -272,8 +264,8 @@ export function HolidayReport() {
     } = useHolidayStore(
         useShallow((s) => ({
             registrations: s.registrations,
-            isLoading: s.isLoading,
             isLoaded: s.isLoaded,
+            loadFailed: s.loadFailed,
             ensureLoaded: s.ensureLoaded,
             loadFromSupabase: s.loadFromSupabase,
             selectedSlotFilter: s.selectedSlotFilter,
@@ -322,7 +314,7 @@ export function HolidayReport() {
     const cityData = useMemo(() => {
         const counts: Record<string, number> = {};
         for (const reg of registrations) {
-            if (reg.status === 'cancelled') continue;
+            if (reg.status === 'cancelled' || reg.status === 'waitlisted') continue;
             const city = reg.city?.trim() || 'Other';
             counts[city] = (counts[city] || 0) + 1;
         }
@@ -340,7 +332,7 @@ export function HolidayReport() {
             outside: 0,
         };
         for (const reg of registrations) {
-            if (reg.status === 'cancelled') continue;
+            if (reg.status === 'cancelled' || reg.status === 'waitlisted') continue;
             const key = reg.housingStatus || 'house_apartment';
             counts[key] = (counts[key] || 0) + 1;
         }
@@ -356,7 +348,7 @@ export function HolidayReport() {
             'over_90k': 0,
         };
         for (const reg of registrations) {
-            if (reg.status === 'cancelled') continue;
+            if (reg.status === 'cancelled' || reg.status === 'waitlisted') continue;
             const key = reg.incomeRange || '0_40k';
             counts[key] = (counts[key] || 0) + 1;
         }
@@ -406,6 +398,7 @@ export function HolidayReport() {
         ];
 
         const rows = registrations.map((r) => {
+            const allocationDate = holidayAllocationDate(r, todayIso);
             const children = r.children || [];
             let infants = 0;
             let toddlers = 0;
@@ -416,7 +409,7 @@ export function HolidayReport() {
             let t16_18 = 0;
 
             for (const c of children) {
-                switch (resolveHolidayChildAgeGroup(c, todayIso)) {
+                switch (resolveHolidayChildAgeGroup(c, allocationDate)) {
                     case 'infant': infants++; break;
                     case 'toddler': toddlers++; break;
                     case 'child': childCount++; break;
@@ -447,12 +440,12 @@ export function HolidayReport() {
 
             return [
                 r.ticketNumber,
-                `"${(r.parentName || '').replace(/"/g, '""')}"`,
-                `"${r.phone || ''}"`,
-                `"${r.city || ''}"`,
-                `"${HOUSING_LABELS[r.housingStatus] || r.housingStatus || ''}"`,
-                `"${INCOME_LABELS[r.incomeRange] || r.incomeRange || ''}"`,
-                `"${r.timeSlot || ''}"`,
+                r.parentName,
+                r.phone,
+                r.city,
+                HOUSING_LABELS[r.housingStatus] || r.housingStatus,
+                INCOME_LABELS[r.incomeRange] || r.incomeRange,
+                r.timeSlot,
                 infants,
                 toddlers,
                 childCount,
@@ -467,14 +460,14 @@ export function HolidayReport() {
                 r.groceryCards || 0,
                 effectiveTeenCards,
                 r.status,
-                r.checkedInAt ? new Date(r.checkedInAt).toLocaleString() : '',
-                `"${(r.checkedInBy || '').replace(/"/g, '""')}"`,
-                `"${(r.notes || '').replace(/"/g, '""')}"`,
+                formatTimeInPacific(r.checkedInAt, { dateStyle: 'short', timeStyle: 'medium' }),
+                r.checkedInBy,
+                r.notes,
                 toysHandedOut + teenCardsHandedOut,
                 toysHandedOut,
                 teenCardsHandedOut,
                 groceryCardsHandedOut,
-            ].join(',');
+            ].map(csvCell).join(',');
         });
 
         const csvContent = [headers.join(','), ...rows].join('\n');
@@ -492,8 +485,20 @@ export function HolidayReport() {
         toast.success('Holiday distribution report CSV exported');
     };
 
+    if (!isLoaded) {
+        return loadFailed ? (
+            <div role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-950">
+                Could not load the holiday report. Check your staff access and connection.
+                <button type="button" className="ml-3 underline" onClick={() => void loadFromSupabase()}>Retry</button>
+            </div>
+        ) : <p role="status">Loading holiday report…</p>;
+    }
+
     return (
         <div data-testid="holiday-report-section" className="space-y-8">
+            {loadFailed && <p role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-950">
+                Refresh failed. These totals may be out of date.
+            </p>}
             {/* Header Hub */}
             <div className="bg-gradient-to-r from-pink-900 via-purple-900 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div className="space-y-2">
@@ -983,13 +988,7 @@ export function HolidayReport() {
                             </tr>
                         </thead>
                         <tbody className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 sm:p-4 bg-slate-50/60 lg:bg-white lg:p-0 lg:table-row-group lg:divide-y lg:divide-slate-100">
-                            {isLoading && !isLoaded ? (
-                                <tr className="col-span-full block lg:table-row">
-                                    <td colSpan={5} className="block lg:table-cell py-12 text-center text-slate-400 text-xs">
-                                        Loading holiday distribution records...
-                                    </td>
-                                </tr>
-                            ) : filteredViewModels.length === 0 ? (
+                            {filteredViewModels.length === 0 ? (
                                 <tr className="col-span-full block lg:table-row">
                                     <td colSpan={5} className="block lg:table-cell py-12 text-center text-slate-400 text-xs">
                                         No registration records match your filter criteria.

@@ -2,9 +2,14 @@ import type { HolidayCardNumbers, HolidayRegistration } from '@/types/holiday';
 import { pacificDateStringFrom } from '@/lib/utils/date';
 import { getToysForAgeGroup, resolveHolidayChildAgeGroup } from './ageGroups';
 
+// Birthdays after check-in must not change the shopper list or reported age groups.
+export function holidayAllocationDate(reg: HolidayRegistration, referenceDate?: string | Date) {
+    return reg.status === 'checked_in' && reg.checkedInAt
+        ? pacificDateStringFrom(reg.checkedInAt) : referenceDate;
+}
+
 export function holidayToyCount(reg: HolidayRegistration, referenceDate?: string | Date) {
-    // A birthday after the event must not change the reported allocation.
-    const date = reg.checkedInAt ? pacificDateStringFrom(reg.checkedInAt) : referenceDate;
+    const date = holidayAllocationDate(reg, referenceDate);
     return (reg.children ?? []).reduce((sum, child) =>
         sum + (getToysForAgeGroup(resolveHolidayChildAgeGroup(child, date)) ?? 0), 0);
 }

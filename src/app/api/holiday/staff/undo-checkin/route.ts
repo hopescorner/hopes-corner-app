@@ -16,18 +16,14 @@ export async function POST(req: NextRequest) {
         if (!id || typeof id !== 'string') {
             return NextResponse.json({ error: 'Registration ID is required' }, { status: 400 });
         }
-        if (
-            expectedUpdatedAt !== undefined &&
-            expectedUpdatedAt !== null &&
-            (typeof expectedUpdatedAt !== 'string' || !Number.isFinite(Date.parse(expectedUpdatedAt)))
-        ) {
+        if (typeof expectedUpdatedAt !== 'string' || !Number.isFinite(Date.parse(expectedUpdatedAt))) {
             return NextResponse.json({ error: 'Invalid registration timestamp' }, { status: 400 });
         }
 
         const { data, error } = await getHolidayServiceClient().rpc('undo_holiday_check_in', {
             p_id: id,
             p_year: HOLIDAY_EVENT_YEAR,
-            p_expected: expectedUpdatedAt ?? null,
+            p_expected: expectedUpdatedAt,
         });
 
         if (error) {

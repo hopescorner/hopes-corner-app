@@ -1,5 +1,6 @@
 import type { HolidayChild, HolidayRegistration } from '@/types/holiday';
 import { getHolidayAgeGroup, isTeen14Plus, resolveHolidayChildAge } from './ageGroups';
+import { pacificDateStringFrom } from '@/lib/utils/date';
 import { generateHolidayShopperToken } from './shopperToken';
 
 // Fetch one snapshot so a concurrent family edit can't mix two versions of a
@@ -17,9 +18,11 @@ interface ChildRow {
 }
 
 export function staffRegistration(row: Record<string, any>): HolidayRegistration {
+    const allocationDate = row.status === 'checked_in' && row.checked_in_at
+        ? pacificDateStringFrom(row.checked_in_at) : undefined;
     const rows: ChildRow[] = row.holiday_children;
     const children: HolidayChild[] = rows.map((child) => {
-        const age = resolveHolidayChildAge(child);
+        const age = resolveHolidayChildAge(child, allocationDate);
         return {
             id: child.id,
             registrationId: row.id,

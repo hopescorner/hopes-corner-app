@@ -2,10 +2,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import { HolidayReport } from '../HolidayReport';
+import type { HolidayRegistration } from '@/types/holiday';
 import { selectHolidayMetrics } from '@/stores/useHolidayStore';
 
 const splitCsvRow = (row: string) => row.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/);
 
+let mockLoadFailed = false;
+let mockLoaded = true;
 const mockEnsureLoaded = vi.fn();
 const mockLoadFromSupabase = vi.fn();
 const mockSetSelectedSlotFilter = vi.fn();
@@ -62,11 +65,14 @@ const mockRegistrations = [
     },
 ];
 
+let mockRoster: HolidayRegistration[] = mockRegistrations;
+
 vi.mock('@/stores/useHolidayStore', () => ({
     useHolidayStore: () => ({
-        registrations: mockRegistrations,
+        registrations: mockRoster,
         isLoading: false,
-        isLoaded: true,
+        isLoaded: mockLoaded,
+        loadFailed: mockLoadFailed,
         ensureLoaded: mockEnsureLoaded,
         loadFromSupabase: mockLoadFromSupabase,
         selectedSlotFilter: null,
@@ -115,6 +121,9 @@ vi.mock('@/stores/useHolidayStore', () => ({
 describe('HolidayReport Component', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        mockLoadFailed = false;
+        mockLoaded = true;
+        mockRoster = mockRegistrations;
     });
 
     it('renders the holiday executive report header and metrics cards', () => {
@@ -134,6 +143,27 @@ describe('HolidayReport Component', () => {
         expect(giftsSummary.textContent).toContain('Toys Handed Out (All Ages)');
         expect(giftsSummary.textContent).toContain('Teen Gift Cards Handed Out');
         expect(giftsSummary.textContent).toContain('Grocery Cards Handed Out');
+    });
+
+    it('distinguishes a failed first load from zero attendance and warns about stale totals', () => {
+        mockLoaded = false;
+        mockLoadFailed = true;
+        const view = render(<HolidayReport />);
+        expect(screen.getByRole('alert')).toHaveTextContent(/Could not load/);
+        expect(screen.queryByText('Attendance Rate')).toBeNull();
+        fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+        expect(mockLoadFromSupabase).toHaveBeenCalled();
+        mockLoaded = true;
+        view.rerender(<HolidayReport />);
+        expect(screen.getByRole('alert')).toHaveTextContent(/out of date/);
+    });
+
+    it('excludes pending waitlist families from participating cities', () => {
+        mockRoster = [...mockRegistrations, {
+            ...mockRegistrations[1], id: 'reg-3', ticketNumber: 3, status: 'waitlisted', city: 'Waitlist City',
+        }];
+        render(<HolidayReport />);
+        expect(screen.queryByText('Waitlist City')).toBeNull();
     });
 
     it('renders demographic breakdowns and slot capacity tiles', () => {
@@ -211,6 +241,9 @@ describe('HolidayReport Component', () => {
 
         const ticket1Columns = splitCsvRow(rowForTicket1!);
         const ticket2Columns = splitCsvRow(rowForTicket2!);
+        expect(ticket1Columns).toHaveLength(headers.length);
+        expect(ticket1Columns[headers.indexOf('Estimated Toys (All Ages)')]).toBe('7');
+        expect(ticket1Columns[headers.indexOf('Teen Cards Handed Out')]).toBe('1');
         expect(ticket1Columns[boyIndex]).toBe('1');
         expect(ticket1Columns[girlIndex]).toBe('1');
         expect(ticket1Columns[preferNotToSayIndex]).toBe('0');
