@@ -66,6 +66,17 @@ vi.mock('@/stores/useGuestsStore', () => ({
     }),
 }));
 
+vi.mock('@/stores/useItemsStore', () => ({
+    useItemsStore: vi.fn((selector) => {
+        const state = {
+            distributedItems: [],
+            fetchItemsForGuests: vi.fn().mockResolvedValue(undefined),
+            checkAvailability: vi.fn(() => ({ available: true })),
+        };
+        return typeof selector === 'function' ? selector(state) : state;
+    }),
+}));
+
 vi.mock('@/stores/useBlockedSlotsStore', () => ({
     useBlockedSlotsStore: vi.fn(() => ({
         blockedSlots: [],

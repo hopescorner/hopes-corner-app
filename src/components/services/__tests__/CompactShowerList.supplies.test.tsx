@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterAll } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import CompactShowerList from '../CompactShowerList';
@@ -36,10 +36,22 @@ vi.mock('react-hot-toast', () => ({
     default: { success: vi.fn(), error: vi.fn() },
 }));
 
+const originalFetchItemsForGuests = useItemsStore.getState().fetchItemsForGuests;
+const mockFetchItemsForGuests = vi.fn().mockResolvedValue(undefined);
+
 describe('CompactShowerList supply eligibility', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        useItemsStore.setState({ distributedItems: [], isLoading: false, error: null });
+        useItemsStore.setState({
+            distributedItems: [],
+            isLoading: false,
+            error: null,
+            fetchItemsForGuests: mockFetchItemsForGuests,
+        });
+    });
+
+    afterAll(() => {
+        useItemsStore.setState({ fetchItemsForGuests: originalFetchItemsForGuests });
     });
 
     it('shows ineligible supply icons beside the guest name without opening the amenities panel', async () => {
@@ -66,26 +78,18 @@ describe('CompactShowerList supply eligibility', () => {
     });
 
     it('bulk-loads item history for every visible guest in one call', async () => {
-        const original = useItemsStore.getState().fetchItemsForGuests;
-        const fetchSpy = vi.fn().mockResolvedValue(undefined);
-        useItemsStore.setState({ fetchItemsForGuests: fetchSpy } as any);
+        const { unmount } = render(
+            <CompactShowerList
+                records={[
+                    { id: 'r1', guestId: 'g1', time: '09:00', status: 'booked' },
+                    { id: 'r2', guestId: 'g1', time: '10:00', status: 'booked' },
+                ]}
+            />
+        );
 
-        try {
-            const { unmount } = render(
-                <CompactShowerList
-                    records={[
-                        { id: 'r1', guestId: 'g1', time: '09:00', status: 'booked' },
-                        { id: 'r2', guestId: 'g1', time: '10:00', status: 'booked' },
-                    ]}
-                />
-            );
-
-            await waitFor(() => {
-                expect(fetchSpy).toHaveBeenCalledWith(['g1']);
-            });
-            unmount();
-        } finally {
-            useItemsStore.setState({ fetchItemsForGuests: original } as any);
-        }
+        await waitFor(() => {
+            expect(mockFetchItemsForGuests).toHaveBeenCalledWith(['g1']);
+        });
+        unmount();
     });
 });

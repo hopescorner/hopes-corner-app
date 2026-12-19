@@ -13,6 +13,16 @@ vi.mock('@/stores/useGuestsStore', async () => {
     guests.current = create(() => ({}));
     return { useGuestsStore: guests.current };
 });
+vi.mock('@/stores/useItemsStore', () => ({
+    useItemsStore: vi.fn((selector) => {
+        const state = {
+            distributedItems: [],
+            fetchItemsForGuests: vi.fn().mockResolvedValue(undefined),
+            checkAvailability: vi.fn(() => ({ available: true })),
+        };
+        return typeof selector === 'function' ? selector(state) : state;
+    }),
+}));
 vi.mock('next-auth/react', () => ({ useSession: () => ({ data: { user: { role: 'staff' } } }) }));
 vi.mock('@/components/ui/CompactWaiverIndicator', () => ({ CompactWaiverIndicator: () => null }));
 vi.mock('@/components/ui/ReminderIndicator', () => ({ ReminderIndicator: () => null }));

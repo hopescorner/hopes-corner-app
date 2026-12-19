@@ -29,6 +29,17 @@ vi.mock('@/stores/useServicesStore', () => ({
     }),
 }));
 
+vi.mock('@/stores/useItemsStore', () => ({
+    useItemsStore: vi.fn((selector) => {
+        const state = {
+            distributedItems: [],
+            fetchItemsForGuests: vi.fn().mockResolvedValue(undefined),
+            checkAvailability: vi.fn(() => ({ available: true })),
+        };
+        return typeof selector === 'function' ? selector(state) : state;
+    }),
+}));
+
 vi.mock('@/components/ui/CompactWaiverIndicator', () => ({
     CompactWaiverIndicator: () => <span data-testid="waiver-indicator">Waiver</span>,
 }));

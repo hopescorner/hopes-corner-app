@@ -33,23 +33,32 @@ vi.mock('react-hot-toast', () => ({
     },
 }));
 
+const { mockPdfSave } = vi.hoisted(() => ({
+    mockPdfSave: vi.fn(),
+}));
+
 // Mock jsPDF
 vi.mock('jspdf', () => ({
-    default: vi.fn().mockImplementation(() => ({
-        internal: {
+    default: class MockJsPDF {
+        internal = {
             pageSize: {
                 getWidth: () => 215.9,
                 getHeight: () => 279.4,
             },
-        },
-        setFontSize: vi.fn(),
-        setFont: vi.fn(),
-        setDrawColor: vi.fn(),
-        setTextColor: vi.fn(),
-        text: vi.fn(),
-        line: vi.fn(),
-        save: vi.fn(),
-    })),
+        };
+        setFontSize = vi.fn();
+        setFont = vi.fn();
+        setDrawColor = vi.fn();
+        setFillColor = vi.fn();
+        setTextColor = vi.fn();
+        setLineWidth = vi.fn();
+        text = vi.fn();
+        line = vi.fn();
+        rect = vi.fn();
+        roundedRect = vi.fn();
+        circle = vi.fn();
+        save = mockPdfSave;
+    },
 }));
 
 // Mock Lucide icons
@@ -527,11 +536,15 @@ describe('MonthlyReportGenerator', () => {
             });
 
             const downloadButton = screen.getByText('Download PDF');
-            // Click the download button - the mock jsPDF should be called
             fireEvent.click(downloadButton);
 
-            // The button should still be visible after clicking (no error thrown)
-            expect(screen.getByText('Download PDF')).toBeDefined();
+            await waitFor(() => {
+                expect(mockPdfSave).toHaveBeenCalledWith(
+                    expect.stringMatching(/^hopes-corner-report-2026-\d{2}\.pdf$/)
+                );
+            });
+            expect(toast.success).toHaveBeenCalledWith('PDF downloaded successfully!');
+            expect(toast.error).not.toHaveBeenCalled();
         });
     });
 
