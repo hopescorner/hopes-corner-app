@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.15] - 2026-12-19
+
+### Changed
+
+- **Infants (ages 0–1) now receive 3 toys per child.** Updated toy allocation from 2 to 3 toys per infant across the Volunteer Shopper checklist, check-in counts, live metrics, reports, and CSV exports.
+
 ## [0.67.14] - 2026-12-19
 
 ### Changed

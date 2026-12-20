@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.15",
+    "date": "December 19, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "3 toys per infant (ages 0–1)",
+        "description": "Updated the Holiday program toy allocation for infants (ages 0–1) from 2 to 3 toys per child across the Volunteer Shopper checklist, check-in counts, metrics, reports, and CSV exports."
+      }
+    ]
+  },
+  {
     "version": "0.67.14",
     "date": "December 19, 2026",
     "highlights": [
