@@ -80,6 +80,19 @@ function setViewportWidth(width: number) {
     window.dispatchEvent(new Event('resize'));
 }
 
+function clearPrepopulatedCards() {
+    const clear = (label: string, removeLabel: string) => {
+        const input = screen.getByLabelText(label) as HTMLInputElement;
+        let guard = 0;
+        while (Number(input.value || 0) > 0 && guard < 20) {
+            fireEvent.click(screen.getByRole('button', { name: removeLabel }));
+            guard += 1;
+        }
+    };
+    clear('Grocery Cards', 'Remove one Grocery Card');
+    clear('Teen 13+ Cards', 'Remove one Teen 13+ Card');
+}
+
 describe('HolidayProgramSection', () => {
     beforeEach(() => {
         vi.clearAllMocks();
@@ -163,6 +176,7 @@ describe('HolidayProgramSection', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Check In' }));
         const checkbox = screen.getByLabelText('Show Shopper QR after check-in');
         expect(checkbox).toBeChecked();
+        clearPrepopulatedCards();
         fireEvent.click(screen.getByText('Complete Check-In'));
         expect(await screen.findByRole('alert')).toHaveTextContent(/reopen this ticket/i);
         expect(screen.queryByText('Open View')).toBeNull();
@@ -187,6 +201,7 @@ describe('HolidayProgramSection', () => {
         expect(checkbox).toBeChecked();
         fireEvent.click(checkbox);
         expect(checkbox).not.toBeChecked();
+        clearPrepopulatedCards();
         fireEvent.click(screen.getByText('Complete Check-In'));
         await waitFor(() => expect(screen.queryByText('Event Day Check-In')).toBeNull());
         expect(screen.queryByRole('link', { name: 'Open View' })).toBeNull();
@@ -194,6 +209,7 @@ describe('HolidayProgramSection', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Checked In' }));
         fireEvent.click(screen.getByLabelText('Edit cards or notes for Ticket #2'));
         expect(screen.queryByLabelText('Show Shopper QR after check-in')).toBeNull();
+        clearPrepopulatedCards();
         fireEvent.click(screen.getByText('Save Changes'));
         await waitFor(() => expect(screen.queryByText('Edit Cards and Notes')).toBeNull());
         expect(screen.queryByRole('link', { name: 'Open View' })).toBeNull();
@@ -232,9 +248,6 @@ describe('HolidayProgramSection', () => {
     it('accepts multiple scanner entries, preserves zeroes and blocks duplicate serials', async () => {
         render(<HolidayProgramSection />);
         fireEvent.click(screen.getByRole('button', { name: 'Check In' }));
-        fireEvent.click(screen.getByRole('button', { name: '+ Add Grocery Card ($50)' }));
-        fireEvent.click(screen.getByRole('button', { name: '+ Add Teen Card ($25)' }));
-        fireEvent.click(screen.getByRole('button', { name: '+ Add Teen Card ($25)' }));
         const grocery = screen.getByLabelText('Grocery card 1');
         fireEvent.change(grocery, { target: { value: '000123' } });
         fireEvent.keyDown(grocery, { key: 'Enter' });
@@ -252,16 +265,20 @@ describe('HolidayProgramSection', () => {
         await waitFor(() => expect(screen.queryByText('Complete Check-In')).toBeNull());
     });
 
-    it('edits an existing check-in with the version staff reviewed', async () => {
+    it('edits an existing check-in with the version staff reviewed and requires serials for saved cards', async () => {
         saveHolidayStatusFilter('checked_in');
         render(<HolidayProgramSection />);
         fireEvent.click(screen.getByLabelText('Edit cards or notes for Ticket #2'));
         expect(screen.queryByText('Complete Check-In')).toBeNull();
         fireEvent.change(screen.getByPlaceholderText(/Enter notes/i), { target: { value: 'Updated' } });
         fireEvent.click(screen.getByText('Save Changes'));
+        expect(screen.getByRole('alert')).toHaveTextContent(/1 grocery card/i);
+        expect(useHolidayStore.getState().checkInRegistration).not.toHaveBeenCalled();
+        fireEvent.change(screen.getByLabelText('Grocery card 1'), { target: { value: '000222' } });
+        fireEvent.click(screen.getByText('Save Changes'));
         expect(useHolidayStore.getState().checkInRegistration).toHaveBeenCalledWith('reg-2', {
-            editing: true, groceryCards: 0, teenCards: 0, notes: 'Updated',
-            cardNumbers: { grocery: [], teen: [] },
+            editing: true, groceryCards: 1, teenCards: 0, notes: 'Updated',
+            cardNumbers: { grocery: ['000222'], teen: [] },
             expectedUpdatedAt: mockRegistrations[1].updatedAt,
         });
         await waitFor(() => expect(screen.queryByText('Save Changes')).toBeNull());
@@ -296,7 +313,6 @@ describe('HolidayProgramSection', () => {
     it('blocks saving until a pending barcode scan finishes or staff close the camera', async () => {
         render(<HolidayProgramSection />);
         fireEvent.click(screen.getByRole('button', { name: 'Check In' }));
-        fireEvent.click(screen.getByRole('button', { name: '+ Add Grocery Card ($50)' }));
         fireEvent.click(screen.getByRole('button', { name: 'Scan Grocery card 1' }));
         const submit = screen.getByRole('button', { name: 'Complete Check-In' });
         expect(submit).toBeDisabled();
@@ -311,6 +327,7 @@ describe('HolidayProgramSection', () => {
         });
         render(<HolidayProgramSection />);
         fireEvent.click(screen.getByRole('button', { name: 'Check In' }));
+        clearPrepopulatedCards();
         expect(screen.getByLabelText('Teen 13+ Cards')).toHaveValue('0');
         expect(screen.queryByText(/Tell the shopper/)).toBeNull();
         fireEvent.click(screen.getByText('Complete Check-In'));
@@ -383,6 +400,7 @@ describe('HolidayProgramSection', () => {
             expect(screen.getByText('Teen (16-18)')).toBeDefined();
         });
 
+        clearPrepopulatedCards();
         const notesTextarea = screen.getByPlaceholderText(/Enter notes/i);
         fireEvent.change(notesTextarea, { target: { value: 'Handed grocery card #4421' } });
 
@@ -394,7 +412,7 @@ describe('HolidayProgramSection', () => {
         }));
     });
 
-    it('defaults regular family check-in to 0 cards and counts only cards with recorded serials', async () => {
+    it('auto-populates eligible card slots, blocks saving with missing serials, and lets staff remove cards with minus', async () => {
         const checkInSpy = vi.fn().mockResolvedValue(true);
         useHolidayStore.setState({ checkInRegistration: checkInSpy });
 
@@ -402,9 +420,26 @@ describe('HolidayProgramSection', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Check In' }));
 
         expect(screen.getByText(/Eligible: 1 Grocery \(\$50\) · 2 Teen \(\$25\)/i)).toBeVisible();
+        expect(screen.getByLabelText('Grocery Cards')).toHaveValue('1');
+        expect(screen.getByLabelText('Teen 13+ Cards')).toHaveValue('2');
+        expect(screen.getByLabelText('Grocery card 1')).toBeInTheDocument();
+        expect(screen.getByLabelText('Teen card 1')).toBeInTheDocument();
+        expect(screen.getByLabelText('Teen card 2')).toBeInTheDocument();
+        expect(screen.getAllByText('Needs serial')).toHaveLength(3);
+        expect(screen.queryByRole('button', { name: /Add Grocery Card/i })).toBeNull();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Complete Check-In' }));
+        expect(screen.getByRole('alert')).toHaveTextContent(/1 grocery card and 2 teen cards/i);
+        expect(screen.getByLabelText('Grocery card 1')).toHaveAttribute('aria-invalid', 'true');
+        expect(checkInSpy).not.toHaveBeenCalled();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Remove one Grocery Card' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Remove one Teen 13+ Card' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Remove one Teen 13+ Card' }));
+        expect(screen.queryByRole('alert')).toBeNull();
         expect(screen.getByLabelText('Grocery Cards')).toHaveValue('0');
         expect(screen.getByLabelText('Teen 13+ Cards')).toHaveValue('0');
-
+        expect(screen.queryByLabelText('Grocery card 1')).toBeNull();
         fireEvent.click(screen.getByRole('button', { name: 'Complete Check-In' }));
         await waitFor(() => {
             expect(checkInSpy).toHaveBeenCalledWith('reg-1', expect.objectContaining({
@@ -413,17 +448,23 @@ describe('HolidayProgramSection', () => {
                 cardNumbers: { grocery: [], teen: [] },
             }));
         });
+    });
 
-        checkInSpy.mockClear();
+    it('saves auto-populated cards once every serial is entered', async () => {
+        const checkInSpy = vi.fn().mockResolvedValue(true);
+        useHolidayStore.setState({ checkInRegistration: checkInSpy });
+
+        render(<HolidayProgramSection />);
         fireEvent.click(screen.getByRole('button', { name: 'Check In' }));
-        fireEvent.change(screen.getByLabelText('Grocery Cards'), { target: { value: '2' } });
         fireEvent.change(screen.getByLabelText('Grocery card 1'), { target: { value: '005500' } });
+        fireEvent.change(screen.getByLabelText('Teen card 1'), { target: { value: '005501' } });
+        fireEvent.change(screen.getByLabelText('Teen card 2'), { target: { value: '005502' } });
         fireEvent.click(screen.getByRole('button', { name: 'Complete Check-In' }));
         await waitFor(() => {
             expect(checkInSpy).toHaveBeenCalledWith('reg-1', expect.objectContaining({
                 groceryCards: 1,
-                teenCards: 0,
-                cardNumbers: { grocery: ['005500'], teen: [] },
+                teenCards: 2,
+                cardNumbers: { grocery: ['005500'], teen: ['005501', '005502'] },
             }));
         });
     });
@@ -436,9 +477,8 @@ describe('HolidayProgramSection', () => {
         const decrease = screen.getByRole('button', { name: 'Remove one Grocery Card' });
         const increase = screen.getByRole('button', { name: 'Add one Grocery Card' });
 
-        expect(decrease).toBeDisabled();
-        fireEvent.click(increase);
         expect(groceryInput).toHaveValue('1');
+        expect(decrease).toBeEnabled();
         fireEvent.click(increase);
         expect(groceryInput).toHaveValue('2');
         fireEvent.click(decrease);
@@ -446,13 +486,15 @@ describe('HolidayProgramSection', () => {
         fireEvent.click(decrease);
         expect(groceryInput).toHaveValue('0');
         expect(decrease).toBeDisabled();
+        fireEvent.click(increase);
+        expect(groceryInput).toHaveValue('1');
 
         fireEvent.focus(groceryInput);
         expect(groceryInput.selectionStart).toBe(0);
         expect(groceryInput.selectionEnd).toBe(1);
     });
 
-    it('updates live checkout status as cards are added, counted, filled to limit, and over limit', () => {
+    it('updates live checkout status as cards are counted, filled to limit, and over limit', () => {
         render(<HolidayProgramSection />);
         fireEvent.click(screen.getByRole('button', { name: 'Check In' }));
 
@@ -463,13 +505,11 @@ describe('HolidayProgramSection', () => {
         expect(within(statusPanel).getByRole('status')).toHaveTextContent(/3 more gift cards left to scan/i);
         expect(groceryTile).toHaveTextContent('0 / 1');
         expect(groceryTile).toHaveTextContent('1 more left');
+        expect(groceryTile).toHaveTextContent('1 open — scan or type serial to count');
         expect(teenTile).toHaveTextContent('0 / 2');
         expect(teenTile).toHaveTextContent('2 more left');
-
-        fireEvent.click(screen.getByRole('button', { name: '+ Add Grocery Card ($50)' }));
-        expect(groceryTile).toHaveTextContent('0 / 1');
-        expect(groceryTile).toHaveTextContent('1 open — scan or type serial to count');
-        expect(screen.getByText('Needs serial')).toBeVisible();
+        expect(teenTile).toHaveTextContent('2 open — scan or type serial to count');
+        expect(screen.getAllByText('Needs serial')).toHaveLength(3);
 
         fireEvent.change(screen.getByLabelText('Grocery card 1'), { target: { value: '001100' } });
         expect(groceryTile).toHaveTextContent('1 / 1');
@@ -477,19 +517,17 @@ describe('HolidayProgramSection', () => {
         expect(screen.getByText('Counted')).toBeVisible();
         expect(within(statusPanel).getByRole('status')).toHaveTextContent(/2 more gift cards left to scan/i);
 
-        fireEvent.click(screen.getByRole('button', { name: '+ Add Teen Card ($25)' }));
         fireEvent.change(screen.getByLabelText('Teen card 1'), { target: { value: '002200' } });
         expect(teenTile).toHaveTextContent('1 / 2');
         expect(teenTile).toHaveTextContent('1 more left');
         expect(within(statusPanel).getByRole('status')).toHaveTextContent(/1 more gift card left to scan/i);
 
-        fireEvent.click(screen.getByRole('button', { name: '+ Add Teen Card ($25)' }));
         fireEvent.change(screen.getByLabelText('Teen card 2'), { target: { value: '002201' } });
         expect(teenTile).toHaveTextContent('2 / 2');
         expect(teenTile).toHaveTextContent('Limit reached');
         expect(within(statusPanel).getByRole('status')).toHaveTextContent(/Limit reached — all 3 eligible gift cards recorded/i);
 
-        fireEvent.click(screen.getByRole('button', { name: '+ Add Grocery Card ($50)' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Add one Grocery Card' }));
         expect(screen.getByText('Extra (over limit)')).toBeVisible();
         fireEvent.change(screen.getByLabelText('Grocery card 2'), { target: { value: '003300' } });
         expect(groceryTile).toHaveTextContent('2 / 1');
@@ -1337,8 +1375,8 @@ describe('age display parity (desktop + mobile)', () => {
         expect(screen.getAllByText('Child (5-12)').length).toBeGreaterThanOrEqual(2);
         expect(screen.queryByText('Age 0')).toBeNull();
         expect(screen.getByText(/Eligible: 1 Grocery \(\$50\) · 3 Teen \(\$25\)/i)).toBeVisible();
-        expect((screen.getByLabelText(/Grocery Cards/i) as HTMLInputElement).value).toBe('0');
-        expect((screen.getByLabelText(/Teen 13\+ Cards/i) as HTMLInputElement).value).toBe('0');
+        expect((screen.getByLabelText(/Grocery Cards/i) as HTMLInputElement).value).toBe('1');
+        expect((screen.getByLabelText(/Teen 13\+ Cards/i) as HTMLInputElement).value).toBe('3');
     });
 
     it('flags suspicious same-year birthdates with a reason, filters via Flagged button, and never blocks saving', async () => {

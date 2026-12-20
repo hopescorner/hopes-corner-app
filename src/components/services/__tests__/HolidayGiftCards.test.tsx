@@ -358,28 +358,23 @@ describe('CardNumberFields store choice', () => {
         expect(img).toHaveAttribute('aria-hidden', 'true');
     });
 
-    it('shows guidance text when both card counts are zero and supports quick add buttons', () => {
-        const onAddCard = vi.fn();
+    it('shows guidance text when both card counts are zero without quick add buttons', () => {
         render(
             <CardNumberFields
                 cards={{ grocery: [], teen: [] }}
                 grocery={0}
                 teen={0}
                 onChange={vi.fn()}
-                onAddCard={onAddCard}
             />
         );
         expect(screen.getByText('0 counted')).toBeInTheDocument();
         expect(screen.getByText(/No gift cards added yet/i)).toBeInTheDocument();
         expect(screen.queryByRole('group')).toBeNull();
-
-        fireEvent.click(screen.getByRole('button', { name: '+ Add Grocery Card ($50)' }));
-        fireEvent.click(screen.getByRole('button', { name: '+ Add Teen Card ($25)' }));
-        expect(onAddCard).toHaveBeenNthCalledWith(1, 'grocery');
-        expect(onAddCard).toHaveBeenNthCalledWith(2, 'teen');
+        expect(screen.queryByRole('button', { name: /Add Grocery Card/i })).toBeNull();
+        expect(screen.queryByRole('button', { name: /Add Teen Card/i })).toBeNull();
     });
 
-    it('shows eligible count, per-row Needs serial / Counted / Extra badges, and limit tooltip', () => {
+    it('shows eligible count and per-row Needs serial / Counted / Extra badges', () => {
         const { rerender } = render(
             <CardNumberFields
                 cards={{ grocery: [], teen: [] }}
@@ -388,13 +383,10 @@ describe('CardNumberFields store choice', () => {
                 eligibleGrocery={1}
                 eligibleTeen={0}
                 onChange={vi.fn()}
-                onAddCard={vi.fn()}
             />
         );
         expect(screen.getByText('0 / 1 counted')).toBeInTheDocument();
         expect(screen.getByText('Needs serial')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: '+ Add Grocery Card ($50)' }))
-            .toHaveAttribute('title', 'Eligible limit reached — click to add an extra card');
 
         rerender(
             <CardNumberFields
@@ -404,12 +396,38 @@ describe('CardNumberFields store choice', () => {
                 eligibleGrocery={1}
                 eligibleTeen={0}
                 onChange={vi.fn()}
-                onAddCard={vi.fn()}
             />
         );
         expect(screen.getByText('2 / 1 counted')).toBeInTheDocument();
         expect(screen.getByText('Counted')).toBeInTheDocument();
         expect(screen.getByText('Extra (over limit)')).toBeInTheDocument();
+    });
+
+    it('marks empty serial inputs invalid when missing serial validation is shown', () => {
+        const { rerender } = render(
+            <CardNumberFields
+                cards={{ grocery: ['0001'], teen: [] }}
+                grocery={1}
+                teen={1}
+                onChange={vi.fn()}
+                showMissingSerialErrors
+            />
+        );
+        expect(screen.getByLabelText('Grocery card 1')).not.toHaveAttribute('aria-invalid');
+        const teenInput = screen.getByLabelText('Teen card 1');
+        expect(teenInput).toHaveAttribute('aria-invalid', 'true');
+        expect(teenInput.className).toContain('border-rose-400');
+
+        rerender(
+            <CardNumberFields
+                cards={{ grocery: ['0001'], teen: ['T-001'] }}
+                grocery={1}
+                teen={1}
+                onChange={vi.fn()}
+                showMissingSerialErrors
+            />
+        );
+        expect(screen.getByLabelText('Teen card 1')).not.toHaveAttribute('aria-invalid');
     });
 });
 

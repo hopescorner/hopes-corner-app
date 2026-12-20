@@ -436,24 +436,22 @@ export function compactNumbers(cards: HolidayCardNumbers): HolidayCardNumbers {
     return numbers;
 }
 
-export function CardNumberFields({ cards, grocery, teen, onChange, onAddCard, onScanningChange, eligibleGrocery, eligibleTeen, isWaitlist }: {
+export function CardNumberFields({ cards, grocery, teen, onChange, onScanningChange, eligibleGrocery, eligibleTeen, isWaitlist, showMissingSerialErrors }: {
     cards: HolidayCardNumbers;
     grocery: number;
     teen: number;
     onChange: (cards: HolidayCardNumbers) => void;
-    onAddCard?: (kind: HolidayCardKind) => void;
     onScanningChange?: (scanning: boolean) => void;
     eligibleGrocery?: number;
     eligibleTeen?: number;
     isWaitlist?: boolean;
+    showMissingSerialErrors?: boolean;
 }) {
     const [camera, setCamera] = useState<string | null>(null);
     const numbers = compactNumbers(cards);
     const error = cardNumberError(numbers, grocery, teen);
     const recorded = numbers.grocery.length + numbers.teen.length;
     const eligibleTotal = (eligibleGrocery ?? 0) + (eligibleTeen ?? 0);
-    const groceryAtLimit = !isWaitlist && eligibleGrocery !== undefined && grocery >= eligibleGrocery;
-    const teenAtLimit = !isWaitlist && eligibleTeen !== undefined && teen >= eligibleTeen;
     const inputs = useRef<HTMLDivElement>(null);
 
     function advance(input: HTMLInputElement) {
@@ -473,39 +471,9 @@ export function CardNumberFields({ cards, grocery, teen, onChange, onAddCard, on
             </div>
             <p className="text-xs text-slate-600">
                 {grocery + teen === 0 && cards.grocery.length + cards.teen.length === 0
-                    ? 'No gift cards added yet. Add a card below or at the gift card table—only cards with a serial number are counted.'
-                    : 'Tap the store on the card, then scan or type its unique serial. Only cards with a serial number are counted in totals.'}
+                    ? 'No gift cards added yet. Use + to add cards — only cards with a serial number are counted.'
+                    : 'Tap the store on each card, then scan or type its unique serial. Use − above to remove cards you are not handing out; only cards with a serial number are counted.'}
             </p>
-            {onAddCard && (
-                <div className="flex flex-wrap gap-2">
-                    <button
-                        type="button"
-                        disabled={grocery >= MAX_HOLIDAY_CARD_COUNT}
-                        title={groceryAtLimit ? 'Eligible limit reached — click to add an extra card' : undefined}
-                        onClick={() => onAddCard('grocery')}
-                        className={`min-h-11 rounded-lg border px-3 text-xs font-bold disabled:opacity-50 ${
-                            groceryAtLimit
-                                ? 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'
-                                : 'border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
-                        }`}
-                    >
-                        + Add Grocery Card ($50)
-                    </button>
-                    <button
-                        type="button"
-                        disabled={teen >= MAX_HOLIDAY_CARD_COUNT}
-                        title={teenAtLimit ? 'Eligible limit reached — click to add an extra card' : undefined}
-                        onClick={() => onAddCard('teen')}
-                        className={`min-h-11 rounded-lg border px-3 text-xs font-bold disabled:opacity-50 ${
-                            teenAtLimit
-                                ? 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'
-                                : 'border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100'
-                        }`}
-                    >
-                        + Add Teen Card ($25)
-                    </button>
-                </div>
-            )}
             {(['grocery', 'teen'] as const).map(kind => {
                 const count = kind === 'grocery' ? grocery : teen;
                 const eligibleCount = kind === 'grocery' ? eligibleGrocery : eligibleTeen;
@@ -515,6 +483,7 @@ export function CardNumberFields({ cards, grocery, teen, onChange, onAddCard, on
                     const label = `${kind === 'grocery' ? 'Grocery' : 'Teen'} card ${index + 1}`;
                     const isExtra = !isWaitlist && eligibleCount !== undefined && index >= eligibleCount;
                     const hasSerial = Boolean(cards[kind][index]);
+                    const isMissingSerial = Boolean(showMissingSerialErrors) && index < count && !hasSerial;
                     function update(value: string) {
                         const list = [...cards[kind]];
                         list[index] = value.replace(/\s/g, '');
@@ -583,6 +552,7 @@ export function CardNumberFields({ cards, grocery, teen, onChange, onAddCard, on
                                 <label className="min-w-0 flex-1 text-xs font-semibold text-slate-700">
                                     <span className="sr-only">{label}</span>
                                     <input type="text" autoComplete="off" autoCapitalize="none" spellCheck={false} data-card-serial
+                                        aria-invalid={isMissingSerial || undefined}
                                         value={cards[kind][index] ?? ''} onChange={e => update(e.target.value)}
                                         onKeyDown={e => {
                                             if (e.key === 'Enter') {
@@ -591,7 +561,9 @@ export function CardNumberFields({ cards, grocery, teen, onChange, onAddCard, on
                                             }
                                         }}
                                         placeholder="Card number"
-                                        className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2 font-mono text-base" />
+                                        className={`min-h-11 w-full rounded-lg border bg-white px-2 font-mono text-base ${
+                                            isMissingSerial ? 'border-rose-400 ring-2 ring-rose-100' : 'border-slate-300'
+                                        }`} />
                                 </label>
                                 <button type="button" aria-label={`Scan ${label}`} onClick={() => setCamera(label)}
                                     className="flex min-h-11 items-center gap-1 rounded-lg bg-emerald-100 px-3 text-sm font-bold text-emerald-900">

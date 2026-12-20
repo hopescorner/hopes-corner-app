@@ -428,12 +428,16 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                 teen: registration.teenCards,
             };
         }
-        return { grocery: 0, teen: 0 };
-    }, [editing, registration]);
+        return {
+            grocery: eligible.groceryCards,
+            teen: eligible.teenCards,
+        };
+    }, [editing, eligible, registration]);
 
     const [checkInGroceryCards, setCheckInGroceryCards] = useState(String(initialCards.grocery));
     const [checkInTeenCards, setCheckInTeenCards] = useState(String(initialCards.teen));
     const [checkInNotes, setCheckInNotes] = useState<string>(registration.notes || '');
+    const [cardValidationError, setCardValidationError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const checkInSuspicion = useMemo(
@@ -501,6 +505,23 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
         if (!isValidHolidayCardCount(groceryCount) || !isValidHolidayCardCount(teenCount)) return;
         const cardNumbers = compactNumbers(cards);
         if (cardNumberError(cardNumbers, groceryCount, teenCount)) return;
+        const missingGrocerySlots = groceryCount - cardNumbers.grocery.length;
+        const missingTeenSlots = teenCount - cardNumbers.teen.length;
+        if (missingGrocerySlots > 0 || missingTeenSlots > 0) {
+            const missingParts = [
+                missingGrocerySlots > 0
+                    ? `${missingGrocerySlots} grocery card${missingGrocerySlots === 1 ? '' : 's'}`
+                    : null,
+                missingTeenSlots > 0
+                    ? `${missingTeenSlots} teen card${missingTeenSlots === 1 ? '' : 's'}`
+                    : null,
+            ].filter(Boolean).join(' and ');
+            setCardValidationError(
+                `Enter or scan a serial number for the ${missingParts} still missing, or use − to remove cards you are not handing out.`
+            );
+            return;
+        }
+        setCardValidationError('');
         setIsSubmitting(true);
         setSaveError('');
         try {
@@ -692,7 +713,10 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                             caption={groceryStatus.caption}
                             tone={groceryStatus.tone}
                             value={checkInGroceryCards}
-                            onChange={setCheckInGroceryCards}
+                            onChange={(next) => {
+                                setCheckInGroceryCards(next);
+                                setCardValidationError('');
+                            }}
                         />
                         <CardCountField
                             id={checkinTeenCardsId}
@@ -700,7 +724,10 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                             caption={teenStatus.caption}
                             tone={teenStatus.tone}
                             value={checkInTeenCards}
-                            onChange={setCheckInTeenCards}
+                            onChange={(next) => {
+                                setCheckInTeenCards(next);
+                                setCardValidationError('');
+                            }}
                         />
                     </div>
 
@@ -716,19 +743,13 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                             eligibleGrocery={eligible.groceryCards}
                             eligibleTeen={eligible.teenCards}
                             isWaitlist={isWaitlist}
+                            showMissingSerialErrors={Boolean(cardValidationError)}
                             onScanningChange={setScanning}
-                            onAddCard={(kind) => {
-                                if (kind === 'grocery') {
-                                    setCheckInGroceryCards((prev) =>
-                                        String(Math.min(MAX_HOLIDAY_CARD_COUNT, Math.max(0, Math.floor(Number(prev) || 0)) + 1))
-                                    );
-                                } else {
-                                    setCheckInTeenCards((prev) =>
-                                        String(Math.min(MAX_HOLIDAY_CARD_COUNT, Math.max(0, Math.floor(Number(prev) || 0)) + 1))
-                                    );
-                                }
-                            }}
-                            onChange={next => { setCards(next); setSaveError(''); }} />
+                            onChange={next => {
+                                setCards(next);
+                                setSaveError('');
+                                setCardValidationError('');
+                            }} />
                     ) : !saveError && <p role="status">Loading card numbers…</p>}
 
                     <div className="space-y-1.5">
@@ -754,6 +775,11 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                         </label>
                     )}
                     {scanning && <p role="status" className="text-sm text-slate-700">Finish scanning or close the camera before saving.</p>}
+                    {cardValidationError && (
+                        <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm font-semibold text-rose-900">
+                            {cardValidationError}
+                        </p>
+                    )}
                     {saveError && (
                         <p role="alert" className="text-sm text-rose-800">
                             {saveError}
