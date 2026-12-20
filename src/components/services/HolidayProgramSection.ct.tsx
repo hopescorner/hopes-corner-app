@@ -172,6 +172,10 @@ test.describe('HolidayProgramSection responsive layout & touch UX', () => {
     await component.getByLabel('Close shopper QR').click();
     await expect(component.getByLabel('Edit cards or notes for Ticket #139')).toHaveCount(0);
     await component.getByRole('button', { name: 'Checked In', exact: true }).click();
+    await expect(component.getByLabel('Edit cards or notes for Ticket #139')).toHaveCount(0);
+    const completed = component.getByRole('button', { name: 'Completed', exact: true });
+    await expect(completed).toBeInViewport({ ratio: 1 });
+    await completed.click();
     await expect(component.getByLabel('Edit cards or notes for Ticket #139')).toBeVisible();
   });
 
@@ -394,7 +398,7 @@ test('reads a Code 39 card from video, reopens the saved list and prints only th
   await component.getByText('Complete Check-In').click();
   await expect(component.getByLabel('Edit cards or notes for Ticket #139')).toHaveCount(0);
   await component.getByRole('button', { name: 'Checked In', exact: true }).click();
-  await expect(component.getByText('1/1 numbers recorded')).toBeVisible();
+  await expect(component.getByText('1/2 numbers recorded')).toBeVisible();
   await component.getByLabel('Edit cards or notes for Ticket #139').click();
   await expect(component.getByLabel('Grocery card 1', { exact: true })).toHaveValue('001234');
   await component.getByLabel('Close check-in').click();
@@ -410,6 +414,49 @@ test('reads a Code 39 card from video, reopens the saved list and prints only th
   await page.emulateMedia({ media: 'print' });
   await expect(component).toBeHidden();
   await expect(report.getByText('001234')).toBeVisible();
+});
+
+test('moves a family only after saving the last card and returns it when a card is removed', async ({ mount, page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const reg = { ...sampleRegistrations[1], groceryCards: 0, teenCards: 0, recordedCardCount: 0 };
+  const saved = '2026-12-20T17:20:00Z';
+  const numbers = { grocery: ['GC-1001'], teen: ['GC-1002', 'GC-1003'] };
+  let releaseSave!: () => void;
+  const saving = new Promise<void>(resolve => { releaseSave = resolve; });
+  await page.route('**/api/holiday/staff/check-in', async route => {
+    const body = route.request().postDataJSON();
+    expect(route.request().method()).toBe('PATCH');
+    await saving;
+    await route.fulfill({ json: { registration: {
+      checked_in_at: reg.checkedInAt, updated_at: saved, grocery_cards: body.groceryCards, teen_cards: body.teenCards,
+    } } });
+  });
+  await page.route('**/api/holiday/staff/gift-cards*', route => route.fulfill({ json: { records: [{
+    id: reg.id, updatedAt: saved, cardNumbers: numbers,
+  }] } }));
+  const component = await mount(<HolidayProgramSectionStory registrations={[reg]} initialStatusFilter="checked_in" />);
+  const family = component.getByTestId('mobile-reg-card-140');
+  const edit = family.getByLabel('Edit cards or notes for Ticket #140');
+  const save = component.getByRole('button', { name: 'Save Changes' });
+  await edit.click();
+  await component.getByLabel('Grocery card 1', { exact: true }).fill(numbers.grocery[0]);
+  await component.getByLabel('Teen card 1', { exact: true }).fill(numbers.teen[0]);
+  await component.getByLabel('Teen card 2', { exact: true }).fill(numbers.teen[1]);
+  await save.click();
+  await expect(family).toBeAttached();
+  releaseSave();
+  await expect(family).toHaveCount(0);
+  await component.getByRole('button', { name: 'Completed', exact: true }).click();
+  await expect(family.getByText('3/3 numbers recorded')).toBeVisible();
+  await edit.click();
+  const teen = component.getByLabel('Teen card 2', { exact: true });
+  await expect(teen).toHaveValue(numbers.teen[1]);
+  await teen.clear();
+  await component.getByRole('button', { name: 'Remove one Teen 13+ Card' }).click();
+  await save.click();
+  await expect(family).toHaveCount(0);
+  await component.getByRole('button', { name: 'Checked In', exact: true }).click();
+  await expect(family.getByText('2/3 numbers recorded')).toBeVisible();
 });
 
 test('allows manual serial entry after camera permission is denied', async ({ mount, page }) => {
@@ -500,6 +547,8 @@ test('saves the tapped store or a custom store and amount with each card, shows 
   await component.getByText('Complete Check-In').click();
   await expect(component.getByLabel('Edit cards or notes for Ticket #139')).toHaveCount(0);
   await component.getByRole('button', { name: 'Checked In', exact: true }).click();
+  await expect(component.getByLabel('Edit cards or notes for Ticket #139')).toHaveCount(0);
+  await component.getByRole('button', { name: 'Completed', exact: true }).click();
   await expect(component.getByText('2/2 numbers recorded')).toBeVisible();
   expect(requests[0].cardNumbers).toEqual(cardNumbers);
 

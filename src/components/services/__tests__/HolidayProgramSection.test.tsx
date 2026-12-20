@@ -146,6 +146,37 @@ describe('HolidayProgramSection', () => {
         expect(screen.getByTestId('holiday-teen-cards-card').textContent).toContain('0 Handed Out');
     });
 
+    it('moves families between Checked In and Completed when the saved card mix changes', () => {
+        const partial = {
+            ...mockRegistrations[0], status: 'checked_in' as const, checkedInAt: '2026-12-20T18:00:00Z',
+            groceryCards: 1, teenCards: 1, recordedCardCount: 2,
+        };
+        const complete = { ...partial, teenCards: 2, recordedCardCount: 3 };
+        const setFamily = (family: HolidayRegistration) => {
+            act(() => useHolidayStore.setState({ registrations: [family, mockRegistrations[1]] }));
+        };
+        setFamily(partial);
+        saveHolidayStatusFilter('checked_in');
+        render(<HolidayProgramSection />);
+        expect(screen.getByText('2/3 numbers recorded')).toBeVisible();
+        setFamily(complete);
+        expect(screen.queryByText('Example Parent A')).toBeNull();
+        expect(screen.getByText('Example Parent B')).toBeVisible();
+        fireEvent.click(screen.getByRole('button', { name: 'Completed' }));
+        expect(screen.getByText('Example Parent A')).toBeVisible();
+        expect(screen.getByLabelText('Edit cards or notes for Ticket #1')).toBeVisible();
+        expect(screen.getByLabelText('Undo check-in for Ticket #1')).toBeVisible();
+        expect(screen.queryByText('Example Parent B')).toBeNull();
+        fireEvent.click(screen.getByRole('button', { name: 'All' }));
+        expect(screen.getByText('Example Parent A')).toBeVisible();
+        expect(screen.getByText('Example Parent B')).toBeVisible();
+        fireEvent.click(screen.getByRole('button', { name: 'Completed' }));
+        setFamily(partial);
+        expect(screen.queryByText('Example Parent A')).toBeNull();
+        fireEvent.click(screen.getByRole('button', { name: 'Checked In' }));
+        expect(screen.getByText('Example Parent A')).toBeVisible();
+    });
+
     it('filters registrations by searching parent or ticket', () => {
         render(<HolidayProgramSection />);
 
@@ -342,7 +373,7 @@ describe('HolidayProgramSection', () => {
         }] }));
         try {
             render(<HolidayProgramSection />);
-            fireEvent.click(screen.getByRole('button', { name: 'Checked In' }));
+            fireEvent.click(screen.getByRole('button', { name: 'Completed' }));
             fireEvent.click(screen.getByLabelText('Edit cards or notes for Ticket #2'));
             expect(await screen.findByRole('alert')).toHaveTextContent(/Could not verify saved cards/);
             expect(screen.getByRole('button', { name: 'Save Changes' })).toBeDisabled();
@@ -364,7 +395,7 @@ describe('HolidayProgramSection', () => {
         const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
 
         render(<HolidayProgramSection />);
-        fireEvent.click(screen.getByRole('button', { name: 'Checked In' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Completed' }));
         fireEvent.click(screen.getByLabelText('Edit cards or notes for Ticket #2'));
         const undoBtn = await screen.findByRole('button', { name: 'Undo Check-In' });
         expect(undoBtn).not.toBeDisabled();

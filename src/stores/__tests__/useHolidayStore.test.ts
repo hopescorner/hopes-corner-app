@@ -323,6 +323,19 @@ describe('useHolidayStore & Selectors', () => {
     });
 
     describe('selectFilteredHolidayRegistrations', () => {
+        it('keeps missing serials and missing card types in Checked In, even with extra cards', () => {
+            const family = mockRegistrations[0];
+            const rows = [
+                { ...family, ticketNumber: 1, recordedCardCount: 2 },
+                { ...family, ticketNumber: 2, recordedCardCount: 1 },
+                { ...family, ticketNumber: 3, groceryCards: 2, teenCards: 0, recordedCardCount: 2 },
+                { ...family, ticketNumber: 4, groceryCards: 0, teenCards: 0, recordedCardCount: 0, timeSlot: 'Waitlist' },
+                { ...family, ticketNumber: 5, groceryCards: 0, teenCards: 1, recordedCardCount: 1, timeSlot: 'Waitlist' },
+            ];
+            expect(selectFilteredHolidayRegistrations(rows, '', null, 'checked_in').map(r => r.ticketNumber)).toEqual([2, 3, 4]);
+            expect(selectFilteredHolidayRegistrations(rows, '', null, 'completed').map(r => r.ticketNumber)).toEqual([1, 5]);
+        });
+
         it('filters by status correctly', () => {
             const checkedInOnly = selectFilteredHolidayRegistrations(
                 mockRegistrations,

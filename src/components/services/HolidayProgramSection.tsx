@@ -35,7 +35,7 @@ import {
 } from '@/stores/useHolidayStore';
 import { csvCell } from '@/lib/utils/csv';
 import { formatTimeInPacific } from '@/lib/utils/date';
-import { holidayAllocationDate, holidayToyCount } from '@/lib/holiday/distribution';
+import { holidayAllocationDate, holidayRosterProgress, holidayToyCount } from '@/lib/holiday/distribution';
 import { HolidayRegistration } from '@/types/holiday';
 import {
     readHolidayTicketSort,
@@ -44,6 +44,7 @@ import {
     type HolidayTicketSortDirection,
 } from '@/lib/holiday/rosterSortPreference';
 import {
+    HOLIDAY_STATUS_FILTERS,
     readHolidayStatusFilter,
     saveHolidayStatusFilter,
     subscribeHolidayStatusFilter,
@@ -127,6 +128,7 @@ interface HolidayChildDisplayItem {
 interface HolidayRegistrationViewModel {
     registration: HolidayRegistration;
     isCheckedIn: boolean;
+    progress: ReturnType<typeof holidayRosterProgress>;
     displayTeenCards: number;
     checkedInTimeLabel: string;
     suspicion: HolidaySuspicionReport;
@@ -177,6 +179,7 @@ function getRegistrationViewModel(
 
     const vm: HolidayRegistrationViewModel = {
         registration: reg,
+        progress: holidayRosterProgress(reg, todayIso),
         isCheckedIn,
         displayTeenCards,
         checkedInTimeLabel: isCheckedIn ? formatTimeInPacific(reg.checkedInAt) : '',
@@ -356,7 +359,7 @@ const HolidayDesktopRow = memo(function HolidayDesktopRow({
                             )}
                         </>
                     )}
-                    <CardProgress registration={reg} />
+                    <CardProgress progress={vm.progress} />
                 </div>
             </td>
 
@@ -540,7 +543,7 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
                             )}
                         </div>
                     </div>
-                    <CardProgress registration={reg} />
+                    <CardProgress progress={vm.progress} />
                     <div className="flex flex-wrap gap-1.5">
                         {childrenDisplay.map((child) => (
                             <span
@@ -823,7 +826,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
 
         const filtered = activeViewModels.filter((vm) => {
             const r = vm.registration;
-            if (activeRosterTab === 'registrations' && statusFilter !== 'all' && r.status !== statusFilter) {
+            if (activeRosterTab === 'registrations' && statusFilter !== 'all' && vm.progress.status !== statusFilter) {
                 return false;
             }
             if (activeRosterTab === 'registrations' && selectedSlotFilter && r.timeSlot !== selectedSlotFilter) {
@@ -1443,9 +1446,9 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             </div>
 
             {/* Sticky Search, Tabs & Filter Controls */}
-            <div className="order-2 md:order-5 sticky top-0 z-20 md:static bg-white p-2.5 md:p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-2 md:gap-3">
+            <div className="order-2 md:order-5 sticky top-0 z-20 md:static bg-white p-2.5 md:p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col gap-2 md:gap-3">
                 {/* Search Input & Quick Scan Button */}
-                <div className="flex items-center gap-2 w-full lg:max-w-md xl:max-w-lg min-w-0">
+                <div className="flex items-center gap-2 w-full min-w-0">
                     <div className="relative flex-1 min-w-0">
                         <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                         <label htmlFor={searchInputId} className="sr-only">
@@ -1488,7 +1491,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                 </div>
 
                 {/* Roster Tabs, Status Pills, Flagged Filter & Sort Toggle */}
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 md:pb-0 md:flex-wrap md:overflow-visible md:gap-2 w-full lg:w-auto lg:justify-end">
+                <div className="flex flex-wrap items-center gap-1.5 md:gap-2 w-full max-sm:justify-between">
                     <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg shrink-0">
                         <button
                             type="button"
@@ -1496,7 +1499,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                                 setActiveRosterTab('registrations');
                                 setCurrentPage(1);
                             }}
-                            className={`min-h-8 md:min-h-9 px-2.5 md:px-3 py-1 md:py-1.5 rounded-md text-xs font-bold whitespace-nowrap transition-all ${
+                            className={`min-h-8 md:min-h-9 px-1.5 sm:px-2.5 md:px-3 py-1 md:py-1.5 rounded-md text-xs font-bold whitespace-nowrap transition-all ${
                                 activeRosterTab === 'registrations'
                                     ? 'bg-white text-slate-900 shadow-xs'
                                     : 'text-slate-600 hover:text-slate-900'
@@ -1511,7 +1514,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                                 setCurrentPage(1);
                                 setSelectedSlotFilter(null);
                             }}
-                            className={`min-h-8 md:min-h-9 px-2.5 md:px-3 py-1 md:py-1.5 rounded-md text-xs font-bold whitespace-nowrap transition-all ${
+                            className={`min-h-8 md:min-h-9 px-1.5 sm:px-2.5 md:px-3 py-1 md:py-1.5 rounded-md text-xs font-bold whitespace-nowrap transition-all ${
                                 activeRosterTab === 'waitlist'
                                     ? 'bg-white text-slate-900 shadow-xs'
                                     : 'text-slate-600 hover:text-slate-900'
@@ -1521,8 +1524,8 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                         </button>
                     </div>
                     {activeRosterTab === 'registrations' && (
-                        <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg shrink-0">
-                            {(['all', 'registered', 'checked_in'] as const).map((st) => (
+                        <div className="flex order-last w-full sm:order-none sm:w-auto gap-1 bg-slate-100 p-1 rounded-lg">
+                            {HOLIDAY_STATUS_FILTERS.map(([st, label]) => (
                                 <button
                                     key={st}
                                     type="button"
@@ -1531,12 +1534,12 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                                         saveHolidayStatusFilter(st);
                                         setCurrentPage(1);
                                     }}
-                                    className={`min-h-8 md:min-h-9 px-2.5 md:px-3 py-1 md:py-1.5 rounded-md text-xs font-bold whitespace-nowrap transition-all ${statusFilter === st
+                                    className={`min-h-9 grow px-1.5 sm:px-2.5 md:px-3 py-1 rounded-md text-xs font-bold sm:whitespace-nowrap transition-all ${statusFilter === st
                                         ? 'bg-white text-slate-900 shadow-xs'
                                         : 'text-slate-600 hover:text-slate-900'
                                         }`}
                                 >
-                                    {st === 'all' ? 'All' : st === 'registered' ? 'Registered / Waiting' : 'Checked In'}
+                                    {label}
                                 </button>
                             ))}
                         </div>
@@ -1544,11 +1547,12 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                     <button
                         type="button"
                         aria-pressed={flaggedOnly}
+                        title="Show flagged families"
                         onClick={() => {
                             setFlaggedOnly((prev) => !prev);
                             setCurrentPage(1);
                         }}
-                        className={`min-h-9 md:min-h-10 shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 md:px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-all ${
+                        className={`min-h-9 md:min-h-10 shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-2 sm:px-3 md:px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-all ${
                             flaggedOnly
                                 ? 'bg-amber-600 text-white border-amber-700 shadow-xs'
                                 : flaggedCount > 0
@@ -1557,7 +1561,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                         }`}
                     >
                         <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>Flagged ({flaggedCount})</span>
+                        <span><span className="max-sm:sr-only">Flagged</span> ({flaggedCount})</span>
                     </button>
                     <button
                         type="button"
@@ -1577,12 +1581,12 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                     >
                         {ticketSortDirection === 'descending' ? (
                             <>
-                                <ArrowDownWideNarrow className="w-3.5 h-3.5 text-emerald-700 shrink-0" aria-hidden="true" />
+                                <ArrowDownWideNarrow className="hidden sm:inline w-3.5 h-3.5 text-emerald-700 shrink-0" aria-hidden="true" />
                                 <span>Ticket # ↓</span>
                             </>
                         ) : (
                             <>
-                                <ArrowUpNarrowWide className="w-3.5 h-3.5 text-emerald-700 shrink-0" aria-hidden="true" />
+                                <ArrowUpNarrowWide className="hidden sm:inline w-3.5 h-3.5 text-emerald-700 shrink-0" aria-hidden="true" />
                                 <span>Ticket # ↑</span>
                             </>
                         )}

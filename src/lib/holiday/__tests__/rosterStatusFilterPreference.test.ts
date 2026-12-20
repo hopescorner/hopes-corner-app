@@ -19,7 +19,7 @@ describe('rosterStatusFilterPreference', () => {
     });
 
     it('saves and reads all valid status filters', () => {
-        for (const filter of ['all', 'checked_in', 'registered'] as const) {
+        for (const filter of ['all', 'checked_in', 'completed', 'registered'] as const) {
             saveHolidayStatusFilter(filter);
             expect(window.localStorage.getItem(HOLIDAY_STATUS_FILTER_STORAGE_KEY)).toBe(filter);
             expect(readHolidayStatusFilter()).toBe(filter);

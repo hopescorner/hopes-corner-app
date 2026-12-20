@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { ScanBarcode, Printer, X, Flashlight, FlashlightOff, ZoomIn, ZoomOut } from 'lucide-react';
 import { HOLIDAY_EVENT_YEAR } from '@/lib/holiday/constants';
 import { MAX_HOLIDAY_CARD_COUNT } from '@/lib/holiday/validation';
-import { cardNumberError } from '@/lib/holiday/distribution';
+import { cardNumberError, type holidayRosterProgress } from '@/lib/holiday/distribution';
 import { findTorchTrack, setTrackTorch, type TorchCapableTrack } from '@/lib/holiday/cameraTorch';
 import {
     BARCODE_DETECTOR_FORMATS,
@@ -25,7 +25,7 @@ import {
 } from '@/lib/holiday/cardCameraControls';
 import { HOLIDAY_CARD_BRAND_NAMES, HOLIDAY_CARD_OPTIONS, MAX_CUSTOM_CARD_NAME_LENGTH } from '@/lib/holiday/giftCardBrands';
 import { HolidayCardBrandPicker } from './HolidayCardBrandPicker';
-import type { HolidayCardBrand, HolidayCardKind, HolidayCardNumbers, HolidayCustomCard, HolidayCardRecord, HolidayRegistration } from '@/types/holiday';
+import type { HolidayCardBrand, HolidayCardKind, HolidayCardNumbers, HolidayCustomCard, HolidayCardRecord } from '@/types/holiday';
 
 export async function loadCardRecords(signal: AbortSignal, id?: string): Promise<HolidayCardRecord[]> {
     const url = '/api/holiday/staff/gift-cards' + (id ? '?id=' + encodeURIComponent(id) : '');
@@ -425,12 +425,11 @@ function CardCamera({ onRead, onClose, onScanningChange }: {
     );
 }
 
-export function CardProgress({ registration }: { registration: HolidayRegistration }) {
-    const count = registration.groceryCards + registration.teenCards;
-    const recorded = registration.recordedCardCount ?? 0;
-    if (!count || registration.status !== 'checked_in') return null;
-    return <span className={`text-xs font-semibold ${recorded < count ? 'text-amber-800' : 'text-emerald-800'}`}>
-        {recorded}/{count} numbers recorded
+export function CardProgress({ progress }: { progress: ReturnType<typeof holidayRosterProgress> }) {
+    const { status, recorded, total } = progress;
+    if (!total) return null;
+    return <span className={`text-xs font-semibold ${status === 'completed' ? 'text-emerald-800' : 'text-amber-800'}`}>
+        {recorded}/{total} numbers recorded
     </span>;
 }
 

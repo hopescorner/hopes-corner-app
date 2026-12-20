@@ -1,12 +1,28 @@
 import type { HolidayCardNumbers, HolidayRegistration } from '@/types/holiday';
 import { pacificDateStringFrom } from '@/lib/utils/date';
 import { HOLIDAY_CARD_OPTIONS, MAX_CUSTOM_CARD_AMOUNT, MAX_CUSTOM_CARD_NAME_LENGTH } from './giftCardBrands';
-import { getToysForAgeGroup, resolveHolidayChildAgeGroup } from './ageGroups';
+import { HOLIDAY_WAITLIST_TIME_SLOT } from './constants';
+import { calculateRecommendedCards, getToysForAgeGroup, resolveHolidayChildAgeGroup } from './ageGroups';
 
 // Birthdays after check-in must not change the shopper list or reported age groups.
 export function holidayAllocationDate(reg: HolidayRegistration, referenceDate?: string | Date) {
     return reg.status === 'checked_in' && reg.checkedInAt
         ? pacificDateStringFrom(reg.checkedInAt) : referenceDate;
+}
+
+// Completed is a roster filter only. The registration remains checked in.
+export function holidayRosterProgress(reg: HolidayRegistration, referenceDate?: string) {
+    if (reg.status !== 'checked_in') return { status: reg.status, recorded: 0, total: 0 };
+
+    // Checked-in counts reflect saved serials. Compare each kind separately so
+    // an extra grocery card cannot cover a missing teen card (or vice versa).
+    const eligible = reg.timeSlot === HOLIDAY_WAITLIST_TIME_SLOT
+        ? { groceryCards: 0, teenCards: 0 }
+        : calculateRecommendedCards(reg.children ?? [], holidayAllocationDate(reg, referenceDate));
+    const recorded = reg.recordedCardCount ?? 0;
+    const total = Math.max(eligible.groceryCards, reg.groceryCards) + Math.max(eligible.teenCards, reg.teenCards);
+    const complete = recorded > 0 && recorded === total && recorded === reg.groceryCards + reg.teenCards;
+    return { status: complete ? 'completed' : 'checked_in', recorded, total } as const;
 }
 
 export function holidayToyCount(reg: HolidayRegistration, referenceDate?: string | Date) {

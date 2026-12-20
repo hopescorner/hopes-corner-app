@@ -1,4 +1,10 @@
-export type HolidayStatusFilter = 'all' | 'registered' | 'checked_in';
+export const HOLIDAY_STATUS_FILTERS = [
+    ['all', 'All'],
+    ['registered', 'Registered / Waiting'],
+    ['checked_in', 'Checked In'],
+    ['completed', 'Completed'],
+] as const;
+export type HolidayStatusFilter = typeof HOLIDAY_STATUS_FILTERS[number][0];
 
 export const HOLIDAY_STATUS_FILTER_STORAGE_KEY = 'hopes-corner:holiday-status-filter';
 const DEFAULT_STATUS_FILTER: HolidayStatusFilter = 'registered';
@@ -7,7 +13,7 @@ const listeners = new Set<() => void>();
 let unsaved: HolidayStatusFilter = DEFAULT_STATUS_FILTER;
 
 function isHolidayStatusFilter(value: string | null): value is HolidayStatusFilter {
-    return value === 'all' || value === 'registered' || value === 'checked_in';
+    return HOLIDAY_STATUS_FILTERS.some(([key]) => value === key);
 }
 
 export function readHolidayStatusFilter(): HolidayStatusFilter {

@@ -1,4 +1,5 @@
-import { holidayAllocationDate, holidayToyCount } from '@/lib/holiday/distribution';
+import { holidayAllocationDate, holidayRosterProgress, holidayToyCount } from '@/lib/holiday/distribution';
+import type { HolidayStatusFilter } from '@/lib/holiday/rosterStatusFilterPreference';
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
@@ -115,7 +116,7 @@ interface HolidayStoreState {
     loadFailed: boolean;
     selectedSlotFilter: string | null;
     searchQuery: string;
-    statusFilter: 'all' | 'registered' | 'checked_in';
+    statusFilter: HolidayStatusFilter;
 
     ensureLoaded: () => Promise<void>;
     loadFromSupabase: (options?: LoadFromSupabaseOptions) => Promise<void>;
@@ -131,7 +132,7 @@ interface HolidayStoreState {
     addWaitlistRegistration: (input: HolidayRegistrationInput) => Promise<HolidayRegistration | null>;
     setSelectedSlotFilter: (slot: string | null) => void;
     setSearchQuery: (query: string) => void;
-    setStatusFilter: (filter: 'all' | 'registered' | 'checked_in') => void;
+    setStatusFilter: (filter: HolidayStatusFilter) => void;
 }
 
 export const useHolidayStore = create<HolidayStoreState>()(
@@ -740,14 +741,14 @@ export function selectFilteredHolidayRegistrations(
     registrations: HolidayRegistration[],
     searchQuery: string,
     slotFilter: string | null,
-    statusFilter: 'all' | 'registered' | 'checked_in'
+    statusFilter: HolidayStatusFilter
 ): HolidayRegistration[] {
     const { text: q, ticket, phoneDigits } = holidayRosterQuery(searchQuery);
 
     return registrations.filter((r) => {
         if (r.status === 'cancelled' || r.status === 'waitlisted') return false;
 
-        if (statusFilter !== 'all' && r.status !== statusFilter) {
+        if (statusFilter !== 'all' && holidayRosterProgress(r).status !== statusFilter) {
             return false;
         }
 

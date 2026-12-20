@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.19",
+    "date": "December 20, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Completed tab for holiday gift cards",
+        "description": "Families move from Checked In to Completed when you save all eligible grocery and teen gift card numbers. If a required card is removed, the family returns to Checked In. You can still edit cards and notes or undo check-in from Completed."
+      }
+    ]
+  },
+  {
     "version": "0.67.18",
     "date": "December 20, 2026",
     "highlights": [
