@@ -2767,7 +2767,7 @@ end $$;
 create table if not exists public.holiday_registrations (
   id uuid primary key default gen_random_uuid(),
   ticket_number serial unique not null,
-  event_year integer not null default 2026,
+  event_year integer not null default (extract(year from (now() at time zone 'America/Los_Angeles'))::integer),
   parent_name text not null check (char_length(parent_name) <= 200),
   phone text not null check (char_length(phone) <= 50),
   city text not null default 'Mountain View' check (char_length(city) <= 100),
@@ -2878,9 +2878,21 @@ $$;
 revoke all on function public.consume_holiday_registration_attempt(text) from public, anon, authenticated;
 grant execute on function public.consume_holiday_registration_attempt(text) to service_role;
 
+create or replace function public.current_holiday_event_year()
+returns integer
+language sql
+stable
+set search_path = ''
+as $$
+  select extract(year from (now() at time zone 'America/Los_Angeles'))::integer;
+$$;
+
+revoke all on function public.current_holiday_event_year() from public, anon, authenticated;
+grant execute on function public.current_holiday_event_year() to service_role;
+
 -- Public read-only slot capacities RPC (prevents exposing raw rows to anon)
 create or replace function public.get_holiday_slot_capacities(
-  p_event_year integer default 2026
+  p_event_year integer default null
 )
 returns table (
   time_slot text,
@@ -2895,7 +2907,7 @@ as $$
     time_slot,
     count(*)::bigint as booked_count
   from public.holiday_registrations
-  where event_year = coalesce(p_event_year, 2026)
+  where event_year = coalesce(p_event_year, public.current_holiday_event_year())
     and status != 'cancelled'
     and status != 'waitlisted'
     and time_slot != 'Waitlist'
@@ -2984,7 +2996,7 @@ security definer
 set search_path = ''
 as $$
 declare
-  c_event_year constant integer := 2026;
+  v_event_year integer := public.current_holiday_event_year();
   c_max_per_slot constant integer := 16;
   v_assigned_slot text := trim(coalesce(p_time_slot, ''));
   v_slot_count integer;
@@ -3044,7 +3056,7 @@ begin
   end if;
 
   -- Transaction-level advisory lock prevents concurrent overbooking
-  perform pg_advisory_xact_lock(hashtext('holiday_registration_' || c_event_year::text));
+  perform pg_advisory_xact_lock(hashtext('holiday_registration_' || v_event_year::text));
 
   -- Auto-assign next chronological slot with capacity < c_max_per_slot if slot omitted
   if v_assigned_slot = '' then
@@ -3052,7 +3064,7 @@ begin
       select count(*)
       into v_slot_count
       from public.holiday_registrations
-      where event_year = c_event_year
+      where event_year = v_event_year
         and time_slot = v_slot_item
         and status != 'cancelled';
 
@@ -3070,7 +3082,7 @@ begin
     select count(*)
     into v_slot_count
     from public.holiday_registrations
-    where event_year = c_event_year
+    where event_year = v_event_year
       and time_slot = v_assigned_slot
       and status != 'cancelled';
 
@@ -3110,7 +3122,7 @@ begin
     grocery_cards,
     teen_cards
   ) values (
-    c_event_year,
+    v_event_year,
     trim(p_parent_name),
     trim(p_phone),
     trim(p_city),
@@ -3185,7 +3197,7 @@ begin
   return jsonb_build_object(
     'id', v_reg_id,
     'ticketNumber', v_ticket_number,
-    'eventYear', c_event_year,
+    'eventYear', v_event_year,
     'parentName', trim(p_parent_name),
     'phone', trim(p_phone),
     'city', trim(p_city),
@@ -3221,7 +3233,7 @@ security definer
 set search_path = ''
 as $$
 declare
-  c_event_year constant integer := 2026;
+  v_event_year integer := public.current_holiday_event_year();
   c_waitlist_slot constant text := 'Waitlist';
   c_waitlist_ticket_start constant integer := 241;
   v_ticket_number integer;
@@ -3277,7 +3289,7 @@ begin
     teen_cards
   ) values (
     v_ticket_number,
-    c_event_year,
+    v_event_year,
     trim(p_parent_name),
     trim(p_phone),
     trim(p_city),
@@ -3351,7 +3363,7 @@ begin
   return jsonb_build_object(
     'id', v_reg_id,
     'ticketNumber', v_ticket_number,
-    'eventYear', c_event_year,
+    'eventYear', v_event_year,
     'parentName', trim(p_parent_name),
     'phone', trim(p_phone),
     'city', trim(p_city),
@@ -3382,7 +3394,7 @@ security definer
 set search_path = ''
 as $$
 declare
-  c_event_year constant integer := 2026;
+  v_event_year integer := public.current_holiday_event_year();
   v_seq_name text;
   v_deleted_count integer := 0;
   v_target integer := greatest(1, coalesce(p_target_number, 1));
@@ -3390,7 +3402,7 @@ begin
   if p_clear_registrations then
     with deleted as (
       delete from public.holiday_registrations
-      where event_year = c_event_year
+      where event_year = v_event_year
       returning id
     )
     select count(*) into v_deleted_count from deleted;

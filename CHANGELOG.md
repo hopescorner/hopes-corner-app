@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.27] - 2026-12-20
+
+### Fixed
+
+- **Dynamic Pacific holiday event year across DB and app.** Replaced hardcoded `2026` `event_year` defaults and constants in `holiday_registrations`, `get_holiday_slot_capacities`, `register_holiday_family`, `create_holiday_waitlist_family`, and `reset_holiday_ticket_counter` with `current_holiday_event_year()` (Pacific calendar year), and aligned `HOLIDAY_EVENT_YEAR` in the app to Pacific time so 2027+ seasons roll over automatically without a manual migration.
+
 ## [0.67.26] - 2026-12-20
 
 ### Added

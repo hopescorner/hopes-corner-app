@@ -16,7 +16,7 @@ insert into public.holiday_registrations (
 )
 select
   n,
-  2026,
+  public.current_holiday_event_year(),
   'Existing Family ' || n,
   '65055501' || lpad((n % 100)::text, 2, '0'),
   'Mountain View',
@@ -26,7 +26,7 @@ select
 from generate_series(1, 240) as n;
 
 select is(
-    (select count(*) from public.holiday_registrations where event_year = 2026 and status = 'registered'),
+    (select count(*) from public.holiday_registrations where event_year = public.current_holiday_event_year() and status = 'registered'),
     240::bigint,
     'all normal holiday registration spots are occupied'
 );
@@ -70,13 +70,13 @@ select is(
 );
 
 select is(
-    (select sum(booked_count)::bigint from public.get_holiday_slot_capacities(2026)),
+    (select sum(booked_count)::bigint from public.get_holiday_slot_capacities(public.current_holiday_event_year())),
     240::bigint,
     'waitlist entry does not increase normal slot capacity'
 );
 
 select is(
-    (select count(*) from public.get_holiday_slot_capacities(2026) where time_slot = 'Waitlist'),
+    (select count(*) from public.get_holiday_slot_capacities(public.current_holiday_event_year()) where time_slot = 'Waitlist'),
     0::bigint,
     'waitlist pseudo-slot is absent from pending capacity counts'
 );
@@ -131,7 +131,7 @@ select is(
 );
 
 select is(
-    (select sum(booked_count)::bigint from public.get_holiday_slot_capacities(2026)),
+    (select sum(booked_count)::bigint from public.get_holiday_slot_capacities(public.current_holiday_event_year())),
     240::bigint,
     'checking in waitlist family does not consume an existing arrival slot'
 );

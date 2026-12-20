@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.27",
+    "date": "December 20, 2026",
+    "highlights": [
+      {
+        "type": "fix",
+        "title": "Dynamic Pacific holiday event year across DB and app",
+        "description": "Replaced hardcoded 2026 event_year defaults and constants in Supabase holiday tables and RPCs with current_holiday_event_year() (America/Los_Angeles) and aligned HOLIDAY_EVENT_YEAR to Pacific time so future seasons roll over automatically."
+      }
+    ]
+  },
+  {
     "version": "0.67.26",
     "date": "December 20, 2026",
     "highlights": [
