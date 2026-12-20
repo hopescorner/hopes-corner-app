@@ -113,9 +113,9 @@ describe('useHolidayStore & Selectors', () => {
             expect(metrics.groceryCardsCount).toBe(3);
             expect(metrics.teenCardsCount).toBe(5);
 
-            expect(metrics.totalGiftsCount).toBe(21);
-            expect(metrics.giftsHandedOutCount).toBe(7);
-            expect(metrics.toysHandedOutCount).toBe(6);
+            expect(metrics.totalGiftsCount).toBe(17);
+            expect(metrics.giftsHandedOutCount).toBe(6);
+            expect(metrics.toysHandedOutCount).toBe(5);
             expect(metrics.teen14PlusCheckedInCount).toBe(1);
             expect(metrics.checkedInGroceryCardsCount).toBe(1);
             expect(metrics.checkedInTeenCardsCount).toBe(1);
@@ -203,7 +203,7 @@ describe('useHolidayStore & Selectors', () => {
             expect(metrics.teen13Count).toBe(1);
             expect(metrics.teen14PlusCount).toBe(3);
             expect(metrics.teenCardsCount).toBe(6);
-            expect(metrics.totalGiftsCount).toBe(18);
+            expect(metrics.totalGiftsCount).toBe(14);
         });
 
         it('excludes waitlisted families from registration and gift totals until check-in', () => {
@@ -256,7 +256,7 @@ describe('useHolidayStore & Selectors', () => {
                 updatedAt: '2026-11-01T10:20:00Z',
             };
             const withoutCards = selectHolidayMetrics([waitlistCheckedIn]);
-            expect(withoutCards.toysHandedOutCount).toBe(3);
+            expect(withoutCards.toysHandedOutCount).toBe(2);
             expect(withoutCards.groceryCardsCount).toBe(0);
             expect(withoutCards.checkedInGroceryCardsCount).toBe(0);
             expect(withoutCards.teenCardsCount).toBe(0);
@@ -280,7 +280,7 @@ describe('useHolidayStore & Selectors', () => {
             expect(noSerials.teenCardsCount).toBe(1);
             expect(noSerials.checkedInGroceryCardsCount).toBe(0);
             expect(noSerials.checkedInTeenCardsCount).toBe(0);
-            expect(noSerials.giftsHandedOutCount).toBe(6);
+            expect(noSerials.giftsHandedOutCount).toBe(5);
 
             const oneGrocery = selectHolidayMetrics([{
                 ...regularCheckedIn,
@@ -288,7 +288,7 @@ describe('useHolidayStore & Selectors', () => {
             }]);
             expect(oneGrocery.checkedInGroceryCardsCount).toBe(1);
             expect(oneGrocery.checkedInTeenCardsCount).toBe(0);
-            expect(oneGrocery.giftsHandedOutCount).toBe(6);
+            expect(oneGrocery.giftsHandedOutCount).toBe(5);
 
             const bothRecorded = selectHolidayMetrics([{
                 ...regularCheckedIn,
@@ -299,7 +299,7 @@ describe('useHolidayStore & Selectors', () => {
             }]);
             expect(bothRecorded.checkedInGroceryCardsCount).toBe(1);
             expect(bothRecorded.checkedInTeenCardsCount).toBe(1);
-            expect(bothRecorded.giftsHandedOutCount).toBe(7);
+            expect(bothRecorded.giftsHandedOutCount).toBe(6);
         });
     });
 

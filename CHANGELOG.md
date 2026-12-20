@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.20] - 2026-12-20
+
+### Changed
+
+- **Updated holiday toy counts.** Children ages 5–12 now receive 3 toys each and teens ages 13–18 receive 2 each. These counts apply to shopper checklists, check-in and report estimates, including families already checked in. Toy counts for ages 0–4 and gift card eligibility stay the same.
+
 ## [0.67.19] - 2026-12-20
 
 ### Improved

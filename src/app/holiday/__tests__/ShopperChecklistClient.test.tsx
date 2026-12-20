@@ -26,7 +26,7 @@ describe('ShopperChecklistClient', () => {
 
         expect(screen.getByText('#104')).toBeDefined();
         expect(screen.getByText('3 children')).toBeInTheDocument();
-        expect(screen.getByText('11 toys · 3 gift cards left')).toBeInTheDocument();
+        expect(screen.getByText('9 toys · 3 gift cards left')).toBeInTheDocument();
         expect(screen.getByText('10:00 AM - 10:20 AM')).toBeDefined();
         expect(screen.getByText(/Volunteer Shopper/i)).toBeDefined();
 
@@ -76,9 +76,9 @@ describe('ShopperChecklistClient', () => {
         render(<ShopperChecklistClient data={dataWithVariousAges} />);
 
         expect(within(screen.getByLabelText('Child 1, age 1')).getByText('0/3 toys')).toBeInTheDocument();
-        expect(screen.queryByText('0/2 toys')).toBeNull();
-        expect(screen.getAllByText('0/4 toys')).toHaveLength(2);
-        expect(screen.getAllByText('0/3 toys')).toHaveLength(3);
+        expect(within(screen.getByLabelText('Child 2, age 3')).getByText('0/4 toys')).toBeInTheDocument();
+        expect(within(screen.getByLabelText('Child 3, age 8')).getByText('0/3 toys')).toBeInTheDocument();
+        expect(screen.getAllByText('0/2 toys')).toHaveLength(2);
         // All teen cards use the unified age category label
         expect(screen.getAllByText('Teen (13-18)')).toHaveLength(2);
         expect(screen.queryByLabelText('Gift card collected for Child 3')).toBeNull();
@@ -94,7 +94,7 @@ describe('ShopperChecklistClient', () => {
         render(<ShopperChecklistClient data={mockData} />);
 
         expect(screen.getByText('0 of 4 done')).toBeDefined();
-        expect(screen.getAllByText('0/4 toys')).toHaveLength(2);
+        expect(screen.getByText('0/4 toys')).toBeInTheDocument();
 
         const increaseChild1 = screen.getByRole('button', { name: 'Increase toys for Child 1' });
         for (let i = 0; i < 4; i += 1) {
@@ -104,19 +104,19 @@ describe('ShopperChecklistClient', () => {
         expect(screen.getByText('1 of 4 done')).toBeDefined();
 
         const increaseChild2 = screen.getByRole('button', { name: 'Increase toys for Child 2' });
-        for (let i = 0; i < 4; i += 1) {
+        for (let i = 0; i < 3; i += 1) {
             fireEvent.click(increaseChild2);
         }
 
         expect(screen.getByText('2 of 4 done')).toBeDefined();
 
         const increaseChild3 = screen.getByRole('button', { name: 'Increase toys for Child 3' });
-        for (let i = 0; i < 3; i += 1) {
+        for (let i = 0; i < 2; i += 1) {
             fireEvent.click(increaseChild3);
         }
 
         expect(screen.getByText('3 gift cards left')).toBeInTheDocument();
-        expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '11');
+        expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '9');
         expect(screen.getByText('2 of 4 done')).toBeDefined();
 
         fireEvent.click(screen.getByLabelText('Gift card 1 collected for Child 3'));
@@ -146,13 +146,26 @@ describe('ShopperChecklistClient', () => {
         expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2');
         view.unmount();
         render(<ShopperChecklistClient data={mockData} />);
-        expect(screen.getByText('10 toys · 2 gift cards left')).toBeInTheDocument();
+        expect(screen.getByText('8 toys · 2 gift cards left')).toBeInTheDocument();
         expect(screen.getByLabelText('Grocery gift card collected for family')).toBeChecked();
         expect(screen.getByLabelText('Decrease toys for Child 1')).toBeDisabled();
         fireEvent.click(screen.getByLabelText('Grocery gift card collected for family'));
-        expect(screen.getByText('10 toys · 3 gift cards left')).toBeInTheDocument();
+        expect(screen.getByText('8 toys · 3 gift cards left')).toBeInTheDocument();
         fireEvent.click(screen.getByLabelText('Decrease toys for Child 2'));
         expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
+    });
+
+    it('caps existing toy progress at the new limits and keeps collected cards', () => {
+        localStorage.setItem('hopes_holiday_shopper_104', JSON.stringify({
+            'child-2': { toysCollected: 4 },
+            'child-3': { toysCollected: 3, teenGiftCardSlots: [true, false] },
+            __grocery_card__: true,
+        }));
+        render(<ShopperChecklistClient data={mockData} />);
+        expect(screen.getByText('3/3 toys')).toBeVisible();
+        expect(screen.getByText('2/2 toys')).toBeVisible();
+        expect(screen.getByLabelText('Gift card 1 collected for Child 3')).toBeChecked();
+        expect(screen.getByText('4 toys · 1 gift card left')).toBeVisible();
     });
 
     it('works even when the browser refuses storage', () => {
@@ -190,7 +203,7 @@ describe('ShopperChecklistClient', () => {
         fireEvent.click(resetBtn);
         confirm.mockRestore();
 
-        expect(screen.getAllByText('0/4 toys')).toHaveLength(2);
+        expect(screen.getByText('0/4 toys')).toBeInTheDocument();
         expect(screen.getByLabelText('Grocery gift card collected for family')).not.toBeChecked();
         expect(screen.getByText('0 of 4 done')).toBeDefined();
     });
@@ -206,8 +219,8 @@ describe('ShopperChecklistClient', () => {
                 }}
             />
         );
-        expect(screen.getByText('0/3 toys')).toBeInTheDocument();
-        expect(screen.getByText('3 toys left')).toBeInTheDocument();
+        expect(screen.getByText('0/2 toys')).toBeInTheDocument();
+        expect(screen.getByText('2 toys left')).toBeInTheDocument();
         expect(screen.queryByText(/Family Grocery Card/i)).toBeNull();
         expect(screen.queryByText(/Grocery Gift Card/i)).toBeNull();
         expect(screen.queryByLabelText(/Grocery gift card collected/i)).toBeNull();
@@ -266,7 +279,7 @@ describe('ShopperChecklistClient', () => {
                 }}
             />
         );
-        expect(screen.getByText('16 toys · 7 gift cards left')).toBeInTheDocument();
+        expect(screen.getByText('11 toys · 7 gift cards left')).toBeInTheDocument();
         expect(screen.queryByLabelText('Gift card collected for Child 1')).toBeNull();
         expect(screen.getByLabelText('Gift card collected for Child 2')).toBeInTheDocument();
         expect(screen.getByLabelText('Gift card collected for Child 3')).toBeInTheDocument();

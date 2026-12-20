@@ -216,18 +216,10 @@ describe('Holiday ageGroups utilities', () => {
             expect(getToysForAgeGroup('toddler')).toBe(4);
         });
 
-        it('returns 4 toys for children (5-12)', () => {
-            expect(getToysForAgeGroup('child')).toBe(4);
-        });
-
-        it('returns 3 toys for teen_13', () => {
-            expect(getToysForAgeGroup('teen_13')).toBe(3);
-        });
-
-        it('returns 3 toys for teens 14-18', () => {
-            expect(getToysForAgeGroup('teen_14')).toBe(3);
-            expect(getToysForAgeGroup('teen_15')).toBe(3);
-            expect(getToysForAgeGroup('teen_16_18')).toBe(3);
+        it.each([
+            [4, 4], [5, 3], [12, 3], [13, 2], [14, 2], [15, 2], [16, 2], [17, 2], [18, 2],
+        ])('allocates toys for age %i', (age, toys) => {
+            expect(getToysForAgeGroup(getHolidayAgeGroup(age))).toBe(toys);
         });
     });
 

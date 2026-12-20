@@ -101,9 +101,9 @@ vi.mock('@/stores/useHolidayStore', () => ({
         teen14PlusCount: 1,
         groceryCardsCount: 2,
         teenCardsCount: 1,
-        totalGiftsCount: 12,
-        giftsHandedOutCount: 8,
-        toysHandedOutCount: 7,
+        totalGiftsCount: 10,
+        giftsHandedOutCount: 7,
+        toysHandedOutCount: 6,
         teen14PlusCheckedInCount: 1,
         checkedInGroceryCardsCount: 1,
         checkedInTeenCardsCount: 1,
@@ -143,7 +143,7 @@ describe('HolidayReport Component', () => {
 
         const giftsSummary = screen.getByTestId('report-gifts-handed-out-summary');
         expect(giftsSummary.textContent).toContain('Event-Day Gifts Handed Out');
-        expect(giftsSummary.textContent).toContain('8 / 12 (67%)');
+        expect(giftsSummary.textContent).toContain('7 / 10 (70%)');
         expect(giftsSummary.textContent).toContain('Toys Handed Out (All Ages)');
         expect(giftsSummary.textContent).toContain('Teen Gift Cards Handed Out');
         expect(giftsSummary.textContent).toContain('Grocery Cards Handed Out');
@@ -327,7 +327,7 @@ describe('HolidayReport Component', () => {
         const waitlistCols = splitCsvRow(rowForWaitlist!);
         const noSerialCols = splitCsvRow(rowForNoSerials!);
         expect(mariaCols).toHaveLength(headers.length);
-        expect(mariaCols[headers.indexOf('Estimated Toys (All Ages)')]).toBe('7');
+        expect(mariaCols[headers.indexOf('Estimated Toys (All Ages)')]).toBe('6');
         expect(mariaCols[headers.indexOf('Teen Cards Handed Out')]).toBe('1');
         expect(mariaCols[headers.indexOf('Grocery Card Stores')]).toBe('Safeway ($50)');
         expect(mariaCols[headers.indexOf('Teen Card Stores')]).toBe('Old Navy ($20)');

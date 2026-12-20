@@ -138,10 +138,10 @@ describe('HolidayProgramSection', () => {
         // reg-2 (Example Parent B) is checked in with 1 child age 7 (toy) and 1 grocery card, 0 teen cards
         const giftsCard = screen.getByTestId('holiday-gifts-handed-out-card');
         expect(giftsCard.textContent).toContain('Gifts Handed Out');
-        expect(giftsCard.textContent).toContain('4');
-        expect(giftsCard.textContent).toContain('/ 9');
-        expect(giftsCard.textContent).toContain('44%');
-        expect(giftsCard.textContent).toContain('4 Toys · 0 Teen Cards');
+        expect(giftsCard.textContent).toContain('3');
+        expect(giftsCard.textContent).toContain('/ 7');
+        expect(giftsCard.textContent).toContain('43%');
+        expect(giftsCard.textContent).toContain('3 Toys · 0 Teen Cards');
         expect(screen.getByTestId('holiday-grocery-cards-card').textContent).toContain('1 Handed Out');
         expect(screen.getByTestId('holiday-teen-cards-card').textContent).toContain('0 Handed Out');
     });
@@ -1003,6 +1003,7 @@ describe('HolidayProgramSection', () => {
         expect(ticket1Columns[girlIndex]).toBe('1');
         expect(ticket1Columns[preferNotToSayIndex]).toBe('0');
         expect(ticket2Columns).toHaveLength(headers.length);
+        expect(ticket2Columns[headers.indexOf('Estimated Toys (All Ages)')]).toBe('3');
         expect(ticket2Columns[headers.indexOf('Grocery Cards Handed Out')]).toBe('1');
         expect(ticket2Columns[headers.indexOf('Teen Cards Handed Out')]).toBe('0');
         expect(ticket2Columns[boyIndex]).toBe('0');
