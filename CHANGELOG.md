@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.26] - 2026-12-20
+
+### Added
+
+- **Silent anti-fraud checks and staff review for public holiday registrations.** Duplicate same-year phone numbers are now blocked neutrally and pointed to **Find My Ticket**. Registrations with returning-family birthdate mismatches, more than one new child, newly added children age 2+, cross-family shared children, or impossible sibling birthdate gaps (< 9 months apart) are silently accepted on the public form (no fraud hints exposed) and flagged `needs_review` for staff with a **Needs Review** filter, **Approve / Cancel Ticket** actions, and a check-in verification alert.
+
 ## [0.67.25] - 2026-12-20
 
 ### Added

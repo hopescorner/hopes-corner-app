@@ -106,6 +106,14 @@ describe('Holiday API Routes', () => {
             }
             return Promise.resolve({ data: null, error: null });
         });
+        mockFrom.mockImplementation(() => ({
+            select: () => ({
+                neq: () => Promise.resolve({ data: [], error: null }),
+            }),
+            update: () => ({
+                eq: () => Promise.resolve({ error: null }),
+            }),
+        }));
     });
 
     describe('POST /api/holiday/register', () => {
@@ -353,6 +361,129 @@ describe('Holiday API Routes', () => {
             expect(json.registration.ticketNumber).toBe(1);
             expect(json.registration.ticketToken).toMatch(/^HCT1\./);
             expect(json.registration.qrCodeDataUrl).toMatch(/^data:image\/png;base64,/);
+            expect(json.registration.fraudFlags).toBeUndefined();
+            expect(json.registration.reviewStatus).toBeUndefined();
+        });
+
+        it('returns 409 with a neutral localized error on same-year duplicate phone', async () => {
+            mockFrom.mockImplementation(() => ({
+                select: () => ({
+                    neq: () => Promise.resolve({
+                        data: [
+                            {
+                                id: 'existing-1',
+                                event_year: new Date().getFullYear(),
+                                ticket_number: 7,
+                                parent_name: 'Jane Doe',
+                                phone: '(650) 555-0123',
+                                status: 'registered',
+                                holiday_children: [{ name: 'Child A', birthdate: '2019-03-15', age: 7, school: 'School' }],
+                            },
+                        ],
+                        error: null,
+                    }),
+                }),
+                update: () => ({ eq: () => Promise.resolve({ error: null }) }),
+            }));
+
+            const { POST } = await import('../register/route');
+            const req = new NextRequest('http://localhost:3000/api/holiday/register', {
+                method: 'POST',
+                body: JSON.stringify({
+                    parentName: 'Jane Doe',
+                    phone: '650-555-0123',
+                    city: 'Mountain View',
+                    language: 'es',
+                    children: [{ name: 'Child A', birthdate: '2019-03-15', age: 7, school: 'School' }],
+                }),
+            });
+
+            const res = await POST(req);
+            expect(res.status).toBe(409);
+            const json = await res.json();
+            expect(json.error).toMatch(/Buscar Mi Boleto/i);
+            expect(json.fraudFlags).toBeUndefined();
+            expect(mockRpc).not.toHaveBeenCalledWith('register_holiday_family', expect.anything());
+        });
+
+        it('silently accepts fraud-flagged registrations and stores review flags without exposing them', async () => {
+            const mockUpdate = vi.fn(() => ({
+                eq: vi.fn(() => Promise.resolve({ error: null })),
+            }));
+            mockFrom.mockImplementation(() => ({
+                select: () => ({
+                    neq: () => Promise.resolve({
+                        data: [
+                            {
+                                id: 'prior-1',
+                                event_year: new Date().getFullYear() - 1,
+                                ticket_number: 2,
+                                parent_name: 'Maria Test',
+                                phone: '(650) 555-0456',
+                                status: 'checked_in',
+                                holiday_children: [{ name: 'Sofia Test', birthdate: '2016-04-10', age: 10, school: 'Castro' }],
+                            },
+                        ],
+                        error: null,
+                    }),
+                }),
+                update: mockUpdate,
+            }));
+            mockRpc.mockImplementation((functionName: string) => Promise.resolve(
+                functionName === 'consume_holiday_registration_attempt'
+                    ? { data: true, error: null }
+                    : {
+                        data: {
+                            id: 'flagged-reg-uuid',
+                            ticketNumber: 9,
+                            eventYear: new Date().getFullYear(),
+                            parentName: 'Maria Test',
+                            phone: '6505550456',
+                            city: 'Mountain View',
+                            timeSlot: '09:00 AM - 09:20 AM',
+                            language: 'en',
+                            status: 'registered',
+                            groceryCards: 1,
+                            teenCards: 2,
+                            children: [
+                                { id: 'c-1', name: 'Sofia Test', birthdate: '2011-04-10', age: 15, ageGroup: 'teen_15' },
+                                { id: 'c-2', name: 'Other Kid', birthdate: '2011-07-15', age: 15, ageGroup: 'teen_15' },
+                            ],
+                        },
+                        error: null,
+                    }
+            ));
+
+            const { POST } = await import('../register/route');
+            const req = new NextRequest('http://localhost:3000/api/holiday/register', {
+                method: 'POST',
+                body: JSON.stringify({
+                    parentName: 'Maria Test',
+                    phone: '6505550456',
+                    city: 'Mountain View',
+                    language: 'en',
+                    children: [
+                        { name: 'Sofia Test', birthdate: '2011-04-10', age: 15, school: 'MVHS' },
+                        { name: 'Other Kid', birthdate: '2011-07-15', age: 15, school: 'MVHS' },
+                    ],
+                }),
+            });
+
+            const res = await POST(req);
+            expect(res.status).toBe(200);
+            const json = await res.json();
+            expect(json.registration.ticketNumber).toBe(9);
+            expect(json.registration.fraudFlags).toBeUndefined();
+            expect(json.registration.reviewStatus).toBeUndefined();
+            expect(JSON.stringify(json)).not.toMatch(/prior_year_birthdate_mismatch|impossible_sibling_gap|needs_review/i);
+            expect(mockUpdate).toHaveBeenCalledWith(expect.objectContaining({
+                review_status: 'needs_review',
+                fraud_flags: expect.arrayContaining([
+                    expect.objectContaining({ code: 'prior_year_birthdate_mismatch' }),
+                    expect.objectContaining({ code: 'prior_year_older_unlisted_child' }),
+                    expect.objectContaining({ code: 'impossible_sibling_gap' }),
+                ]),
+            }));
         });
 
         it('returns 409 error when RPC returns ALL_SLOTS_FULL error', async () => {
@@ -1833,6 +1964,16 @@ describe('Holiday API Routes', () => {
                     { params: Promise.resolve({ id: 'reg-1' }) }
                 );
             }],
+            ['review', async () => {
+                const { POST } = await import('../staff/registrations/[id]/review/route');
+                return POST(
+                    new NextRequest('http://localhost/api/holiday/staff/registrations/11111111-1111-4111-8111-111111111111/review', {
+                        method: 'POST',
+                        body: JSON.stringify({ action: 'approve' }),
+                    }),
+                    { params: Promise.resolve({ id: '11111111-1111-4111-8111-111111111111' }) }
+                );
+            }],
         ])('returns 403 from the %s endpoint for a non-staff role', async (_name, invoke) => {
             mockAuth.mockResolvedValueOnce({
                 user: { id: 'board-1', email: 'board@example.com', role: 'board' },
@@ -1841,6 +1982,86 @@ describe('Holiday API Routes', () => {
             const res = await invoke();
 
             expect(res.status).toBe(403);
+        });
+    });
+
+    describe('POST /api/holiday/staff/registrations/[id]/review', () => {
+        const validId = '11111111-1111-4111-8111-111111111111';
+
+        it('rejects invalid review actions with 400', async () => {
+            const { POST } = await import('../staff/registrations/[id]/review/route');
+            const res = await POST(
+                new NextRequest(`http://localhost/api/holiday/staff/registrations/${validId}/review`, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'delete' }),
+                }),
+                { params: Promise.resolve({ id: validId }) }
+            );
+            expect(res.status).toBe(400);
+        });
+
+        it('approves a registration via review_holiday_registration RPC', async () => {
+            mockRpc.mockResolvedValueOnce({
+                data: {
+                    id: validId,
+                    status: 'registered',
+                    review_status: 'approved',
+                    reviewed_at: '2026-12-20T18:00:00Z',
+                    reviewed_by: 'Staff User',
+                    updated_at: '2026-12-20T18:00:00Z',
+                },
+                error: null,
+            });
+            const { POST } = await import('../staff/registrations/[id]/review/route');
+            const res = await POST(
+                new NextRequest(`http://localhost/api/holiday/staff/registrations/${validId}/review`, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'approve' }),
+                }),
+                { params: Promise.resolve({ id: validId }) }
+            );
+            expect(res.status).toBe(200);
+            const json = await res.json();
+            expect(json.registration.review_status).toBe('approved');
+            expect(mockRpc).toHaveBeenCalledWith('review_holiday_registration', expect.objectContaining({
+                p_id: validId,
+                p_action: 'approve',
+                p_staff: 'Staff User',
+            }));
+        });
+
+        it('cancels a pending registration and returns 409 when already checked in', async () => {
+            mockRpc.mockResolvedValueOnce({
+                data: {
+                    id: validId,
+                    status: 'cancelled',
+                    review_status: 'rejected',
+                    reviewed_at: '2026-12-20T18:05:00Z',
+                    reviewed_by: 'Staff User',
+                    updated_at: '2026-12-20T18:05:00Z',
+                },
+                error: null,
+            });
+            const { POST } = await import('../staff/registrations/[id]/review/route');
+            const cancelRes = await POST(
+                new NextRequest(`http://localhost/api/holiday/staff/registrations/${validId}/review`, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'cancel' }),
+                }),
+                { params: Promise.resolve({ id: validId }) }
+            );
+            expect(cancelRes.status).toBe(200);
+            expect((await cancelRes.json()).registration.status).toBe('cancelled');
+
+            mockRpc.mockResolvedValueOnce({ data: null, error: null });
+            const conflictRes = await POST(
+                new NextRequest(`http://localhost/api/holiday/staff/registrations/${validId}/review`, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'cancel' }),
+                }),
+                { params: Promise.resolve({ id: validId }) }
+            );
+            expect(conflictRes.status).toBe(409);
         });
     });
 });

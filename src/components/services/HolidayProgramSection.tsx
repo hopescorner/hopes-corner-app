@@ -42,7 +42,7 @@ import {
     holidayToyCount,
     type HolidayCardOverAllocation,
 } from '@/lib/holiday/distribution';
-import { HolidayRegistration } from '@/types/holiday';
+import { HolidayFraudFlag, HolidayRegistration } from '@/types/holiday';
 import {
     readHolidayTicketSort,
     saveHolidayTicketSort,
@@ -140,6 +140,8 @@ interface HolidayRegistrationViewModel {
     displayTeenCards: number;
     checkedInTimeLabel: string;
     suspicion: HolidaySuspicionReport;
+    fraudFlags: HolidayFraudFlag[];
+    needsReview: boolean;
     childrenDisplay: HolidayChildDisplayItem[];
     parentNameLower: string;
     cityLower: string;
@@ -166,6 +168,8 @@ function getRegistrationViewModel(
     const children = reg.children || [];
     const allocationDate = holidayAllocationDate(reg, todayIso);
     const suspicion = analyzeHolidayChildrenSuspicion(children);
+    const fraudFlags = reg.fraudFlags || [];
+    const needsReview = reg.reviewStatus === 'needs_review' && fraudFlags.length > 0;
     const displayTeenCards = isWaitlisted
         ? 0
         : isCheckedIn
@@ -193,6 +197,8 @@ function getRegistrationViewModel(
         displayTeenCards,
         checkedInTimeLabel: isCheckedIn ? formatTimeInPacific(reg.checkedInAt) : '',
         suspicion,
+        fraudFlags,
+        needsReview,
         childrenDisplay,
         parentNameLower: (reg.parentName || '').toLowerCase(),
         cityLower: (reg.city || '').toLowerCase(),
@@ -208,6 +214,8 @@ interface HolidayRosterRowActions {
     onOpenShopperQR: (reg: HolidayRegistration) => void;
     onOpenCheckIn: (reg: HolidayRegistration) => void;
     onMarkComplete: (reg: HolidayRegistration) => void;
+    onApproveReview: (reg: HolidayRegistration) => void;
+    onCancelReview: (reg: HolidayRegistration) => void;
     onOpenEdit: (reg: HolidayRegistration) => void;
     onUndoCheckIn: (reg: HolidayRegistration) => void;
     onDeleteRegistration: (reg: HolidayRegistration) => void;
@@ -222,16 +230,18 @@ const HolidayDesktopRow = memo(function HolidayDesktopRow({
     onOpenShopperQR,
     onOpenCheckIn,
     onMarkComplete,
+    onApproveReview,
+    onCancelReview,
     onOpenEdit,
     onUndoCheckIn,
     onDeleteRegistration,
 }: HolidayDesktopRowProps) {
-    const { registration: reg, isCheckedIn, cardAudit, displayTeenCards, checkedInTimeLabel, suspicion, childrenDisplay } = vm;
+    const { registration: reg, isCheckedIn, cardAudit, displayTeenCards, checkedInTimeLabel, suspicion, fraudFlags, needsReview, childrenDisplay } = vm;
 
     return (
         <tr
             className={`align-top hover:bg-slate-50/80 transition-colors ${
-                cardAudit.isOverLimit ? 'bg-rose-50/50' : isCheckedIn ? 'bg-emerald-50/30' : ''
+                cardAudit.isOverLimit || needsReview ? 'bg-rose-50/50' : isCheckedIn ? 'bg-emerald-50/30' : ''
             }`}
         >
             {/* Col 1: Ticket #, Status & Time Slot */}
@@ -248,6 +258,17 @@ const HolidayDesktopRow = memo(function HolidayDesktopRow({
                     ) : (
                         <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-600 font-semibold text-[11px] px-2 py-0.5 rounded-full">
                             {reg.status === 'waitlisted' ? 'Waitlisted' : 'Registered'}
+                        </span>
+                    )}
+                    {needsReview && (
+                        <span className="inline-flex items-center gap-1 bg-rose-100 text-rose-900 border border-rose-300 font-bold text-[11px] px-2 py-0.5 rounded-full">
+                            <AlertTriangle className="w-3 h-3 text-rose-600 shrink-0" aria-hidden="true" />
+                            <span>Needs Review</span>
+                        </span>
+                    )}
+                    {!needsReview && reg.reviewStatus === 'approved' && fraudFlags.length > 0 && (
+                        <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold text-[10px] px-2 py-0.5 rounded-full">
+                            Approved
                         </span>
                     )}
                 </div>
@@ -325,13 +346,48 @@ const HolidayDesktopRow = memo(function HolidayDesktopRow({
                             </span>
                         ))}
                     </div>
+                    {needsReview && (
+                        <div className="rounded-lg border border-rose-300 bg-rose-50/90 px-2.5 py-2 text-[11px] leading-snug text-rose-950 space-y-1.5 wrap-break-word">
+                            <div className="font-bold text-rose-900">Flagged for staff review</div>
+                            <div className="space-y-0.5">
+                                {fraudFlags.map((flag, fIdx) => (
+                                    <div key={fIdx} className="flex items-start gap-1.5">
+                                        <AlertTriangle className="w-3 h-3 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
+                                        <span>{flag.message}</span>
+                                    </div>
+                                ))}
+                            </div>
+                            {!isCheckedIn && (
+                                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                                    <button
+                                        type="button"
+                                        onClick={() => onApproveReview(reg)}
+                                        aria-label={`Approve Ticket #${reg.ticketNumber}`}
+                                        className="min-h-7 inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2 py-1 text-[11px] font-bold text-emerald-800 hover:bg-emerald-100"
+                                    >
+                                        <CheckCircle2 className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                        <span>Approve</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => onCancelReview(reg)}
+                                        aria-label={`Cancel Ticket #${reg.ticketNumber}`}
+                                        className="min-h-7 inline-flex items-center gap-1 rounded-md border border-rose-300 bg-white px-2 py-1 text-[11px] font-bold text-rose-800 hover:bg-rose-100"
+                                    >
+                                        <X className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                        <span>Cancel Ticket</span>
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    )}
                     {cardAudit.isOverLimit && (
                         <div className="rounded-lg border border-rose-200 bg-rose-50/80 px-2.5 py-1.5 text-[11px] leading-snug text-rose-950 flex items-start gap-1.5 wrap-break-word">
                             <AlertTriangle className="w-3 h-3 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
                             <span>{cardAudit.summary}</span>
                         </div>
                     )}
-                    {suspicion.isSuspicious && (
+                    {!needsReview && suspicion.isSuspicious && (
                         <div className="rounded-lg border border-amber-200 bg-amber-50/80 px-2.5 py-1.5 text-[11px] leading-snug text-amber-950 space-y-0.5 wrap-break-word">
                             {suspicion.reasons.map((reason, rIdx) => (
                                 <div key={rIdx} className="flex items-start gap-1.5">
@@ -485,17 +541,19 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
     onOpenShopperQR,
     onOpenCheckIn,
     onMarkComplete,
+    onApproveReview,
+    onCancelReview,
     onOpenEdit,
     onUndoCheckIn,
     onDeleteRegistration,
 }: HolidayMobileCardProps) {
-    const { registration: reg, isCheckedIn, cardAudit, displayTeenCards, checkedInTimeLabel, suspicion, childrenDisplay } = vm;
+    const { registration: reg, isCheckedIn, cardAudit, displayTeenCards, checkedInTimeLabel, suspicion, fraudFlags, needsReview, childrenDisplay } = vm;
 
     return (
         <div
             data-testid={`mobile-reg-card-${reg.ticketNumber}`}
             className={`${isOffscreenCandidate ? 'holiday-card-offscreen' : 'holiday-panel-contain'} flex flex-col justify-between rounded-2xl border p-4 space-y-3 shadow-2xs transition-colors ${
-                cardAudit.isOverLimit
+                cardAudit.isOverLimit || needsReview
                     ? 'bg-rose-50/40 border-rose-300'
                     : isCheckedIn
                         ? 'bg-emerald-50/40 border-emerald-200/80'
@@ -521,7 +579,7 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
                             </div>
                         </div>
                     </div>
-                    <div className="text-right shrink-0">
+                    <div className="text-right shrink-0 space-y-1">
                         {isCheckedIn ? (
                             <span className="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 font-bold text-[11px] px-2.5 py-1 rounded-full border border-emerald-200">
                                 <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" aria-hidden="true" />
@@ -531,6 +589,14 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
                             <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-600 font-semibold text-[11px] px-2.5 py-1 rounded-full">
                                 {reg.status === 'waitlisted' ? 'Waitlisted' : 'Registered'}
                             </span>
+                        )}
+                        {needsReview && (
+                            <div>
+                                <span className="inline-flex items-center gap-1 bg-rose-100 text-rose-900 border border-rose-300 font-bold text-[11px] px-2 py-0.5 rounded-full">
+                                    <AlertTriangle className="w-3 h-3 text-rose-600 shrink-0" aria-hidden="true" />
+                                    <span>Needs Review</span>
+                                </span>
+                            </div>
                         )}
                         {isCheckedIn && checkedInTimeLabel && (
                             <div className="text-[10px] text-slate-500 mt-0.5">
@@ -635,13 +701,48 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
                             </span>
                         ))}
                     </div>
+                    {needsReview && (
+                        <div className="rounded-xl border border-rose-300 bg-rose-50/90 px-3 py-2.5 text-xs leading-snug text-rose-950 space-y-2 wrap-break-word">
+                            <div className="font-bold text-rose-900">Flagged for staff review</div>
+                            <div className="space-y-1">
+                                {fraudFlags.map((flag, fIdx) => (
+                                    <div key={fIdx} className="flex items-start gap-1.5">
+                                        <AlertTriangle className="w-3.5 h-3.5 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
+                                        <span>{flag.message}</span>
+                                    </div>
+                                ))}
+                            </div>
+                            {!isCheckedIn && (
+                                <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                                    <button
+                                        type="button"
+                                        onClick={() => onApproveReview(reg)}
+                                        aria-label={`Approve Ticket #${reg.ticketNumber}`}
+                                        className="min-h-9 inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
+                                    >
+                                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                        <span>Approve</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => onCancelReview(reg)}
+                                        aria-label={`Cancel Ticket #${reg.ticketNumber}`}
+                                        className="min-h-9 inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-bold text-rose-800 hover:bg-rose-100"
+                                    >
+                                        <X className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                        <span>Cancel Ticket</span>
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    )}
                     {cardAudit.isOverLimit && (
                         <div className="rounded-xl border border-rose-200 bg-rose-50/90 px-3 py-2 text-xs leading-snug text-rose-950 flex items-start gap-1.5 wrap-break-word">
                             <AlertTriangle className="w-3.5 h-3.5 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
                             <span>{cardAudit.summary}</span>
                         </div>
                     )}
-                    {suspicion.isSuspicious && (
+                    {!needsReview && suspicion.isSuspicious && (
                         <div className="rounded-xl border border-amber-200 bg-amber-50/90 px-3 py-2 text-xs leading-snug text-amber-950 space-y-1 wrap-break-word">
                             {suspicion.reasons.map((reason, rIdx) => (
                                 <div key={rIdx} className="flex items-start gap-1.5">
@@ -776,6 +877,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
         setSearchQuery,
         checkInRegistration,
         setCardsCompleted,
+        reviewRegistration,
         undoCheckIn,
         addWalkInRegistration,
         addWaitlistRegistration,
@@ -795,6 +897,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             setSearchQuery: s.setSearchQuery,
             checkInRegistration: s.checkInRegistration,
             setCardsCompleted: s.setCardsCompleted,
+            reviewRegistration: s.reviewRegistration,
             undoCheckIn: s.undoCheckIn,
             addWalkInRegistration: s.addWalkInRegistration,
             addWaitlistRegistration: s.addWaitlistRegistration,
@@ -838,6 +941,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
     const [isScanModalOpen, setIsScanModalOpen] = useState(false);
     const [shopperQRModalReg, setShopperQRModalReg] = useState<HolidayRegistration | null>(null);
     const [flaggedOnly, setFlaggedOnly] = useState(false);
+    const [needsReviewOnly, setNeedsReviewOnly] = useState(false);
     const [overLimitOnly, setOverLimitOnly] = useState(false);
     const ticketSortDirection = useSyncExternalStore<HolidayTicketSortDirection>(
         subscribeHolidayTicketSort, readHolidayTicketSort, () => 'descending'
@@ -886,14 +990,16 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
         return list;
     }, [activeRosterTab, registrations, todayIso]);
 
-    const { flaggedCount, overLimitCount } = useMemo(() => {
+    const { flaggedCount, needsReviewCount, overLimitCount } = useMemo(() => {
         let flagged = 0;
+        let needsReview = 0;
         let overLimit = 0;
         for (const vm of activeViewModels) {
-            if (vm.suspicion.isSuspicious) flagged++;
+            if (vm.suspicion.isSuspicious || vm.needsReview) flagged++;
+            if (vm.needsReview) needsReview++;
             if (vm.cardAudit.isOverLimit) overLimit++;
         }
-        return { flaggedCount: flagged, overLimitCount: overLimit };
+        return { flaggedCount: flagged, needsReviewCount: needsReview, overLimitCount: overLimit };
     }, [activeViewModels]);
 
     const filteredViewModels = useMemo(() => {
@@ -907,7 +1013,10 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             if (activeRosterTab === 'registrations' && selectedSlotFilter && r.timeSlot !== selectedSlotFilter) {
                 return false;
             }
-            if (flaggedOnly && !vm.suspicion.isSuspicious) {
+            if (flaggedOnly && !vm.suspicion.isSuspicious && !vm.needsReview) {
+                return false;
+            }
+            if (needsReviewOnly && !vm.needsReview) {
                 return false;
             }
             if (overLimitOnly && !vm.cardAudit.isOverLimit) {
@@ -929,7 +1038,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
         return filtered.sort(
             (a, b) => factor * (a.registration.ticketNumber - b.registration.ticketNumber)
         );
-    }, [activeRosterTab, activeViewModels, deferredSearchQuery, selectedSlotFilter, statusFilter, flaggedOnly, overLimitOnly, ticketSortDirection]);
+    }, [activeRosterTab, activeViewModels, deferredSearchQuery, selectedSlotFilter, statusFilter, flaggedOnly, needsReviewOnly, overLimitOnly, ticketSortDirection]);
 
     const totalPages = Math.max(1, Math.ceil(filteredViewModels.length / HOLIDAY_ROSTER_PAGE_SIZE));
     const activePage = Math.min(currentPage, totalPages);
@@ -1027,6 +1136,34 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             }
         },
         [setCardsCompleted]
+    );
+
+    const handleApproveReview = useCallback(
+        async (reg: HolidayRegistration) => {
+            const success = await reviewRegistration(reg.id, 'approve');
+            if (success) {
+                toast.success(`Approved Ticket #${reg.ticketNumber}`);
+            } else {
+                toast.error('Could not approve registration. Refresh the roster and try again.');
+            }
+        },
+        [reviewRegistration]
+    );
+
+    const handleCancelReview = useCallback(
+        async (reg: HolidayRegistration) => {
+            const confirmed = window.confirm(
+                `Cancel Ticket #${reg.ticketNumber} (${reg.parentName})? This frees the time slot and marks the registration rejected.`
+            );
+            if (!confirmed) return;
+            const success = await reviewRegistration(reg.id, 'cancel');
+            if (success) {
+                toast.success(`Cancelled Ticket #${reg.ticketNumber}`);
+            } else {
+                toast.error('Could not cancel registration. Refresh the roster and try again.');
+            }
+        },
+        [reviewRegistration]
     );
 
     const handleUndoCheckIn = useCallback(
@@ -1676,6 +1813,29 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                         <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span><span className="max-sm:sr-only">Flagged</span> ({flaggedCount})</span>
                     </button>
+                    {(needsReviewCount > 0 || needsReviewOnly) && (
+                        <button
+                            type="button"
+                            aria-pressed={needsReviewOnly}
+                            title="Show registrations flagged for staff review"
+                            onClick={() => {
+                                const next = !needsReviewOnly;
+                                setNeedsReviewOnly(next);
+                                if (next && activeRosterTab === 'registrations' && statusFilter === 'completed') {
+                                    saveHolidayStatusFilter('all');
+                                }
+                                setCurrentPage(1);
+                            }}
+                            className={`min-h-9 md:min-h-10 shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-2 sm:px-3 md:px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-all ${
+                                needsReviewOnly
+                                    ? 'bg-rose-600 text-white border-rose-700 shadow-xs'
+                                    : 'bg-rose-50 text-rose-900 border-rose-300 hover:bg-rose-100'
+                            }`}
+                        >
+                            <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            <span>Needs Review ({needsReviewCount})</span>
+                        </button>
+                    )}
                     {(overLimitCount > 0 || overLimitOnly) && (
                         <button
                             type="button"
@@ -1813,6 +1973,8 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                                         onOpenShopperQR={openShopperQRModal}
                                         onOpenCheckIn={openCheckInModal}
                                         onMarkComplete={handleMarkComplete}
+                                        onApproveReview={handleApproveReview}
+                                        onCancelReview={handleCancelReview}
                                         onOpenEdit={openEditModal}
                                         onUndoCheckIn={handleUndoCheckIn}
                                         onDeleteRegistration={handleDeleteWaitlistRegistration}
@@ -1832,6 +1994,8 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                                 onOpenShopperQR={openShopperQRModal}
                                 onOpenCheckIn={openCheckInModal}
                                 onMarkComplete={handleMarkComplete}
+                                onApproveReview={handleApproveReview}
+                                onCancelReview={handleCancelReview}
                                 onOpenEdit={openEditModal}
                                 onUndoCheckIn={handleUndoCheckIn}
                                 onDeleteRegistration={handleDeleteWaitlistRegistration}

@@ -604,7 +604,26 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                         <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block">
                             Registered Children ({resolvedChildren.length})
                         </span>
-                        {checkInSuspicion.isSuspicious && (
+                        {registration.reviewStatus === 'needs_review' && (registration.fraudFlags?.length ?? 0) > 0 && (
+                            <div
+                                role="alert"
+                                className="rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs text-rose-950 space-y-1.5"
+                            >
+                                <div className="flex items-center gap-1.5 font-bold text-rose-900">
+                                    <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" aria-hidden="true" />
+                                    <span>Verification Required Before Distribution</span>
+                                </div>
+                                <p className="text-[11px] text-rose-900">
+                                    Confirm child IDs and birthdates with the family before handing out toys or gift cards.
+                                </p>
+                                <ul className="list-disc pl-5 space-y-0.5 text-[11px] leading-snug text-rose-900">
+                                    {registration.fraudFlags!.map((flag, fIdx) => (
+                                        <li key={fIdx}>{flag.message}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                        {checkInSuspicion.isSuspicious && registration.reviewStatus !== 'needs_review' && (
                             <div
                                 role="status"
                                 className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950 space-y-1"

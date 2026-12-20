@@ -128,6 +128,7 @@ export interface HolidayTranslation {
         childOverAge: string;
         childLimitReached: string;
         slotRequired: string;
+        alreadyRegistered: string;
         allSlotsFull: string;
         slotFull: string;
         rateLimited: string;
@@ -273,6 +274,7 @@ export const HOLIDAY_TRANSLATIONS: Record<HolidayLanguage, HolidayTranslation> =
             childOverAge: "{name} is older than 18 and is not eligible. This program is only for children age 18 or younger.",
             childLimitReached: "Families with more than 3 children must register in person at the Hope's Corner table. Online registration is not available for families with more than 3 children.",
             slotRequired: "Please select an available time slot.",
+            alreadyRegistered: "This phone number already has a registration for this year. Please use \"Find My Ticket\" to view your ticket.",
             allSlotsFull: "All arrival time slots are at full capacity. Registration is currently closed.",
             slotFull: "The specified time slot is full. Please pick another slot.",
             rateLimited: "Too many attempts. Please wait a few minutes and try again.",
@@ -417,6 +419,7 @@ export const HOLIDAY_TRANSLATIONS: Record<HolidayLanguage, HolidayTranslation> =
             childOverAge: "{name} tiene más de 18 años y no es elegible. Este programa es solo para jóvenes de 18 años o menos.",
             childLimitReached: "Las familias con más de 3 niños deben registrarse en persona en la mesa de Hope's Corner. El registro en línea no está disponible para familias con más de 3 niños.",
             slotRequired: "Por favor seleccione un horario disponible.",
+            alreadyRegistered: "Este número de teléfono ya tiene un registro para este año. Use \"Buscar Mi Boleto\" para ver su boleto.",
             allSlotsFull: "Todos los horarios están llenos. El registro está cerrado actualmente.",
             slotFull: "Ese horario está lleno. Intente de nuevo para obtener el próximo horario disponible.",
             rateLimited: "Demasiados intentos. Por favor espere unos minutos e intente de nuevo.",
@@ -561,6 +564,7 @@ export const HOLIDAY_TRANSLATIONS: Record<HolidayLanguage, HolidayTranslation> =
             childOverAge: "{name}已超过18岁，不符合资格。本活动仅限18岁及以下青少年参加。",
             childLimitReached: "有超过3名儿童的家庭请前往Hope's Corner服务台现场登记。此在线登记表不适用于有超过3名儿童的家庭。",
             slotRequired: "请选择一个有效的时间段。",
+            alreadyRegistered: "此电话号码今年已完成登记。请使用“查找我的票号”查看您的票据。",
             allSlotsFull: "所有到场时间段均已满额，登记通道已关闭。",
             slotFull: "该时间段已满。请重试以获取下一个可用时间段。",
             rateLimited: "尝试次数过多。请等待几分钟后重试。",

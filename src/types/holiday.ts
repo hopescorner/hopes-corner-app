@@ -28,6 +28,31 @@ export type HolidayRegistrationStatus =
     | 'cancelled'
     | 'no_show';
 
+export type HolidayReviewStatus =
+    | 'none'
+    | 'needs_review'
+    | 'approved'
+    | 'rejected';
+
+export type HolidayFraudFlagCode =
+    | 'prior_year_birthdate_mismatch'
+    | 'prior_year_too_many_new_children'
+    | 'prior_year_older_unlisted_child'
+    | 'shared_child_across_families'
+    | 'impossible_sibling_gap'
+    | 'same_birthdate'
+    | 'birthdates_within_year'
+    | 'infant_with_school'
+    | 'duplicate_child_name';
+
+export interface HolidayFraudFlag {
+    code: HolidayFraudFlagCode;
+    severity: 'high' | 'medium';
+    message: string;
+    priorYear?: number;
+    relatedTicketNumber?: number;
+}
+
 export interface HolidayChild {
     id: string;
     registrationId?: string;
@@ -63,6 +88,10 @@ export interface HolidayRegistration {
     teenCards: number;
     recordedCardCount?: number;
     cardsCompleted?: boolean;
+    reviewStatus?: HolidayReviewStatus;
+    fraudFlags?: HolidayFraudFlag[];
+    reviewedAt?: string;
+    reviewedBy?: string;
     giftCards?: HolidayGiftCardSummary[];
     notes?: string;
     checkedInAt?: string;

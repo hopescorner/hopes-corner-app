@@ -1840,4 +1840,54 @@ describe('age display parity (desktop + mobile)', () => {
         expect(screen.queryByTestId('holiday-event-analytics-staff')).toBeNull();
         expect(screen.getByPlaceholderText(/Search by ticket #/i)).toBeInTheDocument();
     });
+
+    it('shows Needs Review filter, fraud callout actions, and check-in verification banner', async () => {
+        saveHolidayStatusFilter('registered');
+        const reviewSpy = vi.fn().mockResolvedValue(true);
+        const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+        const flaggedReg: HolidayRegistration = {
+            ...mockRegistrations[0],
+            id: 'reg-fraud-1',
+            ticketNumber: 99,
+            parentName: 'Flagged Parent',
+            reviewStatus: 'needs_review',
+            fraudFlags: [
+                {
+                    code: 'prior_year_birthdate_mismatch',
+                    severity: 'high',
+                    message: 'Teen Sample birthdate (04/10/2011) does not match 2026 record (04/10/2016).',
+                },
+            ],
+        };
+        useHolidayStore.setState({
+            registrations: [flaggedReg, mockRegistrations[1]],
+            reviewRegistration: reviewSpy,
+        });
+
+        try {
+            render(<HolidayProgramSection />);
+
+            const needsReviewBtn = screen.getByRole('button', { name: /Needs Review \(1\)/i });
+            fireEvent.click(needsReviewBtn);
+            expect(screen.getByText('Flagged Parent')).toBeVisible();
+            expect(screen.queryByText('Example Parent B')).toBeNull();
+            expect(screen.getByText(/does not match 2026 record/i)).toBeVisible();
+
+            fireEvent.click(screen.getByRole('button', { name: 'Approve Ticket #99' }));
+            await waitFor(() => {
+                expect(reviewSpy).toHaveBeenCalledWith('reg-fraud-1', 'approve');
+            });
+
+            fireEvent.click(screen.getByRole('button', { name: 'Cancel Ticket #99' }));
+            await waitFor(() => {
+                expect(confirmSpy).toHaveBeenCalled();
+                expect(reviewSpy).toHaveBeenCalledWith('reg-fraud-1', 'cancel');
+            });
+
+            fireEvent.click(screen.getByRole('button', { name: /Check In/i }));
+            expect(screen.getByText('Verification Required Before Distribution')).toBeVisible();
+        } finally {
+            confirmSpy.mockRestore();
+        }
+    });
 });

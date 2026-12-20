@@ -8,6 +8,7 @@ import {
     HolidayChild,
     HolidayCheckInDetails,
     HolidayCheckInResult,
+    HolidayFraudFlag,
     HolidayRegistration,
     HolidayRegistrationInput,
     HolidaySummaryMetrics,
@@ -70,6 +71,21 @@ function areHolidayChildrenEqual(
     return true;
 }
 
+function areHolidayFraudFlagsEqual(
+    prevFlags: HolidayFraudFlag[] | undefined,
+    nextFlags: HolidayFraudFlag[] | undefined
+): boolean {
+    const a = prevFlags ?? [];
+    const b = nextFlags ?? [];
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) {
+        if (a[i].code !== b[i].code || a[i].severity !== b[i].severity || a[i].message !== b[i].message) {
+            return false;
+        }
+    }
+    return true;
+}
+
 function isSameHolidayRegistrationData(
     prev: HolidayRegistration,
     next: HolidayRegistration
@@ -90,6 +106,10 @@ function isSameHolidayRegistrationData(
         prev.teenCards === next.teenCards &&
         prev.recordedCardCount === next.recordedCardCount &&
         Boolean(prev.cardsCompleted) === Boolean(next.cardsCompleted) &&
+        (prev.reviewStatus ?? 'none') === (next.reviewStatus ?? 'none') &&
+        (prev.reviewedAt ?? null) === (next.reviewedAt ?? null) &&
+        (prev.reviewedBy ?? null) === (next.reviewedBy ?? null) &&
+        areHolidayFraudFlagsEqual(prev.fraudFlags, next.fraudFlags) &&
         areHolidayGiftCardsEqual(prev.giftCards, next.giftCards) &&
         (prev.notes ?? null) === (next.notes ?? null) &&
         (prev.checkedInAt ?? null) === (next.checkedInAt ?? null) &&
@@ -126,6 +146,7 @@ interface HolidayStoreState {
         data: HolidayCheckInDetails
     ) => Promise<HolidayCheckInResult | false>;
     setCardsCompleted: (id: string, cardsCompleted: boolean, expectedUpdatedAt: string) => Promise<boolean>;
+    reviewRegistration: (id: string, action: 'approve' | 'cancel') => Promise<boolean>;
     undoCheckIn: (id: string, expectedUpdatedAt: string) => Promise<boolean>;
     updateRegistration: (id: string, updates: Partial<HolidayRegistration>) => Promise<boolean>;
     updateFamilyRegistration: (id: string, input: HolidayRegistrationInput) => Promise<HolidayRegistration | null>;
@@ -319,6 +340,35 @@ export const useHolidayStore = create<HolidayStoreState>()(
                             item.updatedAt = registration.updated_at;
                         });
                     }
+                    return true;
+                } catch {
+                    await get().loadFromSupabase({ force: true });
+                    return false;
+                }
+            },
+
+            reviewRegistration: async (id, action) => {
+                try {
+                    const res = await fetch(`/api/holiday/staff/registrations/${id}/review`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action }),
+                    });
+                    if (!res.ok) {
+                        await get().loadFromSupabase({ force: true });
+                        return false;
+                    }
+                    const { registration } = await res.json();
+                    mutationVersion++;
+                    set((state) => {
+                        const item = state.registrations.find((r) => r.id === id);
+                        if (!item || !registration) return;
+                        item.status = registration.status;
+                        item.reviewStatus = registration.review_status;
+                        item.reviewedAt = registration.reviewed_at ?? undefined;
+                        item.reviewedBy = registration.reviewed_by ?? undefined;
+                        item.updatedAt = registration.updated_at;
+                    });
                     return true;
                 } catch {
                     await get().loadFromSupabase({ force: true });

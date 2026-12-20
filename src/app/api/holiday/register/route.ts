@@ -11,6 +11,11 @@ import {
 } from '@/lib/holiday/validation';
 import { HOLIDAY_TRANSLATIONS } from '@/lib/holiday/translations';
 import { generateHolidayTicketToken, generateTicketQRCodeDataUrl } from '@/lib/holiday/ticketToken';
+import {
+    evaluateHolidayRegistrationFraud,
+    hasSameYearPhoneDuplicate,
+    type HistoricalHolidayRegistration,
+} from '@/lib/holiday/fraudDetection';
 
 export const dynamic = 'force-dynamic';
 
@@ -71,25 +76,71 @@ export async function POST(req: NextRequest) {
             );
         }
 
-        // Call transactional atomic RPC on server
+        const trimmedParentName = body.parentName.trim();
+        const trimmedPhone = body.phone.trim();
+        const normalizedChildren = body.children.map((c) => {
+            const birthdate = c.birthdate?.trim() || null;
+            return {
+                name: normalizeHolidayChildName(c.name),
+                birthdate,
+                age: resolveHolidayChildAge({ age: c.age, birthdate }),
+                school: c.school?.trim() || null,
+                gender: c.gender?.trim() || null,
+            };
+        });
+
+        let existingRegistrations: HistoricalHolidayRegistration[] = [];
+        try {
+            const query = supabase
+                .from('holiday_registrations')
+                .select('id, event_year, ticket_number, parent_name, phone, status, holiday_children(name, birthdate, age, school)')
+                .neq('status', 'cancelled');
+            if (query) {
+                const { data: existingRows, error: existingError } = await query;
+                if (existingError) {
+                    console.error('[holiday-register] Error loading registrations for fraud checks:', existingError);
+                } else if (Array.isArray(existingRows)) {
+                    existingRegistrations = existingRows.map((row) => ({
+                        id: row.id,
+                        eventYear: row.event_year,
+                        ticketNumber: row.ticket_number,
+                        parentName: row.parent_name || '',
+                        phone: row.phone || '',
+                        status: row.status || 'registered',
+                        children: Array.isArray(row.holiday_children) ? row.holiday_children : [],
+                    }));
+                }
+            }
+        } catch (checkError) {
+            console.error('[holiday-register] Unexpected error loading registrations for fraud checks:', checkError);
+        }
+
+        if (hasSameYearPhoneDuplicate(trimmedPhone, existingRegistrations, HOLIDAY_EVENT_YEAR)) {
+            return NextResponse.json({ error: t.errors.alreadyRegistered }, { status: 409 });
+        }
+
+        const fraudResult = evaluateHolidayRegistrationFraud({
+            currentYear: HOLIDAY_EVENT_YEAR,
+            parentName: trimmedParentName,
+            phone: trimmedPhone,
+            children: normalizedChildren.map((c) => ({
+                name: c.name,
+                birthdate: c.birthdate ?? undefined,
+                age: c.age,
+                school: c.school ?? undefined,
+            })),
+            existingRegistrations,
+        });
+
         const { data, error } = await supabase.rpc('register_holiday_family', {
-            p_parent_name: body.parentName.trim(),
-            p_phone: body.phone.trim(),
+            p_parent_name: trimmedParentName,
+            p_phone: trimmedPhone,
             p_city: body.city.trim(),
             p_housing_status: body.housingStatus || 'house_apartment',
             p_income_range: body.incomeRange || '0_40k',
             p_time_slot: body.timeSlot ? body.timeSlot.trim() : null,
             p_language: body.language || 'en',
-            p_children: body.children.map((c) => {
-                const birthdate = c.birthdate?.trim() || null;
-                return {
-                    name: normalizeHolidayChildName(c.name),
-                    birthdate,
-                    age: resolveHolidayChildAge({ age: c.age, birthdate }),
-                    school: c.school?.trim() || null,
-                    gender: c.gender?.trim() || null,
-                };
-            }),
+            p_children: normalizedChildren,
         });
 
         if (error) {
@@ -105,6 +156,23 @@ export async function POST(req: NextRequest) {
                 return NextResponse.json({ error: t.errors.slotRequired }, { status: 400 });
             }
             return NextResponse.json({ error: t.errors.submissionFailed }, { status: 500 });
+        }
+
+        if (fraudResult.flags.length > 0 && data?.id) {
+            try {
+                const { error: flagError } = await supabase
+                    .from('holiday_registrations')
+                    .update({
+                        review_status: fraudResult.reviewStatus,
+                        fraud_flags: fraudResult.flags,
+                    })
+                    .eq('id', data.id);
+                if (flagError) {
+                    console.error('[holiday-register] Failed to persist fraud review flags:', flagError);
+                }
+            } catch (flagException) {
+                console.error('[holiday-register] Unexpected error persisting fraud review flags:', flagException);
+            }
         }
 
         const ticketToken = generateHolidayTicketToken({

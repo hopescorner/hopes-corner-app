@@ -990,5 +990,62 @@ describe('useHolidayStore & Selectors', () => {
                 cardsCompleted: false,
             });
         });
+
+        it('reviews flagged registrations for approve and cancel actions', async () => {
+            useHolidayStore.setState({
+                registrations: [
+                    {
+                        ...mockRegistrations[1],
+                        reviewStatus: 'needs_review',
+                        fraudFlags: [
+                            { code: 'prior_year_birthdate_mismatch', severity: 'high', message: 'Mismatch' },
+                        ],
+                    },
+                ],
+                isLoaded: true,
+            });
+            global.fetch = vi.fn()
+                .mockResolvedValueOnce({
+                    ok: true,
+                    json: async () => ({
+                        registration: {
+                            id: 'reg-2',
+                            status: 'registered',
+                            review_status: 'approved',
+                            reviewed_at: '2026-12-20T18:15:00Z',
+                            reviewed_by: 'Staff User',
+                            updated_at: '2026-12-20T18:15:00Z',
+                        },
+                    }),
+                })
+                .mockResolvedValueOnce({
+                    ok: true,
+                    json: async () => ({
+                        registration: {
+                            id: 'reg-2',
+                            status: 'cancelled',
+                            review_status: 'rejected',
+                            reviewed_at: '2026-12-20T18:20:00Z',
+                            reviewed_by: 'Staff User',
+                            updated_at: '2026-12-20T18:20:00Z',
+                        },
+                    }),
+                });
+
+            const approved = await useHolidayStore.getState().reviewRegistration('reg-2', 'approve');
+            expect(approved).toBe(true);
+            expect(useHolidayStore.getState().registrations[0]).toMatchObject({
+                status: 'registered',
+                reviewStatus: 'approved',
+                reviewedBy: 'Staff User',
+            });
+
+            const cancelled = await useHolidayStore.getState().reviewRegistration('reg-2', 'cancel');
+            expect(cancelled).toBe(true);
+            expect(useHolidayStore.getState().registrations[0]).toMatchObject({
+                status: 'cancelled',
+                reviewStatus: 'rejected',
+            });
+        });
     });
 });

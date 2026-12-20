@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.26",
+    "date": "December 20, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Silent anti-fraud checks and staff review for holiday registration",
+        "description": "Public holiday registration now blocks duplicate same-year phone numbers neutrally and silently flags returning-family birthdate mismatches, extra/older unlisted children, shared children across tickets, and impossible sibling gaps for staff review with Approve/Cancel actions and a check-in verification banner."
+      }
+    ]
+  },
+  {
     "version": "0.67.25",
     "date": "December 20, 2026",
     "highlights": [

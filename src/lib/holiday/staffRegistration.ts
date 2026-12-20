@@ -2,8 +2,10 @@ import type {
     HolidayCardBrand,
     HolidayCardKind,
     HolidayChild,
+    HolidayFraudFlag,
     HolidayGiftCardSummary,
     HolidayRegistration,
+    HolidayReviewStatus,
 } from '@/types/holiday';
 import { getHolidayAgeGroup, getTeenCardCountForAge, resolveHolidayChildAge } from './ageGroups';
 import { pacificDateStringFrom } from '@/lib/utils/date';
@@ -85,6 +87,22 @@ export function staffRegistration(row: Record<string, any>): HolidayRegistration
             ? recordedTeen
             : Math.max(row.teen_cards ?? 0, recommendedTeenCards);
 
+    const reviewStatus: HolidayReviewStatus =
+        row.review_status === 'needs_review' ||
+        row.review_status === 'approved' ||
+        row.review_status === 'rejected'
+            ? row.review_status
+            : 'none';
+    const fraudFlags: HolidayFraudFlag[] = Array.isArray(row.fraud_flags)
+        ? row.fraud_flags.filter(
+            (flag): flag is HolidayFraudFlag =>
+                Boolean(flag) &&
+                typeof flag === 'object' &&
+                typeof (flag as HolidayFraudFlag).code === 'string' &&
+                typeof (flag as HolidayFraudFlag).message === 'string'
+        )
+        : [];
+
     return {
         id: row.id,
         ticketNumber: row.ticket_number,
@@ -99,6 +117,10 @@ export function staffRegistration(row: Record<string, any>): HolidayRegistration
         status: row.status,
         recordedCardCount: giftCards.length,
         cardsCompleted: Boolean(row.cards_completed),
+        reviewStatus,
+        fraudFlags,
+        reviewedAt: row.reviewed_at ?? undefined,
+        reviewedBy: row.reviewed_by ?? undefined,
         giftCards,
         groceryCards,
         teenCards,
