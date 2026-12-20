@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.14",
+    "date": "December 19, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Default Holiday roster to Registered / Waiting",
+        "description": "The Holiday distribution roster now opens on Registered / Waiting so checked-in families clear from the active view after checkout, and remembers each device's selected status tab (All, Registered / Waiting, or Checked In) across reloads."
+      }
+    ]
+  },
+  {
     "version": "0.67.13",
     "date": "December 19, 2026",
     "highlights": [

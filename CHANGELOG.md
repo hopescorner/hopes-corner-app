@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.14] - 2026-12-19
+
+### Changed
+
+- **Holiday roster defaults to Registered / Waiting and remembers the selected tab.** The Services → Holiday tab now opens on `Registered / Waiting` so checked-in families move off the active list after checkout, and saves each device's chosen status filter (`All`, `Registered / Waiting`, or `Checked In`) across reloads.
+
 ## [0.67.13] - 2026-12-19
 
 ### Changed
