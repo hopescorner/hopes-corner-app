@@ -13,6 +13,7 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     trace: 'on-first-retry',
+    channel: process.env.PLAYWRIGHT_CHANNEL,
     ctPort: 3100,
     ctViteConfig: {
       resolve: {

@@ -17,22 +17,72 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Typecheck
-        run: npm run typecheck
-
-  vitest:
+  typecheck:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: ./.github/actions/setup-node
 
-      - name: Test
-        run: npm test
+      - name: Typecheck
+        run: npm run typecheck
 
-  playwright:
+  vitest:
+    name: vitest (${{ matrix.shard }}/5)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: ./.github/actions/setup-node
+
+      - name: Test
+        run: npm test -- --shard=${{ matrix.shard }}/5
+
+  playwright-chromium:
+    name: playwright chromium (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: ./.github/actions/setup-node
+
+      - name: Run Playwright component tests
+        env:
+          # The runner image ships Google Chrome; skip browser downloads and apt installs.
+          PLAYWRIGHT_CHANNEL: chrome
+        run: >-
+          npx playwright test -c playwright-ct.config.ts
+          --project=chromium
+          --shard=${{ matrix.shard }}/4
+          --workers=4
+
+      - name: Upload Playwright failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: playwright-chromium-${{ matrix.shard }}-failure
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 30
+          if-no-files-found: ignore
+
+  playwright-webkit:
+    name: playwright webkit (${{ matrix.shard }}/6)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: ./.github/actions/setup-node
@@ -41,30 +91,37 @@ jobs:
         id: playwright-version
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Playwright browsers
+      - name: Cache Playwright WebKit
         id: playwright-cache
         uses: actions/cache@v6.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-chromium-webkit-${{ steps.playwright-version.outputs.version }}
+          key: ${{ runner.os }}-playwright-webkit-${{ steps.playwright-version.outputs.version }}
 
       - name: Install Playwright system dependencies
-        run: npx playwright install-deps chromium webkit
+        run: npx playwright install-deps webkit
 
       - name: Install Playwright browser
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install chromium webkit
+        run: npx playwright install webkit
 
       - name: Run Playwright component tests
-        run: npm run test:ct
+        run: >-
+          npx playwright test -c playwright-ct.config.ts
+          --project=webkit-services
+          --shard=${{ matrix.shard }}/6
+          --workers=2
 
-      - name: Upload Playwright report
-        if: ${{ !cancelled() }}
+      - name: Upload Playwright failure artifacts
+        if: failure()
         uses: actions/upload-artifact@v7.0.1
         with:
-          name: playwright-ct-report
-          path: playwright-report/
+          name: playwright-webkit-${{ matrix.shard }}-failure
+          path: |
+            playwright-report/
+            test-results/
           retention-days: 30
+          if-no-files-found: ignore
 
   database:
     runs-on: ubuntu-latest
@@ -96,20 +153,3 @@ jobs:
           -c 'CREATE DATABASE slot_blocking_test OWNER postgres;'
       - name: Test service rules and competing bookings in Postgres
         run: bash scripts/testSlotBlockingDb.sh
-
-  ci-pass:
-    if: ${{ always() }}
-    needs: [lint, vitest, playwright, database]
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Verify all jobs passed
-        run: |
-          if [[ "${{ needs.lint.result }}" != "success" || \
-                "${{ needs.vitest.result }}" != "success" || \
-                "${{ needs.playwright.result }}" != "success" || \
-                "${{ needs.database.result }}" != "success" ]]; then
-            echo "One or more required jobs failed"
-            exit 1
-          fi
-          echo "All checks passed"
