@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.67.16] - 2026-12-19
+
+### Fixed
+
+- **Board Holiday Report no longer shows family or child names.** Removed the Family Distribution Roster section, aggregated gift card distribution by store only, and dropped parent name, phone, and notes columns from the CSV export.
+
+### Improved
+
+- **Faster gift card count entry on iPhone.** Holiday Check-In grocery and teen card count fields now use full-width − / + stepper buttons, select the current value on tap so typing replaces it, and stack on small screens.
+
 ## [0.67.15] - 2026-12-19
 
 ### Changed
