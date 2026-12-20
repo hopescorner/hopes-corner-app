@@ -200,7 +200,7 @@ export function calculateRecommendedCards(
  * Returns the number of toys a child in this age group should receive.
  *
  * Toy counts per age group:
- *   Infant  (0–1)  → 2 toys
+ *   Infant  (0–1)  → 3 toys
  *   Toddler (2–4)  → 4 toys
  *   Child   (5–12) → 4 toys
  *   Teen 13–18     → 3 toys
@@ -208,7 +208,7 @@ export function calculateRecommendedCards(
 export function getToysForAgeGroup(group: HolidayAgeGroup): number | null {
     switch (group) {
         case 'infant':
-            return 2;
+            return 3;
         case 'toddler':
         case 'child':
             return 4;

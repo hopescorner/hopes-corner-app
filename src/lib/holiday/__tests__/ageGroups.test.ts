@@ -208,8 +208,8 @@ describe('Holiday ageGroups utilities', () => {
     });
 
     describe('getToysForAgeGroup', () => {
-        it('returns 2 toys for infants (0-1)', () => {
-            expect(getToysForAgeGroup('infant')).toBe(2);
+        it('returns 3 toys for infants (0-1)', () => {
+            expect(getToysForAgeGroup('infant')).toBe(3);
         });
 
         it('returns 4 toys for toddlers (2-4)', () => {

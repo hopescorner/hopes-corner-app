@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import React from 'react';
 import ShopperChecklistClient from '../shopper/ShopperChecklistClient';
 import { HolidayShopperPayload } from '@/lib/holiday/shopperToken';
@@ -75,12 +75,10 @@ describe('ShopperChecklistClient', () => {
 
         render(<ShopperChecklistClient data={dataWithVariousAges} />);
 
-        // Infant (0-1): 0/2 toys
-        expect(screen.getByText('0/2 toys')).toBeDefined();
-        // Toddler (2-4) and child (5-12): 0/4 toys each — two cards show "0/4 toys"
+        expect(within(screen.getByLabelText('Child 1, age 1')).getByText('0/3 toys')).toBeInTheDocument();
+        expect(screen.queryByText('0/2 toys')).toBeNull();
         expect(screen.getAllByText('0/4 toys')).toHaveLength(2);
-        // Teens 13-18 both start at 0/3 toys
-        expect(screen.getAllByText('0/3 toys')).toHaveLength(2);
+        expect(screen.getAllByText('0/3 toys')).toHaveLength(3);
         // All teen cards use the unified age category label
         expect(screen.getAllByText('Teen (13-18)')).toHaveLength(2);
         expect(screen.queryByLabelText('Gift card collected for Child 3')).toBeNull();
