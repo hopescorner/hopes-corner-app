@@ -412,7 +412,7 @@ describe('HolidayProgramSection', () => {
         }));
     });
 
-    it('auto-populates eligible card slots, blocks saving with missing serials, and lets staff remove cards with minus', async () => {
+    it('auto-populates eligible card slots and allows check-in before cards are recorded at the GC station', async () => {
         const checkInSpy = vi.fn().mockResolvedValue(true);
         useHolidayStore.setState({ checkInRegistration: checkInSpy });
 
@@ -429,6 +429,42 @@ describe('HolidayProgramSection', () => {
         expect(screen.queryByRole('button', { name: /Add Grocery Card/i })).toBeNull();
 
         fireEvent.click(screen.getByRole('button', { name: 'Complete Check-In' }));
+        expect(screen.queryByRole('alert')).toBeNull();
+        await waitFor(() => {
+            expect(checkInSpy).toHaveBeenCalledWith('reg-1', expect.objectContaining({
+                groceryCards: 0,
+                teenCards: 0,
+                cardNumbers: { grocery: [], teen: [] },
+            }));
+        });
+    });
+
+    it('auto-populates expected cards when editing at the GC station and blocks saving until serials are entered or cards are removed', async () => {
+        const checkInSpy = vi.fn().mockResolvedValue(true);
+        const checkedInReg = {
+            ...mockRegistrations[0],
+            status: 'checked_in' as const,
+            groceryCards: 0,
+            teenCards: 0,
+            giftCards: [],
+            recordedCardCount: 0,
+            checkedInAt: '2026-12-20T18:00:00Z',
+            checkedInBy: 'Staff Member',
+        };
+        saveHolidayStatusFilter('checked_in');
+        useHolidayStore.setState({
+            registrations: [checkedInReg],
+            checkInRegistration: checkInSpy,
+        });
+
+        render(<HolidayProgramSection />);
+        fireEvent.click(screen.getByLabelText('Edit cards or notes for Ticket #1'));
+
+        expect(screen.getByLabelText('Grocery Cards')).toHaveValue('1');
+        expect(screen.getByLabelText('Teen 13+ Cards')).toHaveValue('2');
+        expect(screen.getAllByText('Needs serial')).toHaveLength(3);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
         expect(screen.getByRole('alert')).toHaveTextContent(/1 grocery card and 2 teen cards/i);
         expect(screen.getByLabelText('Grocery card 1')).toHaveAttribute('aria-invalid', 'true');
         expect(checkInSpy).not.toHaveBeenCalled();
@@ -440,9 +476,10 @@ describe('HolidayProgramSection', () => {
         expect(screen.getByLabelText('Grocery Cards')).toHaveValue('0');
         expect(screen.getByLabelText('Teen 13+ Cards')).toHaveValue('0');
         expect(screen.queryByLabelText('Grocery card 1')).toBeNull();
-        fireEvent.click(screen.getByRole('button', { name: 'Complete Check-In' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
         await waitFor(() => {
             expect(checkInSpy).toHaveBeenCalledWith('reg-1', expect.objectContaining({
+                editing: true,
                 groceryCards: 0,
                 teenCards: 0,
                 cardNumbers: { grocery: [], teen: [] },

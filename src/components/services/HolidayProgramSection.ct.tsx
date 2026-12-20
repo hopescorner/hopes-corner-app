@@ -151,6 +151,8 @@ test.describe('HolidayProgramSection responsive layout & touch UX', () => {
     const component = await mount(<HolidayProgramSectionStory registrations={[registration]} />);
     await component.getByRole('button', { name: 'Check In' }).click();
     await expect(component.getByLabel('Show Shopper QR after check-in')).toBeChecked();
+    await component.getByLabel('Grocery card 1', { exact: true }).fill('CT-GROCERY-1');
+    await component.getByLabel('Teen card 1', { exact: true }).fill('CT-TEEN-1');
     await component.getByRole('button', { name: 'Complete Check-In' }).click();
     const image = component.getByAltText('Shopper QR Code for Ticket #139');
     await expect(image).toBeVisible();
@@ -334,7 +336,8 @@ test('reads a Code 39 card from video, reopens the saved list and prints only th
   });
   const component = await mount(<HolidayProgramSectionStory registrations={[reg]} />);
   await component.getByRole('button', { name: 'Check In' }).click();
-  await component.getByRole('button', { name: '+ Add Grocery Card ($50)' }).click();
+  await expect(component.getByLabel('Teen 13+ Cards')).toHaveValue('1');
+  await component.getByRole('button', { name: 'Remove one Teen 13+ Card' }).click();
   await component.getByRole('button', { name: 'Scan Grocery card 1' }).click();
   await expect(component.getByText(/Hold card 6–8 in away/i)).toBeVisible();
   await expect(component.getByLabel('Grocery card 1', { exact: true })).toHaveValue('001234');
@@ -367,7 +370,6 @@ test('allows manual serial entry after camera permission is denied', async ({ mo
   });
   const component = await mount(<HolidayProgramSectionStory registrations={[sampleRegistrations[0]]} />);
   await component.getByRole('button', { name: 'Check In' }).click();
-  await component.getByRole('button', { name: '+ Add Grocery Card ($50)' }).click();
   await component.getByRole('button', { name: 'Scan Grocery card 1' }).click();
   await expect(component.getByText(/Camera unavailable/)).toBeVisible();
   await component.getByLabel('Grocery card 1', { exact: true }).fill('000123');
@@ -393,7 +395,9 @@ test('records cards immediately after auto check-in when the scan is newer than 
   await component.getByPlaceholder(/Scan with USB reader/).fill('HCT1.example.signature');
   await component.getByRole('button', { name: 'Verify' }).click();
   await component.getByRole('button', { name: 'Record cards' }).click({ timeout: 4000 });
-  await component.getByRole('button', { name: '+ Add Grocery Card ($50)' }).click();
+  await expect(component.getByLabel('Grocery Cards')).toHaveValue('1');
+  await expect(component.getByLabel('Teen 13+ Cards')).toHaveValue('1');
+  await component.getByRole('button', { name: 'Remove one Teen 13+ Card' }).click();
   await component.getByLabel('Grocery card 1', { exact: true }).fill('000123');
   await component.getByRole('button', { name: 'Save Changes' }).click();
   await expect(component.getByText('Edit Cards and Notes')).toBeHidden();
@@ -424,8 +428,6 @@ test('saves the tapped store or a custom store and amount with each card, shows 
   const component = await mount(<HolidayProgramSectionStory registrations={[reg]} />);
   await component.getByTestId('holiday-ticket-sort-toggle').click();
   await component.getByRole('button', { name: 'Check In' }).click();
-  await component.getByRole('button', { name: '+ Add Grocery Card ($50)' }).click();
-  await component.getByRole('button', { name: '+ Add Teen Card ($25)' }).click();
 
   const groceryStore = component.getByRole('group', { name: 'Grocery card 1 store ($50)' });
   const teenStore = component.getByRole('group', { name: 'Teen card 1 store ($25)' });

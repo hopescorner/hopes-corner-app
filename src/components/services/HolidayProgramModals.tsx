@@ -414,18 +414,22 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
     );
     const initialCards = useMemo(() => {
         if (editing) {
+            let savedGrocery = registration.groceryCards;
+            let savedTeen = registration.teenCards;
             if (Array.isArray(registration.giftCards)) {
-                let grocery = 0;
-                let teen = 0;
+                savedGrocery = 0;
+                savedTeen = 0;
                 for (const card of registration.giftCards) {
-                    if (card.kind === 'grocery') grocery += 1;
-                    else teen += 1;
+                    if (card.kind === 'grocery') savedGrocery += 1;
+                    else savedTeen += 1;
                 }
-                return { grocery, teen };
+            }
+            if (registration.recordedCardCount) {
+                return { grocery: savedGrocery, teen: savedTeen };
             }
             return {
-                grocery: registration.groceryCards,
-                teen: registration.teenCards,
+                grocery: eligible.groceryCards,
+                teen: eligible.teenCards,
             };
         }
         return {
@@ -507,7 +511,8 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
         if (cardNumberError(cardNumbers, groceryCount, teenCount)) return;
         const missingGrocerySlots = groceryCount - cardNumbers.grocery.length;
         const missingTeenSlots = teenCount - cardNumbers.teen.length;
-        if (missingGrocerySlots > 0 || missingTeenSlots > 0) {
+        // Initial check-in happens before the GC station; missing serials are validated when editing cards later.
+        if (editing && (missingGrocerySlots > 0 || missingTeenSlots > 0)) {
             const missingParts = [
                 missingGrocerySlots > 0
                     ? `${missingGrocerySlots} grocery card${missingGrocerySlots === 1 ? '' : 's'}`

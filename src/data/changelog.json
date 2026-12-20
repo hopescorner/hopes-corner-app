@@ -5,8 +5,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Auto-populated gift card slots with serial validation",
-        "description": "Holiday check-ins now pre-fill the eligible grocery and teen gift card slots, with − / + steppers to adjust counts. Saving requires a serial number for every card slot or removing unused cards with −, including when editing checked-in families."
+        "title": "Auto-populated gift card slots with GC-station validation",
+        "description": "Holiday check-ins pre-fill the eligible grocery and teen gift card slots, with − / + steppers to adjust counts. Check-in completes without serials since gift cards are recorded later at the GC station; saving card edits there requires a serial for every slot or removing unused cards with −."
       }
     ]
   },
