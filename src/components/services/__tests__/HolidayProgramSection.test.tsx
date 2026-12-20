@@ -2,6 +2,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act, within } from '@testing-library/react';
 import React from 'react';
 import { HolidayProgramSection } from '../HolidayProgramSection';
+import {
+    HOLIDAY_STATUS_FILTER_STORAGE_KEY,
+    saveHolidayStatusFilter,
+} from '@/lib/holiday/rosterStatusFilterPreference';
 import { useHolidayStore } from '@/stores/useHolidayStore';
 import { HolidayRegistration } from '@/types/holiday';
 
@@ -112,6 +116,10 @@ describe('HolidayProgramSection', () => {
         expect(screen.queryByText(/^Holiday Program$/)).toBeNull();
         expect(screen.getByText('Registered Families')).toBeDefined();
         expect(screen.getAllByText('Example Parent A').length).toBeGreaterThan(0);
+        expect(screen.queryAllByText('Example Parent B')).toHaveLength(0);
+        expect(screen.getByRole('button', { name: 'Registered / Waiting' })).toHaveAttribute('aria-pressed', 'true');
+
+        fireEvent.click(screen.getByRole('button', { name: 'All' }));
         expect(screen.getAllByText('Example Parent B').length).toBeGreaterThan(0);
 
         // reg-2 (Example Parent B) is checked in with 1 child age 7 (toy) and 1 grocery card, 0 teen cards
@@ -183,6 +191,7 @@ describe('HolidayProgramSection', () => {
         await waitFor(() => expect(screen.queryByText('Event Day Check-In')).toBeNull());
         expect(screen.queryByRole('link', { name: 'Open View' })).toBeNull();
 
+        fireEvent.click(screen.getByRole('button', { name: 'Checked In' }));
         fireEvent.click(screen.getByLabelText('Edit cards or notes for Ticket #2'));
         expect(screen.queryByLabelText('Show Shopper QR after check-in')).toBeNull();
         fireEvent.click(screen.getByText('Save Changes'));
@@ -197,6 +206,7 @@ describe('HolidayProgramSection', () => {
         setViewportWidth(375);
 
         render(<HolidayProgramSection />);
+        fireEvent.click(screen.getByRole('button', { name: 'Checked In' }));
         const cardsBtn = screen.getByLabelText('Edit cards or notes for Ticket #2');
         const undoBtn = screen.getByLabelText('Undo check-in for Ticket #2');
 
@@ -243,6 +253,7 @@ describe('HolidayProgramSection', () => {
     });
 
     it('edits an existing check-in with the version staff reviewed', async () => {
+        saveHolidayStatusFilter('checked_in');
         render(<HolidayProgramSection />);
         fireEvent.click(screen.getByLabelText('Edit cards or notes for Ticket #2'));
         expect(screen.queryByText('Complete Check-In')).toBeNull();
@@ -267,6 +278,7 @@ describe('HolidayProgramSection', () => {
         });
         const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
 
+        saveHolidayStatusFilter('checked_in');
         render(<HolidayProgramSection />);
         const undoBtn = screen.getByLabelText('Undo check-in for Ticket #2');
 
@@ -313,6 +325,7 @@ describe('HolidayProgramSection', () => {
         }] }));
         try {
             render(<HolidayProgramSection />);
+            fireEvent.click(screen.getByRole('button', { name: 'Checked In' }));
             fireEvent.click(screen.getByLabelText('Edit cards or notes for Ticket #2'));
             expect(await screen.findByRole('alert')).toHaveTextContent(/Could not verify saved cards/);
             expect(screen.getByRole('button', { name: 'Save Changes' })).toBeDisabled();
@@ -334,8 +347,8 @@ describe('HolidayProgramSection', () => {
         const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
 
         render(<HolidayProgramSection />);
+        fireEvent.click(screen.getByRole('button', { name: 'Checked In' }));
         fireEvent.click(screen.getByLabelText('Edit cards or notes for Ticket #2'));
-
         const undoBtn = await screen.findByRole('button', { name: 'Undo Check-In' });
         expect(undoBtn).not.toBeDisabled();
 
@@ -480,6 +493,7 @@ describe('HolidayProgramSection', () => {
     });
 
     it('renders only mobile cards on narrow viewports and opens shopper QR modal', async () => {
+        saveHolidayStatusFilter('all');
         setViewportWidth(375);
         const { container } = render(<HolidayProgramSection />);
 
@@ -501,6 +515,7 @@ describe('HolidayProgramSection', () => {
     });
 
     it('sorts registrations by ticket number descending by default and allows toggling to ascending across desktop and mobile', () => {
+        saveHolidayStatusFilter('all');
         const { container } = render(<HolidayProgramSection />);
 
         const getDesktopTicketNumbers = () =>
@@ -547,6 +562,7 @@ describe('HolidayProgramSection', () => {
     });
 
     it('keeps the chosen ticket sort after the roster is reloaded', () => {
+        saveHolidayStatusFilter('all');
         const ticketNumbers = (container: HTMLElement) =>
             Array.from(container.querySelectorAll('tbody tr td:first-child span.font-black')).map(el => el.textContent);
         const first = render(<HolidayProgramSection />);
@@ -1061,7 +1077,41 @@ describe('HolidayProgramSection', () => {
         expect(teenCardHeading.textContent).toContain('1');
     });
 
+    it('defaults status filter to Registered / Waiting, removes families after check-in, and persists tab selection', async () => {
+        const first = render(<HolidayProgramSection />);
+        expect(screen.getByRole('button', { name: 'Registered / Waiting' })).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getAllByText('Example Parent A').length).toBeGreaterThan(0);
+        expect(screen.queryAllByText('Example Parent B')).toHaveLength(0);
+
+        act(() => {
+            useHolidayStore.setState({
+                registrations: [
+                    { ...mockRegistrations[0], status: 'checked_in', checkedInAt: '2026-12-20T18:20:00Z' },
+                    mockRegistrations[1],
+                ],
+            });
+        });
+        expect(screen.queryAllByText('Example Parent A')).toHaveLength(0);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Checked In' }));
+        expect(window.localStorage.getItem(HOLIDAY_STATUS_FILTER_STORAGE_KEY)).toBe('checked_in');
+        expect(screen.getAllByText('Example Parent A').length).toBeGreaterThan(0);
+        expect(screen.getAllByText('Example Parent B').length).toBeGreaterThan(0);
+        first.unmount();
+
+        const reloaded = render(<HolidayProgramSection />);
+        expect(screen.getByRole('button', { name: 'Checked In' })).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getAllByText('Example Parent B').length).toBeGreaterThan(0);
+        fireEvent.click(screen.getByRole('button', { name: 'All' }));
+        expect(window.localStorage.getItem(HOLIDAY_STATUS_FILTER_STORAGE_KEY)).toBe('all');
+        reloaded.unmount();
+
+        render(<HolidayProgramSection />);
+        expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
+    });
+
     it('paginates a full 240-family roster to 50 rows per page, resets to page 1 on filter, and supports Show All', async () => {
+        saveHolidayStatusFilter('all');
         const { HOLIDAY_TIME_SLOTS, MAX_PARENTS_PER_HOLIDAY_SLOT } = await import('@/lib/holiday/constants');
         const fullRoster: HolidayRegistration[] = HOLIDAY_TIME_SLOTS.flatMap((slot, sIdx) =>
             Array.from({ length: MAX_PARENTS_PER_HOLIDAY_SLOT }, (_, idx) => {
@@ -1388,6 +1438,7 @@ describe('age display parity (desktop + mobile)', () => {
             }],
         });
         fireEvent.click(screen.getByRole('button', { name: /^Registrations$/i }));
+        fireEvent.click(screen.getByRole('button', { name: 'Checked In' }));
         expect(screen.getAllByText('No GC').length).toBeGreaterThan(0);
 
         fireEvent.click(screen.getByLabelText('Edit cards or notes for Ticket #241'));

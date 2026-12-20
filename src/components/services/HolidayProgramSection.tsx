@@ -44,6 +44,12 @@ import {
     type HolidayTicketSortDirection,
 } from '@/lib/holiday/rosterSortPreference';
 import {
+    readHolidayStatusFilter,
+    saveHolidayStatusFilter,
+    subscribeHolidayStatusFilter,
+    type HolidayStatusFilter,
+} from '@/lib/holiday/rosterStatusFilterPreference';
+import {
     HOLIDAY_TIME_SLOTS,
     HOLIDAY_WAITLIST_TIME_SLOT,
     MAX_PARENTS_PER_HOLIDAY_SLOT,
@@ -693,10 +699,8 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
         loadFromSupabase,
         selectedSlotFilter,
         searchQuery,
-        statusFilter,
         setSelectedSlotFilter,
         setSearchQuery,
-        setStatusFilter,
         checkInRegistration,
         undoCheckIn,
         addWalkInRegistration,
@@ -713,10 +717,8 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             loadFromSupabase: s.loadFromSupabase,
             selectedSlotFilter: s.selectedSlotFilter,
             searchQuery: s.searchQuery,
-            statusFilter: s.statusFilter,
             setSelectedSlotFilter: s.setSelectedSlotFilter,
             setSearchQuery: s.setSearchQuery,
-            setStatusFilter: s.setStatusFilter,
             checkInRegistration: s.checkInRegistration,
             undoCheckIn: s.undoCheckIn,
             addWalkInRegistration: s.addWalkInRegistration,
@@ -763,6 +765,9 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
     const [flaggedOnly, setFlaggedOnly] = useState(false);
     const ticketSortDirection = useSyncExternalStore<HolidayTicketSortDirection>(
         subscribeHolidayTicketSort, readHolidayTicketSort, () => 'descending'
+    );
+    const statusFilter = useSyncExternalStore<HolidayStatusFilter>(
+        subscribeHolidayStatusFilter, readHolidayStatusFilter, () => 'registered'
     );
     const [sortStatusAnnouncement, setSortStatusAnnouncement] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
@@ -1521,8 +1526,9 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                                 <button
                                     key={st}
                                     type="button"
+                                    aria-pressed={statusFilter === st}
                                     onClick={() => {
-                                        setStatusFilter(st);
+                                        saveHolidayStatusFilter(st);
                                         setCurrentPage(1);
                                     }}
                                     className={`min-h-8 md:min-h-9 px-2.5 md:px-3 py-1 md:py-1.5 rounded-md text-xs font-bold whitespace-nowrap transition-all ${statusFilter === st

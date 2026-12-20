@@ -87,7 +87,9 @@ test.describe('HolidayProgramSection responsive layout & touch UX', () => {
 
     // iPad Portrait (810x1080)
     await page.setViewportSize({ width: 810, height: 1080 });
-    const component = await mount(<HolidayProgramSectionStory registrations={sampleRegistrations} />);
+    const component = await mount(
+      <HolidayProgramSectionStory registrations={sampleRegistrations} initialStatusFilter="all" />
+    );
 
     const card139 = component.getByTestId('mobile-reg-card-139');
     const card140 = component.getByTestId('mobile-reg-card-140');
@@ -165,6 +167,8 @@ test.describe('HolidayProgramSection responsive layout & touch UX', () => {
     const decoded = jsQR(new Uint8ClampedArray(pixels), size, size);
     expect(decoded?.data).toBe(new URL('/holiday/shopper?token=' + registration.shopperToken, page.url()).href);
     await component.getByLabel('Close shopper QR').click();
+    await expect(component.getByLabel('Edit cards or notes for Ticket #139')).toHaveCount(0);
+    await component.getByRole('button', { name: 'Checked In', exact: true }).click();
     await expect(component.getByLabel('Edit cards or notes for Ticket #139')).toBeVisible();
   });
 
@@ -222,7 +226,9 @@ test.describe('HolidayProgramSection responsive layout & touch UX', () => {
     );
 
     const mountStart = Date.now();
-    const component = await mount(<HolidayProgramSectionStory registrations={fullCapacityRegs} />);
+    const component = await mount(
+      <HolidayProgramSectionStory registrations={fullCapacityRegs} initialStatusFilter="all" />
+    );
     await expect(component.locator('tbody tr')).toHaveCount(50);
     const mountMs = Date.now() - mountStart;
 
@@ -333,6 +339,8 @@ test('reads a Code 39 card from video, reopens the saved list and prints only th
   await expect(component.getByText(/Hold card 6–8 in away/i)).toBeVisible();
   await expect(component.getByLabel('Grocery card 1', { exact: true })).toHaveValue('001234');
   await component.getByText('Complete Check-In').click();
+  await expect(component.getByLabel('Edit cards or notes for Ticket #139')).toHaveCount(0);
+  await component.getByRole('button', { name: 'Checked In', exact: true }).click();
   await expect(component.getByText('1/1 numbers recorded')).toBeVisible();
   await component.getByLabel('Edit cards or notes for Ticket #139').click();
   await expect(component.getByLabel('Grocery card 1', { exact: true })).toHaveValue('001234');
@@ -438,6 +446,8 @@ test('saves the tapped store or a custom store and amount with each card, shows 
   await component.getByLabel('Teen card 1', { exact: true }).fill('000456');
   if (process.env.HOLIDAY_CARD_SHOT) await page.screenshot({ path: process.env.HOLIDAY_CARD_SHOT, fullPage: true });
   await component.getByText('Complete Check-In').click();
+  await expect(component.getByLabel('Edit cards or notes for Ticket #139')).toHaveCount(0);
+  await component.getByRole('button', { name: 'Checked In', exact: true }).click();
   await expect(component.getByText('2/2 numbers recorded')).toBeVisible();
   expect(requests[0].cardNumbers).toEqual(cardNumbers);
 
@@ -488,6 +498,7 @@ test('defaults a waitlisted family to 0 cards at check-in and allows adding a ca
   await component.getByRole('button', { name: 'Complete Check-In' }).click();
   expect(requests[0]).toMatchObject({ groceryCards: 0, teenCards: 0, cardNumbers: { grocery: [], teen: [] } });
   await component.getByRole('button', { name: /^Registrations$/i }).click();
+  await component.getByRole('button', { name: 'Checked In', exact: true }).click();
   await expect(component.getByText('No GC', { exact: true })).toBeVisible();
 });
 
@@ -497,7 +508,7 @@ test('shows compact header, search, and first family card above the fold on vert
   const component = await mount(<HolidayProgramSectionStory registrations={sampleRegistrations} />);
 
   const search = component.getByPlaceholder(/Search by ticket #/i);
-  const firstCard = component.getByTestId('mobile-reg-card-140');
+  const firstCard = component.getByTestId('mobile-reg-card-139');
   const toggle = component.getByTestId('mobile-stats-toggle');
   await expect(search).toBeVisible();
   await expect(firstCard).toBeVisible();
@@ -516,4 +527,24 @@ test('shows compact header, search, and first family card above the fold on vert
 
   const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(hasOverflow).toBe(false);
+});
+
+test('defaults to Registered / Waiting, hides checked-in families, and remembers the chosen tab on this device', async ({ mount, page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const component = await mount(<HolidayProgramSectionStory registrations={sampleRegistrations} />);
+  await expect(component.getByRole('button', { name: 'Registered / Waiting', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(component.getByTestId('mobile-reg-card-139')).toBeVisible();
+  await expect(component.getByTestId('mobile-reg-card-140')).toHaveCount(0);
+
+  await component.getByRole('button', { name: 'Checked In', exact: true }).click();
+  await expect(component.getByRole('button', { name: 'Checked In', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(component.getByTestId('mobile-reg-card-140')).toBeVisible();
+  await expect(component.getByTestId('mobile-reg-card-139')).toHaveCount(0);
+  expect(await page.evaluate(() => window.localStorage.getItem('hopes-corner:holiday-status-filter'))).toBe('checked_in');
+  await component.unmount();
+
+  const remounted = await mount(<HolidayProgramSectionStory registrations={sampleRegistrations} />);
+  await expect(remounted.getByRole('button', { name: 'Checked In', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(remounted.getByTestId('mobile-reg-card-140')).toBeVisible();
+  await expect(remounted.getByTestId('mobile-reg-card-139')).toHaveCount(0);
 });

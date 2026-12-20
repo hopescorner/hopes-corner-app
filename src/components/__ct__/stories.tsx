@@ -36,6 +36,10 @@ import { useItemsStore } from '@/stores/useItemsStore';
 import { useWaiverStore } from '@/stores/useWaiverStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import { useHolidayStore } from '@/stores/useHolidayStore';
+import {
+  saveHolidayStatusFilter,
+  type HolidayStatusFilter,
+} from '@/lib/holiday/rosterStatusFilterPreference';
 import { todayPacificDateString } from '@/lib/utils/date';
 import type { HolidayRegistration } from '@/types/holiday';
 // The mock for next-auth/react is resolved via Vite alias in playwright-ct.config.ts
@@ -948,10 +952,17 @@ export function SlotBlockManagerStory({
 
 interface HolidayProgramSectionStoryProps {
   registrations: HolidayRegistration[];
+  initialStatusFilter?: HolidayStatusFilter;
 }
 
-export function HolidayProgramSectionStory({ registrations }: HolidayProgramSectionStoryProps) {
+export function HolidayProgramSectionStory({
+  registrations,
+  initialStatusFilter,
+}: HolidayProgramSectionStoryProps) {
   useLayoutEffect(() => {
+    if (initialStatusFilter) {
+      saveHolidayStatusFilter(initialStatusFilter);
+    }
     (__setMockSession as any)({
       data: { user: { role: 'staff', email: 'staff@hopescorner.org', name: 'Staff Member' }, expires: '2099-01-01' },
       status: 'authenticated',
@@ -962,11 +973,10 @@ export function HolidayProgramSectionStory({ registrations }: HolidayProgramSect
       isLoaded: true,
       selectedSlotFilter: null,
       searchQuery: '',
-      statusFilter: 'all',
       ensureLoaded: async () => undefined,
       loadFromSupabase: async () => undefined,
     });
-  }, [registrations]);
+  }, [registrations, initialStatusFilter]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 md:px-6 py-4">
