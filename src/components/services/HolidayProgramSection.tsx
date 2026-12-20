@@ -80,6 +80,7 @@ import {
 } from '@/components/services/HolidayProgramModals';
 import { HolidayQRScannerModal } from '@/components/services/HolidayQRScannerModal';
 import { CardProgress, HolidayCardReport } from './HolidayGiftCards';
+import { HolidayEventAnalyticsReport } from './HolidayEventAnalyticsReport';
 import { HolidayShopperQRModal } from '@/components/services/HolidayShopperQRModal';
 import { HolidaySleigh } from './HolidaySleigh';
 import toast from 'react-hot-toast';
@@ -847,7 +848,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
     const [sortStatusAnnouncement, setSortStatusAnnouncement] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
     const [showAllRows, setShowAllRows] = useState(false);
-    const [activeRosterTab, setActiveRosterTab] = useState<'registrations' | 'waitlist'>('registrations');
+    const [activeRosterTab, setActiveRosterTab] = useState<'registrations' | 'waitlist' | 'analytics'>('registrations');
     const [mobileStatsOpen, setMobileStatsOpen] = useState(false);
 
     const todayIso = usePacificServiceDate();
@@ -1540,6 +1541,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             {/* Sticky Search, Tabs & Filter Controls */}
             <div className="order-2 md:order-5 sticky top-0 z-20 md:static bg-white p-2.5 md:p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col gap-2 md:gap-3">
                 {/* Search Input & Quick Scan Button */}
+                {activeRosterTab !== 'analytics' && (
                 <div className="flex items-center gap-2 w-full min-w-0">
                     <div className="relative flex-1 min-w-0">
                         <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
@@ -1581,6 +1583,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                         <span>Scan QR</span>
                     </button>
                 </div>
+                )}
 
                 {/* Roster Tabs, Status Pills, Flagged Filter & Sort Toggle */}
                 <div className="flex flex-wrap items-center gap-1.5 md:gap-2 w-full max-sm:justify-between">
@@ -1614,7 +1617,25 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                         >
                             Waitlist
                         </button>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setActiveRosterTab('analytics');
+                                setCurrentPage(1);
+                                setSelectedSlotFilter(null);
+                            }}
+                            className={`min-h-8 md:min-h-9 px-1.5 sm:px-2.5 md:px-3 py-1 md:py-1.5 rounded-md text-xs font-bold whitespace-nowrap transition-all ${
+                                activeRosterTab === 'analytics'
+                                    ? 'bg-white text-slate-900 shadow-xs'
+                                    : 'text-slate-600 hover:text-slate-900'
+                            }`}
+                        >
+                            <span className="sm:hidden">Report</span>
+                            <span className="hidden sm:inline">Event Report</span>
+                        </button>
                     </div>
+                    {activeRosterTab !== 'analytics' && (
+                    <>
                     {activeRosterTab === 'registrations' && (
                         <div className="flex order-last w-full sm:order-none sm:w-auto gap-1 bg-slate-100 p-1 rounded-lg">
                             {HOLIDAY_STATUS_FILTERS.map(([st, label]) => (
@@ -1706,6 +1727,8 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                             </>
                         )}
                     </button>
+                    </>
+                    )}
                 </div>
             </div>
 
@@ -1724,6 +1747,15 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             )}
 
             {/* Registrations List / Table */}
+            {activeRosterTab === 'analytics' ? (
+                <div className="order-3 md:order-6">
+                    <HolidayEventAnalyticsReport
+                        registrations={registrations}
+                        variant="staff"
+                        referenceDate={todayIso}
+                    />
+                </div>
+            ) : (
             <div className="order-3 md:order-6 holiday-panel-contain bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 {isLoading && !isLoaded ? (
                     <div className="py-12 text-center text-slate-400 text-sm animate-pulse">
@@ -1855,6 +1887,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                     </div>
                 )}
             </div>
+            )}
 
             {showCardReport && <HolidayCardReport onClose={() => setShowCardReport(false)} />}
 

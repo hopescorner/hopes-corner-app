@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.25] - 2026-12-20
+
+### Added
+
+- **Holiday event operations and timing analytics report.** Added an **Event Report** tab inside Services → Holiday showing arrival punctuality, check-in to gift card durations, family-size scaling, 20-minute check-in waves, peak concurrent floor load, morning vs. afternoon no-shows, language demand, planning insights, and named outliers. Added a strictly de-identified version (no names, ticket numbers, phones, notes, or card serials) to the Board Holiday Report.
+
 ## [0.67.24] - 2026-12-20
 
 ### Added

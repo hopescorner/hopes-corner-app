@@ -377,4 +377,14 @@ describe('HolidayReport Component', () => {
         expect(giftSection.textContent).not.toContain('Private Audit Name');
         expect(giftSection.textContent).not.toContain('225');
     });
+
+    it('renders de-identified Event Operations & Timing Analytics without PII', () => {
+        render(<HolidayReport />);
+        const analytics = screen.getByTestId('holiday-event-analytics-board');
+        expect(analytics).toBeInTheDocument();
+        expect(screen.getByTestId('analytics-deidentified-badge')).toBeInTheDocument();
+        expect(analytics.textContent).not.toContain('Example Parent A');
+        expect(analytics.textContent).not.toContain('Example Parent B');
+        expect(analytics.textContent).not.toContain('650-555-0101');
+    });
 });

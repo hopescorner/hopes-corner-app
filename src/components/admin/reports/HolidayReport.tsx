@@ -33,6 +33,7 @@ import {
     formatHolidayGiftCardLabel,
 } from '@/lib/holiday/giftCardBrands';
 import { HolidayCardBrandLogo } from '@/components/services/HolidayCardBrandPicker';
+import { HolidayEventAnalyticsReport } from '@/components/services/HolidayEventAnalyticsReport';
 import { HolidayCardBrand, HolidayGiftCardSummary, HolidayRegistration } from '@/types/holiday';
 import { HOLIDAY_TIME_SLOTS, MAX_PARENTS_PER_HOLIDAY_SLOT } from '@/lib/holiday/constants';
 import {
@@ -846,6 +847,12 @@ export function HolidayReport() {
                     })}
                 </div>
             </div>
+
+            <HolidayEventAnalyticsReport
+                registrations={registrations}
+                variant="board"
+                referenceDate={todayIso}
+            />
 
         </div>
     );

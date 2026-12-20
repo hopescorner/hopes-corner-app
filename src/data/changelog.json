@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.25",
+    "date": "December 20, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Holiday event operations and timing analytics report",
+        "description": "Services → Holiday adds an Event Report tab with arrival punctuality, check-in to gift card durations, family-size scaling, check-in waves, peak floor load, no-show timing, language breakdown, planning insights, and named outliers. The Board Holiday Report includes a strictly de-identified version."
+      }
+    ]
+  },
+  {
     "version": "0.67.24",
     "date": "December 20, 2026",
     "highlights": [

@@ -1815,4 +1815,29 @@ describe('age display parity (desktop + mobile)', () => {
             fetchSpy.mockRestore();
         }
     });
+
+    it('switches to the staff Event Report tab and returns to Registrations', () => {
+        saveHolidayStatusFilter('registered');
+        useHolidayStore.setState({
+            registrations: [
+                {
+                    ...mockRegistrations[0],
+                    status: 'checked_in',
+                    checkedInAt: '2026-12-20T18:00:00Z',
+                    updatedAt: '2026-12-20T18:15:00Z',
+                    recordedCardCount: 1,
+                },
+            ],
+        });
+
+        render(<HolidayProgramSection />);
+        fireEvent.click(screen.getByRole('button', { name: /Event Report/i }));
+        expect(screen.getByTestId('holiday-event-analytics-staff')).toBeInTheDocument();
+        expect(screen.getByText('Event Operations & Timing Analytics')).toBeInTheDocument();
+        expect(screen.queryByPlaceholderText(/Search by ticket #/i)).toBeNull();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Registrations' }));
+        expect(screen.queryByTestId('holiday-event-analytics-staff')).toBeNull();
+        expect(screen.getByPlaceholderText(/Search by ticket #/i)).toBeInTheDocument();
+    });
 });
