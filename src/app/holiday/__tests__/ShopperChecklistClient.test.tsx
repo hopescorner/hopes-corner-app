@@ -43,9 +43,9 @@ describe('ShopperChecklistClient', () => {
         expect(screen.getByText(/Age 8/i)).toBeDefined();
         expect(screen.getByText(/Age 18/i)).toBeDefined();
 
-        expect(screen.getByText('Toddler (2-4)')).toBeDefined();
-        expect(screen.getByText('Child (5-12)')).toBeDefined();
-        expect(screen.getByText('Teen (13-18)')).toBeDefined();
+        expect(screen.getByRole('heading', { name: 'Toddlers (2–4)' })).toBeDefined();
+        expect(screen.getByRole('heading', { name: 'Children (5–12)' })).toBeDefined();
+        expect(screen.getByRole('heading', { name: 'Teens (13–18)' })).toBeDefined();
 
         expect(screen.getByText('Teen Gift Card 1 ($25)')).toBeDefined();
         expect(screen.getByText('Teen Gift Card 2 ($25)')).toBeDefined();
@@ -80,7 +80,7 @@ describe('ShopperChecklistClient', () => {
         expect(within(screen.getByLabelText('Child 3, age 8')).getByText('0/3 toys')).toBeInTheDocument();
         expect(screen.getAllByText('0/2 toys')).toHaveLength(2);
         // All teen cards use the unified age category label
-        expect(screen.getAllByText('Teen (13-18)')).toHaveLength(2);
+        expect(screen.getAllByRole('heading', { name: 'Teens (13–18)' })).toHaveLength(1);
         expect(screen.queryByLabelText('Gift card collected for Child 3')).toBeNull();
         expect(screen.getByLabelText('Gift card collected for Child 4')).toBeDefined();
         expect(screen.getByText('Teen Gift Card')).toBeInTheDocument();
@@ -88,6 +88,49 @@ describe('ShopperChecklistClient', () => {
         expect(screen.getByLabelText('Gift card 2 collected for Child 5')).toBeDefined();
         expect(screen.getByText('Teen Gift Card 1 ($25)')).toBeInTheDocument();
         expect(screen.getByText('Teen Gift Card 2 ($25)')).toBeInTheDocument();
+    });
+
+    it('groups mixed ticket order by table and keeps each child number, saved progress and card slots', () => {
+        const data: HolidayShopperPayload = {
+            ...mockData,
+            children: [
+                { id: 'older', age: 18, ageGroup: 'teen_16_18' },
+                { id: 'kid', age: 12, ageGroup: 'child' },
+                { id: 'baby', age: 1, ageGroup: 'infant' },
+                { id: 'younger', age: 13, ageGroup: 'teen_13' },
+                { id: 'sibling', age: 5, ageGroup: 'child' },
+            ],
+        };
+        localStorage.setItem('hopes_holiday_shopper_104', JSON.stringify({
+            older: { toysCollected: 1, teenGiftCardSlots: [false, true] },
+        }));
+        const view = render(<ShopperChecklistClient data={data} />);
+        expect(screen.getAllByRole('heading', { level: 2 }).map(h => h.textContent)).toEqual([
+            'Family Grocery Card', 'Infants (0–1)', 'Children (5–12)', 'Teens (13–18)',
+        ]);
+        const kids = within(screen.getByRole('region', { name: 'Children (5–12)' }));
+        expect(kids.getAllByRole('heading', { level: 3 }).map(h => h.textContent)).toEqual([
+            'Child 2 · Age 12', 'Child 5 · Age 5',
+        ]);
+        expect(kids.getByText('6 toys to pick')).toBeVisible();
+        fireEvent.click(kids.getByLabelText('Increase toys for Child 5'));
+        expect(kids.getByText('5 toys to pick')).toBeVisible();
+
+        const teens = within(screen.getByRole('region', { name: 'Teens (13–18)' }));
+        expect(teens.getByText('3 toys to pick')).toBeVisible();
+        expect(teens.getByLabelText('Gift card 2 collected for Child 1')).toBeChecked();
+        expect(teens.getByLabelText('Gift card collected for Child 4')).not.toBeChecked();
+        fireEvent.click(teens.getByLabelText('Increase toys for Child 1'));
+        fireEvent.click(teens.getByLabelText('Increase toys for Child 4'));
+        expect(teens.getByText('1 toy to pick')).toBeVisible();
+        fireEvent.click(teens.getByLabelText('Increase toys for Child 4'));
+        expect(teens.getByText('Toys collected')).toBeVisible();
+        expect(screen.queryByText('All gifts collected')).toBeNull();
+        view.unmount();
+        render(<ShopperChecklistClient data={data} />);
+        expect(within(screen.getByLabelText('Child 5, age 5')).getByText('1/3 toys')).toBeVisible();
+        expect(within(screen.getByLabelText('Child 2, age 12')).getByText('0/3 toys')).toBeVisible();
+        expect(screen.getByLabelText('Gift card 2 collected for Child 1')).toBeChecked();
     });
 
     it('tracks per-child toy progress and teen gift card completion', () => {

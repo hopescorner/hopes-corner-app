@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.21] - 2026-12-20
+
+### Improved
+
+- **Shopper checklists group children by age table.** The shopper link lists children together by age group (0–1, 2–4, 5–12 and 13–18). Each table shows how many toys are left to pick. Children keep their original numbers, and progress saved in the same browser carries over.
+
 ## [0.67.20] - 2026-12-20
 
 ### Changed
