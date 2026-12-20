@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.17",
+    "date": "December 19, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Auto-populated gift card slots with serial validation",
+        "description": "Holiday check-ins now pre-fill the eligible grocery and teen gift card slots, with − / + steppers to adjust counts. Saving requires a serial number for every card slot or removing unused cards with −, including when editing checked-in families."
+      }
+    ]
+  },
+  {
     "version": "0.67.16",
     "date": "December 19, 2026",
     "highlights": [

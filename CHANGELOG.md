@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.17] - 2026-12-19
+
+### Improved
+
+- **Check-in gift card slots auto-populate with serial validation.** New check-ins now pre-create the eligible grocery card and required teen cards so staff only scan or enter serials, with **−** / **+** steppers to remove or add cards. Saving is blocked with a clear error and highlighted empty fields until every card slot has a serial number (or the count is reduced); editing existing check-ins enforces the same validation.
+
 ## [0.67.16] - 2026-12-19
 
 ### Fixed
