@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatCardOverAllocationSummary, holidayCardOverAllocation } from '../distribution';
+import { formatCardOverAllocationSummary, holidayCardOverAllocation, holidayRosterProgress } from '../distribution';
 import type { HolidayRegistration } from '@/types/holiday';
 
 function makeReg(overrides: Partial<HolidayRegistration> = {}): HolidayRegistration {
@@ -136,6 +136,53 @@ describe('holidayCardOverAllocation', () => {
             teenEligible: 1,
             teenActual: 2,
             teenOver: 1,
+        });
+    });
+});
+
+describe('holidayRosterProgress', () => {
+    it('moves families with fewer or zero cards to completed only when marked complete', () => {
+        const partial = makeReg({
+            groceryCards: 1,
+            teenCards: 1,
+            recordedCardCount: 2,
+            children: [
+                { id: 'c1', name: 'Teen 15', birthdate: '2011-05-01', age: 15, ageGroup: 'teen_15' },
+            ],
+        });
+        expect(holidayRosterProgress(partial, '2026-12-20')).toEqual({
+            status: 'checked_in',
+            recorded: 2,
+            total: 3,
+            markedComplete: false,
+        });
+        expect(holidayRosterProgress({ ...partial, cardsCompleted: true }, '2026-12-20')).toEqual({
+            status: 'completed',
+            recorded: 2,
+            total: 3,
+            markedComplete: true,
+        });
+
+        const zeroCards = makeReg({ groceryCards: 0, teenCards: 0, recordedCardCount: 0 });
+        expect(holidayRosterProgress(zeroCards, '2026-12-20')).toEqual({
+            status: 'checked_in',
+            recorded: 0,
+            total: 1,
+            markedComplete: false,
+        });
+        expect(holidayRosterProgress({ ...zeroCards, cardsCompleted: true }, '2026-12-20')).toEqual({
+            status: 'completed',
+            recorded: 0,
+            total: 1,
+            markedComplete: true,
+        });
+
+        const waitlistZero = makeReg({ timeSlot: 'Waitlist', groceryCards: 0, teenCards: 0, recordedCardCount: 0 });
+        expect(holidayRosterProgress({ ...waitlistZero, cardsCompleted: true }, '2026-12-20')).toEqual({
+            status: 'completed',
+            recorded: 0,
+            total: 0,
+            markedComplete: true,
         });
     });
 });

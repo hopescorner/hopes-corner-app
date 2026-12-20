@@ -23,16 +23,45 @@ async function saveCheckIn(req: NextRequest, editing: boolean) {
         const { session } = authorization;
 
         const body = await req.json();
-        const { id, groceryCards, teenCards, notes, expectedUpdatedAt } = body;
+        const { id, groceryCards, teenCards, notes, expectedUpdatedAt, cardsCompleted, cardNumbers } = body;
 
         if (!id) {
             return NextResponse.json({ error: 'Registration ID is required' }, { status: 400 });
         }
-        if (editing && (!expectedUpdatedAt || groceryCards === undefined || teenCards === undefined || notes === undefined)) {
-            return NextResponse.json({ error: 'Reopen the check-in to edit cards and notes.' }, { status: 400 });
+        if (cardsCompleted !== undefined && typeof cardsCompleted !== 'boolean') {
+            return NextResponse.json({ error: 'Invalid completion status' }, { status: 400 });
         }
         if (expectedUpdatedAt !== undefined && (typeof expectedUpdatedAt !== 'string' || !Number.isFinite(Date.parse(expectedUpdatedAt)))) {
             return NextResponse.json({ error: 'Invalid registration timestamp' }, { status: 400 });
+        }
+        if (
+            editing &&
+            typeof cardsCompleted === 'boolean' &&
+            groceryCards === undefined &&
+            teenCards === undefined &&
+            notes === undefined &&
+            cardNumbers === undefined
+        ) {
+            if (!expectedUpdatedAt) {
+                return NextResponse.json({ error: 'Reopen the check-in to edit cards and notes.' }, { status: 400 });
+            }
+            const { data, error } = await getHolidayServiceClient().rpc('set_holiday_cards_completed', {
+                p_id: id,
+                p_year: HOLIDAY_EVENT_YEAR,
+                p_expected: expectedUpdatedAt,
+                p_completed: cardsCompleted,
+            });
+            if (error) {
+                console.error('[holiday-staff-checkin] Completion toggle failed', error.code);
+                return NextResponse.json({ error: 'Failed to update completion status' }, { status: 500 });
+            }
+            if (!data) {
+                return NextResponse.json({ error: 'This registration changed. Reopen the ticket to review it.' }, { status: 409 });
+            }
+            return NextResponse.json({ success: true, registration: data });
+        }
+        if (editing && (!expectedUpdatedAt || groceryCards === undefined || teenCards === undefined || notes === undefined)) {
+            return NextResponse.json({ error: 'Reopen the check-in to edit cards and notes.' }, { status: 400 });
         }
         if (groceryCards !== undefined && !isValidHolidayCardCount(groceryCards)) {
             return NextResponse.json({ error: 'Grocery card count must be a whole number from 0 to 100' }, { status: 400 });
@@ -44,7 +73,6 @@ async function saveCheckIn(req: NextRequest, editing: boolean) {
             return NextResponse.json({ error: 'Notes are too long' }, { status: 400 });
         }
 
-        const { cardNumbers } = body;
         if (cardNumbers !== undefined) {
             const error = cardNumberError(cardNumbers, groceryCards ?? 0, teenCards ?? 0);
             if (error) return NextResponse.json({ error }, { status: 400 });
@@ -69,6 +97,7 @@ async function saveCheckIn(req: NextRequest, editing: boolean) {
             p_teen_brands: resolvedCardNumbers?.brands?.teen ?? null,
             p_grocery_custom: resolvedCardNumbers?.custom?.grocery ?? null,
             p_teen_custom: resolvedCardNumbers?.custom?.teen ?? null,
+            p_cards_completed: cardsCompleted ?? null,
         });
 
         if (error?.code === '23505') {

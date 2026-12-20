@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.24] - 2026-12-20
+
+### Added
+
+- **Mark families complete with fewer gift cards.** Staff can now mark checked-in families as Completed even when fewer gift cards (or zero cards) were given—either with a one-tap **Mark Complete** button on the roster or via the **Mark complete** checkbox inside the **Cards** modal. Persisted in `holiday_registrations.cards_completed` and reset on undo.
+
 ## [0.67.23] - 2026-12-20
 
 ### Added

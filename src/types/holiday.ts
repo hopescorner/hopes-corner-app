@@ -62,6 +62,7 @@ export interface HolidayRegistration {
     groceryCards: number;
     teenCards: number;
     recordedCardCount?: number;
+    cardsCompleted?: boolean;
     giftCards?: HolidayGiftCardSummary[];
     notes?: string;
     checkedInAt?: string;
@@ -107,13 +108,14 @@ export interface HolidayCardRecord {
 
 export type HolidayCheckInResult = Pick<HolidayRegistration,
     'status' | 'checkedInAt' | 'checkedInBy' | 'groceryCards' | 'teenCards' |
-    'recordedCardCount' | 'giftCards' | 'notes' | 'updatedAt'
+    'recordedCardCount' | 'cardsCompleted' | 'giftCards' | 'notes' | 'updatedAt'
 >;
 
 export interface HolidayCheckInDetails {
     cardNumbers?: HolidayCardNumbers;
     groceryCards?: number;
     teenCards?: number;
+    cardsCompleted?: boolean;
     notes?: string;
     editing?: boolean;
     expectedUpdatedAt: string;

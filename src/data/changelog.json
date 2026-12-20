@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.24",
+    "date": "December 20, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Mark families complete with fewer gift cards",
+        "description": "Staff can now mark checked-in families as Completed even when fewer gift cards (or zero cards) were given, using the Mark Complete button on the roster or the Mark complete checkbox in the Cards modal. The status persists on the server and resets on undo."
+      }
+    ]
+  },
+  {
     "version": "0.67.23",
     "date": "December 20, 2026",
     "highlights": [

@@ -10,19 +10,17 @@ export function holidayAllocationDate(reg: HolidayRegistration, referenceDate?: 
         ? pacificDateStringFrom(reg.checkedInAt) : referenceDate;
 }
 
-// Completed is a roster filter only. The registration remains checked in.
 export function holidayRosterProgress(reg: HolidayRegistration, referenceDate?: string) {
-    if (reg.status !== 'checked_in') return { status: reg.status, recorded: 0, total: 0 };
+    if (reg.status !== 'checked_in') return { status: reg.status, recorded: 0, total: 0, markedComplete: false } as const;
 
-    // Checked-in counts reflect saved serials. Compare each kind separately so
-    // an extra grocery card cannot cover a missing teen card (or vice versa).
     const eligible = reg.timeSlot === HOLIDAY_WAITLIST_TIME_SLOT
         ? { groceryCards: 0, teenCards: 0 }
         : calculateRecommendedCards(reg.children ?? [], holidayAllocationDate(reg, referenceDate));
     const recorded = reg.recordedCardCount ?? 0;
     const total = Math.max(eligible.groceryCards, reg.groceryCards) + Math.max(eligible.teenCards, reg.teenCards);
-    const complete = recorded > 0 && recorded === total && recorded === reg.groceryCards + reg.teenCards;
-    return { status: complete ? 'completed' : 'checked_in', recorded, total } as const;
+    const markedComplete = Boolean(reg.cardsCompleted);
+    const complete = markedComplete || (recorded > 0 && recorded === total && recorded === reg.groceryCards + reg.teenCards);
+    return { status: complete ? 'completed' : 'checked_in', recorded, total, markedComplete } as const;
 }
 
 export interface HolidayCardOverAllocation {

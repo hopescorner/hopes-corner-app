@@ -426,10 +426,15 @@ function CardCamera({ onRead, onClose, onScanningChange }: {
 }
 
 export function CardProgress({ progress }: { progress: ReturnType<typeof holidayRosterProgress> }) {
-    const { status, recorded, total } = progress;
-    if (!total) return null;
+    const { status, recorded, total, markedComplete } = progress;
+    if (!total && !markedComplete) return null;
+    const label = !total && markedComplete
+        ? 'Marked complete'
+        : status === 'completed' && markedComplete && recorded < total
+            ? `${recorded}/${total} numbers recorded · Marked complete`
+            : `${recorded}/${total} numbers recorded`;
     return <span className={`text-xs font-semibold ${status === 'completed' ? 'text-emerald-800' : 'text-amber-800'}`}>
-        {recorded}/{total} numbers recorded
+        {label}
     </span>;
 }
 

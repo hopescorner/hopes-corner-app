@@ -926,4 +926,69 @@ describe('useHolidayStore & Selectors', () => {
             expect(useHolidayStore.getState().registrations.some((r) => r.id === 'reg-2')).toBe(true);
         });
     });
+
+    describe('setCardsCompleted', () => {
+        it('persists cardsCompleted and updatedAt, and undoCheckIn clears it', async () => {
+            useHolidayStore.setState({
+                registrations: [
+                    {
+                        ...mockRegistrations[0],
+                        status: 'checked_in',
+                        cardsCompleted: false,
+                        recordedCardCount: 2,
+                        updatedAt: '2026-12-20T18:00:00Z',
+                    },
+                ],
+                isLoaded: true,
+            });
+            global.fetch = vi.fn()
+                .mockResolvedValueOnce({
+                    ok: true,
+                    json: async () => ({
+                        success: true,
+                        registration: {
+                            cards_completed: true,
+                            updated_at: '2026-12-20T18:05:00Z',
+                        },
+                    }),
+                })
+                .mockResolvedValueOnce({
+                    ok: true,
+                    json: async () => ({
+                        updatedAt: '2026-12-20T18:10:00Z',
+                        registration: {
+                            status: 'registered',
+                            grocery_cards: 1,
+                            teen_cards: 0,
+                            notes: null,
+                            checked_in_at: null,
+                            checked_in_by: null,
+                            updated_at: '2026-12-20T18:10:00Z',
+                        },
+                    }),
+                });
+
+            const ok = await useHolidayStore.getState().setCardsCompleted('reg-1', true, '2026-12-20T18:00:00Z');
+            expect(ok).toBe(true);
+            expect(global.fetch).toHaveBeenCalledWith('/api/holiday/staff/check-in', expect.objectContaining({
+                method: 'PATCH',
+                body: JSON.stringify({
+                    id: 'reg-1',
+                    cardsCompleted: true,
+                    expectedUpdatedAt: '2026-12-20T18:00:00Z',
+                }),
+            }));
+            expect(useHolidayStore.getState().registrations[0]).toMatchObject({
+                cardsCompleted: true,
+                updatedAt: '2026-12-20T18:05:00Z',
+            });
+
+            const undone = await useHolidayStore.getState().undoCheckIn('reg-1', '2026-12-20T18:05:00Z');
+            expect(undone).toBe(true);
+            expect(useHolidayStore.getState().registrations[0]).toMatchObject({
+                status: 'registered',
+                cardsCompleted: false,
+            });
+        });
+    });
 });

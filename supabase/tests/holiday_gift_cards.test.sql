@@ -1,5 +1,5 @@
 begin;
-select plan(34);
+select plan(43);
 insert into public.holiday_registrations(id, ticket_number, event_year, parent_name, phone, time_slot)
 values ('10000000-0000-4000-8000-000000000001', 801, 2026, 'One', '5550100', '09:00 AM'),
        ('10000000-0000-4000-8000-000000000002', 802, 2026, 'Two', '5550101', '09:20 AM'),
@@ -162,6 +162,26 @@ select ok(
      'Staff', '', null, null, null, null) as s) w),
   'omitting card counts on waitlist check-in defaults to zero'
 );
+select is(public.save_holiday_check_in('10000000-0000-4000-8000-000000000001', 2026, false, now(),
+  'Staff', '', 1, 1, array['LESS-G1'], array['LESS-T1'], null, null, null, null, true)->>'cards_completed',
+  'true', 'check-in can mark cards completed when fewer cards are recorded');
+select is(public.save_holiday_check_in('10000000-0000-4000-8000-000000000001', 2026, true, now(),
+  'Staff', 'Edited note', 1, 1, array['LESS-G1'], array['LESS-T1'])->>'cards_completed',
+  'true', 'editing without p_cards_completed preserves completed flag');
+select is(public.set_holiday_cards_completed('10000000-0000-4000-8000-000000000001', 2026, now()-interval '1 second', false),
+  null::jsonb, 'stale set_holiday_cards_completed rejected');
+select is(public.set_holiday_cards_completed('10000000-0000-4000-8000-000000000001', 2026, now(), false)->>'cards_completed',
+  'false', 'set_holiday_cards_completed clears completed flag');
+select is(public.set_holiday_cards_completed('10000000-0000-4000-8000-000000000001', 2026, now(), true)->>'cards_completed',
+  'true', 'set_holiday_cards_completed marks family complete');
+select is((select count(*) from public.holiday_gift_cards where registration_id='10000000-0000-4000-8000-000000000001'),
+  2::bigint, 'toggling cards_completed preserves saved serials');
+select is(public.undo_holiday_check_in('10000000-0000-4000-8000-000000000001', 2026, now())->>'cards_completed',
+  'false', 'undo resets cards_completed to false');
+select is(public.set_holiday_cards_completed('10000000-0000-4000-8000-000000000001', 2026, null, true),
+  null::jsonb, 'set_holiday_cards_completed rejects non-checked-in family');
+select ok(not has_function_privilege('authenticated','public.set_holiday_cards_completed(uuid, integer, timestamptz, boolean)','execute')
+      and not has_function_privilege('anon','public.set_holiday_cards_completed(uuid, integer, timestamptz, boolean)','execute'), 'set_holiday_cards_completed unavailable to client roles');
 select ok(not has_function_privilege('authenticated','public.undo_holiday_check_in(uuid, integer, timestamptz)','execute')
       and not has_function_privilege('anon','public.undo_holiday_check_in(uuid, integer, timestamptz)','execute'), 'undo RPC unavailable to client roles');
 select ok(not has_table_privilege('authenticated','public.holiday_gift_cards','select')

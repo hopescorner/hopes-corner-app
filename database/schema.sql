@@ -2778,6 +2778,7 @@ create table if not exists public.holiday_registrations (
   status text not null default 'registered',
   grocery_cards integer not null default 1 check (grocery_cards between 0 and 100),
   teen_cards integer not null default 0 check (teen_cards between 0 and 100),
+  cards_completed boolean not null default false,
   notes text check (char_length(notes) <= 2000),
   checked_in_at timestamptz,
   checked_in_by text,
@@ -3649,7 +3650,8 @@ create or replace function public.save_holiday_check_in(
   p_grocery_numbers text[], p_teen_numbers text[],
   p_grocery_brands text[] default null, p_teen_brands text[] default null,
   -- JSON arrays in card order: {"name": text, "amount": integer} or null.
-  p_grocery_custom jsonb default null, p_teen_custom jsonb default null
+  p_grocery_custom jsonb default null, p_teen_custom jsonb default null,
+  p_cards_completed boolean default null
 ) returns jsonb language plpgsql set search_path = '' as $$
 declare
   saved public.holiday_registrations;
@@ -3661,6 +3663,11 @@ begin
       grocery_cards = v_grocery,
       teen_cards = v_teen,
       notes = p_notes,
+      cards_completed = case
+        when p_cards_completed is not null then p_cards_completed
+        when p_editing then cards_completed
+        else false
+      end,
       checked_in_at = case when p_editing then checked_in_at else now() end,
       checked_in_by = case when p_editing then checked_in_by else p_staff end
   where id = p_id and event_year = p_year
@@ -3694,8 +3701,30 @@ begin
 end;
 $$;
 
-revoke all on function public.save_holiday_check_in(uuid, integer, boolean, timestamptz, text, text, integer, integer, text[], text[], text[], text[], jsonb, jsonb) from public, anon, authenticated;
-grant execute on function public.save_holiday_check_in(uuid, integer, boolean, timestamptz, text, text, integer, integer, text[], text[], text[], text[], jsonb, jsonb) to service_role;
+revoke all on function public.save_holiday_check_in(uuid, integer, boolean, timestamptz, text, text, integer, integer, text[], text[], text[], text[], jsonb, jsonb, boolean) from public, anon, authenticated;
+grant execute on function public.save_holiday_check_in(uuid, integer, boolean, timestamptz, text, text, integer, integer, text[], text[], text[], text[], jsonb, jsonb, boolean) to service_role;
+
+create or replace function public.set_holiday_cards_completed(
+  p_id uuid, p_year integer, p_expected timestamptz, p_completed boolean
+) returns jsonb language plpgsql set search_path = '' as $$
+declare
+  saved public.holiday_registrations;
+begin
+  update public.holiday_registrations
+  set cards_completed = coalesce(p_completed, false)
+  where id = p_id
+    and event_year = p_year
+    and status = 'checked_in'
+    and (p_expected is null or updated_at = p_expected)
+  returning * into saved;
+
+  if not found then return null; end if;
+  return to_jsonb(saved);
+end;
+$$;
+
+revoke all on function public.set_holiday_cards_completed(uuid, integer, timestamptz, boolean) from public, anon, authenticated;
+grant execute on function public.set_holiday_cards_completed(uuid, integer, timestamptz, boolean) to service_role;
 
 create or replace function public.undo_holiday_check_in(
   p_id uuid, p_year integer, p_expected timestamptz
@@ -3710,6 +3739,7 @@ begin
     checked_in_by = null,
     grocery_cards = case when r.time_slot = 'Waitlist' then 0 else stats.grocery_cards end,
     teen_cards = case when r.time_slot = 'Waitlist' then 0 else stats.teen_cards end,
+    cards_completed = false,
     notes = null
   from (
     select

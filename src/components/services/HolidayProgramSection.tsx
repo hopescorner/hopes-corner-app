@@ -206,6 +206,7 @@ function getRegistrationViewModel(
 interface HolidayRosterRowActions {
     onOpenShopperQR: (reg: HolidayRegistration) => void;
     onOpenCheckIn: (reg: HolidayRegistration) => void;
+    onMarkComplete: (reg: HolidayRegistration) => void;
     onOpenEdit: (reg: HolidayRegistration) => void;
     onUndoCheckIn: (reg: HolidayRegistration) => void;
     onDeleteRegistration: (reg: HolidayRegistration) => void;
@@ -219,6 +220,7 @@ const HolidayDesktopRow = memo(function HolidayDesktopRow({
     vm,
     onOpenShopperQR,
     onOpenCheckIn,
+    onMarkComplete,
     onOpenEdit,
     onUndoCheckIn,
     onDeleteRegistration,
@@ -411,6 +413,18 @@ const HolidayDesktopRow = memo(function HolidayDesktopRow({
                             >
                                 <Edit3 className="w-4 h-4" /><span className="ml-1 text-xs font-bold">Cards</span>
                             </button>
+                            {vm.progress.status === 'checked_in' && (reg.recordedCardCount ?? 0) > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={() => onMarkComplete(reg)}
+                                    aria-label={`Mark Ticket #${reg.ticketNumber} complete`}
+                                    className="min-h-9 inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition-colors"
+                                    title="Mark complete even if fewer gift cards were given"
+                                >
+                                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                    <span>Mark Complete</span>
+                                </button>
+                            )}
                             <button
                                 type="button"
                                 onClick={() => onUndoCheckIn(reg)}
@@ -469,6 +483,7 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
     isOffscreenCandidate,
     onOpenShopperQR,
     onOpenCheckIn,
+    onMarkComplete,
     onOpenEdit,
     onUndoCheckIn,
     onDeleteRegistration,
@@ -671,7 +686,19 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
                             <span>Cards</span>
                         </button>
                     </div>
-                    <div className="mt-3 pt-2.5 border-t border-slate-100 flex justify-end">
+                    <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                        {vm.progress.status === 'checked_in' && (reg.recordedCardCount ?? 0) > 0 ? (
+                            <button
+                                type="button"
+                                onClick={() => onMarkComplete(reg)}
+                                aria-label={`Mark Ticket #${reg.ticketNumber} complete`}
+                                className="min-h-11 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-300 hover:bg-emerald-100 transition-colors"
+                                title="Mark complete even if fewer gift cards were given"
+                            >
+                                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                <span>Mark Complete</span>
+                            </button>
+                        ) : <span />}
                         <button
                             type="button"
                             onClick={() => onUndoCheckIn(reg)}
@@ -747,6 +774,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
         setSelectedSlotFilter,
         setSearchQuery,
         checkInRegistration,
+        setCardsCompleted,
         undoCheckIn,
         addWalkInRegistration,
         addWaitlistRegistration,
@@ -765,6 +793,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             setSelectedSlotFilter: s.setSelectedSlotFilter,
             setSearchQuery: s.setSearchQuery,
             checkInRegistration: s.checkInRegistration,
+            setCardsCompleted: s.setCardsCompleted,
             undoCheckIn: s.undoCheckIn,
             addWalkInRegistration: s.addWalkInRegistration,
             addWaitlistRegistration: s.addWaitlistRegistration,
@@ -985,6 +1014,18 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             return saved && { ...reg, ...saved };
         },
         [checkInRegistration]
+    );
+
+    const handleMarkComplete = useCallback(
+        async (reg: HolidayRegistration) => {
+            const success = await setCardsCompleted(reg.id, true, reg.updatedAt);
+            if (success) {
+                toast.success(`Marked Ticket #${reg.ticketNumber} complete`);
+            } else {
+                toast.error('Could not mark complete. Refresh the roster and try again.');
+            }
+        },
+        [setCardsCompleted]
     );
 
     const handleUndoCheckIn = useCallback(
@@ -1739,6 +1780,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                                         vm={vm}
                                         onOpenShopperQR={openShopperQRModal}
                                         onOpenCheckIn={openCheckInModal}
+                                        onMarkComplete={handleMarkComplete}
                                         onOpenEdit={openEditModal}
                                         onUndoCheckIn={handleUndoCheckIn}
                                         onDeleteRegistration={handleDeleteWaitlistRegistration}
@@ -1757,6 +1799,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                                 isOffscreenCandidate={idx >= OFFSCREEN_CARD_START_INDEX}
                                 onOpenShopperQR={openShopperQRModal}
                                 onOpenCheckIn={openCheckInModal}
+                                onMarkComplete={handleMarkComplete}
                                 onOpenEdit={openEditModal}
                                 onUndoCheckIn={handleUndoCheckIn}
                                 onDeleteRegistration={handleDeleteWaitlistRegistration}

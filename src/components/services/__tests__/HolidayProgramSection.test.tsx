@@ -1729,4 +1729,90 @@ describe('age display parity (desktop + mobile)', () => {
             global.URL.createObjectURL = originalCreateObjectUrl;
         }
     });
+
+    it('lets staff mark a checked-in family with fewer gift cards complete from the roster or modal', async () => {
+        saveHolidayStatusFilter('checked_in');
+        const setCardsCompletedSpy = vi.fn().mockResolvedValue(true);
+        const checkInSpy = vi.fn().mockResolvedValue({ status: 'checked_in', updatedAt: '2026-12-20T18:05:00Z' });
+        const partialFamily: HolidayRegistration = {
+            ...mockRegistrations[0],
+            id: 'reg-partial-162',
+            ticketNumber: 162,
+            parentName: 'Partial Card Family',
+            status: 'checked_in',
+            checkedInAt: '2026-12-20T18:00:00Z',
+            groceryCards: 1,
+            teenCards: 1,
+            recordedCardCount: 2,
+            cardsCompleted: false,
+            updatedAt: '2026-12-20T18:00:00Z',
+            children: [
+                { id: 'c162-1', name: 'Teen 15', birthdate: '2011-05-01', age: 15, ageGroup: 'teen_15' },
+                { id: 'c162-2', name: 'Child 8', birthdate: '2018-05-01', age: 8, ageGroup: 'child' },
+            ],
+        };
+        const fetchSpy = vi.spyOn(global, 'fetch').mockImplementation(async () => Response.json({
+            records: [{
+                id: 'reg-partial-162',
+                ticketNumber: 162,
+                parentName: 'Partial Card Family',
+                updatedAt: '2026-12-20T18:00:00Z',
+                groceryCards: 1,
+                teenCards: 1,
+                cardNumbers: { grocery: ['001122'], teen: ['003344'] },
+            }],
+        }));
+
+        try {
+            useHolidayStore.setState({
+                registrations: [partialFamily],
+                setCardsCompleted: setCardsCompletedSpy,
+                checkInRegistration: checkInSpy,
+            });
+            render(<HolidayProgramSection />);
+
+            expect(screen.getByText('2/3 numbers recorded')).toBeVisible();
+            fireEvent.click(screen.getByRole('button', { name: 'Mark Ticket #162 complete' }));
+            await waitFor(() => {
+                expect(setCardsCompletedSpy).toHaveBeenCalledWith('reg-partial-162', true, '2026-12-20T18:00:00Z');
+            });
+
+            fireEvent.click(screen.getByLabelText('Edit cards or notes for Ticket #162'));
+            await screen.findByDisplayValue('001122');
+            const checkbox = screen.getByRole('checkbox', { name: /Mark complete/i });
+            expect(checkbox).not.toBeChecked();
+            fireEvent.click(checkbox);
+            fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+            await waitFor(() => {
+                expect(checkInSpy).toHaveBeenCalledWith('reg-partial-162', expect.objectContaining({
+                    editing: true,
+                    cardsCompleted: true,
+                }));
+            });
+
+            act(() => {
+                useHolidayStore.setState({
+                    registrations: [{ ...partialFamily, cardsCompleted: true }],
+                });
+            });
+            expect(screen.queryByText('Partial Card Family')).toBeNull();
+            fireEvent.click(screen.getByRole('button', { name: 'Completed' }));
+            expect(screen.getByText('2/3 numbers recorded · Marked complete')).toBeVisible();
+
+            fireEvent.click(screen.getByLabelText('Edit cards or notes for Ticket #162'));
+            await screen.findByDisplayValue('001122');
+            const reopenCheckbox = screen.getByRole('checkbox', { name: /Mark complete/i });
+            expect(reopenCheckbox).toBeChecked();
+            fireEvent.click(reopenCheckbox);
+            fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+            await waitFor(() => {
+                expect(checkInSpy).toHaveBeenLastCalledWith('reg-partial-162', expect.objectContaining({
+                    editing: true,
+                    cardsCompleted: false,
+                }));
+            });
+        } finally {
+            fetchSpy.mockRestore();
+        }
+    });
 });

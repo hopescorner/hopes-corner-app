@@ -1116,6 +1116,56 @@ describe('Holiday API Routes', () => {
                 }));
             });
 
+            it('supports toggling cardsCompleted directly, passing it on edit, and rejecting non-booleans', async () => {
+                const { PATCH } = await import('../staff/check-in/route');
+                const badRes = await PATCH(new NextRequest('http://localhost/api/holiday/staff/check-in', {
+                    method: 'PATCH',
+                    body: JSON.stringify({
+                        id: 'reg-1',
+                        cardsCompleted: 'yes',
+                        expectedUpdatedAt: '2026-12-20T18:00:00Z',
+                    }),
+                }));
+                expect(badRes.status).toBe(400);
+                expect(mockRpc).not.toHaveBeenCalled();
+
+                mockRpc.mockResolvedValueOnce({ data: { id: 'reg-1', cards_completed: true }, error: null });
+                const toggleRes = await PATCH(new NextRequest('http://localhost/api/holiday/staff/check-in', {
+                    method: 'PATCH',
+                    body: JSON.stringify({
+                        id: 'reg-1',
+                        cardsCompleted: true,
+                        expectedUpdatedAt: '2026-12-20T18:00:00Z',
+                    }),
+                }));
+                expect(toggleRes.status).toBe(200);
+                expect(mockRpc).toHaveBeenCalledWith('set_holiday_cards_completed', {
+                    p_id: 'reg-1',
+                    p_year: expect.any(Number),
+                    p_expected: '2026-12-20T18:00:00Z',
+                    p_completed: true,
+                });
+
+                mockRpc.mockResolvedValueOnce({ data: { id: 'reg-1', cards_completed: true }, error: null });
+                const editRes = await PATCH(new NextRequest('http://localhost/api/holiday/staff/check-in', {
+                    method: 'PATCH',
+                    body: JSON.stringify({
+                        id: 'reg-1',
+                        groceryCards: 1,
+                        teenCards: 0,
+                        notes: 'Short one card',
+                        cardsCompleted: true,
+                        expectedUpdatedAt: '2026-12-20T18:00:00Z',
+                        cardNumbers: { grocery: ['000123'], teen: [] },
+                    }),
+                }));
+                expect(editRes.status).toBe(200);
+                expect(mockRpc).toHaveBeenLastCalledWith('save_holiday_check_in', expect.objectContaining({
+                    p_editing: true,
+                    p_cards_completed: true,
+                }));
+            });
+
             it('requires a name and whole dollar amount for Other stores and saves them', async () => {
                 const { POST } = await import('../staff/check-in/route');
                 const save = (cardNumbers: unknown) => POST(new NextRequest('http://localhost/api/holiday/staff/check-in', {

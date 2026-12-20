@@ -89,6 +89,7 @@ function isSameHolidayRegistrationData(
         prev.groceryCards === next.groceryCards &&
         prev.teenCards === next.teenCards &&
         prev.recordedCardCount === next.recordedCardCount &&
+        Boolean(prev.cardsCompleted) === Boolean(next.cardsCompleted) &&
         areHolidayGiftCardsEqual(prev.giftCards, next.giftCards) &&
         (prev.notes ?? null) === (next.notes ?? null) &&
         (prev.checkedInAt ?? null) === (next.checkedInAt ?? null) &&
@@ -124,6 +125,7 @@ interface HolidayStoreState {
         id: string,
         data: HolidayCheckInDetails
     ) => Promise<HolidayCheckInResult | false>;
+    setCardsCompleted: (id: string, cardsCompleted: boolean, expectedUpdatedAt: string) => Promise<boolean>;
     undoCheckIn: (id: string, expectedUpdatedAt: string) => Promise<boolean>;
     updateRegistration: (id: string, updates: Partial<HolidayRegistration>) => Promise<boolean>;
     updateFamilyRegistration: (id: string, input: HolidayRegistrationInput) => Promise<HolidayRegistration | null>;
@@ -246,6 +248,7 @@ export const useHolidayStore = create<HolidayStoreState>()(
                             cardNumbers: data.cardNumbers,
                             notes: data.notes,
                             expectedUpdatedAt: data.expectedUpdatedAt,
+                            ...(data.cardsCompleted !== undefined ? { cardsCompleted: data.cardsCompleted } : {}),
                         }),
                     });
                     if (!res.ok) {
@@ -266,6 +269,7 @@ export const useHolidayStore = create<HolidayStoreState>()(
                         teenCards: registration.teen_cards ?? data.cardNumbers?.teen.length ?? 0,
                         recordedCardCount: data.cardNumbers
                             ? data.cardNumbers.grocery.length + data.cardNumbers.teen.length : 0,
+                        cardsCompleted: Boolean(registration.cards_completed),
                         giftCards: summarizeHolidayCardNumbers(data.cardNumbers),
                         notes: registration.notes,
                         updatedAt: registration.updated_at,
@@ -291,6 +295,37 @@ export const useHolidayStore = create<HolidayStoreState>()(
                 }
             },
 
+            setCardsCompleted: async (id, cardsCompleted, expectedUpdatedAt) => {
+                try {
+                    const res = await fetch('/api/holiday/staff/check-in', {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ id, cardsCompleted, expectedUpdatedAt }),
+                    });
+                    if (!res.ok) {
+                        await get().loadFromSupabase({ force: true });
+                        return false;
+                    }
+                    const { registration } = await res.json();
+                    mutationVersion++;
+                    const current = get().registrations.find((r) => r.id === id);
+                    if (!current || current.updatedAt !== expectedUpdatedAt) {
+                        void get().loadFromSupabase({ force: true });
+                    } else {
+                        set((state) => {
+                            const item = state.registrations.find((r) => r.id === id);
+                            if (!item) return;
+                            item.cardsCompleted = Boolean(registration.cards_completed);
+                            item.updatedAt = registration.updated_at;
+                        });
+                    }
+                    return true;
+                } catch {
+                    await get().loadFromSupabase({ force: true });
+                    return false;
+                }
+            },
+
             undoCheckIn: async (id, expectedUpdatedAt) => {
                 const previousReg = get().registrations.find((r) => r.id === id);
                 mutationVersion++;
@@ -303,6 +338,7 @@ export const useHolidayStore = create<HolidayStoreState>()(
                             : calculateRecommendedCards(item.children || []);
                         item.status = isWaitlist ? 'waitlisted' : 'registered';
                         item.recordedCardCount = 0;
+                        item.cardsCompleted = false;
                         item.giftCards = [];
                         item.checkedInAt = undefined;
                         item.checkedInBy = undefined;
@@ -355,6 +391,7 @@ export const useHolidayStore = create<HolidayStoreState>()(
                             item.checkedInAt = registration.checked_in_at ?? undefined;
                             item.checkedInBy = registration.checked_in_by ?? undefined;
                             item.recordedCardCount = 0;
+                            item.cardsCompleted = false;
                             item.giftCards = [];
                         }
                     });

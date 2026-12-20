@@ -98,6 +98,7 @@ export function staffRegistration(row: Record<string, any>): HolidayRegistration
         language: row.language,
         status: row.status,
         recordedCardCount: giftCards.length,
+        cardsCompleted: Boolean(row.cards_completed),
         giftCards,
         groceryCards,
         teenCards,

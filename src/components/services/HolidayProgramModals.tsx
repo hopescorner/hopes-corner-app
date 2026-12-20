@@ -441,6 +441,7 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
     const [checkInGroceryCards, setCheckInGroceryCards] = useState(String(initialCards.grocery));
     const [checkInTeenCards, setCheckInTeenCards] = useState(String(initialCards.teen));
     const [checkInNotes, setCheckInNotes] = useState<string>(registration.notes || '');
+    const [markComplete, setMarkComplete] = useState(Boolean(registration.cardsCompleted));
     const [cardValidationError, setCardValidationError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -537,6 +538,7 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                 notes: checkInNotes,
                 editing,
                 expectedUpdatedAt: registration.updatedAt,
+                ...(markComplete !== Boolean(registration.cardsCompleted) ? { cardsCompleted: markComplete } : {}),
             });
 
             if (success) {
@@ -772,6 +774,22 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                         />
                     </div>
 
+                    {editing && (totalRemaining > 0 || markComplete || (isWaitlist && totalRecorded === 0)) && (
+                        <label className="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-950">
+                            <input
+                                type="checkbox"
+                                checked={markComplete}
+                                onChange={(e) => setMarkComplete(e.target.checked)}
+                                className="mt-0.5 size-5 shrink-0 accent-emerald-700"
+                            />
+                            <span className="leading-snug">
+                                <span className="block font-bold">Mark complete</span>
+                                <span className="block text-xs text-emerald-800">
+                                    Move to Completed even if fewer gift cards were given.
+                                </span>
+                            </span>
+                        </label>
+                    )}
                     {!editing && registration.shopperToken && (
                         <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-emerald-50 px-3 text-sm font-semibold text-emerald-900">
                             <input type="checkbox" checked={showShopperQR}
