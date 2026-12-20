@@ -1638,4 +1638,95 @@ describe('age display parity (desktop + mobile)', () => {
         global.Blob = originalBlob;
         global.URL.createObjectURL = originalCreateObjectUrl;
     });
+
+    it('flags over-limit checked-in families, switches filter to show them, ignores waitlist with 1 grocery card, and populates GC Audit CSV column', () => {
+        saveHolidayStatusFilter('registered');
+        const originalBlob = global.Blob;
+        const originalCreateObjectUrl = global.URL.createObjectURL;
+        let capturedCsv = '';
+        global.Blob = class extends originalBlob {
+            constructor(parts?: BlobPart[], options?: BlobPropertyBag) {
+                super(parts, options);
+                capturedCsv = (parts ?? []).join('');
+            }
+        } as typeof Blob;
+        global.URL.createObjectURL = vi.fn(() => 'blob:holiday-audit-export');
+
+        const originalCreateElement = Document.prototype.createElement.bind(document);
+        const createElementSpy = vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
+            const element = originalCreateElement(tag);
+            if (tag === 'a') {
+                Object.defineProperty(element, 'click', { value: vi.fn(), writable: true });
+            }
+            return element;
+        });
+
+        try {
+            useHolidayStore.setState({
+                registrations: [
+                    ...mockRegistrations,
+                    {
+                        ...mockRegistrations[0],
+                        id: 'reg-over-225',
+                        ticketNumber: 225,
+                        parentName: 'Audit Over Family',
+                        status: 'checked_in',
+                        groceryCards: 2,
+                        teenCards: 0,
+                        giftCards: [
+                            { kind: 'grocery', brand: 'walmart', amount: 50 },
+                            { kind: 'grocery', brand: 'safeway', amount: 50 },
+                        ],
+                        children: [
+                            { id: 'c225', name: 'Kid 225', birthdate: '2018-05-01', age: 8, ageGroup: 'child' },
+                        ],
+                        checkedInAt: '2026-12-20T18:00:00Z',
+                    },
+                    {
+                        ...mockRegistrations[0],
+                        id: 'reg-waitlist-1g',
+                        ticketNumber: 241,
+                        parentName: 'Waitlist One Card',
+                        timeSlot: 'Waitlist',
+                        status: 'checked_in',
+                        groceryCards: 1,
+                        teenCards: 0,
+                        giftCards: [
+                            { kind: 'grocery', brand: 'walmart', amount: 50 },
+                        ],
+                        children: [
+                            { id: 'c241', name: 'Kid 241', birthdate: '2018-05-01', age: 8, ageGroup: 'child' },
+                        ],
+                        checkedInAt: '2026-12-20T18:00:00Z',
+                    },
+                ],
+            });
+
+            render(<HolidayProgramSection />);
+
+            const overBtn = screen.getByRole('button', { name: /Over GC \(1\)/i });
+            expect(overBtn).toHaveAttribute('aria-pressed', 'false');
+
+            fireEvent.click(overBtn);
+            expect(overBtn).toHaveAttribute('aria-pressed', 'true');
+            expect(screen.getAllByText('Audit Over Family').length).toBeGreaterThan(0);
+            expect(screen.queryAllByText('Waitlist One Card')).toHaveLength(0);
+            expect(screen.getAllByText('Over GC (+1)').length).toBeGreaterThan(0);
+            expect(screen.getAllByText('Over GC limit: received 2 Grocery (eligible 1)').length).toBeGreaterThan(0);
+
+            fireEvent.click(screen.getByRole('button', { name: /Export CSV/i }));
+            const [headerRow, ...dataRows] = capturedCsv.split('\n');
+            const headers = splitCsvRow(headerRow);
+            const auditIndex = headers.indexOf('GC Audit');
+            expect(auditIndex).toBeGreaterThan(-1);
+            const overRow = dataRows.find((row) => row.startsWith('225,'));
+            const waitlistRow = dataRows.find((row) => row.startsWith('241,'));
+            expect(splitCsvRow(overRow!)[auditIndex]).toBe('Over GC limit: received 2 Grocery (eligible 1)');
+            expect(splitCsvRow(waitlistRow!)[auditIndex]).toBe('');
+        } finally {
+            createElementSpy.mockRestore();
+            global.Blob = originalBlob;
+            global.URL.createObjectURL = originalCreateObjectUrl;
+        }
+    });
 });

@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { ScanBarcode, Printer, X, Flashlight, FlashlightOff, ZoomIn, ZoomOut } from 'lucide-react';
 import { HOLIDAY_EVENT_YEAR } from '@/lib/holiday/constants';
 import { MAX_HOLIDAY_CARD_COUNT } from '@/lib/holiday/validation';
-import { cardNumberError, type holidayRosterProgress } from '@/lib/holiday/distribution';
+import { cardNumberError, formatCardOverAllocationSummary, type holidayRosterProgress } from '@/lib/holiday/distribution';
 import { findTorchTrack, setTrackTorch, type TorchCapableTrack } from '@/lib/holiday/cameraTorch';
 import {
     BARCODE_DETECTOR_FORMATS,
@@ -620,6 +620,14 @@ export interface HolidayCardReportItem {
     ticketNumber: number;
     parentName: string;
     amount: number;
+    isOverLimit?: boolean;
+}
+
+export interface HolidayCardReportOverLimit {
+    ticketNumber: number;
+    parentName: string;
+    summary: string;
+    extraCards: number;
 }
 
 export interface HolidayCardReportGroup {
@@ -634,6 +642,7 @@ export interface HolidayCardReportGroup {
 
 export interface GroupedHolidayCardReport {
     groups: HolidayCardReportGroup[];
+    overLimitFamilies: HolidayCardReportOverLimit[];
     familyCount: number;
     totalCards: number;
     grandTotal: number;
@@ -641,6 +650,7 @@ export interface GroupedHolidayCardReport {
 
 export function groupHolidayCardRecords(records: HolidayCardRecord[]): GroupedHolidayCardReport {
     const groupMap = new Map<string, HolidayCardReportGroup>();
+    const overLimitFamilies: HolidayCardReportOverLimit[] = [];
     let familyCount = 0;
     let totalCards = 0;
     let grandTotal = 0;
@@ -651,11 +661,27 @@ export function groupHolidayCardRecords(records: HolidayCardRecord[]): GroupedHo
         if (groceryCount + teenCount === 0) continue;
         familyCount += 1;
 
+        const hasEligibility = record.eligibleGrocery !== undefined || record.eligibleTeen !== undefined;
+        const groceryEligible = record.eligibleGrocery ?? groceryCount;
+        const teenEligible = record.eligibleTeen ?? teenCount;
+        const groceryOver = hasEligibility ? Math.max(0, groceryCount - groceryEligible) : 0;
+        const teenOver = hasEligibility ? Math.max(0, teenCount - teenEligible) : 0;
+        const extraCards = groceryOver + teenOver;
+        if (extraCards > 0) {
+            overLimitFamilies.push({
+                ticketNumber: record.ticketNumber,
+                parentName: record.parentName,
+                extraCards,
+                summary: formatCardOverAllocationSummary(groceryCount, groceryEligible, teenCount, teenEligible),
+            });
+        }
+
         for (const kind of ['grocery', 'teen'] as const) {
             const numbers = record.cardNumbers[kind];
             const brands = record.cardNumbers.brands?.[kind];
             const customList = record.cardNumbers.custom?.[kind];
             const defaultAmount = HOLIDAY_CARD_OPTIONS[kind].amount;
+            const kindEligible = kind === 'grocery' ? record.eligibleGrocery : record.eligibleTeen;
 
             for (let index = 0; index < numbers.length; index++) {
                 const serial = numbers[index];
@@ -705,6 +731,7 @@ export function groupHolidayCardRecords(records: HolidayCardRecord[]): GroupedHo
                     ticketNumber: record.ticketNumber,
                     parentName: record.parentName,
                     amount,
+                    ...(kindEligible !== undefined && index >= kindEligible ? { isOverLimit: true } : {}),
                 });
                 totalCards += 1;
                 grandTotal += amount;
@@ -719,7 +746,7 @@ export function groupHolidayCardRecords(records: HolidayCardRecord[]): GroupedHo
         return b.amount - a.amount;
     });
 
-    return { groups, familyCount, totalCards, grandTotal };
+    return { groups, overLimitFamilies, familyCount, totalCards, grandTotal };
 }
 
 export function HolidayCardReport({ onClose }: { onClose: () => void }) {
@@ -787,6 +814,25 @@ export function HolidayCardReport({ onClose }: { onClose: () => void }) {
                                     </tfoot>
                                 </table>
                             </section>
+                            {report.overLimitFamilies.length > 0 && (
+                                <section
+                                    data-testid="card-report-over-limit-audit"
+                                    className="break-inside-avoid-page rounded-lg border border-rose-300 bg-rose-50 p-3 text-xs text-rose-950 space-y-1.5 print:rounded-none"
+                                >
+                                    <h3 className="font-bold uppercase tracking-wider text-rose-900">
+                                        Over Gift Card Limit Audit ({report.overLimitFamilies.length})
+                                    </h3>
+                                    <ul className="space-y-1">
+                                        {report.overLimitFamilies.map((entry) => (
+                                            <li key={`${entry.ticketNumber}-${entry.parentName}`}>
+                                                <span className="font-bold">#{entry.ticketNumber} · {entry.parentName}</span>
+                                                {' — '}
+                                                {entry.summary}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </section>
+                            )}
                             <div className="space-y-4">
                                 {report.groups.map((group) => (
                                     <section key={group.key} data-testid="card-report-group" className="break-inside-avoid-page space-y-1.5 rounded-lg border border-slate-200 p-3 print:rounded-none print:border-slate-400">
@@ -809,10 +855,17 @@ export function HolidayCardReport({ onClose }: { onClose: () => void }) {
                                             </thead>
                                             <tbody>
                                                 {group.items.map((item) => (
-                                                    <tr key={`${group.key}-${item.serial}`} className="break-inside-avoid border-b border-slate-100">
+                                                    <tr key={`${group.key}-${item.serial}`} className={`break-inside-avoid border-b border-slate-100 ${item.isOverLimit ? 'bg-rose-50/60' : ''}`}>
                                                         <td className="break-all p-1.5 font-mono">{item.serial}</td>
                                                         <td className="p-1.5">{item.kind === 'grocery' ? 'Grocery' : 'Teen'}</td>
-                                                        <td className="break-words p-1.5">#{item.ticketNumber} · {item.parentName}</td>
+                                                        <td className="break-words p-1.5">
+                                                            #{item.ticketNumber} · {item.parentName}
+                                                            {item.isOverLimit && (
+                                                                <span className="ml-1.5 inline-block rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-900">
+                                                                    Over limit
+                                                                </span>
+                                                            )}
+                                                        </td>
                                                         <td className="p-1.5 text-right tabular-nums">${item.amount.toLocaleString()}</td>
                                                     </tr>
                                                 ))}

@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.23] - 2026-12-20
+
+### Added
+
+- **Over-limit gift card audit flags.** Checked-in families who received more grocery or teen gift cards than eligible are now flagged with an `Over GC (+N)` badge, detail callout, `Over GC (N)` roster filter, and `GC Audit` CSV column. The printable Gift Card Report adds an over-limit audit summary and row highlights, and the Executive Report displays a non-PII aggregate badge.
+
 ## [0.67.22] - 2026-12-20
 
 ### Fixed

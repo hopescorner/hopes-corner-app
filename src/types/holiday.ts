@@ -100,6 +100,8 @@ export interface HolidayCardRecord {
     updatedAt: string;
     groceryCards: number;
     teenCards: number;
+    eligibleGrocery?: number;
+    eligibleTeen?: number;
     cardNumbers: HolidayCardNumbers;
 }
 

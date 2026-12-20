@@ -998,6 +998,34 @@ describe('Holiday API Routes', () => {
             });
         });
 
+        it('computes eligibleGrocery and eligibleTeen from children and checked_in_at when returned', async () => {
+            const query = {
+                select: vi.fn().mockReturnThis(),
+                eq: vi.fn().mockReturnThis(),
+                order: vi.fn().mockResolvedValue({ data: [{
+                    id: 'reg-225', ticket_number: 225, parent_name: 'Parent', updated_at: '2026-12-20T18:00:00Z',
+                    checked_in_at: '2026-12-20T18:00:00Z', grocery_cards: 2, teen_cards: 0,
+                    holiday_children: [
+                        { age: 8, birthdate: '2018-05-01', age_group: 'child' },
+                        { age: 15, birthdate: '2011-12-21', age_group: 'teen_15' },
+                    ],
+                    holiday_gift_cards: [
+                        { kind: 'grocery', serial: 'G1111', position: 1, brand: 'walmart' },
+                        { kind: 'grocery', serial: 'G2222', position: 2, brand: 'safeway' },
+                    ],
+                }], error: null }),
+            };
+            mockFrom.mockReturnValueOnce(query);
+            const { GET } = await import('../staff/gift-cards/route');
+            const res = await GET(new NextRequest('http://localhost/api/holiday/staff/gift-cards'));
+            expect(res.status).toBe(200);
+            expect((await res.json()).records[0]).toMatchObject({
+                ticketNumber: 225,
+                eligibleGrocery: 1,
+                eligibleTeen: 1,
+            });
+        });
+
         describe('POST /api/holiday/staff/check-in', () => {
             it('validates serials and sends both lists to a single save', async () => {
                 const { POST } = await import('../staff/check-in/route');

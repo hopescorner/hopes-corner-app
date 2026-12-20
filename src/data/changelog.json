@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.23",
+    "date": "December 20, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Over-limit gift card audit flags",
+        "description": "Checked-in families who received more grocery or teen gift cards than eligible are now flagged with an Over GC badge, callout, filter button, and GC Audit CSV column. The printable Gift Card Report lists over-limit families and highlights extra cards, and the Executive Report shows an aggregate-only count."
+      }
+    ]
+  },
+  {
     "version": "0.67.22",
     "date": "December 20, 2026",
     "highlights": [

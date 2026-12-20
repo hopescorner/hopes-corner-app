@@ -25,6 +25,83 @@ export function holidayRosterProgress(reg: HolidayRegistration, referenceDate?: 
     return { status: complete ? 'completed' : 'checked_in', recorded, total } as const;
 }
 
+export interface HolidayCardOverAllocation {
+    isOverLimit: boolean;
+    groceryEligible: number;
+    teenEligible: number;
+    groceryActual: number;
+    teenActual: number;
+    groceryOver: number;
+    teenOver: number;
+    totalOver: number;
+    summary: string;
+}
+
+export function formatCardOverAllocationSummary(
+    groceryActual: number,
+    groceryEligible: number,
+    teenActual: number,
+    teenEligible: number
+): string {
+    const parts: string[] = [];
+    if (groceryActual > groceryEligible) {
+        parts.push(`${groceryActual} Grocery (eligible ${groceryEligible})`);
+    }
+    if (teenActual > teenEligible) {
+        parts.push(`${teenActual} Teen (eligible ${teenEligible})`);
+    }
+    return parts.length > 0 ? `Over GC limit: received ${parts.join(' and ')}` : '';
+}
+
+export function holidayCardOverAllocation(
+    reg: HolidayRegistration,
+    referenceDate?: string | Date
+): HolidayCardOverAllocation {
+    if (reg.status !== 'checked_in') {
+        return {
+            isOverLimit: false,
+            groceryEligible: 0,
+            teenEligible: 0,
+            groceryActual: 0,
+            teenActual: 0,
+            groceryOver: 0,
+            teenOver: 0,
+            totalOver: 0,
+            summary: '',
+        };
+    }
+
+    const eligible = calculateRecommendedCards(reg.children ?? [], holidayAllocationDate(reg, referenceDate));
+    let groceryActual = reg.groceryCards || 0;
+    let teenActual = reg.teenCards || 0;
+    if (Array.isArray(reg.giftCards)) {
+        groceryActual = 0;
+        teenActual = 0;
+        for (const card of reg.giftCards) {
+            if (card.kind === 'grocery') groceryActual++;
+            else teenActual++;
+        }
+    }
+
+    const groceryOver = Math.max(0, groceryActual - eligible.groceryCards);
+    const teenOver = Math.max(0, teenActual - eligible.teenCards);
+    const totalOver = groceryOver + teenOver;
+    const isOverLimit = totalOver > 0;
+    return {
+        isOverLimit,
+        groceryEligible: eligible.groceryCards,
+        teenEligible: eligible.teenCards,
+        groceryActual,
+        teenActual,
+        groceryOver,
+        teenOver,
+        totalOver,
+        summary: isOverLimit
+            ? formatCardOverAllocationSummary(groceryActual, eligible.groceryCards, teenActual, eligible.teenCards)
+            : '',
+    };
+}
+
 export function holidayToyCount(reg: HolidayRegistration, referenceDate?: string | Date) {
     const date = holidayAllocationDate(reg, referenceDate);
     return (reg.children ?? []).reduce((sum, child) =>

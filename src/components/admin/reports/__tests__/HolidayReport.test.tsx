@@ -349,4 +349,32 @@ describe('HolidayReport Component', () => {
         global.Blob = originalBlob;
         global.URL.createObjectURL = originalCreateObjectUrl;
     });
+
+    it('shows a non-PII over-limit aggregate badge only when a checked-in family exceeds GC eligibility', () => {
+        const { rerender } = render(<HolidayReport />);
+        expect(screen.queryByTestId('holiday-report-over-limit-badge')).toBeNull();
+
+        mockRoster = [
+            {
+                ...mockRegistrations[0],
+                id: 'reg-over',
+                ticketNumber: 225,
+                parentName: 'Private Audit Name',
+                groceryCards: 2,
+                teenCards: 1,
+                giftCards: [
+                    { kind: 'grocery', brand: 'walmart', amount: 50 },
+                    { kind: 'grocery', brand: 'safeway', amount: 50 },
+                    { kind: 'teen', brand: 'target', amount: 25 },
+                ],
+            },
+        ];
+
+        rerender(<HolidayReport />);
+        const badge = screen.getByTestId('holiday-report-over-limit-badge');
+        expect(badge).toHaveTextContent('1 family over GC limit (+1 extra)');
+        const giftSection = screen.getByTestId('holiday-report-gift-cards-section');
+        expect(giftSection.textContent).not.toContain('Private Audit Name');
+        expect(giftSection.textContent).not.toContain('225');
+    });
 });

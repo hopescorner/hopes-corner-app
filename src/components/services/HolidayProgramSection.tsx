@@ -35,7 +35,13 @@ import {
 } from '@/stores/useHolidayStore';
 import { csvCell } from '@/lib/utils/csv';
 import { formatTimeInPacific } from '@/lib/utils/date';
-import { holidayAllocationDate, holidayRosterProgress, holidayToyCount } from '@/lib/holiday/distribution';
+import {
+    holidayAllocationDate,
+    holidayCardOverAllocation,
+    holidayRosterProgress,
+    holidayToyCount,
+    type HolidayCardOverAllocation,
+} from '@/lib/holiday/distribution';
 import { HolidayRegistration } from '@/types/holiday';
 import {
     readHolidayTicketSort,
@@ -129,6 +135,7 @@ interface HolidayRegistrationViewModel {
     registration: HolidayRegistration;
     isCheckedIn: boolean;
     progress: ReturnType<typeof holidayRosterProgress>;
+    cardAudit: HolidayCardOverAllocation;
     displayTeenCards: number;
     checkedInTimeLabel: string;
     suspicion: HolidaySuspicionReport;
@@ -180,6 +187,7 @@ function getRegistrationViewModel(
     const vm: HolidayRegistrationViewModel = {
         registration: reg,
         progress: holidayRosterProgress(reg, todayIso),
+        cardAudit: holidayCardOverAllocation(reg, todayIso),
         isCheckedIn,
         displayTeenCards,
         checkedInTimeLabel: isCheckedIn ? formatTimeInPacific(reg.checkedInAt) : '',
@@ -215,11 +223,13 @@ const HolidayDesktopRow = memo(function HolidayDesktopRow({
     onUndoCheckIn,
     onDeleteRegistration,
 }: HolidayDesktopRowProps) {
-    const { registration: reg, isCheckedIn, displayTeenCards, checkedInTimeLabel, suspicion, childrenDisplay } = vm;
+    const { registration: reg, isCheckedIn, cardAudit, displayTeenCards, checkedInTimeLabel, suspicion, childrenDisplay } = vm;
 
     return (
         <tr
-            className={`align-top hover:bg-slate-50/80 transition-colors ${isCheckedIn ? 'bg-emerald-50/30' : ''}`}
+            className={`align-top hover:bg-slate-50/80 transition-colors ${
+                cardAudit.isOverLimit ? 'bg-rose-50/50' : isCheckedIn ? 'bg-emerald-50/30' : ''
+            }`}
         >
             {/* Col 1: Ticket #, Status & Time Slot */}
             <td className="py-3.5 px-4 space-y-1.5">
@@ -312,6 +322,12 @@ const HolidayDesktopRow = memo(function HolidayDesktopRow({
                             </span>
                         ))}
                     </div>
+                    {cardAudit.isOverLimit && (
+                        <div className="rounded-lg border border-rose-200 bg-rose-50/80 px-2.5 py-1.5 text-[11px] leading-snug text-rose-950 flex items-start gap-1.5 wrap-break-word">
+                            <AlertTriangle className="w-3 h-3 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
+                            <span>{cardAudit.summary}</span>
+                        </div>
+                    )}
                     {suspicion.isSuspicious && (
                         <div className="rounded-lg border border-amber-200 bg-amber-50/80 px-2.5 py-1.5 text-[11px] leading-snug text-amber-950 space-y-0.5 wrap-break-word">
                             {suspicion.reasons.map((reason, rIdx) => (
@@ -355,6 +371,15 @@ const HolidayDesktopRow = memo(function HolidayDesktopRow({
                             {displayTeenCards > 0 && (
                                 <span className="inline-block bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[11px]">
                                     {displayTeenCards} Teen
+                                </span>
+                            )}
+                            {cardAudit.isOverLimit && (
+                                <span
+                                    title={cardAudit.summary}
+                                    className="inline-flex items-center gap-1 bg-rose-100 text-rose-900 border border-rose-300 font-bold px-2 py-0.5 rounded text-[11px]"
+                                >
+                                    <AlertTriangle className="w-3 h-3 text-rose-600 shrink-0" aria-hidden="true" />
+                                    Over GC (+{cardAudit.totalOver})
                                 </span>
                             )}
                         </>
@@ -448,17 +473,19 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
     onUndoCheckIn,
     onDeleteRegistration,
 }: HolidayMobileCardProps) {
-    const { registration: reg, isCheckedIn, displayTeenCards, checkedInTimeLabel, suspicion, childrenDisplay } = vm;
+    const { registration: reg, isCheckedIn, cardAudit, displayTeenCards, checkedInTimeLabel, suspicion, childrenDisplay } = vm;
 
     return (
         <div
             data-testid={`mobile-reg-card-${reg.ticketNumber}`}
             className={`${isOffscreenCandidate ? 'holiday-card-offscreen' : 'holiday-panel-contain'} flex flex-col justify-between rounded-2xl border p-4 space-y-3 shadow-2xs transition-colors ${
-                isCheckedIn
-                    ? 'bg-emerald-50/40 border-emerald-200/80'
-                    : suspicion.isSuspicious
-                        ? 'bg-white border-amber-300'
-                        : 'bg-white border-slate-200'
+                cardAudit.isOverLimit
+                    ? 'bg-rose-50/40 border-rose-300'
+                    : isCheckedIn
+                        ? 'bg-emerald-50/40 border-emerald-200/80'
+                        : suspicion.isSuspicious
+                            ? 'bg-white border-amber-300'
+                            : 'bg-white border-slate-200'
             }`}
         >
             <div className="space-y-3">
@@ -539,6 +566,15 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
                                             {displayTeenCards} Teen
                                         </span>
                                     )}
+                                    {cardAudit.isOverLimit && (
+                                        <span
+                                            title={cardAudit.summary}
+                                            className="inline-flex items-center gap-1 bg-rose-100 text-rose-900 border border-rose-300 font-bold px-2 py-0.5 rounded text-[11px]"
+                                        >
+                                            <AlertTriangle className="w-3 h-3 text-rose-600 shrink-0" aria-hidden="true" />
+                                            Over GC (+{cardAudit.totalOver})
+                                        </span>
+                                    )}
                                 </>
                             )}
                         </div>
@@ -583,6 +619,12 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
                             </span>
                         ))}
                     </div>
+                    {cardAudit.isOverLimit && (
+                        <div className="rounded-xl border border-rose-200 bg-rose-50/90 px-3 py-2 text-xs leading-snug text-rose-950 flex items-start gap-1.5 wrap-break-word">
+                            <AlertTriangle className="w-3.5 h-3.5 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
+                            <span>{cardAudit.summary}</span>
+                        </div>
+                    )}
                     {suspicion.isSuspicious && (
                         <div className="rounded-xl border border-amber-200 bg-amber-50/90 px-3 py-2 text-xs leading-snug text-amber-950 space-y-1 wrap-break-word">
                             {suspicion.reasons.map((reason, rIdx) => (
@@ -766,6 +808,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
     const [isScanModalOpen, setIsScanModalOpen] = useState(false);
     const [shopperQRModalReg, setShopperQRModalReg] = useState<HolidayRegistration | null>(null);
     const [flaggedOnly, setFlaggedOnly] = useState(false);
+    const [overLimitOnly, setOverLimitOnly] = useState(false);
     const ticketSortDirection = useSyncExternalStore<HolidayTicketSortDirection>(
         subscribeHolidayTicketSort, readHolidayTicketSort, () => 'descending'
     );
@@ -813,12 +856,14 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
         return list;
     }, [activeRosterTab, registrations, todayIso]);
 
-    const flaggedCount = useMemo(() => {
-        let count = 0;
+    const { flaggedCount, overLimitCount } = useMemo(() => {
+        let flagged = 0;
+        let overLimit = 0;
         for (const vm of activeViewModels) {
-            if (vm.suspicion.isSuspicious) count++;
+            if (vm.suspicion.isSuspicious) flagged++;
+            if (vm.cardAudit.isOverLimit) overLimit++;
         }
-        return count;
+        return { flaggedCount: flagged, overLimitCount: overLimit };
     }, [activeViewModels]);
 
     const filteredViewModels = useMemo(() => {
@@ -833,6 +878,9 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                 return false;
             }
             if (flaggedOnly && !vm.suspicion.isSuspicious) {
+                return false;
+            }
+            if (overLimitOnly && !vm.cardAudit.isOverLimit) {
                 return false;
             }
             if (q) {
@@ -851,7 +899,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
         return filtered.sort(
             (a, b) => factor * (a.registration.ticketNumber - b.registration.ticketNumber)
         );
-    }, [activeRosterTab, activeViewModels, deferredSearchQuery, selectedSlotFilter, statusFilter, flaggedOnly, ticketSortDirection]);
+    }, [activeRosterTab, activeViewModels, deferredSearchQuery, selectedSlotFilter, statusFilter, flaggedOnly, overLimitOnly, ticketSortDirection]);
 
     const totalPages = Math.max(1, Math.ceil(filteredViewModels.length / HOLIDAY_ROSTER_PAGE_SIZE));
     const activePage = Math.min(currentPage, totalPages);
@@ -1015,6 +1063,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             'Estimated Toys (All Ages)',
             'Teen Cards Handed Out',
             'Grocery Cards Handed Out',
+            'GC Audit',
         ];
 
         const rows = registrations.map((r) => {
@@ -1078,6 +1127,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             const groceryCardsHandedOut = isCheckedIn
                 ? (hasGiftCardSummaries ? recordedGrocery : r.groceryCards || 0)
                 : 0;
+            const cardAudit = holidayCardOverAllocation(r, todayIso);
             let boyCount = 0;
             let girlCount = 0;
             let preferNotToSayCount = 0;
@@ -1118,6 +1168,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                 toysHandedOut,
                 teenCardsHandedOut,
                 groceryCardsHandedOut,
+                cardAudit.isOverLimit ? cardAudit.summary : '',
             ].map(csvCell).join(',');
         });
 
@@ -1563,6 +1614,29 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                         <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span><span className="max-sm:sr-only">Flagged</span> ({flaggedCount})</span>
                     </button>
+                    {(overLimitCount > 0 || overLimitOnly) && (
+                        <button
+                            type="button"
+                            aria-pressed={overLimitOnly}
+                            title="Show families who received more gift cards than eligible"
+                            onClick={() => {
+                                const next = !overLimitOnly;
+                                setOverLimitOnly(next);
+                                if (next && activeRosterTab === 'registrations' && statusFilter === 'registered') {
+                                    saveHolidayStatusFilter('all');
+                                }
+                                setCurrentPage(1);
+                            }}
+                            className={`min-h-9 md:min-h-10 shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-2 sm:px-3 md:px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-all ${
+                                overLimitOnly
+                                    ? 'bg-rose-600 text-white border-rose-700 shadow-xs'
+                                    : 'bg-rose-50 text-rose-900 border-rose-300 hover:bg-rose-100'
+                            }`}
+                        >
+                            <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            <span>Over GC ({overLimitCount})</span>
+                        </button>
+                    )}
                     <button
                         type="button"
                         onClick={toggleTicketSortDirection}

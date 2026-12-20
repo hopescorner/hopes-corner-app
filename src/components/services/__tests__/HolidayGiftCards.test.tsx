@@ -608,6 +608,68 @@ describe('groupHolidayCardRecords & HolidayCardReport', () => {
             expect(groups[2]).toHaveTextContent('W-T1');
             expect(groups[3]).toHaveTextContent('Store not specified · $50');
             expect(groups[3]).toHaveTextContent('UNSPEC-1');
+            expect(screen.queryByTestId('card-report-over-limit-audit')).toBeNull();
+        } finally {
+            fetchSpy.mockRestore();
+        }
+    });
+
+    it('flags over-limit families and extra cards when eligibility fields are present', async () => {
+        const records = [
+            {
+                id: 'r-over',
+                ticketNumber: 225,
+                parentName: 'Over Limit Family',
+                groceryCards: 2,
+                teenCards: 1,
+                eligibleGrocery: 1,
+                eligibleTeen: 0,
+                updatedAt: '2026-12-20T18:00:00Z',
+                cardNumbers: {
+                    grocery: ['G-1', 'G-2'],
+                    teen: ['T-1'],
+                    brands: { grocery: ['walmart' as const, 'safeway' as const], teen: ['target' as const] },
+                },
+            },
+            {
+                id: 'r-ok',
+                ticketNumber: 226,
+                parentName: 'Normal Family',
+                groceryCards: 1,
+                teenCards: 0,
+                eligibleGrocery: 1,
+                eligibleTeen: 0,
+                updatedAt: '2026-12-20T18:05:00Z',
+                cardNumbers: {
+                    grocery: ['G-3'],
+                    teen: [],
+                    brands: { grocery: ['walmart' as const], teen: [] },
+                },
+            },
+        ];
+
+        const grouped = groupHolidayCardRecords(records);
+        expect(grouped.overLimitFamilies).toEqual([
+            {
+                ticketNumber: 225,
+                parentName: 'Over Limit Family',
+                extraCards: 2,
+                summary: 'Over GC limit: received 2 Grocery (eligible 1) and 1 Teen (eligible 0)',
+            },
+        ]);
+        const safewayGroup = grouped.groups.find((g) => g.brandLabel === 'Safeway');
+        expect(safewayGroup?.items[0].isOverLimit).toBe(true);
+        const walmartGroup = grouped.groups.find((g) => g.brandLabel === 'Walmart');
+        expect(walmartGroup?.items.every((i) => !i.isOverLimit)).toBe(true);
+
+        const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValueOnce(Response.json({ records }));
+        try {
+            render(<HolidayCardReport onClose={vi.fn()} />);
+            const audit = await screen.findByTestId('card-report-over-limit-audit');
+            expect(audit).toHaveTextContent('Over Gift Card Limit Audit (1)');
+            expect(audit).toHaveTextContent('#225 · Over Limit Family');
+            expect(audit).toHaveTextContent('Over GC limit: received 2 Grocery (eligible 1) and 1 Teen (eligible 0)');
+            expect(screen.getAllByText('Over limit')).toHaveLength(2);
         } finally {
             fetchSpy.mockRestore();
         }

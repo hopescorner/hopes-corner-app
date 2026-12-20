@@ -27,7 +27,7 @@ import {
 } from '@/stores/useHolidayStore';
 import { csvCell } from '@/lib/utils/csv';
 import { formatTimeInPacific } from '@/lib/utils/date';
-import { holidayAllocationDate, holidayToyCount } from '@/lib/holiday/distribution';
+import { holidayAllocationDate, holidayCardOverAllocation, holidayToyCount } from '@/lib/holiday/distribution';
 import {
     HOLIDAY_CARD_BRAND_NAMES,
     formatHolidayGiftCardLabel,
@@ -184,9 +184,16 @@ export function HolidayReport() {
         let totalCards = 0;
         let totalDollars = 0;
         let familyCount = 0;
+        let overLimitFamilies = 0;
+        let overLimitExtraCards = 0;
 
         for (const reg of registrations) {
             if (reg.status !== 'checked_in') continue;
+            const audit = holidayCardOverAllocation(reg, todayIso);
+            if (audit.isOverLimit) {
+                overLimitFamilies += 1;
+                overLimitExtraCards += audit.totalOver;
+            }
             const summary = summarizeRegistrationGiftCards(reg);
             const cardCount = summary.groceryCards.length + summary.teenCards.length;
             if (cardCount === 0) continue;
@@ -223,8 +230,8 @@ export function HolidayReport() {
         const storeTotals = Array.from(storeTotalsMap.values()).sort(
             (a, b) => b.count - a.count || a.label.localeCompare(b.label)
         );
-        return { storeTotals, totalCards, totalDollars, familyCount };
-    }, [registrations]);
+        return { storeTotals, totalCards, totalDollars, familyCount, overLimitFamilies, overLimitExtraCards };
+    }, [registrations, todayIso]);
 
     const checkInRate = useMemo(() => {
         if (metrics.totalRegistrations === 0) return 0;
@@ -621,6 +628,14 @@ export function HolidayReport() {
                                 </span>
                             </div>
                         ))}
+                        {giftCardSummary.overLimitFamilies > 0 && (
+                            <div
+                                data-testid="holiday-report-over-limit-badge"
+                                className="inline-flex items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-900"
+                            >
+                                {giftCardSummary.overLimitFamilies} {giftCardSummary.overLimitFamilies === 1 ? 'family' : 'families'} over GC limit (+{giftCardSummary.overLimitExtraCards} extra)
+                            </div>
+                        )}
                     </div>
                 )}
             </div>
