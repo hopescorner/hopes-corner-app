@@ -3,6 +3,7 @@ import { getHolidayServiceClient } from '@/lib/holiday/server';
 import { requireHolidayStaff } from '@/lib/holiday/staffAuth';
 import { isValidHolidayCardCount, isValidHolidayNotes } from '@/lib/holiday/validation';
 import { cardNumberError } from '@/lib/holiday/distribution';
+import { fillMissingHolidayCardBrands } from '@/lib/holiday/giftCardBrands';
 import { HOLIDAY_EVENT_YEAR } from '@/lib/holiday/constants';
 
 export const dynamic = 'force-dynamic';
@@ -49,6 +50,10 @@ async function saveCheckIn(req: NextRequest, editing: boolean) {
             if (error) return NextResponse.json({ error }, { status: 400 });
         }
 
+        const resolvedCardNumbers = cardNumbers !== undefined
+            ? fillMissingHolidayCardBrands(cardNumbers)
+            : undefined;
+
         const { data, error } = await getHolidayServiceClient().rpc('save_holiday_check_in', {
             p_id: id,
             p_year: HOLIDAY_EVENT_YEAR,
@@ -58,12 +63,12 @@ async function saveCheckIn(req: NextRequest, editing: boolean) {
             p_notes: notes ?? null,
             p_grocery: groceryCards ?? null,
             p_teen: teenCards ?? null,
-            p_grocery_numbers: cardNumbers?.grocery ?? null,
-            p_teen_numbers: cardNumbers?.teen ?? null,
-            p_grocery_brands: cardNumbers?.brands?.grocery ?? null,
-            p_teen_brands: cardNumbers?.brands?.teen ?? null,
-            p_grocery_custom: cardNumbers?.custom?.grocery ?? null,
-            p_teen_custom: cardNumbers?.custom?.teen ?? null,
+            p_grocery_numbers: resolvedCardNumbers?.grocery ?? null,
+            p_teen_numbers: resolvedCardNumbers?.teen ?? null,
+            p_grocery_brands: resolvedCardNumbers?.brands?.grocery ?? null,
+            p_teen_brands: resolvedCardNumbers?.brands?.teen ?? null,
+            p_grocery_custom: resolvedCardNumbers?.custom?.grocery ?? null,
+            p_teen_custom: resolvedCardNumbers?.custom?.teen ?? null,
         });
 
         if (error?.code === '23505') {

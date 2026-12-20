@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.22] - 2026-12-20
+
+### Fixed
+
+- **Gift card store brands auto-detect from scanned serials.** Recognized Walmart, Target and Safeway barcode formats automatically select the store when no brand is chosen, both in the check-in form and on the server. Previously chosen stores are never overwritten. An idempotent migration backfills the 25 teen cards that were saved without a store.
+
 ## [0.67.21] - 2026-12-20
 
 ### Improved

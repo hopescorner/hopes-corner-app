@@ -1035,6 +1035,59 @@ describe('Holiday API Routes', () => {
                 }));
             });
 
+            it('auto-fills missing brands from recognized serials without overwriting explicit choices', async () => {
+                const { POST, PATCH } = await import('../staff/check-in/route');
+                mockRpc.mockResolvedValueOnce({ data: { id: 'reg-1' }, error: null });
+                const postRes = await POST(new NextRequest('http://localhost/api/holiday/staff/check-in', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        id: 'reg-1',
+                        groceryCards: 2,
+                        teenCards: 3,
+                        cardNumbers: {
+                            grocery: ['799366968676394252225297234659', '04200001462801007900126144'],
+                            teen: ['SC87458605236051553', 'at305170896', '0418178169067378101041913605'],
+                            brands: {
+                                grocery: [null, 'walmart'],
+                                teen: [null, 'custom', null],
+                            },
+                            custom: {
+                                grocery: [null, null],
+                                teen: [null, { name: 'Old Navy', amount: 25 }, null],
+                            },
+                        },
+                    }),
+                }));
+                expect(postRes.status).toBe(200);
+                expect(mockRpc).toHaveBeenCalledWith('save_holiday_check_in', expect.objectContaining({
+                    p_grocery_brands: ['safeway', 'walmart'],
+                    p_teen_brands: ['walmart', 'custom', 'target'],
+                    p_teen_custom: [null, { name: 'Old Navy', amount: 25 }, null],
+                }));
+
+                mockRpc.mockResolvedValueOnce({ data: { id: 'reg-1' }, error: null });
+                const patchRes = await PATCH(new NextRequest('http://localhost/api/holiday/staff/check-in', {
+                    method: 'PATCH',
+                    body: JSON.stringify({
+                        id: 'reg-1',
+                        groceryCards: 1,
+                        teenCards: 1,
+                        notes: '',
+                        expectedUpdatedAt: '2026-12-20T18:00:00Z',
+                        cardNumbers: {
+                            grocery: ['874586051340006351738606130313'],
+                            teen: ['04200001462801007900126144'],
+                        },
+                    }),
+                }));
+                expect(patchRes.status).toBe(200);
+                expect(mockRpc).toHaveBeenLastCalledWith('save_holiday_check_in', expect.objectContaining({
+                    p_editing: true,
+                    p_grocery_brands: ['walmart'],
+                    p_teen_brands: ['target'],
+                }));
+            });
+
             it('requires a name and whole dollar amount for Other stores and saves them', async () => {
                 const { POST } = await import('../staff/check-in/route');
                 const save = (cardNumbers: unknown) => POST(new NextRequest('http://localhost/api/holiday/staff/check-in', {

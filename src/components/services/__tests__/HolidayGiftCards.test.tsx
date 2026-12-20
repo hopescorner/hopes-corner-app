@@ -429,6 +429,93 @@ describe('CardNumberFields store choice', () => {
         );
         expect(screen.getByLabelText('Teen card 1')).not.toHaveAttribute('aria-invalid');
     });
+
+    it('auto-selects inferred store when typing or entering a recognized serial without a brand', () => {
+        const onChange = vi.fn();
+        const { rerender } = render(
+            <CardNumberFields cards={{ grocery: [], teen: [] }} grocery={2} teen={2} onChange={onChange} />
+        );
+
+        fireEvent.change(screen.getByLabelText('Grocery card 2'), {
+            target: { value: '799366968676394252225297234659' },
+        });
+        expect(onChange).toHaveBeenLastCalledWith({
+            grocery: [undefined, '799366968676394252225297234659'],
+            teen: [],
+            brands: { grocery: [null, 'safeway'], teen: [] },
+        });
+
+        fireEvent.change(screen.getByLabelText('Teen card 1'), {
+            target: { value: '04200001462801007900126144' },
+        });
+        expect(onChange).toHaveBeenLastCalledWith({
+            grocery: [],
+            teen: ['04200001462801007900126144'],
+            brands: { grocery: [], teen: ['target'] },
+        });
+
+        rerender(
+            <CardNumberFields
+                cards={{ grocery: [], teen: [] }}
+                grocery={0}
+                teen={2}
+                onChange={onChange}
+            />
+        );
+        fireEvent.change(screen.getByLabelText('Teen card 1'), {
+            target: { value: 'SC87458605236051553' },
+        });
+        expect(onChange).toHaveBeenLastCalledWith({
+            grocery: [],
+            teen: ['SC87458605236051553'],
+            brands: { grocery: [], teen: ['walmart'] },
+        });
+
+        fireEvent.change(screen.getByLabelText('Teen card 2'), {
+            target: { value: '799366968676394252225297234659' },
+        });
+        expect(onChange).toHaveBeenLastCalledWith({
+            grocery: [],
+            teen: [undefined, '799366968676394252225297234659'],
+        });
+    });
+
+    it('preserves an already selected brand including custom when typing a recognized serial', () => {
+        const onChange = vi.fn();
+        render(
+            <CardNumberFields
+                cards={{
+                    grocery: [''],
+                    teen: [''],
+                    brands: { grocery: ['walmart'], teen: ['custom'] },
+                    custom: { grocery: [null], teen: [{ name: 'Old Navy', amount: 25 }] },
+                }}
+                grocery={1}
+                teen={1}
+                onChange={onChange}
+            />
+        );
+
+        fireEvent.change(screen.getByLabelText('Grocery card 1'), {
+            target: { value: '0418178169067378101041913605' },
+        });
+        expect(onChange).toHaveBeenLastCalledWith({
+            grocery: ['0418178169067378101041913605'],
+            teen: [''],
+            brands: { grocery: ['walmart'], teen: ['custom'] },
+            custom: { grocery: [null], teen: [{ name: 'Old Navy', amount: 25 }] },
+        });
+
+        fireEvent.change(screen.getByLabelText('Teen card 1'), {
+            target: { value: 'SC87458605236051553' },
+        });
+        expect(onChange).toHaveBeenLastCalledWith({
+            grocery: [''],
+            teen: ['SC87458605236051553'],
+            brands: { grocery: ['walmart'], teen: ['custom'] },
+            custom: { grocery: [null], teen: [{ name: 'Old Navy', amount: 25 }] },
+        });
+    });
 });
 
 describe('groupHolidayCardRecords & HolidayCardReport', () => {

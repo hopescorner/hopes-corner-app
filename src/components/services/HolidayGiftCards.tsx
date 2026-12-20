@@ -23,7 +23,7 @@ import {
     triggerTapFocus,
     type CameraZoomCapability,
 } from '@/lib/holiday/cardCameraControls';
-import { HOLIDAY_CARD_BRAND_NAMES, HOLIDAY_CARD_OPTIONS, MAX_CUSTOM_CARD_NAME_LENGTH } from '@/lib/holiday/giftCardBrands';
+import { HOLIDAY_CARD_BRAND_NAMES, HOLIDAY_CARD_OPTIONS, MAX_CUSTOM_CARD_NAME_LENGTH, inferHolidayCardBrand } from '@/lib/holiday/giftCardBrands';
 import { HolidayCardBrandPicker } from './HolidayCardBrandPicker';
 import type { HolidayCardBrand, HolidayCardKind, HolidayCardNumbers, HolidayCustomCard, HolidayCardRecord } from '@/types/holiday';
 
@@ -503,9 +503,24 @@ export function CardNumberFields({ cards, grocery, teen, onChange, onScanningCha
                     const hasSerial = Boolean(cards[kind][index]);
                     const isMissingSerial = Boolean(showMissingSerialErrors) && index < count && !hasSerial;
                     function update(value: string) {
+                        const clean = value.replace(/\s/g, '');
                         const list = [...cards[kind]];
-                        list[index] = value.replace(/\s/g, '');
+                        list[index] = clean;
                         while (list.length && !list[list.length - 1]) list.pop();
+                        const existingBrand = cards.brands?.[kind]?.[index] ?? null;
+                        const inferred = existingBrand === null ? inferHolidayCardBrand(clean, kind) : null;
+                        if (inferred !== null) {
+                            const brands = {
+                                grocery: [...(cards.brands?.grocery ?? [])],
+                                teen: [...(cards.brands?.teen ?? [])],
+                            };
+                            for (let i = 0; i < index; i++) {
+                                if (brands[kind][i] === undefined) brands[kind][i] = null;
+                            }
+                            brands[kind][index] = inferred;
+                            onChange({ ...cards, [kind]: list, brands });
+                            return;
+                        }
                         onChange({ ...cards, [kind]: list });
                     }
                     function chooseBrand(brand: HolidayCardBrand | null) {
