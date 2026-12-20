@@ -14,6 +14,7 @@ import {
     computeBarcodeCropRect,
     createBarcodeConfirmer,
     enableContinuousAutofocus,
+    filterRedBarcode,
     formatZoomLabel,
     getCameraZoomCapability,
     openBarcodeCameraStream,
@@ -108,7 +109,8 @@ function CardCamera({ onRead, onClose, onScanningChange }: {
         let rafId: number | null = null;
         let detector: NativeOneDBarcodeDetector | null = null;
         let detectorFailed = false;
-        let zxingReader: { decodeFromCanvas: (canvas: HTMLCanvasElement) => { getText: () => string } } | null = null;
+        type Reader = import('@zxing/browser').BrowserMultiFormatOneDReader;
+        let readers: { standard: Reader; filtered: Reader } | null = null;
         const confirmer = createBarcodeConfirmer(2, 700);
 
         const scheduleNextScan = () => {
@@ -123,24 +125,27 @@ function CardCamera({ onRead, onClose, onScanningChange }: {
             }, CARD_SCAN_INTERVAL_MS);
         };
 
-        const ensureZxingReader = async () => {
-            if (zxingReader) return zxingReader;
-            const zxing = await import('@zxing/browser');
-            const formats = zxing.BarcodeFormat
-                ? [
-                    zxing.BarcodeFormat.CODE_128,
-                    zxing.BarcodeFormat.CODE_39,
-                    zxing.BarcodeFormat.CODE_93,
-                    zxing.BarcodeFormat.ITF,
-                    zxing.BarcodeFormat.CODABAR,
-                    zxing.BarcodeFormat.EAN_13,
-                    zxing.BarcodeFormat.UPC_A,
-                ].filter((value) => value !== undefined)
-                : [];
-            const hints = new Map<any, any>([[3, true]]);
-            if (formats.length > 0) hints.set(2, formats);
-            zxingReader = new zxing.BrowserMultiFormatOneDReader(hints);
-            return zxingReader;
+        const ensureZxingReaders = async () => {
+            if (readers) return readers;
+            const { BarcodeFormat, BrowserMultiFormatOneDReader } = await import('@zxing/browser');
+            // ZXing hints: 3 = TRY_HARDER, 2 = POSSIBLE_FORMATS.
+            const reader = (formats: number[]) => new BrowserMultiFormatOneDReader(
+                new Map<number, boolean | number[]>([[3, true], [2, formats]]),
+            );
+            readers = {
+                standard: reader([
+                    BarcodeFormat.CODE_128,
+                    BarcodeFormat.CODE_39,
+                    BarcodeFormat.CODE_93,
+                    BarcodeFormat.ITF,
+                    BarcodeFormat.CODABAR,
+                    BarcodeFormat.EAN_13,
+                    BarcodeFormat.UPC_A,
+                ]),
+                // Only retry the checksummed format used on the red Target cards.
+                filtered: reader([BarcodeFormat.CODE_128]),
+            };
+            return readers;
         };
 
         const scanFrame = async () => {
@@ -189,11 +194,25 @@ function CardCamera({ onRead, onClose, onScanningChange }: {
 
                     if (!decodedText && !usedNativeDetector) {
                         try {
-                            const reader = await ensureZxingReader();
+                            const { standard } = await ensureZxingReaders();
                             if (stopped) return;
-                            decodedText = reader.decodeFromCanvas(canvas).getText();
+                            decodedText = standard.decodeFromCanvas(canvas).getText();
                         } catch {
                             decodedText = null;
+                        }
+                    }
+
+                    // A native detector can return an empty list without throwing.
+                    // Retry after either decoder misses, still confirming only once per frame.
+                    if (!decodedText && !stopped) {
+                        try {
+                            if (filterRedBarcode(ctx)) {
+                                const { filtered } = await ensureZxingReaders();
+                                if (stopped) return;
+                                decodedText = filtered.decodeFromCanvas(canvas).getText();
+                            }
+                        } catch {
+                            // Unreadable frame. Keep scanning the original video.
                         }
                     }
 

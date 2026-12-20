@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.18] - 2026-12-20
+
+### Fixed
+
+- **Holiday gift card scanner reads through red Target logos.** If the camera misses a barcode, the scanner automatically filters out red artwork and tries again. It still requires two matching scans before filling in the card number.
+
 ## [0.67.17] - 2026-12-19
 
 ### Improved

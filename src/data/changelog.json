@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.18",
+    "date": "December 20, 2026",
+    "highlights": [
+      {
+        "type": "fix",
+        "title": "Holiday gift card scanner reads through red Target logos",
+        "description": "If the camera misses a barcode, the scanner automatically filters out red artwork and tries again. It still requires two matching scans before filling in the card number."
+      }
+    ]
+  },
+  {
     "version": "0.67.17",
     "date": "December 19, 2026",
     "highlights": [

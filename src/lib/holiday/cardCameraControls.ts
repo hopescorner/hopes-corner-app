@@ -229,6 +229,34 @@ export function computeBarcodeCropRect(
     return { sx, sy, sw, sh, dw, dh };
 }
 
+// Red artwork can look as dark as the bars in grayscale. In the red channel
+// the ink is brighter, even when the card is in shadow. Only modify the
+// hidden scan canvas on a miss; the next frame redraws it from the video.
+export function filterRedBarcode(ctx: CanvasRenderingContext2D): boolean {
+    const { width, height } = ctx.canvas;
+    const image = ctx.getImageData(0, 0, width, height);
+    const pixels = image.data;
+    let redSum = 0;
+    let redCount = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+        const red = pixels[i];
+        if (red > Math.max(pixels[i + 1], pixels[i + 2]) + 40) {
+            redSum += red;
+            redCount++;
+        }
+    }
+    // Skip incidental red pixels. Scale the cutoff with the ink's brightness
+    // so the same card can be read in different lighting.
+    if (redCount < width * height * 0.01) return false;
+    const cutoff = (redSum / redCount) * 0.6;
+    for (let i = 0; i < pixels.length; i += 4) {
+        const value = pixels[i] < cutoff ? 0 : 255;
+        pixels[i] = pixels[i + 1] = pixels[i + 2] = value;
+    }
+    ctx.putImageData(image, 0, 0);
+    return true;
+}
+
 export function createBarcodeConfirmer(requiredMatches = 2, windowMs = 700) {
     let candidate = '';
     let matches = 0;

@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import jsQR from 'jsqr';
 import { test, expect } from '@playwright/experimental-ct-react';
 import { HolidayProgramSectionStory } from '../__ct__/stories';
@@ -284,29 +285,31 @@ test.describe('HolidayProgramSection responsive layout & touch UX', () => {
   });
 });
 
-test('reads a Code 39 card from video, reopens the saved list and prints only the card report', async ({ mount, page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
-  await page.evaluate(() => {
-    // Synthetic camera stream showing *001234* in Code 39.
+async function showCardToCamera(page: Page, widths: string, redArtwork = false) {
+  await page.evaluate(({ widths, redArtwork }) => {
     const canvas = document.createElement('canvas');
-    canvas.width = 480;
-    canvas.height = 240;
+    canvas.width = (widths.split('').reduce((sum, n) => sum + Number(n), 0) + 32) * 3;
+    canvas.height = Math.max(240, Math.ceil(canvas.width * 9 / 16));
     // WebKit only advances captureStream frames reliably for a rendered canvas.
     canvas.setAttribute('aria-hidden', 'true');
     canvas.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0.01;pointer-events:none';
     document.body.appendChild(canvas);
     const ctx = canvas.getContext('2d')!;
     ctx.fillStyle = 'white';
-    ctx.fillRect(0, 0, 480, 240);
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.translate(0, (canvas.height - 240) / 2);
+    if (redArtwork) {
+      // Dark red looks almost black in grayscale, obscuring some of the gaps.
+      ctx.fillStyle = '#700000';
+      ctx.fillRect(120, 45, 90, 150);
+      ctx.fillRect(330, 45, 120, 150);
+    }
     ctx.fillStyle = 'black';
     let x = 48;
-    for (const code of [0x094, 0x034, 0x034, 0x121, 0x061, 0x160, 0x031, 0x094]) {
-      for (let bit = 8; bit >= 0; bit--) {
-        const width = (code & (1 << bit)) ? 9 : 3;
-        if (bit % 2 === 0) ctx.fillRect(x, 45, width, 150);
-        x += width;
-      }
-      x += 3;
+    for (let i = 0; i < widths.length; i++) {
+      const width = Number(widths[i]) * 3;
+      if (i % 2 === 0) ctx.fillRect(x, 45, width, 150);
+      x += width;
     }
     // Keep the stub on a stable object across the lazy decoder import in WebKit.
     const devices = navigator.mediaDevices;
@@ -319,7 +322,54 @@ test('reads a Code 39 card from video, reopens the saved list and prints only th
       }, 80);
       return stream;
     };
+  }, { widths, redArtwork });
+}
+
+// Code 128-C with a synthetic serial and checksum, alternating bar/space widths.
+const code128 = '211232 212222 112232 131123 331121 241112 214121 112232 131123 331121 241112 214121 112232 131123 331121 241112 121421 2331112'.replaceAll(' ', '');
+
+// Plain barcodes generated with bwip-js, including leading zeros and letters.
+for (const [format, serial, widths] of [
+  ['Code 128', '001234567890123456789012345678', code128],
+  ['Code 93', 'ABC001234', '1111412111132112122113111311121311121112131113121114111211131311121212211111411'],
+  ['ITF', '12345678', '111121121111222121121112211222111112111122212111'],
+  ['Codabar', 'A123456B', '1133131111113311111311313311111111311311311113111311113113131131'],
+  ['EAN-13', '4006381333931', '11132111123111414113121122211111141114111411311214112221111'],
+  ['UPC-A', '036000291452', '11132111411111432113211321111111212231122221113212312122111'],
+]) {
+  test(`reads a plain ${format} gift card`, async ({ mount, page }) => {
+    await page.evaluate(() => Reflect.deleteProperty(window, 'BarcodeDetector'));
+    await showCardToCamera(page, widths);
+    const component = await mount(<HolidayProgramSectionStory registrations={[sampleRegistrations[0]]} />);
+    await component.getByRole('button', { name: 'Check In' }).click();
+    await component.getByRole('button', { name: 'Scan Grocery card 1' }).click();
+    await expect(component.getByLabel('Grocery card 1', { exact: true })).toHaveValue(serial);
   });
+}
+
+for (const nativeMiss of [false, true]) {
+  test(`reads Code 128 through red artwork ${nativeMiss ? 'after an empty native scan' : 'without native support'}`, async ({ mount, page }) => {
+    await page.evaluate(miss => {
+      Reflect.deleteProperty(window, 'BarcodeDetector');
+      if (miss) {
+        Object.defineProperty(window, 'BarcodeDetector', { configurable: true, value: class {
+          static async getSupportedFormats() { return ['code_128']; }
+          async detect() { return []; }
+        } });
+      }
+    }, nativeMiss);
+    await showCardToCamera(page, code128, true);
+    const component = await mount(<HolidayProgramSectionStory registrations={[sampleRegistrations[0]]} />);
+    await component.getByRole('button', { name: 'Check In' }).click();
+    await component.getByRole('button', { name: 'Scan Teen card 1' }).click();
+    await expect(component.getByLabel('Teen card 1', { exact: true })).toHaveValue('001234567890123456789012345678');
+  });
+}
+
+test('reads a Code 39 card from video, reopens the saved list and prints only the card report', async ({ mount, page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  // *001234* in Code 39.
+  await showCardToCamera(page, '13113131111113313111111331311131131111311133111131313311111111133111311311313111');
   const reg = sampleRegistrations[0];
   const saved = '2026-12-20T17:00:00Z';
   await page.route('**/api/holiday/staff/check-in', async route => {
