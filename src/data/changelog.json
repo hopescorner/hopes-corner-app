@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.13",
+    "date": "December 19, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Updated teen gift card tiers (13–14: 1 card, 15–18: 2 cards)",
+        "description": "Teens ages 13–14 now receive 1 × $25 teen gift card and teens ages 15–18 receive 2 × $25 teen gift cards across registration, edits, undo check-in, metrics, the Volunteer Shopper checklist, reports, CSV exports, and public registration labels (en/es/zh). Ages 0–12 remain 0 and waitlist families remain excluded until cards are entered."
+      }
+    ]
+  },
+  {
     "version": "0.67.12",
     "date": "December 19, 2026",
     "highlights": [

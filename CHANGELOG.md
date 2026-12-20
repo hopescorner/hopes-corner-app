@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.13] - 2026-12-19
+
+### Changed
+
+- **Updated teen gift card eligibility (ages 13–14 receive 1 card; ages 15–18 receive 2 cards).** Ages 13–14 are now eligible for 1 × $25 teen gift card and ages 15–18 are eligible for 2 × $25 teen gift cards across registration, edits, undo check-in, staff normalization, metrics, the Volunteer Shopper QR checklist, check-in modals, reports, CSV exports, and trilingual registration labels (`13+` / `13–18`). Ages 0–12 remain 0 and waitlist families remain excluded until cards are entered. Includes a migration backfilling existing `registered` non-waitlist rows without altering `checked_in`, `waitlisted`, or `cancelled` rows.
+
 ## [0.67.12] - 2026-12-19
 
 ### Changed
