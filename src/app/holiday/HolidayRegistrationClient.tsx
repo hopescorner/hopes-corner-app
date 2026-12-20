@@ -62,6 +62,7 @@ interface ChildFormState {
     age: number;
     school: string;
     notInSchool: boolean;
+    gender: '' | 'boy' | 'girl' | 'prefer_not_to_say';
 }
 
 interface HolidayTicketLookupResult {
@@ -97,7 +98,7 @@ function toIsoDate(date: Date): string {
 }
 
 function emptyChild(id: string): ChildFormState {
-    return { id, name: '', birthdate: '', age: 0, school: '', notInSchool: false };
+    return { id, name: '', birthdate: '', age: 0, school: '', notInSchool: false, gender: '' };
 }
 
 function resolveLanguage(value: unknown): HolidayLanguage {
@@ -259,6 +260,28 @@ const HolidayChildFieldsCard = memo(function HolidayChildFieldsCard({
                         {t.childNotInSchoolLabel}
                     </label>
                 </div>
+
+                <fieldset className="sm:col-span-2 space-y-1.5">
+                    <legend className="block text-sm font-medium text-slate-700">
+                        {t.childGenderLabel}
+                    </legend>
+                    <div className="grid grid-cols-3 gap-2">
+                        {(['boy', 'girl', 'prefer_not_to_say'] as const).map((option) => (
+                            <button
+                                key={option}
+                                type="button"
+                                onClick={() => onChange(index, 'gender', option)}
+                                aria-pressed={child.gender === option}
+                                className={`rounded-lg border px-3 py-2 text-center text-xs font-medium transition-colors ${child.gender === option
+                                    ? 'border-emerald-700 bg-emerald-50 text-emerald-900 ring-1 ring-emerald-700'
+                                    : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                                    }`}
+                            >
+                                {t.childGenderOptions[option]}
+                            </button>
+                        ))}
+                    </div>
+                </fieldset>
             </div>
         </div>
     );
@@ -650,6 +673,12 @@ export default function HolidayRegistrationClient() {
                                     age,
                                     school: typeof stored.school === 'string' ? stored.school : '',
                                     notInSchool: Boolean(stored.notInSchool),
+                                    gender:
+                                        stored.gender === 'boy' ||
+                                        stored.gender === 'girl' ||
+                                        stored.gender === 'prefer_not_to_say'
+                                            ? stored.gender
+                                            : '',
                                 };
                             })
                         );
@@ -968,6 +997,7 @@ export default function HolidayRegistrationClient() {
                             birthdate: birthdate || undefined,
                             age: calculateAge(birthdate, undefined, 120),
                             school: c.notInSchool ? HOLIDAY_NO_SCHOOL_VALUE : c.school.trim(),
+                            ...(c.gender ? { gender: c.gender } : {}),
                         };
                     }),
                 }),

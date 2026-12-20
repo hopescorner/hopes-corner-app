@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.29] - 2026-12-20
+
+### Added
+
+- **Child gender selection on public holiday registration.** Added a trilingual (en/es/zh) **Gender** selector (`Male` / `Female` / `Unknown`) to each child card in `/holiday`, saved via the existing `holiday_children.gender` column (`boy` / `girl` / `prefer_not_to_say`) with local draft persistence and defensive handling in CSV exports and the shopper checklist.
+
 ## [0.67.28] - 2026-12-20
 
 ### Changed

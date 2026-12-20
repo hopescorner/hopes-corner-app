@@ -344,7 +344,7 @@ describe('Holiday API Routes', () => {
                     phone: '6505550123',
                     city: 'Mountain View',
                     language: 'en',
-                    children: [{ name: '  child   a  ', birthdate: '2019-03-15', age: 7, school: 'Mountain View High' }],
+                    children: [{ name: '  child   a  ', birthdate: '2019-03-15', age: 7, school: 'Mountain View High', gender: 'girl' }],
                 }),
             });
 
@@ -355,7 +355,7 @@ describe('Holiday API Routes', () => {
                 p_parent_name: 'Jane Doe',
                 p_phone: '6505550123',
                 p_city: 'Mountain View',
-                p_children: [expect.objectContaining({ name: 'Child A' })],
+                p_children: [expect.objectContaining({ name: 'Child A', gender: 'girl' })],
             }));
             expect(json.registration.timeSlot).toBe('09:00 AM - 09:20 AM');
             expect(json.registration.ticketNumber).toBe(1);

@@ -220,7 +220,7 @@ function Checklist({ data }: ShopperChecklistClientProps) {
                 <div className="flex items-center justify-between gap-2">
                     <div>
                         <h3 className="text-lg font-bold"><span>Child {number}</span> · <span>Age {age}</span></h3>
-                        {child.gender && child.gender !== 'prefer_not_to_say' && (
+                        {child.gender && child.gender !== 'prefer_not_to_say' && child.gender !== 'unknown' && (
                             <div className="text-sm capitalize text-slate-600">{child.gender.replaceAll('_', ' ')}</div>
                         )}
                     </div>

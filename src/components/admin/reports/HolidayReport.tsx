@@ -324,9 +324,9 @@ export function HolidayReport() {
 
             for (const child of children) {
                 const normalizedGender = (child.gender || '').trim().toLowerCase();
-                if (normalizedGender === 'boy') boyCount++;
-                else if (normalizedGender === 'girl') girlCount++;
-                else if (normalizedGender === 'prefer_not_to_say') preferNotToSayCount++;
+                if (normalizedGender === 'boy' || normalizedGender === 'male') boyCount++;
+                else if (normalizedGender === 'girl' || normalizedGender === 'female') girlCount++;
+                else if (normalizedGender === 'prefer_not_to_say' || normalizedGender === 'unknown') preferNotToSayCount++;
             }
 
             return [

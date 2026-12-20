@@ -850,4 +850,67 @@ describe('HolidayRegistrationClient', () => {
             vi.useRealTimers();
         }
     });
+
+    it('renders trilingual Male/Female/Unknown gender options and submits selected values', async () => {
+        render(<HolidayRegistrationClient />);
+
+        expect(screen.getByRole('button', { name: 'Masculino' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Femenino' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Desconocido' })).toBeVisible();
+
+        fireEvent.click(screen.getByRole('button', { name: '中文 (Mandarin)' }));
+        expect(screen.getByRole('button', { name: '男' })).toBeVisible();
+        expect(screen.getByRole('button', { name: '女' })).toBeVisible();
+        expect(screen.getByRole('button', { name: '未知' })).toBeVisible();
+
+        switchToEnglish();
+        expect(screen.getByRole('button', { name: 'Male' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Female' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Unknown' })).toBeVisible();
+
+        fireEvent.change(screen.getByPlaceholderText(/e\.g\. Maria Gonzalez/i), { target: { value: 'Test Parent' } });
+        fireEvent.change(screen.getByPlaceholderText(/e\.g\. \(650\) 555-0123/i), { target: { value: '6505550111' } });
+        fireEvent.change(screen.getAllByPlaceholderText(/e\.g\. Alexander Gonzalez/i)[0], { target: { value: 'First Child' } });
+        fireEvent.change(document.querySelectorAll('input[type="date"]')[0], { target: { value: '2018-04-10' } });
+        fireEvent.change(screen.getAllByPlaceholderText(/e\.g\. Mountain View High/i)[0], { target: { value: 'Castro Elementary' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Female' }));
+
+        fireEvent.click(screen.getByRole('button', { name: /Add Another Child/i }));
+        fireEvent.change(screen.getAllByPlaceholderText(/e\.g\. Alexander Gonzalez/i)[1], { target: { value: 'Second Child' } });
+        fireEvent.change(document.querySelectorAll('input[type="date"]')[1], { target: { value: '2020-07-15' } });
+        fireEvent.change(screen.getAllByPlaceholderText(/e\.g\. Mountain View High/i)[1], { target: { value: 'Castro Elementary' } });
+        fireEvent.click(screen.getAllByRole('button', { name: 'Unknown' })[1]);
+
+        fireEvent.click(screen.getByRole('button', { name: /Complete Registration & Get Ticket/i }));
+
+        await waitFor(() => {
+            expect(screen.getByText(/#88/)).toBeVisible();
+        });
+        const registerCall = (global.fetch as ReturnType<typeof vi.fn>).mock.calls.find(
+            (call) => String(call[0]).includes('/api/holiday/register')
+        );
+        const body = JSON.parse(registerCall![1].body);
+        expect(body.children[0].gender).toBe('girl');
+        expect(body.children[1].gender).toBe('prefer_not_to_say');
+    });
+
+    it('restores selected child gender from localStorage draft', () => {
+        const key = Object.keys(localStorage).find((k) => k.startsWith('holiday-registration-draft-')) ||
+            `holiday-registration-draft-${todayPacificDateString().slice(0, 4)}`;
+        vi.mocked(localStorage.getItem).mockImplementation((storageKey: string) =>
+            storageKey === key
+                ? JSON.stringify({
+                    language: 'en',
+                    children: [
+                        { id: '1', name: 'Draft Kid', birthdate: '2019-01-01', age: 7, school: 'School', notInSchool: false, gender: 'boy' },
+                    ],
+                })
+                : null
+        );
+
+        render(<HolidayRegistrationClient />);
+
+        expect(screen.getByRole('button', { name: 'Male' })).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByRole('button', { name: 'Female' })).toHaveAttribute('aria-pressed', 'false');
+    });
 });

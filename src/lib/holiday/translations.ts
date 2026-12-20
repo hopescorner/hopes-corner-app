@@ -61,6 +61,12 @@ export interface HolidayTranslation {
     childCountOne: string;
     childCountMany: string;
     childNotInSchoolLabel: string;
+    childGenderLabel: string;
+    childGenderOptions: {
+        boy: string;
+        girl: string;
+        prefer_not_to_say: string;
+    };
     ageGroupLabels: Record<HolidayAgeGroup, string>;
 
     arrivalInfoTitle: string;
@@ -200,6 +206,12 @@ export const HOLIDAY_TRANSLATIONS: Record<HolidayLanguage, HolidayTranslation> =
         childCountOne: "{count} Child",
         childCountMany: "{count} Children",
         childNotInSchoolLabel: "Not in school yet",
+        childGenderLabel: "Gender",
+        childGenderOptions: {
+            boy: "Male",
+            girl: "Female",
+            prefer_not_to_say: "Unknown",
+        },
         ageGroupLabels: {
             infant: "Infant (0-1)",
             toddler: "Toddler (2-4)",
@@ -346,6 +358,12 @@ export const HOLIDAY_TRANSLATIONS: Record<HolidayLanguage, HolidayTranslation> =
         childCountOne: "{count} Niño",
         childCountMany: "{count} Niños",
         childNotInSchoolLabel: "Aún no asiste a la escuela",
+        childGenderLabel: "Género",
+        childGenderOptions: {
+            boy: "Masculino",
+            girl: "Femenino",
+            prefer_not_to_say: "Desconocido",
+        },
         ageGroupLabels: {
             infant: "Bebé (0-1)",
             toddler: "Niño pequeño (2-4)",
@@ -492,6 +510,12 @@ export const HOLIDAY_TRANSLATIONS: Record<HolidayLanguage, HolidayTranslation> =
         childCountOne: "{count} 名儿童",
         childCountMany: "{count} 名儿童",
         childNotInSchoolLabel: "尚未入学",
+        childGenderLabel: "性别",
+        childGenderOptions: {
+            boy: "男",
+            girl: "女",
+            prefer_not_to_say: "未知",
+        },
         ageGroupLabels: {
             infant: "婴儿 (0-1)",
             toddler: "幼儿 (2-4)",

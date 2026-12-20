@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.29",
+    "date": "December 20, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Child gender selection on public holiday registration",
+        "description": "Added a trilingual Male / Female / Unknown gender selector to each child card on the public holiday registration form, persisted in drafts and saved to holiday_children.gender using the existing canonical values."
+      }
+    ]
+  },
+  {
     "version": "0.67.28",
     "date": "December 20, 2026",
     "highlights": [
