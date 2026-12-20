@@ -83,8 +83,9 @@ describe('ShopperChecklistClient', () => {
         expect(screen.getAllByText('0/3 toys')).toHaveLength(2);
         // All teen cards use the unified age category label
         expect(screen.getAllByText('Teen (13-18)')).toHaveLength(2);
-        // Gift cards apply only to ages 14-18
-        expect(screen.queryByLabelText('Gift card collected for Child 4')).toBeNull();
+        expect(screen.queryByLabelText('Gift card collected for Child 3')).toBeNull();
+        expect(screen.getByLabelText('Gift card collected for Child 4')).toBeDefined();
+        expect(screen.getByText('Teen Gift Card')).toBeInTheDocument();
         expect(screen.getByLabelText('Gift card 1 collected for Child 5')).toBeDefined();
         expect(screen.getByLabelText('Gift card 2 collected for Child 5')).toBeDefined();
         expect(screen.getByText('Teen Gift Card 1 ($25)')).toBeInTheDocument();
@@ -251,25 +252,32 @@ describe('ShopperChecklistClient', () => {
         expect(screen.getByText('4 toys · 1 gift card left')).toBeInTheDocument();
     });
 
-    it('shows 1 teen card for ages 14-15 and 2 teen cards for ages 16-18', () => {
+    it('shows 0 teen cards for age 12, 1 teen card for ages 13-14, and 2 teen cards for ages 15-18', () => {
         render(
             <ShopperChecklistClient
                 data={{
                     ...mockData,
                     ticketNumber: 109,
                     children: [
+                        { id: 'c12', age: 12, ageGroup: 'child' },
+                        { id: 't13', age: 13, ageGroup: 'teen_13' },
+                        { id: 't14', age: 14, ageGroup: 'teen_14' },
                         { id: 't15', age: 15, ageGroup: 'teen_15' },
                         { id: 't17', age: 17, ageGroup: 'teen_16_18' },
                     ],
                 }}
             />
         );
-        expect(screen.getByText('6 toys · 4 gift cards left')).toBeInTheDocument();
-        expect(screen.getByLabelText('Gift card collected for Child 1')).toBeInTheDocument();
-        expect(screen.getByText('Teen Gift Card')).toBeInTheDocument();
-        expect(screen.getByLabelText('Gift card 1 collected for Child 2')).toBeInTheDocument();
-        expect(screen.getByLabelText('Gift card 2 collected for Child 2')).toBeInTheDocument();
-        expect(screen.getByText('Teen Gift Card 1 ($25)')).toBeInTheDocument();
-        expect(screen.getByText('Teen Gift Card 2 ($25)')).toBeInTheDocument();
+        expect(screen.getByText('16 toys · 7 gift cards left')).toBeInTheDocument();
+        expect(screen.queryByLabelText('Gift card collected for Child 1')).toBeNull();
+        expect(screen.getByLabelText('Gift card collected for Child 2')).toBeInTheDocument();
+        expect(screen.getByLabelText('Gift card collected for Child 3')).toBeInTheDocument();
+        expect(screen.getAllByText('Teen Gift Card')).toHaveLength(2);
+        expect(screen.getByLabelText('Gift card 1 collected for Child 4')).toBeInTheDocument();
+        expect(screen.getByLabelText('Gift card 2 collected for Child 4')).toBeInTheDocument();
+        expect(screen.getByLabelText('Gift card 1 collected for Child 5')).toBeInTheDocument();
+        expect(screen.getByLabelText('Gift card 2 collected for Child 5')).toBeInTheDocument();
+        expect(screen.getAllByText('Teen Gift Card 1 ($25)')).toHaveLength(2);
+        expect(screen.getAllByText('Teen Gift Card 2 ($25)')).toHaveLength(2);
     });
 });

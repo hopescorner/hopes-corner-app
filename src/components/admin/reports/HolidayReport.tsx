@@ -764,7 +764,7 @@ export function HolidayReport() {
                                     {teenCardsOut}
                                 </span>
                                 <span className="text-[11px] font-semibold text-amber-700">
-                                    Of {metrics.teenCardsCount} allocated (ages 14–18)
+                                    Of {metrics.teenCardsCount} allocated (ages 13–18)
                                 </span>
                             </div>
                             <div className="bg-white rounded-xl border border-emerald-200/80 p-3">
@@ -805,7 +805,7 @@ export function HolidayReport() {
                         {metrics.totalChildrenCount}
                     </div>
                     <span className="text-xs text-purple-600 font-semibold">
-                        {metrics.teen14PlusCount} Teens (14–18)
+                        {metrics.teen13Count + metrics.teen14PlusCount} Teens (13–18)
                     </span>
                 </div>
 

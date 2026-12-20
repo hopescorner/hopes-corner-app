@@ -1,6 +1,6 @@
 begin;
 
-select plan(13);
+select plan(14);
 
 -- helper exists
 select has_function('public', 'holiday_child_age', array['date', 'integer', 'date']);
@@ -47,8 +47,8 @@ with reg as (
         )
     ) as payload
 )
-select is((payload->>'teenCards')::integer, 1,
-    'register_holiday_family allocates teen card when birthdate is 15 even if client sent age 0')
+select is((payload->>'teenCards')::integer, 2,
+    'register_holiday_family allocates 2 teen cards when birthdate is 15 even if client sent age 0')
 from reg;
 
 select is(c.age, 15,
@@ -105,6 +105,29 @@ with reg_older as (
 select is((payload->>'teenCards')::integer, 2,
     'register_holiday_family allocates 2 teen cards when birthdate is 17 even if client sent age 0')
 from reg_older;
+
+with reg_younger as (
+    select public.register_holiday_family(
+        'Young Teen Parent',
+        '(650) 555-0113',
+        'Mountain View',
+        'house_apartment',
+        '0_40k',
+        '09:40 AM - 10:00 AM',
+        'en',
+        jsonb_build_array(
+            jsonb_build_object(
+                'name', 'Young Teen',
+                'birthdate', (((now() at time zone 'America/Los_Angeles')::date - interval '13 years')::date)::text,
+                'age', 0,
+                'school', 'Graham Middle'
+            )
+        )
+    ) as payload
+)
+select is((payload->>'teenCards')::integer, 1,
+    'register_holiday_family allocates 1 teen card when birthdate is 13 even if client sent age 0')
+from reg_younger;
 
 select * from finish();
 

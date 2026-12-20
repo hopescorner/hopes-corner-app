@@ -267,7 +267,7 @@ function getCheckoutCardStatus(
         return {
             tone: 'neutral',
             badge: 'Not eligible',
-            caption: kind === 'teen' ? 'No eligible teens (ages 14–18)' : 'Not eligible',
+            caption: kind === 'teen' ? 'No eligible teens (ages 13–18)' : 'Not eligible',
         };
     }
     if (recorded < eligible) {
@@ -405,7 +405,7 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
         {
             key: 'teen',
             testId: 'gc-status-teen',
-            label: 'Teen 14+ ($25)',
+            label: 'Teen 13+ ($25)',
             recorded: recordedTeen,
             eligible: eligible.teenCards,
             openSlots: openTeenSlots,
@@ -630,7 +630,7 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
 
                         <div className="space-y-1.5">
                             <label htmlFor={checkinTeenCardsId} className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                                Teen 14+ Cards
+                                Teen 13+ Cards
                             </label>
                             <div className="flex items-center gap-2">
                                 <input
@@ -654,7 +654,7 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                     {editing && registration.shopperToken && checkInTeenCards !== '' &&
                         Number(checkInTeenCards) > 0 && Number(checkInTeenCards) !== eligible.teenCards && (
                         <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
-                            The shopper checklist uses 1 card for ages 14–15 and 2 cards for ages 16–18. Tell the shopper about this change.
+                            The shopper checklist uses 1 card for ages 13–14 and 2 cards for ages 15–18. Tell the shopper about this change.
                         </p>
                     )}
 

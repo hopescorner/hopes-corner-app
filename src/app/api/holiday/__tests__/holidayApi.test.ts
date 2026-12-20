@@ -770,7 +770,7 @@ describe('Holiday API Routes', () => {
                 const res = await GET();
                 expect(res.status).toBe(200);
                 const json = await res.json();
-                expect(json.registrations[0].teenCards).toBe(1);
+                expect(json.registrations[0].teenCards).toBe(2);
                 expect(json.registrations[0].children[0].age).toBe(15);
                 expect(json.registrations[0].children[0].ageGroup).toBe('teen_15');
 
@@ -902,35 +902,60 @@ describe('Holiday API Routes', () => {
                 expect(json.registrations[0].recordedCardCount).toBe(0);
             });
 
-            it('normalizes a registered 16-18 year old to 2 teen cards even when stored teen_cards is stale', async () => {
+            it('normalizes a registered 13 year old to 1 teen card and a 15 year old to 2 teen cards even when stored teen_cards is stale', async () => {
                 const currentYear = new Date().getFullYear();
                 mockFrom.mockReturnValueOnce({
                     select: vi.fn().mockReturnValue({
                         eq: vi.fn().mockReturnValue({
                             order: vi.fn().mockResolvedValue({
-                                data: [{
-                                    id: 'reg-teen-17',
-                                    ticket_number: 21,
-                                    event_year: currentYear,
-                                    parent_name: 'Sample Parent',
-                                    phone: '(650) 555-0121',
-                                    city: 'Mountain View',
-                                    housing_status: 'house_apartment',
-                                    income_range: '0_40k',
-                                    time_slot: '09:00 AM - 09:20 AM',
-                                    language: 'en',
-                                    status: 'registered',
-                                    grocery_cards: 1,
-                                    teen_cards: 1,
-                                    holiday_children: [{
-                                        id: 'c1',
-                                        name: 'Teen Seventeen',
-                                        birthdate: `${currentYear - 17}-01-01`,
-                                        age: 17,
-                                        age_group: 'teen_16_18',
-                                    }],
-                                    holiday_gift_cards: [],
-                                }],
+                                data: [
+                                    {
+                                        id: 'reg-teen-13',
+                                        ticket_number: 21,
+                                        event_year: currentYear,
+                                        parent_name: 'Sample Parent',
+                                        phone: '(650) 555-0121',
+                                        city: 'Mountain View',
+                                        housing_status: 'house_apartment',
+                                        income_range: '0_40k',
+                                        time_slot: '09:00 AM - 09:20 AM',
+                                        language: 'en',
+                                        status: 'registered',
+                                        grocery_cards: 1,
+                                        teen_cards: 0,
+                                        holiday_children: [{
+                                            id: 'c1',
+                                            name: 'Teen Thirteen',
+                                            birthdate: `${currentYear - 13}-01-01`,
+                                            age: 13,
+                                            age_group: 'teen_13',
+                                        }],
+                                        holiday_gift_cards: [],
+                                    },
+                                    {
+                                        id: 'reg-teen-15',
+                                        ticket_number: 22,
+                                        event_year: currentYear,
+                                        parent_name: 'Sample Parent Two',
+                                        phone: '(650) 555-0122',
+                                        city: 'Mountain View',
+                                        housing_status: 'house_apartment',
+                                        income_range: '0_40k',
+                                        time_slot: '09:20 AM - 09:40 AM',
+                                        language: 'en',
+                                        status: 'registered',
+                                        grocery_cards: 1,
+                                        teen_cards: 1,
+                                        holiday_children: [{
+                                            id: 'c2',
+                                            name: 'Teen Fifteen',
+                                            birthdate: `${currentYear - 15}-01-01`,
+                                            age: 15,
+                                            age_group: 'teen_15',
+                                        }],
+                                        holiday_gift_cards: [],
+                                    },
+                                ],
                                 error: null,
                             }),
                         }),
@@ -941,7 +966,8 @@ describe('Holiday API Routes', () => {
                 const res = await GET();
                 expect(res.status).toBe(200);
                 const json = await res.json();
-                expect(json.registrations[0].teenCards).toBe(2);
+                expect(json.registrations[0].teenCards).toBe(1);
+                expect(json.registrations[1].teenCards).toBe(2);
             });
         });
 

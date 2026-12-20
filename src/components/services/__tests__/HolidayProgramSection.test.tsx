@@ -299,7 +299,7 @@ describe('HolidayProgramSection', () => {
         });
         render(<HolidayProgramSection />);
         fireEvent.click(screen.getByRole('button', { name: 'Check In' }));
-        expect(screen.getByLabelText('Teen 14+ Cards')).toHaveValue(0);
+        expect(screen.getByLabelText('Teen 13+ Cards')).toHaveValue(0);
         expect(screen.queryByText(/Tell the shopper/)).toBeNull();
         fireEvent.click(screen.getByText('Complete Check-In'));
         expect(await screen.findByText(/Teen cards on the checklist: 2. Staff recorded: 0/)).toBeVisible();
@@ -390,7 +390,7 @@ describe('HolidayProgramSection', () => {
 
         expect(screen.getByText(/Eligible: 1 Grocery \(\$50\) · 2 Teen \(\$25\)/i)).toBeVisible();
         expect(screen.getByLabelText('Grocery Cards')).toHaveValue(0);
-        expect(screen.getByLabelText('Teen 14+ Cards')).toHaveValue(0);
+        expect(screen.getByLabelText('Teen 13+ Cards')).toHaveValue(0);
 
         fireEvent.click(screen.getByRole('button', { name: 'Complete Check-In' }));
         await waitFor(() => {
@@ -460,7 +460,7 @@ describe('HolidayProgramSection', () => {
         expect(within(statusPanel).getByRole('status')).toHaveTextContent(/Over eligible limit/i);
     });
 
-    it('shows Not eligible on Teen 14+ card tile when family has no eligible teens', () => {
+    it('shows Not eligible on Teen 13+ card tile when family has no eligible teens', () => {
         useHolidayStore.setState({
             registrations: [
                 {
@@ -1039,8 +1039,7 @@ describe('HolidayProgramSection', () => {
                 groceryCards: 1,
                 teenCards: 0,
                 children: [
-                    // Turns 14 on 2026-12-20 (Pacific)
-                    { id: 'c-bday', name: 'Birthday Teen', age: 13, birthdate: '2012-12-20', ageGroup: 'teen_13' },
+                    { id: 'c-bday', name: 'Birthday Teen', age: 12, birthdate: '2013-12-20', ageGroup: 'child' },
                 ],
                 createdAt: '2026-11-01T10:00:00Z',
                 updatedAt: '2026-11-01T10:00:00Z',
@@ -1050,17 +1049,15 @@ describe('HolidayProgramSection', () => {
         useHolidayStore.setState({ registrations: sameArrayRef });
         render(<HolidayProgramSection />);
 
-        // Before Pacific midnight (Dec 19): child is 13, 0 teen 14+ gift cards
-        expect(screen.getByText('(13y)')).toBeDefined();
-        const teenCardHeading = screen.getByText('Teen 14+ Gift Cards').parentElement!;
+        expect(screen.getByText('(12y)')).toBeDefined();
+        const teenCardHeading = screen.getByText('Teen 13+ Gift Cards').parentElement!;
         expect(teenCardHeading.textContent).toContain('0');
 
-        // Advance 60 seconds across Pacific midnight into 2026-12-20 PST WITHOUT changing registrations ref
         await act(async () => {
             vi.advanceTimersByTime(60_000);
         });
 
-        expect(screen.getByText('(14y)')).toBeDefined();
+        expect(screen.getByText('(13y)')).toBeDefined();
         expect(teenCardHeading.textContent).toContain('1');
     });
 
@@ -1265,9 +1262,9 @@ describe('age display parity (desktop + mobile)', () => {
         // 'Child (5-12)' appears in both the summary breakdown bar and the check-in modal row
         expect(screen.getAllByText('Child (5-12)').length).toBeGreaterThanOrEqual(2);
         expect(screen.queryByText('Age 0')).toBeNull();
-        expect(screen.getByText(/Eligible: 1 Grocery \(\$50\) · 1 Teen \(\$25\)/i)).toBeVisible();
+        expect(screen.getByText(/Eligible: 1 Grocery \(\$50\) · 3 Teen \(\$25\)/i)).toBeVisible();
         expect((screen.getByLabelText(/Grocery Cards/i) as HTMLInputElement).value).toBe('0');
-        expect((screen.getByLabelText(/Teen 14\+ Cards/i) as HTMLInputElement).value).toBe('0');
+        expect((screen.getByLabelText(/Teen 13\+ Cards/i) as HTMLInputElement).value).toBe('0');
     });
 
     it('flags suspicious same-year birthdates with a reason, filters via Flagged button, and never blocks saving', async () => {
@@ -1370,7 +1367,7 @@ describe('age display parity (desktop + mobile)', () => {
         fireEvent.click(screen.getByRole('button', { name: /^Check In$/i }));
         expect(screen.getByText(/Waitlist families are not guaranteed gift cards/i)).toBeVisible();
         expect(screen.getByLabelText('Grocery Cards')).toHaveValue(0);
-        expect(screen.getByLabelText('Teen 14+ Cards')).toHaveValue(0);
+        expect(screen.getByLabelText('Teen 13+ Cards')).toHaveValue(0);
 
         fireEvent.click(screen.getByRole('button', { name: 'Complete Check-In' }));
         await waitFor(() => {
@@ -1453,7 +1450,7 @@ describe('age display parity (desktop + mobile)', () => {
         expect(waitlistRow).toBeDefined();
         const cols = splitCsvRow(waitlistRow!);
         expect(cols[headers.indexOf('Grocery Card')]).toBe('0');
-        expect(cols[headers.indexOf('Teen 14+ Cards')]).toBe('0');
+        expect(cols[headers.indexOf('Teen 13+ Cards')]).toBe('0');
 
         createElementSpy.mockRestore();
         global.Blob = originalBlob;

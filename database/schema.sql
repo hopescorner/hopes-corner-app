@@ -3083,9 +3083,9 @@ begin
       case when nullif(v_child->>'birthdate', '') is not null then (v_child->>'birthdate')::date else null end,
       coalesce((v_child->>'age')::integer, 0)
     );
-    if v_child_age >= 16 and v_child_age <= 18 then
+    if v_child_age >= 15 and v_child_age <= 18 then
       v_teen_cards := v_teen_cards + 2;
-    elsif v_child_age >= 14 and v_child_age <= 15 then
+    elsif v_child_age >= 13 and v_child_age <= 14 then
       v_teen_cards := v_teen_cards + 1;
     end if;
   end loop;
@@ -3487,9 +3487,9 @@ begin
         case when nullif(v_child->>'birthdate', '') is not null then (v_child->>'birthdate')::date else null end,
         coalesce((v_child->>'age')::integer, 0)
       );
-      if v_child_age >= 16 and v_child_age <= 18 then
+      if v_child_age >= 15 and v_child_age <= 18 then
         v_teen_cards := v_teen_cards + 2;
-      elsif v_child_age >= 14 and v_child_age <= 15 then
+      elsif v_child_age >= 13 and v_child_age <= 14 then
         v_teen_cards := v_teen_cards + 1;
       end if;
     end loop;
@@ -3716,8 +3716,8 @@ begin
       case when count(*) > 0 then 1 else 0 end as grocery_cards,
       coalesce(sum(
         case
-          when public.holiday_child_age(c.birthdate, c.age) between 16 and 18 then 2
-          when public.holiday_child_age(c.birthdate, c.age) between 14 and 15 then 1
+          when public.holiday_child_age(c.birthdate, c.age) between 15 and 18 then 2
+          when public.holiday_child_age(c.birthdate, c.age) between 13 and 14 then 1
           else 0
         end
       ), 0)::integer as teen_cards

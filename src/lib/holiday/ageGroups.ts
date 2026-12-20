@@ -174,8 +174,8 @@ export function isTeen14Plus(age: number): boolean {
 }
 
 export function getTeenCardCountForAge(age: number): number {
-    if (age >= 16 && age <= MAX_HOLIDAY_CHILD_AGE) return 2;
-    if (age >= 14 && age <= 15) return 1;
+    if (age >= 15 && age <= MAX_HOLIDAY_CHILD_AGE) return 2;
+    if (age >= 13 && age <= 14) return 1;
     return 0;
 }
 

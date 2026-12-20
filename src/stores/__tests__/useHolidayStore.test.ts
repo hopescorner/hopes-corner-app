@@ -111,9 +111,9 @@ describe('useHolidayStore & Selectors', () => {
             expect(metrics.teen14PlusCount).toBe(3);
 
             expect(metrics.groceryCardsCount).toBe(3);
-            expect(metrics.teenCardsCount).toBe(4);
+            expect(metrics.teenCardsCount).toBe(5);
 
-            expect(metrics.totalGiftsCount).toBe(19);
+            expect(metrics.totalGiftsCount).toBe(20);
             expect(metrics.giftsHandedOutCount).toBe(6);
             expect(metrics.toysHandedOutCount).toBe(5);
             expect(metrics.teen14PlusCheckedInCount).toBe(1);
@@ -171,13 +171,13 @@ describe('useHolidayStore & Selectors', () => {
             expect(metrics.teen13Count).toBe(1);
             expect(metrics.teen15Count).toBe(1);
             expect(metrics.teen14PlusCount).toBe(1);
-            expect(metrics.teenCardsCount).toBe(1);
+            expect(metrics.teenCardsCount).toBe(3);
         });
 
-        it('plans 2 teen cards per 16-18 year old while keeping teen headcount at 1 per child', () => {
+        it('plans 1 teen card for ages 13-14 and 2 teen cards for ages 15-18 while keeping teen14PlusCount for 14-18', () => {
             const metrics = selectHolidayMetrics([
                 {
-                    id: 'reg-16-18',
+                    id: 'reg-13-18',
                     ticketNumber: 12,
                     eventYear: 2026,
                     parentName: 'Older Teen Family',
@@ -191,16 +191,19 @@ describe('useHolidayStore & Selectors', () => {
                     groceryCards: 1,
                     teenCards: 1,
                     children: [
-                        { id: 'ot-1', name: 'Teen Sixteen', age: 16, ageGroup: 'teen_16_18' },
-                        { id: 'ot-2', name: 'Teen Fourteen', age: 14, ageGroup: 'teen_14' },
+                        { id: 'ot-0', name: 'Teen Thirteen', age: 13, ageGroup: 'teen_13' },
+                        { id: 'ot-1', name: 'Teen Fourteen', age: 14, ageGroup: 'teen_14' },
+                        { id: 'ot-2', name: 'Teen Fifteen', age: 15, ageGroup: 'teen_15' },
+                        { id: 'ot-3', name: 'Teen Sixteen', age: 16, ageGroup: 'teen_16_18' },
                     ],
                     createdAt: '2026-11-01T10:00:00Z',
                     updatedAt: '2026-11-01T10:00:00Z',
                 },
             ]);
-            expect(metrics.teen14PlusCount).toBe(2);
-            expect(metrics.teenCardsCount).toBe(3);
-            expect(metrics.totalGiftsCount).toBe(9);
+            expect(metrics.teen13Count).toBe(1);
+            expect(metrics.teen14PlusCount).toBe(3);
+            expect(metrics.teenCardsCount).toBe(6);
+            expect(metrics.totalGiftsCount).toBe(18);
         });
 
         it('excludes waitlisted families from registration and gift totals until check-in', () => {
@@ -229,7 +232,7 @@ describe('useHolidayStore & Selectors', () => {
             expect(metrics.totalRegistrations).toBe(3);
             expect(metrics.totalChildrenCount).toBe(5);
             expect(metrics.groceryCardsCount).toBe(3);
-            expect(metrics.teenCardsCount).toBe(4);
+            expect(metrics.teenCardsCount).toBe(5);
         });
 
         it('counts checked-in waitlist family toys without guaranteed cards until cards are entered', () => {

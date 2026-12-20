@@ -126,7 +126,7 @@ select ok(
   (select
     (u->>'status') = 'registered'
     and (u->>'grocery_cards')::integer = 1
-    and (u->>'teen_cards')::integer = 1
+    and (u->>'teen_cards')::integer = 2
    from (select public.undo_holiday_check_in('10000000-0000-4000-8000-000000000001', 2026, now()) as u) r),
   'regular clean undo still recomputes grocery and teen cards from birthdate'
 );
@@ -137,6 +137,12 @@ values (
   ((now() at time zone 'America/Los_Angeles')::date - interval '17 years' - interval '1 day')::date,
   0,
   'infant'
+), (
+  '10000000-0000-4000-8000-000000000001',
+  'Young Teen',
+  ((now() at time zone 'America/Los_Angeles')::date - interval '13 years' - interval '1 day')::date,
+  0,
+  'infant'
 );
 select is(public.save_holiday_check_in('10000000-0000-4000-8000-000000000001', 2026, false, now(),
   'Staff', '', 0, 0, '{}', '{}')->>'status',
@@ -145,9 +151,9 @@ select ok(
   (select
     (u->>'status') = 'registered'
     and (u->>'grocery_cards')::integer = 1
-    and (u->>'teen_cards')::integer = 3
+    and (u->>'teen_cards')::integer = 5
    from (select public.undo_holiday_check_in('10000000-0000-4000-8000-000000000001', 2026, now()) as u) r),
-  'undo allocates 1 card for age 15 and 2 cards for age 17'
+  'undo allocates 1 card for age 13 and 2 cards each for ages 15 and 17'
 );
 select public.undo_holiday_check_in('10000000-0000-4000-8000-000000000003', 2026, now());
 select ok(

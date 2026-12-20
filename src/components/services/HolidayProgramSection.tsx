@@ -998,7 +998,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             'Girl',
             'Prefer Not to Say',
             'Grocery Card',
-            'Teen 14+ Cards',
+            'Teen 13+ Cards',
             'Status',
             'Checked In At',
             'Checked In By',
@@ -1285,7 +1285,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                                 {metrics.totalChildrenCount}
                             </div>
                             <span className="text-xs text-purple-600 font-semibold">
-                                {metrics.teen14PlusCount} Teens (14–18)
+                                {metrics.teen13Count + metrics.teen14PlusCount} Teens (13–18)
                             </span>
                         </div>
 
@@ -1309,7 +1309,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                             className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"
                         >
                             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
-                                Teen 14+ Gift Cards
+                                Teen 13+ Gift Cards
                             </span>
                             <div className="text-2xl font-black text-amber-900 mt-1">
                                 {metrics.teenCardsCount}

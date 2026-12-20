@@ -484,7 +484,7 @@ test('defaults a waitlisted family to 0 cards at check-in and allows adding a ca
   await expect(component.getByText('No GC guaranteed')).toBeVisible();
   await component.getByRole('button', { name: 'Check In' }).click();
   await expect(component.getByLabel('Grocery Cards')).toHaveValue('0');
-  await expect(component.getByLabel('Teen 14+ Cards')).toHaveValue('0');
+  await expect(component.getByLabel('Teen 13+ Cards')).toHaveValue('0');
   await component.getByRole('button', { name: 'Complete Check-In' }).click();
   expect(requests[0]).toMatchObject({ groceryCards: 0, teenCards: 0, cardNumbers: { grocery: [], teen: [] } });
   await component.getByRole('button', { name: /^Registrations$/i }).click();

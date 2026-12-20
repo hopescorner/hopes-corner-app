@@ -622,9 +622,9 @@ export function selectHolidayMetrics(
             totalChildrenCount++;
 
             const age = resolveHolidayChildAge(child, allocationDate);
+            regPlannedTeenCards += getTeenCardCountForAge(age);
             if (isTeen14Plus(age)) {
                 teen14PlusCount++;
-                regPlannedTeenCards += getTeenCardCountForAge(age);
                 if (isCheckedIn) {
                     teen14PlusCheckedInCount++;
                 }
