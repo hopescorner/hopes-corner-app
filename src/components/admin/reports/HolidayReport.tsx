@@ -1,23 +1,10 @@
 'use client';
 
-import React, { memo, useDeferredValue, useEffect, useId, useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import {
     Gift,
-    Clock,
-    Search,
     Download,
-    Users,
-    CheckCircle2,
-    MapPin,
-    Phone,
-    Home,
-    DollarSign,
     RotateCcw,
-    Sparkles,
-    Calendar,
-    X,
-    Filter,
-    AlertTriangle,
 } from 'lucide-react';
 import {
     BarChart,
@@ -37,7 +24,6 @@ import {
     useHolidayStore,
     selectHolidayMetrics,
     selectSlotCounts,
-    selectFilteredHolidayRegistrations,
 } from '@/stores/useHolidayStore';
 import { csvCell } from '@/lib/utils/csv';
 import { formatTimeInPacific } from '@/lib/utils/date';
@@ -51,35 +37,10 @@ import { HolidayCardBrand, HolidayGiftCardSummary, HolidayRegistration } from '@
 import { HOLIDAY_TIME_SLOTS, MAX_PARENTS_PER_HOLIDAY_SLOT } from '@/lib/holiday/constants';
 import {
     calculateRecommendedCards,
-    resolveHolidayChildAge,
     resolveHolidayChildAgeGroup,
 } from '@/lib/holiday/ageGroups';
-import {
-    analyzeHolidayChildrenSuspicion,
-    type HolidaySuspicionReport,
-} from '@/lib/holiday/suspiciousEntries';
 import { usePacificServiceDate } from '@/hooks/useServiceClock';
 import toast from 'react-hot-toast';
-
-interface ReportRowViewModel {
-    registration: HolidayRegistration;
-    isCheckedIn: boolean;
-    displayTeenCards: number;
-    checkedInTimeLabel: string;
-    suspicion: HolidaySuspicionReport;
-    childrenDisplay: Array<{ key: string; name: string; age: number; isFlagged: boolean }>;
-    groceryCardLabels: string[];
-    teenCardLabels: string[];
-}
-
-interface GiftCardFamilyRow {
-    id: string;
-    parentName: string;
-    city: string;
-    groceryCards: HolidayGiftCardSummary[];
-    teenCards: HolidayGiftCardSummary[];
-    totalValue: number;
-}
 
 interface GiftCardStoreTotal {
     key: string;
@@ -109,200 +70,6 @@ function formatGiftCardStoreList(cards: HolidayGiftCardSummary[]): string {
     return cards.map(formatHolidayGiftCardLabel).join('; ');
 }
 
-const reportRowCache = new WeakMap<
-    HolidayRegistration,
-    { dateKey: string; vm: ReportRowViewModel }
->();
-
-function getReportRowViewModel(reg: HolidayRegistration, todayIso: string): ReportRowViewModel {
-    const cached = reportRowCache.get(reg);
-    if (cached && cached.dateKey === todayIso) {
-        return cached.vm;
-    }
-
-    const isCheckedIn = reg.status === 'checked_in';
-    const isWaitlisted = reg.status === 'waitlisted';
-    const children = reg.children || [];
-    const allocationDate = holidayAllocationDate(reg, todayIso);
-    const suspicion = analyzeHolidayChildrenSuspicion(children);
-    const displayTeenCards = isWaitlisted
-        ? 0
-        : isCheckedIn
-            ? reg.teenCards
-            : Math.max(reg.teenCards || 0, calculateRecommendedCards(children, todayIso).teenCards);
-
-    const checkedInTimeLabel = formatTimeInPacific(reg.checkedInAt);
-    const groceryCardLabels: string[] = [];
-    const teenCardLabels: string[] = [];
-    if (isCheckedIn) {
-        for (const card of reg.giftCards ?? []) {
-            const label = formatHolidayGiftCardLabel(card);
-            if (card.kind === 'grocery') groceryCardLabels.push(label);
-            else teenCardLabels.push(label);
-        }
-    }
-
-    const vm: ReportRowViewModel = {
-        registration: reg,
-        isCheckedIn,
-        displayTeenCards,
-        checkedInTimeLabel,
-        suspicion,
-        childrenDisplay: children.map((c, idx) => ({
-            key: c.id || String(idx),
-            name: c.name,
-            age: resolveHolidayChildAge(c, allocationDate),
-            isFlagged: suspicion.flaggedChildIndices.has(idx),
-        })),
-        groceryCardLabels,
-        teenCardLabels,
-    };
-
-    reportRowCache.set(reg, { dateKey: todayIso, vm });
-    return vm;
-}
-
-const HolidayReportRow = memo(function HolidayReportRow({ vm }: { vm: ReportRowViewModel }) {
-    const {
-        registration: reg,
-        isCheckedIn,
-        displayTeenCards,
-        checkedInTimeLabel,
-        suspicion,
-        childrenDisplay,
-        groceryCardLabels,
-        teenCardLabels,
-    } = vm;
-
-    return (
-        <tr
-            className={`flex flex-col gap-2.5 rounded-2xl border p-4 shadow-2xs transition-colors lg:table-row lg:rounded-none lg:border-0 lg:p-0 lg:shadow-none lg:align-top ${
-                isCheckedIn
-                    ? 'bg-emerald-50/40 border-emerald-200/80 lg:bg-emerald-50/20'
-                    : suspicion.isSuspicious
-                        ? 'bg-white border-amber-300 lg:hover:bg-slate-50/80'
-                        : 'bg-white border-slate-200 lg:hover:bg-slate-50/80'
-            }`}
-        >
-            <td className="block lg:table-cell lg:py-3 lg:px-4 min-w-0 space-y-1">
-                <div className="font-bold text-slate-900 wrap-break-word">{reg.parentName}</div>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-600 lg:block">
-                    <div className="text-slate-700 wrap-break-word">{reg.city}</div>
-                    <div className="text-slate-500 text-[11px]">{reg.phone}</div>
-                </div>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 bg-slate-100/90 px-2 py-0.5 rounded-md">
-                    <Clock className="w-3 h-3 text-slate-500 shrink-0" aria-hidden="true" />
-                    <span>{reg.timeSlot}</span>
-                </span>
-            </td>
-            <td className="block lg:table-cell lg:py-3 lg:px-4 text-xs min-w-0">
-                <div className="space-y-1.5">
-                    <div className="flex flex-wrap gap-1">
-                        {childrenDisplay.map((c) => (
-                            <span
-                                key={c.key}
-                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium border ${
-                                    c.isFlagged
-                                        ? 'bg-amber-50 text-amber-950 border-amber-300'
-                                        : 'bg-purple-50 text-purple-900 border-purple-200'
-                                }`}
-                            >
-                                {c.isFlagged && (
-                                    <AlertTriangle
-                                        className="w-3 h-3 text-amber-600 shrink-0"
-                                        aria-hidden="true"
-                                    />
-                                )}
-                                <span>{c.name}</span>
-                                <span
-                                    className={`font-bold ${
-                                        c.isFlagged ? 'text-amber-700' : 'text-purple-600'
-                                    }`}
-                                >
-                                    ({c.age}y)
-                                </span>
-                            </span>
-                        ))}
-                    </div>
-                    {suspicion.isSuspicious && (
-                        <div className="rounded-md border border-amber-200 bg-amber-50/80 px-2 py-1 text-[11px] leading-snug text-amber-950 space-y-0.5 wrap-break-word">
-                            {suspicion.reasons.map((reason, rIdx) => (
-                                <div key={rIdx} className="flex items-start gap-1">
-                                    <AlertTriangle
-                                        className="w-3 h-3 text-amber-600 shrink-0 mt-0.5"
-                                        aria-hidden="true"
-                                    />
-                                    <span>{reason.message}</span>
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                    {reg.notes && (
-                        <div className="rounded-md border border-slate-200/80 bg-slate-50 px-2 py-1 text-[11px] leading-snug text-slate-700 wrap-break-word">
-                            <span className="font-semibold text-slate-500">Note: </span>
-                            {reg.notes}
-                        </div>
-                    )}
-                </div>
-            </td>
-            <td className="block lg:table-cell lg:py-3 lg:px-3 text-xs">
-                <div className="flex flex-wrap lg:flex-col items-start gap-1">
-                    {isCheckedIn && reg.groceryCards === 0 && displayTeenCards === 0 ? (
-                        <span className="inline-block bg-slate-100 text-slate-600 font-semibold px-2 py-0.5 rounded text-[11px]">
-                            No GC
-                        </span>
-                    ) : (
-                        <>
-                            {(reg.groceryCards > 0 || !isCheckedIn) && (
-                                <span className="inline-block bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[11px]">
-                                    {reg.groceryCards} Grocery
-                                </span>
-                            )}
-                            {groceryCardLabels.map((label, idx) => (
-                                <span key={`g-${idx}`} className="inline-block bg-emerald-50 text-emerald-900 border border-emerald-200 px-1.5 py-0.5 rounded text-[10px] font-medium">
-                                    {label}
-                                </span>
-                            ))}
-                            {displayTeenCards > 0 && (
-                                <span className="inline-block bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[11px]">
-                                    {displayTeenCards} Teen
-                                </span>
-                            )}
-                            {teenCardLabels.map((label, idx) => (
-                                <span key={`t-${idx}`} className="inline-block bg-amber-50 text-amber-900 border border-amber-200 px-1.5 py-0.5 rounded text-[10px] font-medium">
-                                    {label}
-                                </span>
-                            ))}
-                        </>
-                    )}
-                </div>
-            </td>
-            <td className="block lg:table-cell lg:py-3 lg:px-4 text-xs pt-2 border-t border-slate-100 lg:pt-3 lg:border-0">
-                <div className="flex items-center justify-between lg:flex-col lg:items-start gap-1">
-                    {isCheckedIn ? (
-                        <span className="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 font-bold text-xs px-2.5 py-0.5 rounded-full">
-                            <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" aria-hidden="true" />
-                            <span>Checked In</span>
-                        </span>
-                    ) : (
-                        <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-600 font-semibold text-xs px-2.5 py-0.5 rounded-full">
-                            Registered
-                        </span>
-                    )}
-                    {checkedInTimeLabel && (
-                        <div className="text-[11px] text-slate-500">
-                            {checkedInTimeLabel}
-                            <span className="text-[10px] text-slate-400">
-                                {' '}by {reg.checkedInBy || 'Staff'}
-                            </span>
-                        </div>
-                    )}
-                </div>
-            </td>
-        </tr>
-    );
-});
-
 const CITY_COLORS = [
     '#10B981', // Emerald
     '#3B82F6', // Blue
@@ -328,19 +95,12 @@ const INCOME_LABELS: Record<string, string> = {
 };
 
 export function HolidayReport() {
-    const searchInputId = useId();
     const {
         registrations,
         isLoaded,
         loadFailed,
         ensureLoaded,
         loadFromSupabase,
-        selectedSlotFilter,
-        searchQuery,
-        statusFilter,
-        setSelectedSlotFilter,
-        setSearchQuery,
-        setStatusFilter,
     } = useHolidayStore(
         useShallow((s) => ({
             registrations: s.registrations,
@@ -348,16 +108,9 @@ export function HolidayReport() {
             loadFailed: s.loadFailed,
             ensureLoaded: s.ensureLoaded,
             loadFromSupabase: s.loadFromSupabase,
-            selectedSlotFilter: s.selectedSlotFilter,
-            searchQuery: s.searchQuery,
-            statusFilter: s.statusFilter,
-            setSelectedSlotFilter: s.setSelectedSlotFilter,
-            setSearchQuery: s.setSearchQuery,
-            setStatusFilter: s.setStatusFilter,
         }))
     );
 
-    const deferredSearchQuery = useDeferredValue(searchQuery);
     const todayIso = usePacificServiceDate();
 
     useEffect(() => {
@@ -367,15 +120,6 @@ export function HolidayReport() {
     const metrics = useMemo(() => selectHolidayMetrics(registrations, todayIso), [registrations, todayIso]);
     const slotCounts = useMemo(() => selectSlotCounts(registrations), [registrations]);
     const scheduledFamilies = HOLIDAY_TIME_SLOTS.reduce((total, slot) => total + (slotCounts[slot.id] || 0), 0);
-    const filteredViewModels = useMemo(() => {
-        const filtered = selectFilteredHolidayRegistrations(
-            registrations,
-            deferredSearchQuery,
-            selectedSlotFilter,
-            statusFilter
-        );
-        return filtered.map((reg) => getReportRowViewModel(reg, todayIso));
-    }, [registrations, deferredSearchQuery, selectedSlotFilter, statusFilter, todayIso]);
 
     // Age Groups Chart Data
     const ageGroupData = useMemo(() => {
@@ -436,10 +180,10 @@ export function HolidayReport() {
     }, [registrations]);
 
     const giftCardSummary = useMemo(() => {
-        const families: GiftCardFamilyRow[] = [];
         const storeTotalsMap = new Map<string, GiftCardStoreTotal>();
         let totalCards = 0;
         let totalDollars = 0;
+        let familyCount = 0;
 
         for (const reg of registrations) {
             if (reg.status !== 'checked_in') continue;
@@ -447,6 +191,7 @@ export function HolidayReport() {
             const cardCount = summary.groceryCards.length + summary.teenCards.length;
             if (cardCount === 0) continue;
 
+            familyCount += 1;
             totalCards += cardCount;
             totalDollars += summary.totalValue;
 
@@ -473,22 +218,12 @@ export function HolidayReport() {
                     });
                 }
             }
-
-            families.push({
-                id: reg.id,
-                parentName: reg.parentName,
-                city: reg.city,
-                groceryCards: summary.groceryCards,
-                teenCards: summary.teenCards,
-                totalValue: summary.totalValue,
-            });
         }
 
-        families.sort((a, b) => a.parentName.localeCompare(b.parentName));
         const storeTotals = Array.from(storeTotalsMap.values()).sort(
             (a, b) => b.count - a.count || a.label.localeCompare(b.label)
         );
-        return { families, storeTotals, totalCards, totalDollars };
+        return { storeTotals, totalCards, totalDollars, familyCount };
     }, [registrations]);
 
     const checkInRate = useMemo(() => {
@@ -503,8 +238,6 @@ export function HolidayReport() {
         }
 
         const headers = [
-            'Parent / Guardian Name',
-            'Phone',
             'City of Residence',
             'Housing Status',
             'Annual Family Income',
@@ -525,7 +258,6 @@ export function HolidayReport() {
             'Status',
             'Checked-In Date & Time',
             'Checked-In Staff',
-            'Notes',
             'Estimated Gifts (Toys + Teen Cards)',
             'Estimated Toys (All Ages)',
             'Teen Cards Handed Out',
@@ -590,8 +322,6 @@ export function HolidayReport() {
             }
 
             return [
-                r.parentName,
-                r.phone,
                 r.city,
                 HOUSING_LABELS[r.housingStatus] || r.housingStatus,
                 INCOME_LABELS[r.incomeRange] || r.incomeRange,
@@ -612,7 +342,6 @@ export function HolidayReport() {
                 r.status,
                 formatTimeInPacific(r.checkedInAt, { dateStyle: 'short', timeStyle: 'medium' }),
                 r.checkedInBy,
-                r.notes,
                 toysHandedOut + teenCardsHandedOut,
                 toysHandedOut,
                 teenCardsHandedOut,
@@ -854,16 +583,16 @@ export function HolidayReport() {
                 </div>
             </div>
 
-            {/* Gift Card Distribution by Store & Family */}
+            {/* Gift Card Distribution by Store */}
             <div
                 data-testid="holiday-report-gift-cards-section"
                 className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden space-y-4 p-6"
             >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
-                        <h3 className="text-base font-bold text-slate-900">Gift Card Distribution by Store &amp; Family</h3>
+                        <h3 className="text-base font-bold text-slate-900">Gift Card Distribution by Store</h3>
                         <p className="text-xs text-slate-500">
-                            Checked-in families and the gift cards they received. Ticket numbers and card serials are omitted.
+                            Gift cards handed out to checked-in families, grouped by store. Family names, ticket numbers, and card serials are omitted.
                         </p>
                     </div>
                     <div className="text-left sm:text-right">
@@ -871,12 +600,14 @@ export function HolidayReport() {
                             ${giftCardSummary.totalDollars.toLocaleString()}
                         </span>
                         <span className="block text-[11px] font-semibold text-slate-500">
-                            {giftCardSummary.totalCards} cards across {giftCardSummary.families.length} families
+                            {giftCardSummary.totalCards} cards across {giftCardSummary.familyCount} families
                         </span>
                     </div>
                 </div>
 
-                {giftCardSummary.storeTotals.length > 0 && (
+                {giftCardSummary.storeTotals.length === 0 ? (
+                    <p className="py-8 text-center text-xs text-slate-400">No gift cards handed out yet.</p>
+                ) : (
                     <div className="flex flex-wrap gap-2">
                         {giftCardSummary.storeTotals.map((store) => (
                             <div
@@ -892,72 +623,6 @@ export function HolidayReport() {
                         ))}
                     </div>
                 )}
-
-                <div className="border border-slate-200 rounded-xl overflow-hidden">
-                    <table className="w-full lg:table-fixed text-left text-sm block lg:table">
-                        <thead className="hidden lg:table-header-group bg-slate-50 text-slate-600 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
-                            <tr>
-                                <th scope="col" className="py-3 px-4 w-56">Family</th>
-                                <th scope="col" className="py-3 px-4">Grocery Cards</th>
-                                <th scope="col" className="py-3 px-4">Teen Gift Cards</th>
-                                <th scope="col" className="py-3 px-4 w-28 text-right">Total</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100 block lg:table-row-group">
-                            {giftCardSummary.families.length === 0 ? (
-                                <tr className="block lg:table-row">
-                                    <td colSpan={4} className="block lg:table-cell py-8 text-center text-slate-400 text-xs">
-                                        No gift cards handed out yet.
-                                    </td>
-                                </tr>
-                            ) : (
-                                giftCardSummary.families.map((family) => (
-                                    <tr key={family.id} className="flex flex-col gap-2 p-4 lg:table-row lg:p-0 lg:align-top">
-                                        <td className="block lg:table-cell lg:py-3 lg:px-4 min-w-0">
-                                            <div className="font-bold text-slate-900 wrap-break-word">{family.parentName}</div>
-                                            <div className="text-xs text-slate-500">{family.city}</div>
-                                        </td>
-                                        <td className="block lg:table-cell lg:py-3 lg:px-4 text-xs">
-                                            <div className="flex flex-wrap gap-1.5">
-                                                {family.groceryCards.map((card, idx) => (
-                                                    <span
-                                                        key={`g-${idx}`}
-                                                        className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1 font-semibold text-emerald-950"
-                                                    >
-                                                        {card.brand && <HolidayCardBrandLogo brand={card.brand} className="size-4 shrink-0" />}
-                                                        <span>{formatHolidayGiftCardLabel(card)}</span>
-                                                    </span>
-                                                ))}
-                                                {family.groceryCards.length === 0 && (
-                                                    <span className="text-slate-400">—</span>
-                                                )}
-                                            </div>
-                                        </td>
-                                        <td className="block lg:table-cell lg:py-3 lg:px-4 text-xs">
-                                            <div className="flex flex-wrap gap-1.5">
-                                                {family.teenCards.map((card, idx) => (
-                                                    <span
-                                                        key={`t-${idx}`}
-                                                        className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 font-semibold text-amber-950"
-                                                    >
-                                                        {card.brand && <HolidayCardBrandLogo brand={card.brand} className="size-4 shrink-0" />}
-                                                        <span>{formatHolidayGiftCardLabel(card)}</span>
-                                                    </span>
-                                                ))}
-                                                {family.teenCards.length === 0 && (
-                                                    <span className="text-slate-400">—</span>
-                                                )}
-                                            </div>
-                                        </td>
-                                        <td className="block lg:table-cell lg:py-3 lg:px-4 text-sm font-bold text-slate-900 lg:text-right">
-                                            ${family.totalValue.toLocaleString()}
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
             </div>
 
             {/* Charts & Analytics Section */}
@@ -1129,37 +794,20 @@ export function HolidayReport() {
 
             {/* Time Slot Fulfillment */}
             <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h3 className="text-base font-bold text-slate-900">Arrival Time Slot Capacities</h3>
-                        <p className="text-xs text-slate-500">Booked capacity across 20-minute distribution windows</p>
-                    </div>
-                    {selectedSlotFilter && (
-                        <button
-                            type="button"
-                            onClick={() => setSelectedSlotFilter(null)}
-                            className="text-xs font-semibold text-emerald-700 hover:text-emerald-800"
-                        >
-                            Clear Slot Filter
-                        </button>
-                    )}
+                <div>
+                    <h3 className="text-base font-bold text-slate-900">Arrival Time Slot Capacities</h3>
+                    <p className="text-xs text-slate-500">Booked capacity across 20-minute distribution windows</p>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
                     {HOLIDAY_TIME_SLOTS.map((s) => {
                         const count = slotCounts[s.id] || 0;
-                        const isSelected = selectedSlotFilter === s.id;
                         const isFull = count >= MAX_PARENTS_PER_HOLIDAY_SLOT;
 
                         return (
-                            <button
+                            <div
                                 key={s.id}
-                                type="button"
-                                onClick={() => setSelectedSlotFilter(isSelected ? null : s.id)}
-                                className={`p-3 rounded-xl border text-left transition-all ${isSelected
-                                    ? 'border-emerald-600 bg-emerald-50/80 shadow-xs'
-                                    : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
-                                    }`}
+                                className="p-3 rounded-xl border border-slate-200 bg-slate-50 text-left"
                             >
                                 <div className="flex items-center justify-between text-xs mb-1.5">
                                     <span className="font-bold text-slate-800">{s.label}</span>
@@ -1178,89 +826,12 @@ export function HolidayReport() {
                                         style={{ width: `${Math.min(100, (count / MAX_PARENTS_PER_HOLIDAY_SLOT) * 100)}%` }}
                                     />
                                 </div>
-                            </button>
+                            </div>
                         );
                     })}
                 </div>
             </div>
 
-            {/* Registered Families Roster Table */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden space-y-4 p-6">
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-                    <div>
-                        <h3 className="text-base font-bold text-slate-900">Family Distribution Roster</h3>
-                        <p className="text-xs text-slate-500">Detailed list of registered participants and status</p>
-                    </div>
-
-                    <div className="flex items-center gap-2 w-full sm:w-auto">
-                        <div className="relative flex-1 sm:w-72">
-                            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                            <label htmlFor={searchInputId} className="sr-only">
-                                Search roster by parent, child, or city
-                            </label>
-                            <input
-                                id={searchInputId}
-                                type="text"
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                placeholder="Search by parent, child, city..."
-                                className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
-                            />
-                            {searchQuery && (
-                                <button
-                                    type="button"
-                                    onClick={() => setSearchQuery('')}
-                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                                >
-                                    <X className="w-3.5 h-3.5" />
-                                </button>
-                            )}
-                        </div>
-
-                        <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
-                            {(['all', 'registered', 'checked_in'] as const).map((st) => (
-                                <button
-                                    key={st}
-                                    type="button"
-                                    onClick={() => setStatusFilter(st)}
-                                    className={`px-2.5 py-1.5 rounded-md text-xs font-bold transition-all ${statusFilter === st
-                                        ? 'bg-white text-slate-900 shadow-2xs'
-                                        : 'text-slate-600 hover:text-slate-900'
-                                        }`}
-                                >
-                                    {st === 'all' ? 'All' : st === 'registered' ? 'Waiting' : 'Checked In'}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-
-                <div className="border border-slate-200 rounded-xl overflow-hidden">
-                    <table className="w-full lg:table-fixed text-left text-sm block lg:table">
-                        <thead className="hidden lg:table-header-group sticky top-0 z-10 bg-slate-50 text-slate-600 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
-                            <tr>
-                                <th scope="col" className="py-3 px-4 w-56">Family &amp; Contact</th>
-                                <th scope="col" className="py-3 px-4">Registered Children &amp; Notes</th>
-                                <th scope="col" className="py-3 px-3 w-40">Gift Cards</th>
-                                <th scope="col" className="py-3 px-4 w-44">Status &amp; Check-In</th>
-                            </tr>
-                        </thead>
-                        <tbody className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 sm:p-4 bg-slate-50/60 lg:bg-white lg:p-0 lg:table-row-group lg:divide-y lg:divide-slate-100">
-                            {filteredViewModels.length === 0 ? (
-                                <tr className="col-span-full block lg:table-row">
-                                    <td colSpan={4} className="block lg:table-cell py-12 text-center text-slate-400 text-xs">
-                                        No registration records match your filter criteria.
-                                    </td>
-                                </tr>
-                            ) : (
-                                filteredViewModels.map((vm) => (
-                                    <HolidayReportRow key={vm.registration.id} vm={vm} />
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
         </div>
     );
 }

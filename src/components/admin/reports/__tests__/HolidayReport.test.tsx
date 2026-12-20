@@ -192,18 +192,20 @@ describe('HolidayReport Component', () => {
         expect(screen.getByText('2 / 240')).toBeInTheDocument();
     });
 
-    it('renders the family distribution roster table with participant details and without ticket numbers', () => {
+    it('does not render the family distribution roster or expose family and child names', () => {
         render(<HolidayReport />);
 
-        expect(screen.getByText('Family Distribution Roster')).toBeDefined();
+        expect(screen.queryByText('Family Distribution Roster')).toBeNull();
         expect(screen.queryByText('#1')).toBeNull();
         expect(screen.queryByText('#2')).toBeNull();
-        expect(screen.queryByText('Ticket & Arrival')).toBeNull();
-        expect(screen.getAllByText('Example Parent A').length).toBeGreaterThan(0);
-        expect(screen.getAllByText('Example Parent B').length).toBeGreaterThan(0);
+        expect(screen.queryByText('Example Parent A')).toBeNull();
+        expect(screen.queryByText('Example Parent B')).toBeNull();
+        expect(screen.queryByText('Child A')).toBeNull();
+        expect(screen.queryByText('Teen B')).toBeNull();
+        expect(screen.queryByText('Child C')).toBeNull();
     });
 
-    it('shows checked-in families with their gift card stores and amounts without ticket numbers or serials', () => {
+    it('shows gift card totals by store for checked-in families without ticket numbers, serials, or family names', () => {
         mockRoster = [
             ...mockRegistrations,
             {
@@ -232,16 +234,16 @@ describe('HolidayReport Component', () => {
         render(<HolidayReport />);
 
         const gcSection = screen.getByTestId('holiday-report-gift-cards-section');
-        expect(within(gcSection).getByText('Example Parent A')).toBeInTheDocument();
-        expect(within(gcSection).getByText('Safeway ($50)')).toBeInTheDocument();
-        expect(within(gcSection).getByText('Old Navy ($20)')).toBeInTheDocument();
-        expect(within(gcSection).getByText('Unrecorded Family')).toBeInTheDocument();
-        expect(within(gcSection).getByText('Walmart ($50)')).toBeInTheDocument();
-        expect(within(gcSection).queryByText(/\d+ unrecorded/i)).toBeNull();
-        expect(within(gcSection).queryByText('Unrecorded')).toBeNull();
+        expect(within(gcSection).getByText('Gift Card Distribution by Store')).toBeInTheDocument();
+        expect(within(gcSection).getByText('Safeway')).toBeInTheDocument();
+        expect(within(gcSection).getByText('Old Navy')).toBeInTheDocument();
+        expect(within(gcSection).getByText('Walmart')).toBeInTheDocument();
         expect(within(gcSection).getByText('$120')).toBeInTheDocument();
         expect(within(gcSection).getByText('3 cards across 2 families')).toBeInTheDocument();
+        expect(within(gcSection).queryByText('Example Parent A')).toBeNull();
+        expect(within(gcSection).queryByText('Unrecorded Family')).toBeNull();
         expect(within(gcSection).queryByText('Waitlist No Cards')).toBeNull();
+        expect(within(gcSection).queryByText(/\d+ unrecorded/i)).toBeNull();
         expect(within(gcSection).queryByText('#1')).toBeNull();
         expect(within(gcSection).queryByText('#99')).toBeNull();
         expect(within(gcSection).queryByText('#241')).toBeNull();
@@ -302,19 +304,23 @@ describe('HolidayReport Component', () => {
         const girlIndex = headers.indexOf('Girl');
         const preferNotToSayIndex = headers.indexOf('Prefer Not to Say');
         expect(headers).not.toContain('Ticket Number');
+        expect(headers).not.toContain('Parent / Guardian Name');
+        expect(headers).not.toContain('Phone');
+        expect(headers).not.toContain('Notes');
         expect(boyIndex).toBeGreaterThan(-1);
         expect(girlIndex).toBeGreaterThan(-1);
         expect(preferNotToSayIndex).toBeGreaterThan(-1);
         expect(headers).not.toContain('Child 1 Gender');
+        expect(capturedCsv).not.toContain('Example Parent A');
+        expect(capturedCsv).not.toContain('Example Parent B');
+        expect(capturedCsv).not.toContain('Waitlist CSV Family');
+        expect(capturedCsv).not.toContain('Checked In No Serials');
+        expect(capturedCsv).not.toContain('Child A');
 
-        const rowForMaria = dataRows.find((row) => row.startsWith('Example Parent A,'));
-        const rowForJohn = dataRows.find((row) => row.startsWith('Example Parent B,'));
-        const rowForWaitlist = dataRows.find((row) => row.startsWith('Waitlist CSV Family,'));
-        const rowForNoSerials = dataRows.find((row) => row.startsWith('Checked In No Serials,'));
-        expect(rowForMaria).toBeDefined();
-        expect(rowForJohn).toBeDefined();
-        expect(rowForWaitlist).toBeDefined();
-        expect(rowForNoSerials).toBeDefined();
+        expect(dataRows).toHaveLength(4);
+        const [rowForMaria, rowForJohn, rowForWaitlist, rowForNoSerials] = dataRows;
+        expect(splitCsvRow(rowForMaria!)[headers.indexOf('City of Residence')]).toBe('Mountain View');
+        expect(splitCsvRow(rowForJohn!)[headers.indexOf('City of Residence')]).toBe('Sunnyvale');
 
         const mariaCols = splitCsvRow(rowForMaria!);
         const johnCols = splitCsvRow(rowForJohn!);
