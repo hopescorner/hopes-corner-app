@@ -129,6 +129,7 @@ export interface HolidayTranslation {
         childLimitReached: string;
         slotRequired: string;
         alreadyRegistered: string;
+        seeStaffToComplete: string;
         allSlotsFull: string;
         slotFull: string;
         rateLimited: string;
@@ -275,6 +276,7 @@ export const HOLIDAY_TRANSLATIONS: Record<HolidayLanguage, HolidayTranslation> =
             childLimitReached: "Families with more than 3 children must register in person at the Hope's Corner table. Online registration is not available for families with more than 3 children.",
             slotRequired: "Please select an available time slot.",
             alreadyRegistered: "This phone number already has a registration for this year. Please use \"Find My Ticket\" to view your ticket.",
+            seeStaffToComplete: "We were unable to complete your registration online. Please see a Hope's Corner staff member to finish registering.",
             allSlotsFull: "All arrival time slots are at full capacity. Registration is currently closed.",
             slotFull: "The specified time slot is full. Please pick another slot.",
             rateLimited: "Too many attempts. Please wait a few minutes and try again.",
@@ -420,6 +422,7 @@ export const HOLIDAY_TRANSLATIONS: Record<HolidayLanguage, HolidayTranslation> =
             childLimitReached: "Las familias con más de 3 niños deben registrarse en persona en la mesa de Hope's Corner. El registro en línea no está disponible para familias con más de 3 niños.",
             slotRequired: "Por favor seleccione un horario disponible.",
             alreadyRegistered: "Este número de teléfono ya tiene un registro para este año. Use \"Buscar Mi Boleto\" para ver su boleto.",
+            seeStaffToComplete: "No pudimos completar su registro en línea. Por favor acérquese a un miembro del personal de Hope's Corner para terminar su registro.",
             allSlotsFull: "Todos los horarios están llenos. El registro está cerrado actualmente.",
             slotFull: "Ese horario está lleno. Intente de nuevo para obtener el próximo horario disponible.",
             rateLimited: "Demasiados intentos. Por favor espere unos minutos e intente de nuevo.",
@@ -565,6 +568,7 @@ export const HOLIDAY_TRANSLATIONS: Record<HolidayLanguage, HolidayTranslation> =
             childLimitReached: "有超过3名儿童的家庭请前往Hope's Corner服务台现场登记。此在线登记表不适用于有超过3名儿童的家庭。",
             slotRequired: "请选择一个有效的时间段。",
             alreadyRegistered: "此电话号码今年已完成登记。请使用“查找我的票号”查看您的票据。",
+            seeStaffToComplete: "我们无法在线完成您的登记。请联系 Hope's Corner 工作人员完成登记。",
             allSlotsFull: "所有到场时间段均已满额，登记通道已关闭。",
             slotFull: "该时间段已满。请重试以获取下一个可用时间段。",
             rateLimited: "尝试次数过多。请等待几分钟后重试。",

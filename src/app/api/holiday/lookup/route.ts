@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
 
         const { data: registrations, error } = await supabase
             .from('holiday_registrations')
-            .select('id, event_year, ticket_number, parent_name, phone, city, time_slot, language, status')
+            .select('id, event_year, ticket_number, parent_name, phone, city, time_slot, language, status, review_status')
             .eq('event_year', HOLIDAY_EVENT_YEAR)
             .order('ticket_number', { ascending: false });
 
@@ -68,6 +68,9 @@ export async function POST(req: NextRequest) {
         if (!match) {
             const waitlistEntry = matches[0];
             if (waitlistEntry) {
+                if (waitlistEntry.review_status === 'needs_review') {
+                    return NextResponse.json({ error: t.errors.seeStaffToComplete }, { status: 422 });
+                }
                 const checkedIn = waitlistEntry.status === 'checked_in';
                 return NextResponse.json({
                     waitlistStatus: checkedIn ? 'checked_in' : 'waitlisted',
@@ -75,6 +78,10 @@ export async function POST(req: NextRequest) {
                 });
             }
             return NextResponse.json({ error: t.findTicketNotFound }, { status: 404 });
+        }
+
+        if (match.review_status === 'needs_review') {
+            return NextResponse.json({ error: t.errors.seeStaffToComplete }, { status: 422 });
         }
 
         const { data: children, error: childError } = await supabase

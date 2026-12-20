@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.28",
+    "date": "December 20, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Hold flagged holiday registrations for staff verification",
+        "description": "Flagged public holiday registrations are still saved for staff with review flags, but registrants now see a neutral message asking them to see staff to finish registering with no ticket or QR code issued until approved. Find My Ticket and duplicate-check also withhold held entries."
+      }
+    ]
+  },
+  {
     "version": "0.67.27",
     "date": "December 20, 2026",
     "highlights": [

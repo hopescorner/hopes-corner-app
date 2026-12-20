@@ -259,8 +259,8 @@ describe('Holiday API Routes', () => {
                     city: 'Mountain View',
                     children: [1, 2, 3].map((n) => ({
                         name: `Child ${n}`,
-                        birthdate: '2019-03-15',
-                        age: 7,
+                        birthdate: `${2015 + n * 2}-03-15`,
+                        age: 11 - n * 2,
                         school: 'Mountain View High',
                     })),
                 }),
@@ -470,12 +470,13 @@ describe('Holiday API Routes', () => {
             });
 
             const res = await POST(req);
-            expect(res.status).toBe(200);
+            expect(res.status).toBe(422);
             const json = await res.json();
-            expect(json.registration.ticketNumber).toBe(9);
-            expect(json.registration.fraudFlags).toBeUndefined();
-            expect(json.registration.reviewStatus).toBeUndefined();
-            expect(JSON.stringify(json)).not.toMatch(/prior_year_birthdate_mismatch|impossible_sibling_gap|needs_review/i);
+            expect(json.error).toMatch(/see a Hope's Corner staff member/i);
+            expect(json.registration).toBeUndefined();
+            expect(json.fraudFlags).toBeUndefined();
+            expect(json.reviewStatus).toBeUndefined();
+            expect(JSON.stringify(json)).not.toMatch(/prior_year_birthdate_mismatch|impossible_sibling_gap|needs_review|ticketNumber|qrCodeDataUrl/i);
             expect(mockUpdate).toHaveBeenCalledWith(expect.objectContaining({
                 review_status: 'needs_review',
                 fraud_flags: expect.arrayContaining([
@@ -484,6 +485,48 @@ describe('Holiday API Routes', () => {
                     expect.objectContaining({ code: 'impossible_sibling_gap' }),
                 ]),
             }));
+        });
+
+        it('returns 422 see-staff message when re-submitting a phone already held for review', async () => {
+            mockFrom.mockImplementation(() => ({
+                select: () => ({
+                    neq: () => Promise.resolve({
+                        data: [
+                            {
+                                id: 'held-1',
+                                event_year: new Date().getFullYear(),
+                                ticket_number: 11,
+                                parent_name: 'Maria Test',
+                                phone: '(650) 555-0456',
+                                status: 'registered',
+                                review_status: 'needs_review',
+                                holiday_children: [{ name: 'Sofia Test', birthdate: '2016-04-10', age: 10, school: 'Castro' }],
+                            },
+                        ],
+                        error: null,
+                    }),
+                }),
+                update: () => ({ eq: () => Promise.resolve({ error: null }) }),
+            }));
+
+            const { POST } = await import('../register/route');
+            const req = new NextRequest('http://localhost:3000/api/holiday/register', {
+                method: 'POST',
+                body: JSON.stringify({
+                    parentName: 'Maria Test',
+                    phone: '650-555-0456',
+                    city: 'Mountain View',
+                    language: 'es',
+                    children: [{ name: 'Sofia Test', birthdate: '2016-04-10', age: 10, school: 'Castro' }],
+                }),
+            });
+
+            const res = await POST(req);
+            expect(res.status).toBe(422);
+            const json = await res.json();
+            expect(json.error).toMatch(/miembro del personal de Hope's Corner/i);
+            expect(json.error).not.toMatch(/Buscar Mi Boleto/i);
+            expect(mockRpc).not.toHaveBeenCalledWith('register_holiday_family', expect.anything());
         });
 
         it('returns 409 error when RPC returns ALL_SLOTS_FULL error', async () => {
@@ -703,6 +746,36 @@ describe('Holiday API Routes', () => {
             expect(res.status).toBe(429);
             expect(mockFrom).not.toHaveBeenCalled();
         });
+
+        it('blocks lookup with 422 when held for staff review and allows it once approved', async () => {
+            mockLookupSources([{ ...lookupRow, review_status: 'needs_review' }]);
+            const { POST } = await import('../lookup/route');
+            const heldRes = await POST(new NextRequest('http://localhost:3000/api/holiday/lookup', {
+                method: 'POST',
+                body: JSON.stringify({
+                    phone: '(650) 555-0122',
+                    parentName: 'Example Parent',
+                    language: 'en',
+                }),
+            }));
+            expect(heldRes.status).toBe(422);
+            const heldJson = await heldRes.json();
+            expect(heldJson.error).toMatch(/see a Hope's Corner staff member/i);
+            expect(heldJson.registration).toBeUndefined();
+
+            mockLookupSources([{ ...lookupRow, review_status: 'approved' }]);
+            const approvedRes = await POST(new NextRequest('http://localhost:3000/api/holiday/lookup', {
+                method: 'POST',
+                body: JSON.stringify({
+                    phone: '(650) 555-0122',
+                    parentName: 'Example Parent',
+                    language: 'en',
+                }),
+            }));
+            expect(approvedRes.status).toBe(200);
+            const approvedJson = await approvedRes.json();
+            expect(approvedJson.registration.ticketNumber).toBe(77);
+        });
     });
 
     describe('POST /api/holiday/duplicate-check', () => {
@@ -732,6 +805,38 @@ describe('Holiday API Routes', () => {
             expect(res.status).toBe(200);
             const json = await res.json();
             expect(json).toEqual({ exists: true });
+        });
+
+        it('returns false when matching rows are held for review or cancelled', async () => {
+            mockFrom.mockImplementation((table: string) => {
+                if (table === 'holiday_registrations') {
+                    return {
+                        select: () => ({
+                            eq: () => Promise.resolve({
+                                data: [
+                                    { phone: '(650) 555-0123', status: 'registered', review_status: 'needs_review' },
+                                    { phone: '(650) 555-0124', status: 'cancelled', review_status: 'none' },
+                                ],
+                                error: null,
+                            }),
+                        }),
+                    };
+                }
+                return {};
+            });
+
+            const { POST } = await import('../duplicate-check/route');
+            const heldRes = await POST(new NextRequest('http://localhost:3000/api/holiday/duplicate-check', {
+                method: 'POST',
+                body: JSON.stringify({ phone: '6505550123', language: 'en' }),
+            }));
+            expect(await heldRes.json()).toEqual({ exists: false });
+
+            const cancelledRes = await POST(new NextRequest('http://localhost:3000/api/holiday/duplicate-check', {
+                method: 'POST',
+                body: JSON.stringify({ phone: '6505550124', language: 'en' }),
+            }));
+            expect(await cancelledRes.json()).toEqual({ exists: false });
         });
 
         it('returns false when the phone is not registered', async () => {

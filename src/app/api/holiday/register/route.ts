@@ -13,7 +13,7 @@ import { HOLIDAY_TRANSLATIONS } from '@/lib/holiday/translations';
 import { generateHolidayTicketToken, generateTicketQRCodeDataUrl } from '@/lib/holiday/ticketToken';
 import {
     evaluateHolidayRegistrationFraud,
-    hasSameYearPhoneDuplicate,
+    findSameYearPhoneMatch,
     type HistoricalHolidayRegistration,
 } from '@/lib/holiday/fraudDetection';
 
@@ -93,7 +93,7 @@ export async function POST(req: NextRequest) {
         try {
             const query = supabase
                 .from('holiday_registrations')
-                .select('id, event_year, ticket_number, parent_name, phone, status, holiday_children(name, birthdate, age, school)')
+                .select('id, event_year, ticket_number, parent_name, phone, status, review_status, holiday_children(name, birthdate, age, school)')
                 .neq('status', 'cancelled');
             if (query) {
                 const { data: existingRows, error: existingError } = await query;
@@ -107,6 +107,7 @@ export async function POST(req: NextRequest) {
                         parentName: row.parent_name || '',
                         phone: row.phone || '',
                         status: row.status || 'registered',
+                        reviewStatus: row.review_status ?? null,
                         children: Array.isArray(row.holiday_children) ? row.holiday_children : [],
                     }));
                 }
@@ -115,7 +116,11 @@ export async function POST(req: NextRequest) {
             console.error('[holiday-register] Unexpected error loading registrations for fraud checks:', checkError);
         }
 
-        if (hasSameYearPhoneDuplicate(trimmedPhone, existingRegistrations, HOLIDAY_EVENT_YEAR)) {
+        const existingPhoneMatch = findSameYearPhoneMatch(trimmedPhone, existingRegistrations, HOLIDAY_EVENT_YEAR);
+        if (existingPhoneMatch) {
+            if (existingPhoneMatch.reviewStatus === 'needs_review') {
+                return NextResponse.json({ error: t.errors.seeStaffToComplete }, { status: 422 });
+            }
             return NextResponse.json({ error: t.errors.alreadyRegistered }, { status: 409 });
         }
 
@@ -173,6 +178,7 @@ export async function POST(req: NextRequest) {
             } catch (flagException) {
                 console.error('[holiday-register] Unexpected error persisting fraud review flags:', flagException);
             }
+            return NextResponse.json({ error: t.errors.seeStaffToComplete }, { status: 422 });
         }
 
         const ticketToken = generateHolidayTicketToken({

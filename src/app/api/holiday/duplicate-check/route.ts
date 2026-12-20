@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
 
         const { data: registrations, error } = await supabase
             .from('holiday_registrations')
-            .select('phone')
+            .select('phone, status, review_status')
             .eq('event_year', HOLIDAY_EVENT_YEAR);
 
         if (error) {
@@ -54,7 +54,10 @@ export async function POST(req: NextRequest) {
         }
 
         const exists = (registrations || []).some(
-            (row: any) => normalizeHolidayPhoneDigits(row.phone) === phoneDigits
+            (row: { phone?: string | null; status?: string | null; review_status?: string | null }) =>
+                row.status !== 'cancelled' &&
+                row.review_status !== 'needs_review' &&
+                normalizeHolidayPhoneDigits(row.phone || '') === phoneDigits
         );
 
         return NextResponse.json({ exists });

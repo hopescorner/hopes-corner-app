@@ -27,6 +27,7 @@ export interface HistoricalHolidayRegistration {
     parentName: string;
     phone: string;
     status: string;
+    reviewStatus?: string | null;
     children: HistoricalHolidayChild[];
 }
 
@@ -79,20 +80,28 @@ function formatDayGap(daysApart: number): string {
     return `${months} ${months === 1 ? 'month' : 'months'}`;
 }
 
+export function findSameYearPhoneMatch(
+    phone: string,
+    existingRegistrations: ReadonlyArray<HistoricalHolidayRegistration>,
+    currentYear: number
+): HistoricalHolidayRegistration | null {
+    const targetPhone = normalizeHolidayPhoneDigits(phone);
+    if (targetPhone.length !== 10) return null;
+    for (const reg of existingRegistrations) {
+        if (reg.eventYear !== currentYear || reg.status === 'cancelled') continue;
+        if (normalizeHolidayPhoneDigits(reg.phone) === targetPhone) {
+            return reg;
+        }
+    }
+    return null;
+}
+
 export function hasSameYearPhoneDuplicate(
     phone: string,
     existingRegistrations: ReadonlyArray<HistoricalHolidayRegistration>,
     currentYear: number
 ): boolean {
-    const targetPhone = normalizeHolidayPhoneDigits(phone);
-    if (targetPhone.length !== 10) return false;
-    for (const reg of existingRegistrations) {
-        if (reg.eventYear !== currentYear || reg.status === 'cancelled') continue;
-        if (normalizeHolidayPhoneDigits(reg.phone) === targetPhone) {
-            return true;
-        }
-    }
-    return false;
+    return findSameYearPhoneMatch(phone, existingRegistrations, currentYear) !== null;
 }
 
 export function evaluateHolidayRegistrationFraud({

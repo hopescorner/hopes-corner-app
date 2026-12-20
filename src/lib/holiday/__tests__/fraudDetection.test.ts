@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
     evaluateHolidayRegistrationFraud,
+    findSameYearPhoneMatch,
     hasSameYearPhoneDuplicate,
     type HistoricalHolidayRegistration,
 } from '@/lib/holiday/fraudDetection';
@@ -52,6 +53,21 @@ describe('holiday fraudDetection', () => {
         it('ignores prior-year and cancelled registrations', () => {
             expect(hasSameYearPhoneDuplicate('6505550100', regs, 2027)).toBe(false);
             expect(hasSameYearPhoneDuplicate('6505550200', regs, 2027)).toBe(false);
+        });
+
+        it('returns matching registration with reviewStatus via findSameYearPhoneMatch', () => {
+            const held: HistoricalHolidayRegistration = {
+                id: 'reg-2027-held',
+                eventYear: 2027,
+                ticketNumber: 8,
+                parentName: 'Held Family',
+                phone: '650-555-0400',
+                status: 'registered',
+                reviewStatus: 'needs_review',
+                children: [],
+            };
+            expect(findSameYearPhoneMatch('(650) 555-0400', [...regs, held], 2027)?.reviewStatus).toBe('needs_review');
+            expect(findSameYearPhoneMatch('(650) 555-9999', [...regs, held], 2027)).toBeNull();
         });
     });
 

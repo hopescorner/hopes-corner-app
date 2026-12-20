@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.28] - 2026-12-20
+
+### Changed
+
+- **Hold flagged holiday registrations without issuing a ticket online.** When anti-fraud checks trigger on public registration, the record is still saved as `needs_review` with its `fraud_flags` for staff to inspect, but the registrant now receives a diplomatic message (*"We were unable to complete your registration online. Please see a Hope's Corner staff member to finish registering."*, localized in en/es/zh) with no ticket number or QR code. Held tickets are also withheld from **Find My Ticket** and duplicate-check until staff approves them.
+
 ## [0.67.27] - 2026-12-20
 
 ### Fixed
