@@ -311,7 +311,7 @@ describe('HolidayProgramSection', () => {
         });
         render(<HolidayProgramSection />);
         fireEvent.click(screen.getByRole('button', { name: 'Check In' }));
-        expect(screen.getByLabelText('Teen 13+ Cards')).toHaveValue(0);
+        expect(screen.getByLabelText('Teen 13+ Cards')).toHaveValue('0');
         expect(screen.queryByText(/Tell the shopper/)).toBeNull();
         fireEvent.click(screen.getByText('Complete Check-In'));
         expect(await screen.findByText(/Teen cards on the checklist: 2. Staff recorded: 0/)).toBeVisible();
@@ -402,8 +402,8 @@ describe('HolidayProgramSection', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Check In' }));
 
         expect(screen.getByText(/Eligible: 1 Grocery \(\$50\) · 2 Teen \(\$25\)/i)).toBeVisible();
-        expect(screen.getByLabelText('Grocery Cards')).toHaveValue(0);
-        expect(screen.getByLabelText('Teen 13+ Cards')).toHaveValue(0);
+        expect(screen.getByLabelText('Grocery Cards')).toHaveValue('0');
+        expect(screen.getByLabelText('Teen 13+ Cards')).toHaveValue('0');
 
         fireEvent.click(screen.getByRole('button', { name: 'Complete Check-In' }));
         await waitFor(() => {
@@ -426,6 +426,30 @@ describe('HolidayProgramSection', () => {
                 cardNumbers: { grocery: ['005500'], teen: [] },
             }));
         });
+    });
+
+    it('steps card counts with the plus/minus buttons and selects the current value on focus', () => {
+        render(<HolidayProgramSection />);
+        fireEvent.click(screen.getByRole('button', { name: 'Check In' }));
+
+        const groceryInput = screen.getByLabelText('Grocery Cards') as HTMLInputElement;
+        const decrease = screen.getByRole('button', { name: 'Remove one Grocery Card' });
+        const increase = screen.getByRole('button', { name: 'Add one Grocery Card' });
+
+        expect(decrease).toBeDisabled();
+        fireEvent.click(increase);
+        expect(groceryInput).toHaveValue('1');
+        fireEvent.click(increase);
+        expect(groceryInput).toHaveValue('2');
+        fireEvent.click(decrease);
+        expect(groceryInput).toHaveValue('1');
+        fireEvent.click(decrease);
+        expect(groceryInput).toHaveValue('0');
+        expect(decrease).toBeDisabled();
+
+        fireEvent.focus(groceryInput);
+        expect(groceryInput.selectionStart).toBe(0);
+        expect(groceryInput.selectionEnd).toBe(1);
     });
 
     it('updates live checkout status as cards are added, counted, filled to limit, and over limit', () => {
@@ -1416,8 +1440,8 @@ describe('age display parity (desktop + mobile)', () => {
 
         fireEvent.click(screen.getByRole('button', { name: /^Check In$/i }));
         expect(screen.getByText(/Waitlist families are not guaranteed gift cards/i)).toBeVisible();
-        expect(screen.getByLabelText('Grocery Cards')).toHaveValue(0);
-        expect(screen.getByLabelText('Teen 13+ Cards')).toHaveValue(0);
+        expect(screen.getByLabelText('Grocery Cards')).toHaveValue('0');
+        expect(screen.getByLabelText('Teen 13+ Cards')).toHaveValue('0');
 
         fireEvent.click(screen.getByRole('button', { name: 'Complete Check-In' }));
         await waitFor(() => {

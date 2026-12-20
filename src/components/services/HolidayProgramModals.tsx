@@ -5,6 +5,8 @@ import {
     AlertTriangle,
     CheckCircle2,
     Clock,
+    Minus,
+    Plus,
     QrCode,
     RotateCcw,
     Ticket,
@@ -287,6 +289,84 @@ function getCheckoutCardStatus(
         badge: `${over} over limit`,
         caption: `${over} over eligible limit`,
     };
+}
+
+function selectInputText(input: HTMLInputElement) {
+    input.select();
+    if (typeof requestAnimationFrame !== 'function') return;
+    // iOS Safari can restore the caret after focus; re-select on the next frame.
+    requestAnimationFrame(() => {
+        if (document.activeElement === input) input.select();
+    });
+}
+
+function CardCountField({
+    id,
+    label,
+    caption,
+    value,
+    tone,
+    onChange,
+}: {
+    id: string;
+    label: string;
+    caption: string;
+    value: string;
+    tone: CheckoutCardTone;
+    onChange: (next: string) => void;
+}) {
+    const parsed = Math.floor(Number(value));
+    const count = Number.isFinite(parsed)
+        ? Math.max(0, Math.min(MAX_HOLIDAY_CARD_COUNT, parsed))
+        : 0;
+    const setCount = (next: number) =>
+        onChange(String(Math.max(0, Math.min(MAX_HOLIDAY_CARD_COUNT, next))));
+    const itemName = label.replace(/ Cards$/, ' Card');
+
+    return (
+        <div className="space-y-1.5">
+            <label htmlFor={id} className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                {label}
+            </label>
+            <div className="flex items-stretch gap-1.5">
+                <button
+                    type="button"
+                    aria-label={`Remove one ${itemName}`}
+                    onClick={() => setCount(count - 1)}
+                    disabled={count <= 0}
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-700 transition-colors active:bg-slate-100 disabled:opacity-40 disabled:active:bg-white"
+                >
+                    <Minus className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <input
+                    id={id}
+                    type="text"
+                    required
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    maxLength={String(MAX_HOLIDAY_CARD_COUNT).length}
+                    autoComplete="off"
+                    value={value}
+                    onChange={(e) => onChange(e.target.value)}
+                    onFocus={(e) => selectInputText(e.currentTarget)}
+                    onClick={(e) => selectInputText(e.currentTarget)}
+                    className={`h-11 min-w-0 flex-1 border rounded-xl px-2 text-center font-bold text-base tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500 ${CHECKOUT_TONE_STYLES[tone].input}`}
+                />
+                <button
+                    type="button"
+                    aria-label={`Add one ${itemName}`}
+                    onClick={() => setCount(count + 1)}
+                    disabled={count >= MAX_HOLIDAY_CARD_COUNT}
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-700 transition-colors active:bg-slate-100 disabled:opacity-40 disabled:active:bg-white"
+                >
+                    <Plus className="h-4 w-4" aria-hidden="true" />
+                </button>
+            </div>
+            <span className={`block text-[11px] ${CHECKOUT_TONE_STYLES[tone].caption}`}>
+                {caption}
+            </span>
+        </div>
+    );
 }
 
 export const HolidayCheckInModal = memo(function HolidayCheckInModal({
@@ -605,50 +685,23 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                             })}
                         </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-1.5">
-                            <label htmlFor={checkinGroceryCardsId} className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                                Grocery Cards
-                            </label>
-                            <div className="flex items-center gap-2">
-                                <input
-                                    id={checkinGroceryCardsId}
-                                    type="number"
-                                    min={0}
-                                    required
-                                    inputMode="numeric"
-                                    max={MAX_HOLIDAY_CARD_COUNT}
-                                    value={checkInGroceryCards}
-                                    onChange={(e) => setCheckInGroceryCards(e.target.value)}
-                                    className={`w-full border rounded-xl px-3 py-2 text-center font-bold text-base focus:ring-2 focus:ring-emerald-500 ${CHECKOUT_TONE_STYLES[groceryStatus.tone].input}`}
-                                />
-                            </div>
-                            <span className={`block text-[11px] ${CHECKOUT_TONE_STYLES[groceryStatus.tone].caption}`}>
-                                {groceryStatus.caption}
-                            </span>
-                        </div>
-
-                        <div className="space-y-1.5">
-                            <label htmlFor={checkinTeenCardsId} className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                                Teen 13+ Cards
-                            </label>
-                            <div className="flex items-center gap-2">
-                                <input
-                                    id={checkinTeenCardsId}
-                                    type="number"
-                                    min={0}
-                                    required
-                                    inputMode="numeric"
-                                    max={MAX_HOLIDAY_CARD_COUNT}
-                                    value={checkInTeenCards}
-                                    onChange={(e) => setCheckInTeenCards(e.target.value)}
-                                    className={`w-full border rounded-xl px-3 py-2 text-center font-bold text-base focus:ring-2 focus:ring-emerald-500 ${CHECKOUT_TONE_STYLES[teenStatus.tone].input}`}
-                                />
-                            </div>
-                            <span className={`block text-[11px] ${CHECKOUT_TONE_STYLES[teenStatus.tone].caption}`}>
-                                {teenStatus.caption}
-                            </span>
-                        </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+                        <CardCountField
+                            id={checkinGroceryCardsId}
+                            label="Grocery Cards"
+                            caption={groceryStatus.caption}
+                            tone={groceryStatus.tone}
+                            value={checkInGroceryCards}
+                            onChange={setCheckInGroceryCards}
+                        />
+                        <CardCountField
+                            id={checkinTeenCardsId}
+                            label="Teen 13+ Cards"
+                            caption={teenStatus.caption}
+                            tone={teenStatus.tone}
+                            value={checkInTeenCards}
+                            onChange={setCheckInTeenCards}
+                        />
                     </div>
 
                     {editing && registration.shopperToken && checkInTeenCards !== '' &&
