@@ -2,18 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { ClipboardList } from 'lucide-react';
 import {
-    ClipboardList,
-    BarChart3,
-    ShowerHead,
-    WashingMachine,
-    Scissors,
-    Bike,
-    History,
-    Utensils,
-    Heart,
-    Gift
-} from 'lucide-react';
+    BarsTabIcon,
+    BikeTabIcon,
+    GiftTabIcon,
+    HeartTabIcon,
+    HistoryTabIcon,
+    ScissorsTabIcon,
+    ShowerTabIcon,
+    UtensilsTabIcon,
+    WasherTabIcon,
+} from '@/components/icons/TabIcons';
 import { useServicesStore } from '@/stores/useServicesStore';
 import { useGuestsStore } from '@/stores/useGuestsStore';
 import { useMealsStore } from '@/stores/useMealsStore';
@@ -30,15 +30,15 @@ import { serviceTabDataKeys, type ServiceDataKey } from '@/lib/services/tabLoadi
 import { RunningTurkey } from '@/components/checkin/RunningTurkey';
 
 const ALL_TABS = [
-    { id: 'overview', label: 'Overview', icon: BarChart3, color: 'text-emerald-700', bg: 'bg-emerald-50' },
-    { id: 'timeline', label: 'Timeline', icon: History, color: 'text-emerald-700', bg: 'bg-emerald-50' },
-    { id: 'meals', label: 'Meals', icon: Utensils, color: 'text-emerald-700', bg: 'bg-emerald-50' },
-    { id: 'showers', label: 'Showers', icon: ShowerHead, color: 'text-emerald-700', bg: 'bg-emerald-50' },
-    { id: 'laundry', label: 'Laundry', icon: WashingMachine, color: 'text-emerald-700', bg: 'bg-emerald-50' },
-    { id: 'haircuts', label: 'Haircuts', icon: Scissors, color: 'text-emerald-700', bg: 'bg-emerald-50' },
-    { id: 'bicycles', label: 'Bicycles', icon: Bike, color: 'text-emerald-700', bg: 'bg-emerald-50' },
-    { id: 'holiday', label: 'Holiday', icon: Gift, color: 'text-emerald-700', bg: 'bg-emerald-50' },
-    { id: 'donations', label: 'Donations', icon: Heart, color: 'text-emerald-700', bg: 'bg-emerald-50' },
+    { id: 'overview', label: 'Overview', icon: BarsTabIcon, color: 'text-emerald-700', bg: 'bg-emerald-50' },
+    { id: 'timeline', label: 'Timeline', icon: HistoryTabIcon, color: 'text-emerald-700', bg: 'bg-emerald-50' },
+    { id: 'meals', label: 'Meals', icon: UtensilsTabIcon, color: 'text-emerald-700', bg: 'bg-emerald-50' },
+    { id: 'showers', label: 'Showers', icon: ShowerTabIcon, color: 'text-emerald-700', bg: 'bg-emerald-50' },
+    { id: 'laundry', label: 'Laundry', icon: WasherTabIcon, color: 'text-emerald-700', bg: 'bg-emerald-50' },
+    { id: 'haircuts', label: 'Haircuts', icon: ScissorsTabIcon, color: 'text-emerald-700', bg: 'bg-emerald-50' },
+    { id: 'bicycles', label: 'Bicycles', icon: BikeTabIcon, color: 'text-emerald-700', bg: 'bg-emerald-50' },
+    { id: 'holiday', label: 'Holiday', icon: GiftTabIcon, color: 'text-emerald-700', bg: 'bg-emerald-50' },
+    { id: 'donations', label: 'Donations', icon: HeartTabIcon, color: 'text-emerald-700', bg: 'bg-emerald-50' },
 ];
 
 // Bicycle role only sees the bicycles tab
@@ -380,11 +380,11 @@ export default function ServicesPage() {
                                 className={cn(
                                     "flex items-center gap-2.5 px-6 py-3 rounded-xl text-sm font-extrabold whitespace-nowrap transition-all",
                                     isActive
-                                        ? "bg-white shadow-xl shadow-slate-200/50 scale-105"
+                                        ? "bg-white shadow-xl shadow-slate-200/50"
                                         : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
                                 )}
                             >
-                                <Icon size={18} className={isActive ? tab.color : "text-slate-500"} />
+                                <Icon size={18} active={isActive} className={isActive ? tab.color : "text-slate-500"} />
                                 <span className={isActive ? "text-slate-900" : "text-slate-600"}>
                                     {tab.label}
                                 </span>
@@ -413,7 +413,7 @@ export default function ServicesPage() {
                                     : "bg-white text-slate-500 border-slate-100"
                             )}
                         >
-                            <Icon size={18} />
+                            <Icon size={18} active={isActive} />
                             {tab.label}
                         </button>
                     );

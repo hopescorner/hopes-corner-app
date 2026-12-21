@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSession, signOut } from 'next-auth/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ClipboardList, BarChart3, UserPlus, HelpCircle, LogOut } from 'lucide-react';
+import { HelpCircle, LogOut } from 'lucide-react';
+import { BarsTabIcon, ClipboardTabIcon, GuestTabIcon } from '@/components/icons/TabIcons';
 import { getDefaultRoute, getRoleLabel, ROLE_ACCESS, type UserRole } from '@/lib/auth/types';
 import { AppVersion } from '@/components/pwa/AppVersion';
 import { AppLogo } from '@/components/layouts/AppLogo';
@@ -25,14 +26,14 @@ const DashboardPageView = dynamic(() => import('@/app/(protected)/dashboard/page
 interface NavItem {
     id: string;
     label: string;
-    icon: React.ElementType;
+    icon: typeof BarsTabIcon;
     href: string;
 }
 
 const allNavItems: NavItem[] = [
-    { id: 'check-in', label: 'Check In', icon: UserPlus, href: '/check-in' },
-    { id: 'services', label: 'Services', icon: ClipboardList, href: '/services' },
-    { id: 'dashboard', label: 'Dashboard', icon: BarChart3, href: '/dashboard' },
+    { id: 'check-in', label: 'Check In', icon: GuestTabIcon, href: '/check-in' },
+    { id: 'services', label: 'Services', icon: ClipboardTabIcon, href: '/services' },
+    { id: 'dashboard', label: 'Dashboard', icon: BarsTabIcon, href: '/dashboard' },
 ];
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
@@ -237,7 +238,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
                                                 : 'text-emerald-100 hover:bg-emerald-800/60 hover:text-white'
                                                 }`}
                                         >
-                                            <Icon size={18} aria-hidden="true" />
+                                            <Icon size={18} active={isActive} />
                                             <span>{item.label}</span>
                                         </Link>
                                     );
@@ -327,7 +328,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
                                     }`}
                             >
                                 <div className={`mb-1 rounded-lg p-2 ${isActive ? 'bg-emerald-100' : 'bg-slate-100'}`}>
-                                    <Icon size={18} aria-hidden="true" />
+                                    <Icon size={18} active={isActive} />
                                 </div>
                                 <span className="text-[11px] leading-none">{item.label.replace(' Dashboard', '')}</span>
                             </Link>

@@ -2,16 +2,16 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import dynamic from 'next/dynamic';
+import { BarChart3, FileText } from 'lucide-react';
 import {
-    BarChart3,
-    ArrowLeftRight,
-    Download,
-    Activity,
-    Utensils,
-    ClipboardList,
-    FileText,
-    Gift,
-} from 'lucide-react';
+    ClipboardTabIcon,
+    CompareTabIcon,
+    DocumentTabIcon,
+    DownloadTabIcon,
+    GiftTabIcon,
+    PulseTabIcon,
+    UtensilsTabIcon,
+} from '@/components/icons/TabIcons';
 import { motion } from 'framer-motion';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useSettingsStore } from '@/stores/useSettingsStore';
@@ -40,13 +40,13 @@ const MonthlyReportGenerator = dynamic(() => import('@/components/admin/reports/
 const HolidayReport = dynamic(() => import('@/components/admin/reports/HolidayReport').then((m) => m.HolidayReport), { loading: TabSkeleton });
 
 const DASHBOARD_TABS = [
-    { id: 'analytics', label: 'Analytics', icon: Activity, color: 'text-emerald-700' },
-    { id: 'compare', label: 'Compare', icon: ArrowLeftRight, color: 'text-emerald-700' },
-    { id: 'monthly-report', label: 'Monthly Report', icon: FileText, color: 'text-emerald-700' },
-    { id: 'meal-report', label: 'Meal Report', icon: Utensils, color: 'text-emerald-700' },
-    { id: 'monthly-summary', label: 'Summary', icon: ClipboardList, color: 'text-emerald-700' },
-    { id: 'holiday-report', label: 'Holiday Report', icon: Gift, color: 'text-emerald-700' },
-    { id: 'export', label: 'Data Export', icon: Download, color: 'text-emerald-700' },
+    { id: 'analytics', label: 'Analytics', icon: PulseTabIcon, color: 'text-emerald-700' },
+    { id: 'compare', label: 'Compare', icon: CompareTabIcon, color: 'text-emerald-700' },
+    { id: 'monthly-report', label: 'Monthly Report', icon: DocumentTabIcon, color: 'text-emerald-700' },
+    { id: 'meal-report', label: 'Meal Report', icon: UtensilsTabIcon, color: 'text-emerald-700' },
+    { id: 'monthly-summary', label: 'Summary', icon: ClipboardTabIcon, color: 'text-emerald-700' },
+    { id: 'holiday-report', label: 'Holiday Report', icon: GiftTabIcon, color: 'text-emerald-700' },
+    { id: 'export', label: 'Data Export', icon: DownloadTabIcon, color: 'text-emerald-700' },
 ];
 
 const REPORT_TAB_IDS = new Set(['monthly-report', 'meal-report', 'monthly-summary', 'holiday-report', 'export']);
@@ -362,11 +362,11 @@ export default function DashboardPage() {
                                 className={cn(
                                     "flex items-center gap-2.5 px-6 py-3 rounded-xl text-sm font-extrabold whitespace-nowrap transition-all",
                                     isActive
-                                        ? "bg-white shadow-xl shadow-slate-200/50 scale-105"
+                                        ? "bg-white shadow-xl shadow-slate-200/50"
                                         : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
                                 )}
                             >
-                                <Icon size={18} className={isActive ? tab.color : "text-slate-500"} />
+                                <Icon size={18} active={isActive} className={isActive ? tab.color : "text-slate-500"} />
                                 <span className={isActive ? "text-slate-900" : "text-slate-600"}>
                                     {tab.label}
                                 </span>
@@ -410,7 +410,7 @@ export default function DashboardPage() {
                                     : "bg-white text-slate-500 border-slate-100"
                             )}
                         >
-                            <Icon size={18} />
+                            <Icon size={18} active={isActive} />
                             {tab.label}
                         </button>
                     );
