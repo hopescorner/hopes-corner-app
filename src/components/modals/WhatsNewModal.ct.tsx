@@ -34,6 +34,18 @@ test.describe('WhatsNewModal', () => {
     await expect(component.getByText('Keyboard Shortcuts')).toBeVisible();
   });
 
+  test('left-aligns changelog text', async ({ mount }) => {
+    const component = await mount(
+      <div className="text-center">
+        <WhatsNewModal isOpen={true} onClose={() => {}} />
+      </div>
+    );
+    const title = component.getByText('Better Guest Management');
+    await expect(title).toBeVisible();
+    const textAlign = await title.evaluate((el) => getComputedStyle(el).textAlign);
+    expect(textAlign).toBe('left');
+  });
+
   test('shows type badges for changelog items', async ({ mount }) => {
     const component = await mount(
       <WhatsNewModal isOpen={true} onClose={() => {}} />
