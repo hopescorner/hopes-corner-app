@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.67.35] - 2026-12-21
+
+### Added
+
+- **30-card seasonal limit and printable/CSV report for Walmart \$25 shower gift cards.** Enforced the 30-card limit per Dec–Jan season atomically in Postgres with a live remaining counter and progress bar on the Showers tab (updating automatically on issue and undo), and added a staff/admin **Report / Print** modal listing full card numbers, guests, staff attribution, and totals with CSV download and print support.
+
+### Fixed
+
+- **Fixed CI database test for shower Walmart gift cards.** Added required `age_group`, `gender`, and `location` columns to the fixture guest inserts in `supabase/tests/shower_walmart_gift_cards.test.sql` and added coverage for the 30-card limit trigger.
+
 ## [0.67.34] - 2026-12-21
 
 ### Added

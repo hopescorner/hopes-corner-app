@@ -20,7 +20,14 @@ import { CompactWaiverIndicator } from '@/components/ui/CompactWaiverIndicator';
 import { HousingStatusBadge } from '@/components/ui/HousingStatusBadge';
 import { WalmartGiftCardBadge } from './WalmartGiftCardBadge';
 import { WalmartGiftCardModal } from './WalmartGiftCardModal';
-import { getWalmartShowerGiftCardSeason, isWalmartShowerGiftCardSeason, type ShowerWalmartGiftCard } from '@/lib/showers/walmartGiftCards';
+import { WalmartGiftCardReportModal } from './WalmartGiftCardReportModal';
+import { HolidayCardBrandLogo } from './HolidayCardBrandPicker';
+import {
+    WALMART_SHOWER_GC_AMOUNT,
+    getWalmartShowerGiftCardSeason,
+    isWalmartShowerGiftCardSeason,
+    type ShowerWalmartGiftCard,
+} from '@/lib/showers/walmartGiftCards';
 import { useShowerGiftCardsStore } from '@/stores/useShowerGiftCardsStore';
 import CompactShowerList from './CompactShowerList';
 import { ShowerDetailModal } from './ShowerDetailModal';
@@ -28,7 +35,7 @@ import { SlotBlockModal } from '../admin/SlotBlockModal';
 import { EndServiceDayPanel } from './EndServiceDayPanel';
 import { ServiceDatePicker } from './ServiceDatePicker';
 import { ServiceDayNote } from './ServiceDayNote';
-import { LayoutGrid, List, Settings, ChevronDown } from 'lucide-react';
+import { FileText, LayoutGrid, List, Settings, ChevronDown } from 'lucide-react';
 import { useServiceViewDate, useServiceViewState } from '@/hooks/useServiceViewState';
 import { useServiceScrollPosition } from '@/hooks/useServiceScrollPosition';
 import { useServiceClock } from '@/hooks/useServiceClock';
@@ -62,10 +69,15 @@ export function ShowersSection() {
     const [isAddingBackfill, setIsAddingBackfill] = useState(false);
     const [showAddForm, setShowAddForm] = useState(false);
     const [giftCardTarget, setGiftCardTarget] = useState<{ guestId: string; guestName: string; recordId: string } | null>(null);
+    const [showGiftCardReport, setShowGiftCardReport] = useState(false);
     const giftCardSeason = useMemo(() => getWalmartShowerGiftCardSeason(selectedDate), [selectedDate]);
     const showGiftCards = isWalmartShowerGiftCardSeason(selectedDate);
     const loadGiftCardsForSeason = useShowerGiftCardsStore((s) => s.loadForSeason);
     const giftCardsByGuestId = useShowerGiftCardsStore((s) => s.byGuestId);
+    const giftCardsIssuedCount = useShowerGiftCardsStore((s) => s.records.length);
+    const giftCardLimit = useShowerGiftCardsStore((s) => s.limit);
+    const giftCardsRemaining = Math.max(0, giftCardLimit - giftCardsIssuedCount);
+    const giftCardProgressPct = giftCardLimit > 0 ? Math.min(100, Math.round((giftCardsIssuedCount / giftCardLimit) * 100)) : 0;
 
     useEffect(() => {
         if (!showGiftCards || !giftCardSeason) return;
@@ -75,6 +87,7 @@ export function ShowersSection() {
     // Check if user is admin/staff
     const userRole = (session?.user as any)?.role || '';
     const isAdmin = ['admin', 'board', 'staff'].includes(userRole);
+    const canViewGiftCardReport = ['admin', 'staff'].includes(userRole);
 
     // Check if viewing historical data
     const isViewingPast = selectedDate !== today;
@@ -460,6 +473,49 @@ export function ShowersSection() {
 
             <ServiceDayNote date={selectedDate} serviceType="showers" />
 
+            {showGiftCards && giftCardSeason && (
+                <div
+                    data-testid="walmart-gc-inventory-bar"
+                    className="rounded-xl border border-[#0053E2]/25 bg-[#0053E2]/5 px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+                >
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white border border-[#0053E2]/20 shadow-sm">
+                            <HolidayCardBrandLogo brand="walmart" className="size-6" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                                <span className="text-sm font-extrabold text-[#003D99]">Walmart $25 Gift Cards</span>
+                                <span className="text-sm font-bold text-slate-900">
+                                    {giftCardsRemaining} left of {giftCardLimit}
+                                </span>
+                                <span className="text-xs font-medium text-slate-600">
+                                    ({giftCardsIssuedCount} given · ${giftCardsIssuedCount * WALMART_SHOWER_GC_AMOUNT} / ${giftCardLimit * WALMART_SHOWER_GC_AMOUNT})
+                                </span>
+                            </div>
+                            <div className="mt-1.5 h-2 w-full max-w-xs overflow-hidden rounded-full bg-white border border-[#0053E2]/15">
+                                <div
+                                    className={cn(
+                                        'h-full rounded-full transition-all duration-300',
+                                        giftCardsRemaining === 0 ? 'bg-amber-600' : 'bg-[#0053E2]',
+                                    )}
+                                    style={{ width: `${giftCardProgressPct}%` }}
+                                />
+                            </div>
+                        </div>
+                    </div>
+                    {canViewGiftCardReport && (
+                        <button
+                            type="button"
+                            onClick={() => setShowGiftCardReport(true)}
+                            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#0053E2]/35 bg-white px-3.5 text-sm font-bold text-[#003D99] hover:bg-[#0053E2]/10 transition-colors shrink-0"
+                        >
+                            <FileText size={16} aria-hidden="true" />
+                            <span>Report / Print</span>
+                        </button>
+                    )}
+                </div>
+            )}
+
             {/* Content */}
             {viewMode === 'list' ? (
                 <CompactShowerList
@@ -557,6 +613,14 @@ export function ShowersSection() {
                     guestId={giftCardTarget.guestId}
                     guestName={giftCardTarget.guestName}
                     showerReservationId={giftCardTarget.recordId}
+                />
+            )}
+
+            {showGiftCardReport && giftCardSeason && (
+                <WalmartGiftCardReportModal
+                    isOpen={true}
+                    onClose={() => setShowGiftCardReport(false)}
+                    season={giftCardSeason}
                 />
             )}
         </div>

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
     WALMART_SHOWER_GC_DEFAULT_STAFF,
+    WALMART_SHOWER_GC_SEASON_LIMIT,
     WALMART_SHOWER_GC_STAFF,
+    buildWalmartGiftCardReportCsv,
     getSerialLast4,
     getWalmartShowerGiftCardSeason,
     isWalmartShowerGiftCardSeason,
@@ -45,5 +47,53 @@ describe('walmartGiftCards helpers', () => {
         expect(validateWalmartGiftCardSerial('1234 5678')).toMatch(/spaces/i);
         expect(validateWalmartGiftCardSerial('a'.repeat(121))).toMatch(/too long/i);
         expect(getSerialLast4('874586-0001-0099')).toBe('0099');
+    });
+
+    it('builds CSV report with totals, staff counts, and neutralized formulas', () => {
+        expect(WALMART_SHOWER_GC_SEASON_LIMIT).toBe(30);
+        const csv = buildWalmartGiftCardReportCsv({
+            season: '2026-2027',
+            limit: 30,
+            issuedCount: 2,
+            remainingCount: 28,
+            totalAmount: 50,
+            byStaff: {
+                Araceli: { count: 1, amount: 25 },
+                Isabelle: { count: 1, amount: 25 },
+                Priscilla: { count: 0, amount: 0 },
+            },
+            rows: [
+                {
+                    index: 1,
+                    id: 'gc-1',
+                    guestId: 'g-1',
+                    guestExternalId: 'G101',
+                    guestName: '=Alex, Rivera',
+                    serial: '874586-0001-0001',
+                    amount: 25,
+                    handedOutBy: 'Isabelle',
+                    recordedBy: 'staff@test.org',
+                    issuedAt: '2026-12-21T18:00:00Z',
+                },
+                {
+                    index: 2,
+                    id: 'gc-2',
+                    guestId: 'g-2',
+                    guestExternalId: 'G102',
+                    guestName: 'Jamie Lee',
+                    serial: '874586-0001-0002',
+                    amount: 25,
+                    handedOutBy: 'Araceli',
+                    recordedBy: 'staff@test.org',
+                    issuedAt: '2026-12-21T18:05:00Z',
+                },
+            ],
+        });
+        expect(csv).toContain('"\'=Alex, Rivera"');
+        expect(csv).toContain('874586-0001-0001');
+        expect(csv).toContain('Total Cards Issued,2');
+        expect(csv).toContain('Remaining Cards,28');
+        expect(csv).toContain('Total Dollar Value ($),50.00');
+        expect(csv).toContain('Handed Out by Araceli,1 cards,$25.00');
     });
 });

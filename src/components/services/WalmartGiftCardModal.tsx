@@ -49,6 +49,10 @@ export function WalmartGiftCardModal({
     const issueCard = useShowerGiftCardsStore((s) => s.issueCard);
     const undoCard = useShowerGiftCardsStore((s) => s.undoCard);
     const issuedCard = useShowerGiftCardsStore((s) => s.byGuestId[guestId]);
+    const issuedCount = useShowerGiftCardsStore((s) => s.records.length);
+    const seasonLimit = useShowerGiftCardsStore((s) => s.limit);
+    const remainingCount = Math.max(0, seasonLimit - issuedCount);
+    const limitReached = !issuedCard && remainingCount === 0;
     const [handedOutBy, setHandedOutBy] = useState<WalmartShowerGCStaff>(WALMART_SHOWER_GC_DEFAULT_STAFF);
     const [serial, setSerial] = useState('');
     const [error, setError] = useState<string | null>(null);
@@ -315,7 +319,9 @@ export function WalmartGiftCardModal({
                             <h2 id="walmart-gc-modal-title" className="text-lg font-extrabold tracking-tight leading-tight">
                                 Walmart $25 Gift Card
                             </h2>
-                            <p className="text-xs font-medium text-white/90 truncate">{guestName}</p>
+                            <p className="text-xs font-medium text-white/90 truncate">
+                                {guestName} · {remainingCount} of {seasonLimit} left
+                            </p>
                         </div>
                     </div>
                     <button
@@ -501,6 +507,12 @@ export function WalmartGiftCardModal({
                         </p>
                     </div>
 
+                    {limitReached && (
+                        <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm font-semibold text-amber-900">
+                            All {seasonLimit} Walmart $25 gift cards for this season have been handed out.
+                        </p>
+                    )}
+
                     {error && (
                         <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-red-800">
                             {error}
@@ -521,7 +533,7 @@ export function WalmartGiftCardModal({
                         </button>
                         <button
                             type="submit"
-                            disabled={isSaving || !serial.trim()}
+                            disabled={isSaving || limitReached || !serial.trim()}
                             className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0053E2] px-5 text-sm font-bold text-white transition-colors hover:bg-[#0041B3] disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {isSaving && <Loader2 size={16} className="animate-spin" />}

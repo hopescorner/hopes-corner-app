@@ -1,6 +1,8 @@
 import { todayPacificDateString } from '@/lib/utils/date';
+import { csvCell } from '@/lib/utils/csv';
 
 export const WALMART_SHOWER_GC_AMOUNT = 25;
+export const WALMART_SHOWER_GC_SEASON_LIMIT = 30;
 export const WALMART_SHOWER_GC_BRAND = 'walmart' as const;
 export const WALMART_SHOWER_GC_STAFF = ['Araceli', 'Isabelle', 'Priscilla'] as const;
 export const WALMART_SHOWER_GC_DEFAULT_STAFF = 'Isabelle' as const;
@@ -17,6 +19,70 @@ export interface ShowerWalmartGiftCard {
     last4: string;
     handedOutBy: WalmartShowerGCStaff;
     issuedAt: string;
+}
+
+export interface WalmartGiftCardReportRow {
+    index: number;
+    id: string;
+    guestId: string;
+    guestExternalId: string;
+    guestName: string;
+    serial: string;
+    amount: number;
+    handedOutBy: WalmartShowerGCStaff;
+    recordedBy: string;
+    issuedAt: string;
+}
+
+export interface WalmartGiftCardReport {
+    season: string;
+    limit: number;
+    issuedCount: number;
+    remainingCount: number;
+    totalAmount: number;
+    byStaff: Record<WalmartShowerGCStaff, { count: number; amount: number }>;
+    rows: WalmartGiftCardReportRow[];
+}
+
+function safeCsvValue(value: string | number | null | undefined): string {
+    if (value === null || value === undefined) return '';
+    const str = String(value);
+    const neutralized = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+    return csvCell(neutralized);
+}
+
+export function buildWalmartGiftCardReportCsv(report: WalmartGiftCardReport): string {
+    const header = ['#', 'Issued At', 'Guest Name', 'Guest ID', 'Gift Card Number', 'Amount ($)', 'Handed Out By', 'Recorded By']
+        .map(csvCell)
+        .join(',');
+    const lines = report.rows.map((row) =>
+        [
+            row.index,
+            row.issuedAt,
+            row.guestName,
+            row.guestExternalId,
+            row.serial,
+            row.amount.toFixed(2),
+            row.handedOutBy,
+            row.recordedBy,
+        ]
+            .map(safeCsvValue)
+            .join(','),
+    );
+    const summaryRows = [
+        '',
+        ['Summary', `Season ${report.season}`].map(csvCell).join(','),
+        ['Total Cards Issued', report.issuedCount].map(csvCell).join(','),
+        ['Season Limit', report.limit].map(csvCell).join(','),
+        ['Remaining Cards', report.remainingCount].map(csvCell).join(','),
+        ['Total Dollar Value ($)', report.totalAmount.toFixed(2)].map(csvCell).join(','),
+        ...WALMART_SHOWER_GC_STAFF.map((staff) =>
+            [`Handed Out by ${staff}`, `${report.byStaff[staff].count} cards`, `$${report.byStaff[staff].amount.toFixed(2)}`]
+                .map(csvCell)
+                .join(','),
+        ),
+    ];
+    return [header, ...lines, ...summaryRows].join('\n');
 }
 
 function parseYearMonth(dateStr?: string): { year: number; month: number } | null {

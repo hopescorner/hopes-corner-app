@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 
 // IMPORTANT: Update this version when APP_VERSION changes in src/lib/utils/appVersion.ts
-const APP_VERSION = '0.67.34';
+const APP_VERSION = '0.67.35';
 const STATIC_CACHE_NAME = `hopes-corner-static-v${APP_VERSION}`;
 
 

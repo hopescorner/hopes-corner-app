@@ -23,3 +23,30 @@ alter table public.shower_walmart_gift_cards enable row level security;
 alter table public.shower_walmart_gift_cards force row level security;
 revoke all on public.shower_walmart_gift_cards from public, anon, authenticated;
 grant select, insert, delete on public.shower_walmart_gift_cards to service_role;
+
+create or replace function public.enforce_shower_walmart_gift_card_limit()
+returns trigger
+language plpgsql
+set search_path = public, pg_temp
+as $$
+declare
+  v_count integer;
+begin
+  perform pg_advisory_xact_lock(hashtext('shower_walmart_gift_cards:' || new.season));
+  select count(*) into v_count
+  from public.shower_walmart_gift_cards
+  where season = new.season;
+
+  if v_count >= 30 then
+    raise exception 'All 30 Walmart $25 gift cards for season % have already been handed out.', new.season
+      using errcode = 'P0001';
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_shower_walmart_gift_cards_limit on public.shower_walmart_gift_cards;
+create trigger trg_shower_walmart_gift_cards_limit
+  before insert on public.shower_walmart_gift_cards
+  for each row execute function public.enforce_shower_walmart_gift_card_limit();

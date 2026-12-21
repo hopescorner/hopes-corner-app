@@ -74,6 +74,9 @@ describe('showers gift-cards API routes', () => {
         const res = await GET(new NextRequest('http://localhost/api/showers/gift-cards?season=2026-2027'));
         expect(res.status).toBe(200);
         const json = await res.json();
+        expect(json.limit).toBe(30);
+        expect(json.issuedCount).toBe(1);
+        expect(json.remainingCount).toBe(29);
         expect(json.records[0].last4).toBe('9876');
         expect(json.records[0].serial).toBeUndefined();
     });
@@ -132,6 +135,27 @@ describe('showers gift-cards API routes', () => {
         }));
         expect(res.status).toBe(409);
         expect((await res.json()).error).toMatch(/already received/i);
+    });
+
+    it('returns 409 when all 30 seasonal cards have been handed out', async () => {
+        mockAuth.mockResolvedValue({ user: { role: 'staff', email: 'staff@test.org' } });
+        mockFrom.mockReturnValue({
+            insert: () => ({
+                select: () => ({
+                    single: async () => ({
+                        data: null,
+                        error: { code: 'P0001', message: 'All 30 Walmart $25 gift cards for season 2026-2027 have already been handed out.' },
+                    }),
+                }),
+            }),
+        });
+
+        const res = await POST(new NextRequest('http://localhost/api/showers/gift-cards', {
+            method: 'POST',
+            body: JSON.stringify({ guestId: GUEST_ID, serial: '87458600010031', handedOutBy: 'Isabelle' }),
+        }));
+        expect(res.status).toBe(409);
+        expect((await res.json()).error).toMatch(/All 30 Walmart/i);
     });
 
     it('deletes a guest gift card record on DELETE undo', async () => {

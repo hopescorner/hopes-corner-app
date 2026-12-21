@@ -4,6 +4,7 @@ import { auth } from '@/lib/auth/config';
 import {
     WALMART_SHOWER_GC_AMOUNT,
     WALMART_SHOWER_GC_BRAND,
+    WALMART_SHOWER_GC_SEASON_LIMIT,
     getSerialLast4,
     getWalmartShowerGiftCardSeason,
     isWalmartShowerGiftCardSeason,
@@ -76,7 +77,16 @@ export async function GET(request: NextRequest) {
         : getWalmartShowerGiftCardSeason();
 
     if (!season) {
-        return NextResponse.json({ season: null, records: [] }, { headers: { 'Cache-Control': 'private, no-store' } });
+        return NextResponse.json(
+            {
+                season: null,
+                limit: WALMART_SHOWER_GC_SEASON_LIMIT,
+                issuedCount: 0,
+                remainingCount: WALMART_SHOWER_GC_SEASON_LIMIT,
+                records: [],
+            },
+            { headers: { 'Cache-Control': 'private, no-store' } },
+        );
     }
 
     const { data, error } = await getServiceClient()
@@ -89,8 +99,15 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ error: 'Could not load Walmart gift cards.' }, { status: 500 });
     }
 
+    const records = (data ?? []).map(mapRow);
     return NextResponse.json(
-        { season, records: (data ?? []).map(mapRow) },
+        {
+            season,
+            limit: WALMART_SHOWER_GC_SEASON_LIMIT,
+            issuedCount: records.length,
+            remainingCount: Math.max(0, WALMART_SHOWER_GC_SEASON_LIMIT - records.length),
+            records,
+        },
         { headers: { 'Cache-Control': 'private, no-store' } },
     );
 }
@@ -167,6 +184,12 @@ export async function POST(request: NextRequest) {
             }
             return NextResponse.json(
                 { error: 'This guest has already received a Walmart $25 gift card this season.' },
+                { status: 409 },
+            );
+        }
+        if (error.code === 'P0001') {
+            return NextResponse.json(
+                { error: `All ${WALMART_SHOWER_GC_SEASON_LIMIT} Walmart $25 gift cards for this season have already been handed out.` },
                 { status: 409 },
             );
         }

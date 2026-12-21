@@ -2,10 +2,11 @@
 
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
-import type { ShowerWalmartGiftCard, WalmartShowerGCStaff } from '@/lib/showers/walmartGiftCards';
+import { WALMART_SHOWER_GC_SEASON_LIMIT, type ShowerWalmartGiftCard, type WalmartShowerGCStaff } from '@/lib/showers/walmartGiftCards';
 
 interface ShowerGiftCardsState {
     season: string | null;
+    limit: number;
     records: ShowerWalmartGiftCard[];
     byGuestId: Record<string, ShowerWalmartGiftCard>;
     isLoading: boolean;
@@ -36,6 +37,7 @@ let activeLoadRequest = 0;
 export const useShowerGiftCardsStore = create<ShowerGiftCardsState>()(
     immer((set, get) => ({
         season: null,
+        limit: WALMART_SHOWER_GC_SEASON_LIMIT,
         records: [],
         byGuestId: {},
         isLoading: false,
@@ -62,11 +64,18 @@ export const useShowerGiftCardsStore = create<ShowerGiftCardsState>()(
                     const data = await response.json().catch(() => ({}));
                     throw new Error(data.error || 'Could not load Walmart gift cards.');
                 }
-                const payload = (await response.json()) as { season: string | null; records: ShowerWalmartGiftCard[] };
+                const payload = (await response.json()) as {
+                    season: string | null;
+                    limit?: number;
+                    records: ShowerWalmartGiftCard[];
+                };
                 if (requestId !== activeLoadRequest) return;
                 const records = Array.isArray(payload.records) ? payload.records : [];
                 set((draft) => {
                     draft.season = payload.season ?? season;
+                    draft.limit = typeof payload.limit === 'number' && payload.limit > 0
+                        ? payload.limit
+                        : WALMART_SHOWER_GC_SEASON_LIMIT;
                     draft.records = records;
                     draft.byGuestId = buildGuestMap(records);
                     draft.isLoading = false;

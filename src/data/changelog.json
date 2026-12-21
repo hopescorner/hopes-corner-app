@@ -1,5 +1,21 @@
 [
   {
+    "version": "0.67.35",
+    "date": "December 21, 2026",
+    "highlights": [
+      {
+        "type": "feature",
+        "title": "30-card cap and gift card report",
+        "description": "Tracks remaining Walmart $25 cards out of 30 with a downloadable CSV and printable report showing full card numbers and totals."
+      },
+      {
+        "type": "fix",
+        "title": "Fixed database test guest fixtures",
+        "description": "Added required guest columns in the shower Walmart gift card SQL test so CI passes."
+      }
+    ]
+  },
+  {
     "version": "0.67.34",
     "date": "December 21, 2026",
     "highlights": [
