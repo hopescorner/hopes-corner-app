@@ -147,7 +147,7 @@ export function HolidayQRScannerModal({
                 }
 
                 const reg: HolidayRegistration = data.registration;
-                if (fastCheckInMode && onFastCheckIn && reg.status === 'registered') {
+                if (fastCheckInMode && onFastCheckIn && reg.status === 'registered' && reg.reviewStatus !== 'needs_review') {
                     const success = await onFastCheckIn(reg);
                     if (session !== scanSessionRef.current) return;
                     if (!success) {

@@ -18,7 +18,7 @@ select
   n,
   public.current_holiday_event_year(),
   'Existing Family ' || n,
-  '65055501' || lpad((n % 100)::text, 2, '0'),
+  '650555' || lpad((n + 5000)::text, 4, '0'),
   'Mountain View',
   to_char(time '09:00' + interval '20 minutes' * ((n - 1) / 16), 'HH12:MI AM')
     || ' - ' || to_char(time '09:00' + interval '20 minutes' * ((n - 1) / 16 + 1), 'HH12:MI AM'),

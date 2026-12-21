@@ -356,6 +356,8 @@ describe('Holiday API Routes', () => {
                 p_phone: '6505550123',
                 p_city: 'Mountain View',
                 p_children: [expect.objectContaining({ name: 'Child A', gender: 'girl' })],
+                p_review_status: 'none',
+                p_fraud_flags: [],
             }));
             expect(json.registration.timeSlot).toBe('09:00 AM - 09:20 AM');
             expect(json.registration.ticketNumber).toBe(1);
@@ -406,10 +408,7 @@ describe('Holiday API Routes', () => {
             expect(mockRpc).not.toHaveBeenCalledWith('register_holiday_family', expect.anything());
         });
 
-        it('silently accepts fraud-flagged registrations and stores review flags without exposing them', async () => {
-            const mockUpdate = vi.fn(() => ({
-                eq: vi.fn(() => Promise.resolve({ error: null })),
-            }));
+        it('silently accepts fraud-flagged registrations and persists review flags atomically in the RPC', async () => {
             mockFrom.mockImplementation(() => ({
                 select: () => ({
                     neq: () => Promise.resolve({
@@ -427,9 +426,8 @@ describe('Holiday API Routes', () => {
                         error: null,
                     }),
                 }),
-                update: mockUpdate,
             }));
-            mockRpc.mockImplementation((functionName: string) => Promise.resolve(
+            mockRpc.mockImplementation((functionName: string, args?: Record<string, unknown>) => Promise.resolve(
                 functionName === 'consume_holiday_registration_attempt'
                     ? { data: true, error: null }
                     : {
@@ -443,6 +441,8 @@ describe('Holiday API Routes', () => {
                             timeSlot: '09:00 AM - 09:20 AM',
                             language: 'en',
                             status: 'registered',
+                            reviewStatus: 'needs_review',
+                            fraudFlags: args?.p_fraud_flags,
                             groceryCards: 1,
                             teenCards: 2,
                             children: [
@@ -477,14 +477,79 @@ describe('Holiday API Routes', () => {
             expect(json.fraudFlags).toBeUndefined();
             expect(json.reviewStatus).toBeUndefined();
             expect(JSON.stringify(json)).not.toMatch(/prior_year_birthdate_mismatch|impossible_sibling_gap|needs_review|ticketNumber|qrCodeDataUrl/i);
-            expect(mockUpdate).toHaveBeenCalledWith(expect.objectContaining({
-                review_status: 'needs_review',
-                fraud_flags: expect.arrayContaining([
+            expect(mockRpc).toHaveBeenCalledWith('register_holiday_family', expect.objectContaining({
+                p_review_status: 'needs_review',
+                p_fraud_flags: expect.arrayContaining([
                     expect.objectContaining({ code: 'prior_year_birthdate_mismatch' }),
                     expect.objectContaining({ code: 'prior_year_older_unlisted_child' }),
                     expect.objectContaining({ code: 'impossible_sibling_gap' }),
                 ]),
             }));
+        });
+
+        it('fails closed when existing registrations cannot be loaded for fraud checks', async () => {
+            mockFrom.mockImplementation(() => ({
+                select: () => ({
+                    neq: () => Promise.resolve({
+                        data: null,
+                        error: { message: 'history unavailable' },
+                    }),
+                }),
+            }));
+
+            const { POST } = await import('../register/route');
+            const req = new NextRequest('http://localhost:3000/api/holiday/register', {
+                method: 'POST',
+                body: JSON.stringify({
+                    parentName: 'Jane Doe',
+                    phone: '6505550123',
+                    city: 'Mountain View',
+                    language: 'en',
+                    children: [{ name: 'Child A', birthdate: '2019-03-15', age: 7, school: 'School' }],
+                }),
+            });
+
+            const res = await POST(req);
+            expect(res.status).toBe(503);
+            const json = await res.json();
+            expect(json.error).toMatch(/temporarily unavailable/i);
+            expect(mockRpc).not.toHaveBeenCalledWith('register_holiday_family', expect.anything());
+        });
+
+        it.each([
+            ['needs_review', 422, /see a Hope's Corner staff member/i],
+            ['none', 409, /already has a registration for this year/i],
+        ])('maps an atomic duplicate-phone race with existing review status %s to %i', async (existingReviewStatus, expectedStatus, expectedError) => {
+            mockRpc.mockImplementation((functionName: string) => Promise.resolve(
+                functionName === 'consume_holiday_registration_attempt'
+                    ? { data: true, error: null }
+                    : {
+                        data: {
+                            duplicatePhone: true,
+                            existingReviewStatus,
+                            relatedTicketNumber: 12,
+                        },
+                        error: null,
+                    }
+            ));
+
+            const { POST } = await import('../register/route');
+            const req = new NextRequest('http://localhost:3000/api/holiday/register', {
+                method: 'POST',
+                body: JSON.stringify({
+                    parentName: 'Jane Doe',
+                    phone: '6505550123',
+                    city: 'Mountain View',
+                    language: 'en',
+                    children: [{ name: 'Child A', birthdate: '2019-03-15', age: 7, school: 'School' }],
+                }),
+            });
+
+            const res = await POST(req);
+            expect(res.status).toBe(expectedStatus);
+            const json = await res.json();
+            expect(json.error).toMatch(expectedError);
+            expect(json.registration).toBeUndefined();
         });
 
         it('returns 422 see-staff message when re-submitting a phone already held for review', async () => {
@@ -1486,6 +1551,22 @@ describe('Holiday API Routes', () => {
                 }));
             });
 
+            it('blocks check-in of a registration held for staff review', async () => {
+                mockRpc.mockResolvedValueOnce({
+                    data: null,
+                    error: { message: 'REGISTRATION_NEEDS_REVIEW', code: 'P0001' },
+                });
+                const { POST } = await import('../staff/check-in/route');
+                const res = await POST(new NextRequest('http://localhost/api/holiday/staff/check-in', {
+                    method: 'POST',
+                    body: JSON.stringify({ id: 'reg-1' }),
+                }));
+
+                expect(res.status).toBe(409);
+                const json = await res.json();
+                expect(json.error).toMatch(/approve or cancel this registration before checking in/i);
+            });
+
             it('updates registration to checked_in', async () => {
                 const getStatus = mockRegistrationMutation('waitlisted');
 
@@ -1580,6 +1661,77 @@ describe('Holiday API Routes', () => {
                         age: calculateAge('2016-04-01'),
                         gender: null,
                     })],
+                    p_review_status: 'none',
+                    p_fraud_flags: [],
+                    p_block_duplicate_phone: false,
+                }));
+            });
+
+            it('records a duplicate-phone flag on a staff walk-in and marks it approved', async () => {
+                mockFrom.mockImplementation(() => ({
+                    select: () => ({
+                        neq: () => Promise.resolve({
+                            data: [
+                                {
+                                    id: 'existing-walkin-phone',
+                                    event_year: new Date().getFullYear(),
+                                    ticket_number: 14,
+                                    parent_name: 'Existing Family',
+                                    phone: '(650) 555-0123',
+                                    status: 'registered',
+                                    review_status: 'none',
+                                    holiday_children: [{ name: 'Other Kid', birthdate: '2018-01-01', age: 8, school: 'Castro' }],
+                                },
+                            ],
+                            error: null,
+                        }),
+                    }),
+                }));
+                mockRpc.mockResolvedValueOnce({
+                    data: {
+                        id: 'reg-walkin',
+                        ticketNumber: 15,
+                        eventYear: new Date().getFullYear(),
+                        parentName: 'Walk In Parent',
+                        phone: '6505550123',
+                        city: 'Mountain View',
+                        status: 'registered',
+                        reviewStatus: 'approved',
+                        fraudFlags: [{ code: 'duplicate_same_year_phone', severity: 'high', message: 'x' }],
+                        children: [],
+                        createdAt: '2026-11-01T12:00:00Z',
+                        updatedAt: '2026-11-01T12:00:00Z',
+                    },
+                    error: null,
+                });
+
+                const { POST } = await import('../staff/walk-in/route');
+                const res = await POST(new NextRequest('http://localhost:3000/api/holiday/staff/walk-in', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        parentName: 'Walk In Parent',
+                        phone: '6505550123',
+                        city: 'Mountain View',
+                        children: [{
+                            name: 'Walk In Kid',
+                            birthdate: '2016-04-01',
+                            age: 9,
+                            school: 'Castro Elementary',
+                        }],
+                    }),
+                }));
+
+                expect(res.status).toBe(200);
+                expect(mockRpc).toHaveBeenCalledWith('register_holiday_family', expect.objectContaining({
+                    p_review_status: 'approved',
+                    p_staff: 'Staff User',
+                    p_block_duplicate_phone: false,
+                    p_fraud_flags: expect.arrayContaining([
+                        expect.objectContaining({
+                            code: 'duplicate_same_year_phone',
+                            relatedTicketNumber: 14,
+                        }),
+                    ]),
                 }));
             });
 
@@ -1658,11 +1810,78 @@ describe('Holiday API Routes', () => {
                 expect(res.status).toBe(200);
                 expect(mockRpc).toHaveBeenCalledWith('create_holiday_waitlist_family', expect.objectContaining({
                     p_children: [expect.objectContaining({ name: 'Wait Kid', gender: 'girl' })],
+                    p_review_status: 'none',
+                    p_fraud_flags: [],
                 }));
                 const json = await res.json();
                 expect(json.registration.ticketNumber).toBe(241);
                 expect(json.registration.status).toBe('waitlisted');
                 expect(json.registration.shopperToken).toBeDefined();
+            });
+
+            it('stores prior-year fraud flags on a staff waitlist entry as approved', async () => {
+                mockFrom.mockImplementation(() => ({
+                    select: () => ({
+                        neq: () => Promise.resolve({
+                            data: [
+                                {
+                                    id: 'prior-waitlist',
+                                    event_year: new Date().getFullYear() - 1,
+                                    ticket_number: 3,
+                                    parent_name: 'Waitlist Parent',
+                                    phone: '(650) 555-0141',
+                                    status: 'checked_in',
+                                    holiday_children: [{ name: 'Wait Kid', birthdate: '2016-04-01', age: 10, school: 'MVHS' }],
+                                },
+                            ],
+                            error: null,
+                        }),
+                    }),
+                }));
+                mockRpc.mockResolvedValueOnce({
+                    data: {
+                        id: 'reg-waitlist',
+                        ticketNumber: 241,
+                        eventYear: new Date().getFullYear(),
+                        parentName: 'Waitlist Parent',
+                        phone: '6505550141',
+                        city: 'Mountain View',
+                        timeSlot: 'Waitlist',
+                        status: 'waitlisted',
+                        reviewStatus: 'approved',
+                        fraudFlags: [{ code: 'prior_year_birthdate_mismatch', severity: 'high', message: 'x' }],
+                        children: [],
+                        createdAt: '2026-11-01T12:00:00Z',
+                        updatedAt: '2026-11-01T12:00:00Z',
+                    },
+                    error: null,
+                });
+
+                const { POST } = await import('../staff/waitlist/route');
+                const res = await POST(new NextRequest('http://localhost:3000/api/holiday/staff/waitlist', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        parentName: 'Waitlist Parent',
+                        phone: '6505550141',
+                        city: 'Mountain View',
+                        children: [{
+                            name: 'Wait Kid',
+                            birthdate: '2011-04-01',
+                            age: 15,
+                            school: 'MVHS',
+                            gender: 'girl',
+                        }],
+                    }),
+                }));
+
+                expect(res.status).toBe(200);
+                expect(mockRpc).toHaveBeenCalledWith('create_holiday_waitlist_family', expect.objectContaining({
+                    p_review_status: 'approved',
+                    p_staff: 'Staff User',
+                    p_fraud_flags: expect.arrayContaining([
+                        expect.objectContaining({ code: 'prior_year_birthdate_mismatch' }),
+                    ]),
+                }));
             });
 
             it('returns a retryable error when the database does not have the waitlist function', async () => {
@@ -1685,7 +1904,7 @@ describe('Holiday API Routes', () => {
                 }));
 
                 expect(res.status).toBe(503);
-                expect(mockFrom).not.toHaveBeenCalled();
+                expect(mockRpc).toHaveBeenCalledWith('create_holiday_waitlist_family', expect.anything());
             });
         });
 

@@ -96,6 +96,15 @@ export function findSameYearPhoneMatch(
     return null;
 }
 
+export function buildDuplicatePhoneFlag(match: HistoricalHolidayRegistration): HolidayFraudFlag {
+    return {
+        code: 'duplicate_same_year_phone',
+        severity: 'high',
+        relatedTicketNumber: match.ticketNumber,
+        message: `Phone number is already registered for this year under Ticket #${match.ticketNumber}.`,
+    };
+}
+
 export function hasSameYearPhoneDuplicate(
     phone: string,
     existingRegistrations: ReadonlyArray<HistoricalHolidayRegistration>,

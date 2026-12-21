@@ -1884,8 +1884,14 @@ describe('age display parity (desktop + mobile)', () => {
                 expect(reviewSpy).toHaveBeenCalledWith('reg-fraud-1', 'cancel');
             });
 
-            fireEvent.click(screen.getByRole('button', { name: /Check In/i }));
-            expect(screen.getByText('Verification Required Before Distribution')).toBeVisible();
+            const checkInButton = screen.getByRole('button', { name: 'Check In' });
+            expect(checkInButton).toBeDisabled();
+            expect(checkInButton).toHaveAttribute(
+                'title',
+                expect.stringMatching(/approve or cancel this registration before checking in/i)
+            );
+            fireEvent.click(checkInButton);
+            expect(screen.queryByText('Verification Required Before Distribution')).toBeNull();
         } finally {
             confirmSpy.mockRestore();
         }

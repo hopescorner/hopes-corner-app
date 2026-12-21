@@ -7,6 +7,10 @@ import { holidayRegistrationValidationError } from '@/lib/holiday/validation';
 import { resolveHolidayChildAge, resolveHolidayChildAgeGroup } from '@/lib/holiday/ageGroups';
 import { normalizeHolidayChildName } from '@/lib/holiday/childName';
 import { generateHolidayShopperToken } from '@/lib/holiday/shopperToken';
+import {
+    evaluateStaffHolidayRegistrationFraud,
+    loadHolidayFraudHistory,
+} from '@/lib/holiday/registrationFraud';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +27,32 @@ export async function POST(req: NextRequest) {
         if (validationError) return NextResponse.json({ error: validationError }, { status: 400 });
 
         const supabase = getHolidayServiceClient();
+        const existingRegistrations = await loadHolidayFraudHistory(supabase).catch((historyError) => {
+            console.error('[holiday-staff-waitlist] Error loading registrations for fraud checks:', historyError);
+            return [];
+        });
+        const normalizedChildren = body.children.map((c) => {
+            const birthdate = c.birthdate?.trim() || null;
+            return {
+                name: normalizeHolidayChildName(c.name),
+                birthdate,
+                age: resolveHolidayChildAge({ age: c.age, birthdate }),
+                school: c.school?.trim() || null,
+                gender: c.gender?.trim() || null,
+            };
+        });
+        const fraud = evaluateStaffHolidayRegistrationFraud({
+            parentName: body.parentName.trim(),
+            phone: body.phone.trim(),
+            children: normalizedChildren.map((c) => ({
+                name: c.name,
+                birthdate: c.birthdate ?? undefined,
+                age: c.age,
+                school: c.school ?? undefined,
+            })),
+            existingRegistrations,
+        });
+        const staffName = authorization.session.user.name || authorization.session.user.email || 'staff';
 
         const { data, error } = await supabase.rpc('create_holiday_waitlist_family', {
             p_parent_name: body.parentName.trim(),
@@ -31,16 +61,10 @@ export async function POST(req: NextRequest) {
             p_housing_status: body.housingStatus || 'house_apartment',
             p_income_range: body.incomeRange || '0_40k',
             p_language: body.language || 'en',
-            p_children: body.children.map((c) => {
-                const birthdate = c.birthdate?.trim() || null;
-                return {
-                    name: normalizeHolidayChildName(c.name),
-                    birthdate,
-                    age: resolveHolidayChildAge({ age: c.age, birthdate }),
-                    school: c.school?.trim() || null,
-                    gender: c.gender?.trim() || null,
-                };
-            }),
+            p_children: normalizedChildren,
+            p_review_status: fraud.flags.length > 0 ? 'approved' : 'none',
+            p_fraud_flags: fraud.flags,
+            p_staff: staffName,
         });
 
         if (error) {

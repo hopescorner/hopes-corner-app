@@ -16,6 +16,7 @@ import {
     findSameYearPhoneMatch,
     type HistoricalHolidayRegistration,
 } from '@/lib/holiday/fraudDetection';
+import { loadHolidayFraudHistory } from '@/lib/holiday/registrationFraud';
 
 export const dynamic = 'force-dynamic';
 
@@ -89,31 +90,12 @@ export async function POST(req: NextRequest) {
             };
         });
 
-        let existingRegistrations: HistoricalHolidayRegistration[] = [];
+        let existingRegistrations: HistoricalHolidayRegistration[];
         try {
-            const query = supabase
-                .from('holiday_registrations')
-                .select('id, event_year, ticket_number, parent_name, phone, status, review_status, holiday_children(name, birthdate, age, school)')
-                .neq('status', 'cancelled');
-            if (query) {
-                const { data: existingRows, error: existingError } = await query;
-                if (existingError) {
-                    console.error('[holiday-register] Error loading registrations for fraud checks:', existingError);
-                } else if (Array.isArray(existingRows)) {
-                    existingRegistrations = existingRows.map((row) => ({
-                        id: row.id,
-                        eventYear: row.event_year,
-                        ticketNumber: row.ticket_number,
-                        parentName: row.parent_name || '',
-                        phone: row.phone || '',
-                        status: row.status || 'registered',
-                        reviewStatus: row.review_status ?? null,
-                        children: Array.isArray(row.holiday_children) ? row.holiday_children : [],
-                    }));
-                }
-            }
-        } catch (checkError) {
-            console.error('[holiday-register] Unexpected error loading registrations for fraud checks:', checkError);
+            existingRegistrations = await loadHolidayFraudHistory(supabase);
+        } catch (historyError) {
+            console.error('[holiday-register] Error loading registrations for fraud checks:', historyError);
+            return NextResponse.json({ error: t.errors.temporarilyUnavailable }, { status: 503 });
         }
 
         const existingPhoneMatch = findSameYearPhoneMatch(trimmedPhone, existingRegistrations, HOLIDAY_EVENT_YEAR);
@@ -146,6 +128,8 @@ export async function POST(req: NextRequest) {
             p_time_slot: body.timeSlot ? body.timeSlot.trim() : null,
             p_language: body.language || 'en',
             p_children: normalizedChildren,
+            p_review_status: fraudResult.reviewStatus,
+            p_fraud_flags: fraudResult.flags,
         });
 
         if (error) {
@@ -163,21 +147,17 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: t.errors.submissionFailed }, { status: 500 });
         }
 
-        if (fraudResult.flags.length > 0 && data?.id) {
-            try {
-                const { error: flagError } = await supabase
-                    .from('holiday_registrations')
-                    .update({
-                        review_status: fraudResult.reviewStatus,
-                        fraud_flags: fraudResult.flags,
-                    })
-                    .eq('id', data.id);
-                if (flagError) {
-                    console.error('[holiday-register] Failed to persist fraud review flags:', flagError);
-                }
-            } catch (flagException) {
-                console.error('[holiday-register] Unexpected error persisting fraud review flags:', flagException);
-            }
+        if (data?.duplicatePhone) {
+            const heldForReview = data.existingReviewStatus === 'needs_review';
+            return NextResponse.json(
+                { error: heldForReview ? t.errors.seeStaffToComplete : t.errors.alreadyRegistered },
+                { status: heldForReview ? 422 : 409 }
+            );
+        }
+
+        const finalReviewStatus = data?.reviewStatus ?? fraudResult.reviewStatus;
+        const finalFraudFlags = Array.isArray(data?.fraudFlags) ? data.fraudFlags : fraudResult.flags;
+        if (finalReviewStatus === 'needs_review' || finalFraudFlags.length > 0) {
             return NextResponse.json({ error: t.errors.seeStaffToComplete }, { status: 422 });
         }
 
@@ -192,9 +172,13 @@ export async function POST(req: NextRequest) {
 
         const qrCodeDataUrl = await generateTicketQRCodeDataUrl(ticketToken);
 
+        const registrationPayload = { ...data };
+        delete registrationPayload.reviewStatus;
+        delete registrationPayload.fraudFlags;
+
         return NextResponse.json({
             registration: {
-                ...data,
+                ...registrationPayload,
                 ticketToken,
                 qrCodeDataUrl,
             },

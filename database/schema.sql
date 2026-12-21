@@ -2980,6 +2980,25 @@ create trigger trg_sync_holiday_child_age_and_group
 before insert or update on public.holiday_children
 for each row execute function public.sync_holiday_child_age_and_group();
 
+create or replace function public.holiday_normalize_phone(p_phone text)
+returns text
+language plpgsql
+immutable
+set search_path = ''
+as $$
+declare
+  v_digits text := regexp_replace(coalesce(p_phone, ''), '\D', '', 'g');
+begin
+  if length(v_digits) = 11 and left(v_digits, 1) = '1' then
+    v_digits := substr(v_digits, 2);
+  end if;
+  return left(v_digits, 10);
+end;
+$$;
+
+revoke all on function public.holiday_normalize_phone(text) from public, anon, authenticated;
+grant execute on function public.holiday_normalize_phone(text) to service_role;
+
 create or replace function public.register_holiday_family(
   p_parent_name text,
   p_phone text,
@@ -2988,7 +3007,11 @@ create or replace function public.register_holiday_family(
   p_income_range text default '0_40k',
   p_time_slot text default null,
   p_language text default 'en',
-  p_children jsonb default '[]'::jsonb
+  p_children jsonb default '[]'::jsonb,
+  p_review_status text default 'none',
+  p_fraud_flags jsonb default '[]'::jsonb,
+  p_staff text default null,
+  p_block_duplicate_phone boolean default true
 )
 returns jsonb
 language plpgsql
@@ -3030,7 +3053,21 @@ declare
   v_updated_at timestamptz;
   v_inserted_children jsonb := '[]'::jsonb;
   v_child_record record;
+  v_review_status text := coalesce(nullif(trim(p_review_status), ''), 'none');
+  v_fraud_flags jsonb := case
+    when jsonb_typeof(p_fraud_flags) = 'array' then p_fraud_flags
+    else '[]'::jsonb
+  end;
+  v_phone_key text := public.holiday_normalize_phone(p_phone);
+  v_existing_review text;
+  v_existing_ticket integer;
+  v_child_key text;
+  v_child_dob date;
+  v_related_ticket integer;
 begin
+  if v_review_status not in ('none', 'needs_review', 'approved', 'rejected') then
+    raise exception 'INVALID_REVIEW_STATUS' using errcode = '22023';
+  end if;
   if p_parent_name is null or trim(p_parent_name) = '' then
     raise exception 'Parent/Guardian name is required' using errcode = '22023';
   end if;
@@ -3050,15 +3087,87 @@ begin
     raise exception 'Registration field is too long' using errcode = '22023';
   end if;
 
-  -- Validate slot against allowed slots if specified
   if v_assigned_slot != '' and not (v_assigned_slot = any(v_slots)) then
     raise exception 'INVALID_TIME_SLOT' using errcode = '22023';
   end if;
 
-  -- Transaction-level advisory lock prevents concurrent overbooking
   perform pg_advisory_xact_lock(hashtext('holiday_registration_' || v_event_year::text));
 
-  -- Auto-assign next chronological slot with capacity < c_max_per_slot if slot omitted
+  -- Same-year duplicate phone check runs inside the year lock so concurrent
+  -- submissions cannot both pass the application-level check.
+  v_existing_ticket := null;
+  v_existing_review := null;
+  select hr.review_status, hr.ticket_number
+  into v_existing_review, v_existing_ticket
+  from public.holiday_registrations hr
+  where hr.event_year = v_event_year
+    and hr.status <> 'cancelled'
+    and public.holiday_normalize_phone(hr.phone) = v_phone_key
+  order by hr.ticket_number
+  limit 1;
+
+  if v_existing_ticket is not null then
+    if p_block_duplicate_phone then
+      return jsonb_build_object(
+        'duplicatePhone', true,
+        'existingReviewStatus', v_existing_review,
+        'relatedTicketNumber', v_existing_ticket
+      );
+    end if;
+
+    if not exists (
+      select 1
+      from jsonb_array_elements(v_fraud_flags) f
+      where f->>'code' = 'duplicate_same_year_phone'
+    ) then
+      v_fraud_flags := v_fraud_flags || jsonb_build_array(jsonb_build_object(
+        'code', 'duplicate_same_year_phone',
+        'severity', 'high',
+        'relatedTicketNumber', v_existing_ticket,
+        'message', 'Phone number is already registered for this year under Ticket #' || v_existing_ticket || '.'
+      ));
+    end if;
+  end if;
+
+  -- Re-check shared children across families under the same lock.
+  for v_child in select * from jsonb_array_elements(p_children) loop
+    if nullif(trim(v_child->>'birthdate'), '') is not null then
+      v_child_dob := (v_child->>'birthdate')::date;
+      v_child_key := lower(regexp_replace(btrim(coalesce(v_child->>'name', '')), '\s+', ' ', 'g'));
+      if v_child_key <> '' then
+        v_related_ticket := null;
+        select hr.ticket_number
+        into v_related_ticket
+        from public.holiday_children hc
+        join public.holiday_registrations hr on hr.id = hc.registration_id
+        where hr.event_year = v_event_year
+          and hr.status <> 'cancelled'
+          and hc.birthdate = v_child_dob
+          and lower(regexp_replace(btrim(hc.name), '\s+', ' ', 'g')) = v_child_key
+        order by hr.ticket_number
+        limit 1;
+
+        if v_related_ticket is not null and not exists (
+          select 1
+          from jsonb_array_elements(v_fraud_flags) f
+          where f->>'code' = 'shared_child_across_families'
+            and (f->>'relatedTicketNumber')::integer = v_related_ticket
+        ) then
+          v_fraud_flags := v_fraud_flags || jsonb_build_array(jsonb_build_object(
+            'code', 'shared_child_across_families',
+            'severity', 'high',
+            'relatedTicketNumber', v_related_ticket,
+            'message', trim(v_child->>'name') || ' (' || to_char(v_child_dob, 'MM/DD/YYYY') || ') is already registered under Ticket #' || v_related_ticket || '.'
+          ));
+        end if;
+      end if;
+    end if;
+  end loop;
+
+  if jsonb_array_length(v_fraud_flags) > 0 and v_review_status = 'none' then
+    v_review_status := 'needs_review';
+  end if;
+
   if v_assigned_slot = '' then
     foreach v_slot_item in array v_slots loop
       select count(*)
@@ -3078,7 +3187,6 @@ begin
       raise exception 'ALL_SLOTS_FULL' using errcode = 'P0001';
     end if;
   else
-    -- Verify requested slot capacity
     select count(*)
     into v_slot_count
     from public.holiday_registrations
@@ -3091,7 +3199,6 @@ begin
     end if;
   end if;
 
-  -- Card entitlement logic
   if jsonb_array_length(p_children) > 0 then
     v_grocery_cards := 1;
   end if;
@@ -3108,7 +3215,6 @@ begin
     end if;
   end loop;
 
-  -- Insert registration record
   insert into public.holiday_registrations (
     event_year,
     parent_name,
@@ -3120,7 +3226,11 @@ begin
     language,
     status,
     grocery_cards,
-    teen_cards
+    teen_cards,
+    review_status,
+    fraud_flags,
+    reviewed_at,
+    reviewed_by
   ) values (
     v_event_year,
     trim(p_parent_name),
@@ -3132,12 +3242,15 @@ begin
     coalesce(nullif(trim(p_language), ''), 'en'),
     'registered',
     v_grocery_cards,
-    v_teen_cards
+    v_teen_cards,
+    v_review_status,
+    v_fraud_flags,
+    case when v_review_status = 'approved' then now() else null end,
+    case when v_review_status = 'approved' then nullif(trim(coalesce(p_staff, '')), '') else null end
   )
   returning id, ticket_number, created_at, updated_at
   into v_reg_id, v_ticket_number, v_created_at, v_updated_at;
 
-  -- Insert children atomically
   for v_child in select * from jsonb_array_elements(p_children) loop
     v_child_name := trim(v_child->>'name');
     v_child_age := public.holiday_child_age(
@@ -3206,6 +3319,8 @@ begin
     'timeSlot', v_assigned_slot,
     'language', coalesce(nullif(trim(p_language), ''), 'en'),
     'status', 'registered',
+    'reviewStatus', v_review_status,
+    'fraudFlags', v_fraud_flags,
     'groceryCards', v_grocery_cards,
     'teenCards', v_teen_cards,
     'children', v_inserted_children,
@@ -3215,8 +3330,8 @@ begin
 end;
 $$;
 
-revoke all on function public.register_holiday_family(text, text, text, text, text, text, text, jsonb) from public, anon, authenticated;
-grant execute on function public.register_holiday_family(text, text, text, text, text, text, text, jsonb) to service_role;
+revoke all on function public.register_holiday_family(text, text, text, text, text, text, text, jsonb, text, jsonb, text, boolean) from public, anon, authenticated;
+grant execute on function public.register_holiday_family(text, text, text, text, text, text, text, jsonb, text, jsonb, text, boolean) to service_role;
 
 create or replace function public.create_holiday_waitlist_family(
   p_parent_name text,
@@ -3225,7 +3340,10 @@ create or replace function public.create_holiday_waitlist_family(
   p_housing_status text default 'house_apartment',
   p_income_range text default '0_40k',
   p_language text default 'en',
-  p_children jsonb default '[]'::jsonb
+  p_children jsonb default '[]'::jsonb,
+  p_review_status text default 'none',
+  p_fraud_flags jsonb default '[]'::jsonb,
+  p_staff text default null
 )
 returns jsonb
 language plpgsql
@@ -3248,7 +3366,15 @@ declare
   v_updated_at timestamptz;
   v_inserted_children jsonb := '[]'::jsonb;
   v_child_record record;
+  v_review_status text := coalesce(nullif(trim(p_review_status), ''), 'none');
+  v_fraud_flags jsonb := case
+    when jsonb_typeof(p_fraud_flags) = 'array' then p_fraud_flags
+    else '[]'::jsonb
+  end;
 begin
+  if v_review_status not in ('none', 'needs_review', 'approved', 'rejected') then
+    raise exception 'INVALID_REVIEW_STATUS' using errcode = '22023';
+  end if;
   if p_parent_name is null or trim(p_parent_name) = '' then
     raise exception 'Parent/Guardian name is required' using errcode = '22023';
   end if;
@@ -3268,7 +3394,10 @@ begin
     raise exception 'Registration field is too long' using errcode = '22023';
   end if;
 
-  -- The same sequence also backs the default for regular registrations.
+  if jsonb_array_length(v_fraud_flags) > 0 and v_review_status = 'none' then
+    v_review_status := 'needs_review';
+  end if;
+
   loop
     v_ticket_number := nextval('public.holiday_registrations_ticket_number_seq');
     exit when v_ticket_number >= c_waitlist_ticket_start;
@@ -3286,7 +3415,11 @@ begin
     language,
     status,
     grocery_cards,
-    teen_cards
+    teen_cards,
+    review_status,
+    fraud_flags,
+    reviewed_at,
+    reviewed_by
   ) values (
     v_ticket_number,
     v_event_year,
@@ -3299,7 +3432,11 @@ begin
     coalesce(nullif(trim(p_language), ''), 'en'),
     'waitlisted',
     v_grocery_cards,
-    v_teen_cards
+    v_teen_cards,
+    v_review_status,
+    v_fraud_flags,
+    case when v_review_status = 'approved' then now() else null end,
+    case when v_review_status = 'approved' then nullif(trim(coalesce(p_staff, '')), '') else null end
   )
   returning id, created_at, updated_at
   into v_reg_id, v_created_at, v_updated_at;
@@ -3372,6 +3509,8 @@ begin
     'timeSlot', c_waitlist_slot,
     'language', coalesce(nullif(trim(p_language), ''), 'en'),
     'status', 'waitlisted',
+    'reviewStatus', v_review_status,
+    'fraudFlags', v_fraud_flags,
     'groceryCards', v_grocery_cards,
     'teenCards', v_teen_cards,
     'children', v_inserted_children,
@@ -3381,8 +3520,8 @@ begin
 end;
 $$;
 
-revoke all on function public.create_holiday_waitlist_family(text, text, text, text, text, text, jsonb) from public, anon, authenticated;
-grant execute on function public.create_holiday_waitlist_family(text, text, text, text, text, text, jsonb) to service_role;
+revoke all on function public.create_holiday_waitlist_family(text, text, text, text, text, text, jsonb, text, jsonb, text) from public, anon, authenticated;
+grant execute on function public.create_holiday_waitlist_family(text, text, text, text, text, text, jsonb, text, jsonb, text) to service_role;
 
 create or replace function public.reset_holiday_ticket_counter(
   p_clear_registrations boolean default true,
@@ -3666,7 +3805,6 @@ create or replace function public.save_holiday_check_in(
   p_staff text, p_notes text, p_grocery integer, p_teen integer,
   p_grocery_numbers text[], p_teen_numbers text[],
   p_grocery_brands text[] default null, p_teen_brands text[] default null,
-  -- JSON arrays in card order: {"name": text, "amount": integer} or null.
   p_grocery_custom jsonb default null, p_teen_custom jsonb default null,
   p_cards_completed boolean default null
 ) returns jsonb language plpgsql set search_path = '' as $$
@@ -3674,7 +3812,21 @@ declare
   saved public.holiday_registrations;
   v_grocery integer := case when p_grocery_numbers is null or p_teen_numbers is null then 0 else cardinality(p_grocery_numbers) end;
   v_teen integer := case when p_grocery_numbers is null or p_teen_numbers is null then 0 else cardinality(p_teen_numbers) end;
+  v_review_status text;
+  v_reg_status text;
 begin
+  select hr.review_status, hr.status
+  into v_review_status, v_reg_status
+  from public.holiday_registrations hr
+  where hr.id = p_id and hr.event_year = p_year
+  for update;
+
+  if not p_editing
+    and v_review_status = 'needs_review'
+    and v_reg_status in ('registered', 'waitlisted') then
+    raise exception 'REGISTRATION_NEEDS_REVIEW' using errcode = 'P0001';
+  end if;
+
   update public.holiday_registrations
   set status = 'checked_in',
       grocery_cards = v_grocery,
@@ -3694,7 +3846,6 @@ begin
   if not found then return null; end if;
 
   if p_grocery_numbers is null or p_teen_numbers is null then
-    -- Old clients without serial fields must never erase an existing assignment.
     if exists (select from public.holiday_gift_cards where registration_id = p_id) then
       raise exception 'Reopen the check-in to review its cards' using errcode = '40001';
     end if;
@@ -3704,7 +3855,6 @@ begin
       raise exception 'Too many card numbers' using errcode = '23514';
     end if;
     delete from public.holiday_gift_cards where registration_id = p_id;
-    -- A missing store list or entry leaves that card's store empty.
     insert into public.holiday_gift_cards(registration_id, kind, serial, position, brand, brand_name, amount)
       select p_id, 'grocery', number, n, p_grocery_brands[n::integer],
         p_grocery_custom->(n::integer - 1)->>'name', (p_grocery_custom->(n::integer - 1)->>'amount')::integer

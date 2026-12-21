@@ -106,6 +106,12 @@ async function saveCheckIn(req: NextRequest, editing: boolean) {
         if (error?.code === '40001') {
             return NextResponse.json({ error: 'Reopen this ticket to review its cards.' }, { status: 409 });
         }
+        if (error?.message?.includes('REGISTRATION_NEEDS_REVIEW')) {
+            return NextResponse.json(
+                { error: 'Approve or cancel this registration before checking in.' },
+                { status: 409 }
+            );
+        }
         if (error) {
             // Database error details can contain the full serial.
             console.error('[holiday-staff-checkin] Save failed', error.code);

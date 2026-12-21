@@ -39,6 +39,7 @@ export type HolidayFraudFlagCode =
     | 'prior_year_too_many_new_children'
     | 'prior_year_older_unlisted_child'
     | 'shared_child_across_families'
+    | 'duplicate_same_year_phone'
     | 'impossible_sibling_gap'
     | 'same_birthdate'
     | 'birthdates_within_year'

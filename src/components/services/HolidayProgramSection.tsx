@@ -506,7 +506,9 @@ const HolidayDesktopRow = memo(function HolidayDesktopRow({
                             <button
                                 type="button"
                                 onClick={() => onOpenCheckIn(reg)}
-                                className="min-h-9 inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3 py-1.5 rounded-lg shadow-sm transition-all active:scale-95"
+                                disabled={needsReview}
+                                title={needsReview ? 'Approve or cancel this registration before checking in' : undefined}
+                                className="min-h-9 inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3 py-1.5 rounded-lg shadow-sm transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-emerald-600 disabled:active:scale-100"
                             >
                                 <UserCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                 <span>Check In</span>
@@ -837,7 +839,9 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
                         <button
                             type="button"
                             onClick={() => onOpenCheckIn(reg)}
-                            className="min-h-11 flex-1 inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3 py-2.5 rounded-xl shadow-sm transition-all active:scale-95"
+                            disabled={needsReview}
+                            title={needsReview ? 'Approve or cancel this registration before checking in' : undefined}
+                            className="min-h-11 flex-1 inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3 py-2.5 rounded-xl shadow-sm transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-emerald-600 disabled:active:scale-100"
                         >
                             <UserCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
                             <span>Check In</span>
@@ -1069,6 +1073,10 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
     }, [filteredViewModels.length]);
 
     const openCheckInModal = useCallback((reg: HolidayRegistration) => {
+        if (reg.reviewStatus === 'needs_review') {
+            toast.error('Approve or cancel this registration before checking in.');
+            return;
+        }
         setCheckInModalReg(reg);
     }, []);
 
@@ -1114,6 +1122,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
 
     const handleFastCheckIn = useCallback(
         async (reg: HolidayRegistration): Promise<false | HolidayRegistration> => {
+            if (reg.reviewStatus === 'needs_review') return false;
             const saved = await checkInRegistration(reg.id, {
                 groceryCards: 0,
                 teenCards: 0,
