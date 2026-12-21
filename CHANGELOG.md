@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.67.39] - 2026-12-21
+
+### Improved
+
+- **Clearer shower and laundry booking windows.** Open times are now grouped as "Open now" and "Later today", with full, blocked, and passed times set apart below. Times that ended more than 10 minutes ago can no longer be picked.
+- **Weekly laundry limit shows at check-in.** Guests who have used this week's laundry loads are flagged on their check-in card before booking is attempted.
+
+### Fixed
+
+- **Service counts no longer include ended times.** The check-in overview now marks showers and laundry Closed once today's times have passed, instead of showing them as open or waitlist-only.
+
 ## [0.67.38] - 2026-12-21
 
 ### Improved

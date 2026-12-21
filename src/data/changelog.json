@@ -1,5 +1,21 @@
 [
   {
+    "version": "0.67.39",
+    "date": "December 21, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Clearer shower and laundry booking",
+        "description": "Times group into Open now and Later today, with full and passed times set apart."
+      },
+      {
+        "type": "fix",
+        "title": "Weekly laundry limit at check-in",
+        "description": "Guests at this week's limit are flagged right away instead of at booking time."
+      }
+    ]
+  },
+  {
     "version": "0.67.38",
     "date": "December 21, 2026",
     "highlights": [
