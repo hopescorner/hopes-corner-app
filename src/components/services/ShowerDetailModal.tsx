@@ -6,6 +6,10 @@ import { SHOWER_AMENITY_ITEMS as AMENITY_ITEMS } from './showerAmenityItems';
 import { motion, AnimatePresence } from 'framer-motion';
 import { WaiverBadge } from '@/components/ui/WaiverBadge';
 import { ServiceCardReminder } from '@/components/ui/ReminderIndicator';
+import { HolidayCardBrandLogo } from './HolidayCardBrandPicker';
+import { WalmartGiftCardModal } from './WalmartGiftCardModal';
+import { getWalmartShowerGiftCardSeason, isWalmartShowerGiftCardSeason } from '@/lib/showers/walmartGiftCards';
+import { useShowerGiftCardsStore } from '@/stores/useShowerGiftCardsStore';
 import { useItemsStore } from '@/stores/useItemsStore';
 import { useServicesStore } from '@/stores/useServicesStore';
 import { formatTimeElapsed } from '@/lib/utils/date';
@@ -27,12 +31,31 @@ export function ShowerDetailModal({ isOpen, onClose, record, guest, readOnly = f
     const [undoLoading, setUndoLoading] = useState<string | null>(null);
     const [markingDone, setMarkingDone] = useState(false);
     const [isWaiverModalOpen, setIsWaiverModalOpen] = useState(false);
+    const [isGiftCardModalOpen, setIsGiftCardModalOpen] = useState(false);
+    const [isUndoingGiftCard, setIsUndoingGiftCard] = useState(false);
+    const giftCardsByGuestId = useShowerGiftCardsStore((s) => s.byGuestId);
+    const loadGiftCardsForSeason = useShowerGiftCardsStore((s) => s.loadForSeason);
+    const undoGiftCard = useShowerGiftCardsStore((s) => s.undoCard);
+    const showerDateKey = typeof record?.dateKey === 'string' && record.dateKey
+        ? record.dateKey
+        : typeof record?.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(record.date)
+            ? record.date.slice(0, 10)
+            : undefined;
+    const showWalmartGC = isWalmartShowerGiftCardSeason(showerDateKey);
+    const walmartSeason = getWalmartShowerGiftCardSeason(showerDateKey);
+    const guestGiftCard = guest?.id ? giftCardsByGuestId[guest.id] : undefined;
 
     useEffect(() => {
         if (isOpen && guest?.id) {
             fetchItemsForGuest(guest.id);
         }
     }, [isOpen, guest?.id, fetchItemsForGuest]);
+
+    useEffect(() => {
+        if (isOpen && showWalmartGC && walmartSeason) {
+            void loadGiftCardsForSeason(walmartSeason);
+        }
+    }, [isOpen, showWalmartGC, walmartSeason, loadGiftCardsForSeason]);
 
     // Hide this modal when waiver modal is open to prevent stacking
     if (!isOpen || !record || !guest || isWaiverModalOpen) return null;
@@ -173,6 +196,68 @@ export function ShowerDetailModal({ isOpen, onClose, record, guest, readOnly = f
                     </div>
 
                     {/* Amenities Section */}
+                    {showWalmartGC && (
+                        <div className="rounded-xl border border-[#0053E2]/25 bg-[#0053E2]/5 p-4 space-y-3">
+                            <div className="flex items-center justify-between gap-3">
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                    <HolidayCardBrandLogo brand="walmart" className="size-7 shrink-0" />
+                                    <div className="min-w-0">
+                                        <p className="text-sm font-extrabold text-[#003D99]">Walmart $25 Gift Card</p>
+                                        <p className="text-xs font-medium text-slate-700">
+                                            {guestGiftCard
+                                                ? `Given by ${guestGiftCard.handedOutBy} · ••••${guestGiftCard.last4}`
+                                                : 'Pending — 1 per guest (Dec–Jan)'}
+                                        </p>
+                                    </div>
+                                </div>
+                                {guestGiftCard ? (
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800 whitespace-nowrap">
+                                        <CheckCircle size={13} aria-hidden="true" />
+                                        Issued
+                                    </span>
+                                ) : (
+                                    <span className="inline-flex items-center rounded-full bg-[#FFC220]/30 px-2.5 py-1 text-xs font-bold text-[#003D99] whitespace-nowrap">
+                                        Pending
+                                    </span>
+                                )}
+                            </div>
+                            {!guestGiftCard && !readOnly && (
+                                <button
+                                    type="button"
+                                    onClick={() => setIsGiftCardModalOpen(true)}
+                                    className="w-full min-h-11 rounded-xl bg-[#0053E2] px-4 text-sm font-bold text-white hover:bg-[#0041B3] transition-colors flex items-center justify-center gap-2"
+                                >
+                                    <HolidayCardBrandLogo brand="walmart" className="size-4" />
+                                    <span>Scan &amp; Issue $25 Gift Card</span>
+                                </button>
+                            )}
+                            {guestGiftCard && !readOnly && (
+                                <div className="flex items-center justify-between gap-2 text-xs text-slate-600">
+                                    <span>Issued {new Date(guestGiftCard.issuedAt).toLocaleDateString()}</span>
+                                    <button
+                                        type="button"
+                                        disabled={isUndoingGiftCard}
+                                        onClick={async () => {
+                                            if (!window.confirm('Remove this Walmart $25 gift card record so it can be re-issued?')) return;
+                                            setIsUndoingGiftCard(true);
+                                            try {
+                                                const res = await undoGiftCard(guest.id, guestGiftCard.season);
+                                                if (res.ok) toast.success('Walmart gift card record removed');
+                                                else toast.error(res.error);
+                                            } finally {
+                                                setIsUndoingGiftCard(false);
+                                            }
+                                        }}
+                                        className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2.5 font-bold text-amber-800 hover:bg-amber-100 disabled:opacity-50"
+                                    >
+                                        {isUndoingGiftCard ? <Loader2 size={13} className="animate-spin" /> : <Undo2 size={13} />}
+                                        <span>Undo</span>
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    )}
+
                     <div>
                         <h3 className="text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2">
                             <Package className="text-emerald-700" size={20} />
@@ -277,6 +362,13 @@ export function ShowerDetailModal({ isOpen, onClose, record, guest, readOnly = f
                     )}
                 </div>
             </motion.div>
+            <WalmartGiftCardModal
+                isOpen={isGiftCardModalOpen}
+                onClose={() => setIsGiftCardModalOpen(false)}
+                guestId={guest.id}
+                guestName={guest.preferredName || guest.name || 'Guest'}
+                showerReservationId={record.id}
+            />
         </div>
     );
 }

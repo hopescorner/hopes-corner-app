@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.34] - 2026-12-21
+
+### Added
+
+- **Walmart \$25 gift cards for shower guests (Dec–Jan).** Added a seasonal (December–January, Pacific time) Walmart-branded **\$25 GC pending** / **GC Given** badge and modal on the Showers tab, with staff attribution (**Araceli**, **Isabelle** default, **Priscilla**), QR and 1D barcode scanning with manual entry fallback, one-card-per-guest-per-season and unique card serial enforcement in Postgres (`public.shower_walmart_gift_cards`), and tap-to-undo support from both the issued badge and shower detail modal.
+
 ## [0.67.33] - 2026-12-21
 
 ### Changed

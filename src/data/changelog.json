@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.34",
+    "date": "December 21, 2026",
+    "highlights": [
+      {
+        "type": "feature",
+        "title": "Walmart $25 shower gift cards",
+        "description": "Seasonal Dec–Jan badge with QR scanning, staff tracking (Isabelle default), duplicate blocking, and quick undo."
+      }
+    ]
+  },
+  {
     "version": "0.67.33",
     "date": "December 21, 2026",
     "highlights": [

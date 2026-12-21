@@ -18,6 +18,10 @@ import { cn } from '@/lib/utils/cn';
 import toast from 'react-hot-toast';
 import { CompactWaiverIndicator } from '@/components/ui/CompactWaiverIndicator';
 import { HousingStatusBadge } from '@/components/ui/HousingStatusBadge';
+import { WalmartGiftCardBadge } from './WalmartGiftCardBadge';
+import { WalmartGiftCardModal } from './WalmartGiftCardModal';
+import { getWalmartShowerGiftCardSeason, isWalmartShowerGiftCardSeason, type ShowerWalmartGiftCard } from '@/lib/showers/walmartGiftCards';
+import { useShowerGiftCardsStore } from '@/stores/useShowerGiftCardsStore';
 import CompactShowerList from './CompactShowerList';
 import { ShowerDetailModal } from './ShowerDetailModal';
 import { SlotBlockModal } from '../admin/SlotBlockModal';
@@ -57,6 +61,16 @@ export function ShowersSection() {
     const [backfillSlotTime, setBackfillSlotTime] = useState('');
     const [isAddingBackfill, setIsAddingBackfill] = useState(false);
     const [showAddForm, setShowAddForm] = useState(false);
+    const [giftCardTarget, setGiftCardTarget] = useState<{ guestId: string; guestName: string; recordId: string } | null>(null);
+    const giftCardSeason = useMemo(() => getWalmartShowerGiftCardSeason(selectedDate), [selectedDate]);
+    const showGiftCards = isWalmartShowerGiftCardSeason(selectedDate);
+    const loadGiftCardsForSeason = useShowerGiftCardsStore((s) => s.loadForSeason);
+    const giftCardsByGuestId = useShowerGiftCardsStore((s) => s.byGuestId);
+
+    useEffect(() => {
+        if (!showGiftCards || !giftCardSeason) return;
+        void loadGiftCardsForSeason(giftCardSeason);
+    }, [showGiftCards, giftCardSeason, loadGiftCardsForSeason]);
 
     // Check if user is admin/staff
     const userRole = (session?.user as any)?.role || '';
@@ -455,6 +469,8 @@ export function ShowersSection() {
                     onAssignSlot={setAssignGuestId}
                     readOnly={isViewingPast}
                     waitlistQueueMap={activeTab === 'waitlist' ? waitlistQueueMap : undefined}
+                    showGiftCards={showGiftCards}
+                    onIssueGiftCard={(guestId, guestName, recordId) => setGiftCardTarget({ guestId, guestName, recordId })}
                 />
             ) : (
                 /* Grid of Shower Cards */
@@ -471,6 +487,9 @@ export function ShowersSection() {
                                     onClick={() => handleGuestClick(record.guestId, record.id)}
                                     readOnly={isViewingPast}
                                     queuePosition={activeTab === 'waitlist' ? waitlistQueueMap.get(record.id) : undefined}
+                                    showGiftCards={showGiftCards}
+                                    giftCard={record.guestId ? giftCardsByGuestId[record.guestId] : undefined}
+                                    onIssueGiftCard={(guestId, guestName, recordId) => setGiftCardTarget({ guestId, guestName, recordId })}
                                 />
                             ))
                         ) : (
@@ -530,11 +549,21 @@ export function ShowersSection() {
                 onClose={() => setShowSlotManager(false)}
                 serviceType="shower"
             />
+
+            {giftCardTarget && (
+                <WalmartGiftCardModal
+                    isOpen={true}
+                    onClose={() => setGiftCardTarget(null)}
+                    guestId={giftCardTarget.guestId}
+                    guestName={giftCardTarget.guestName}
+                    showerReservationId={giftCardTarget.recordId}
+                />
+            )}
         </div>
     );
 }
 
-function ShowerListItem({ record, guest, onClick, readOnly = false, queuePosition, timeCue, onAssignSlot }: { record: any, guest: any, onClick?: () => void, readOnly?: boolean, queuePosition?: number, timeCue?: string, onAssignSlot?: () => void }) {
+function ShowerListItem({ record, guest, onClick, readOnly = false, queuePosition, timeCue, onAssignSlot, showGiftCards = false, giftCard, onIssueGiftCard }: { record: any, guest: any, onClick?: () => void, readOnly?: boolean, queuePosition?: number, timeCue?: string, onAssignSlot?: () => void, showGiftCards?: boolean, giftCard?: ShowerWalmartGiftCard, onIssueGiftCard?: (guestId: string, guestName: string, recordId: string) => void }) {
     const [isUpdating, setIsUpdating] = useState(false);
     const updateShowerStatus = useServicesStore((s) => s.updateShowerStatus);
 
@@ -615,6 +644,14 @@ function ShowerListItem({ record, guest, onClick, readOnly = false, queuePositio
                         </div>
                         <div className="mt-2 flex items-center gap-2 flex-wrap">
                             <HousingStatusBadge housingStatus={guest?.housingStatus} />
+                            {showGiftCards && record.guestId && (
+                                <WalmartGiftCardBadge
+                                    card={giftCard}
+                                    onClick={!readOnly && onIssueGiftCard
+                                        ? () => onIssueGiftCard(record.guestId, guest ? (guest.preferredName || guest.name) : 'Guest', record.id)
+                                        : undefined}
+                                />
+                            )}
                         </div>
                     </div>
                 </div>

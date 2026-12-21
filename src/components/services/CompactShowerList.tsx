@@ -5,7 +5,10 @@ import { User, Clock, CheckCircle, AlertCircle, XCircle, RotateCcw, Loader2 } fr
 import { useGuestsStore } from '@/stores/useGuestsStore';
 import { useServicesStore } from '@/stores/useServicesStore';
 import { useItemsStore } from '@/stores/useItemsStore';
+import { useShowerGiftCardsStore } from '@/stores/useShowerGiftCardsStore';
 import { ShowerIneligibleSupplies } from './ShowerIneligibleSupplies';
+import { WalmartGiftCardBadge } from './WalmartGiftCardBadge';
+import type { ShowerWalmartGiftCard } from '@/lib/showers/walmartGiftCards';
 import { HousingStatusBadge } from '@/components/ui/HousingStatusBadge';
 import { CompactWaiverIndicator } from '@/components/ui/CompactWaiverIndicator';
 import { ReminderIndicator } from '@/components/ui/ReminderIndicator';
@@ -20,9 +23,11 @@ interface Props {
     waitlistQueueMap?: Map<string, number>;
     timeCues?: Map<string, string>;
     onAssignSlot?: (guestId: string) => void;
+    showGiftCards?: boolean;
+    onIssueGiftCard?: (guestId: string, guestName: string, recordId: string) => void;
 }
 
-const ShowerListRow = memo(({ record, guestId, guestName, housingStatus, onGuestClick, readOnly = false, queuePosition, timeCue, onAssignSlot }: {
+const ShowerListRow = memo(({ record, guestId, guestName, housingStatus, onGuestClick, readOnly = false, queuePosition, timeCue, onAssignSlot, showGiftCards = false, giftCard, onIssueGiftCard }: {
     record: any;
     guestId?: string;
     guestName: string;
@@ -32,6 +37,9 @@ const ShowerListRow = memo(({ record, guestId, guestName, housingStatus, onGuest
     queuePosition?: number;
     timeCue?: string;
     onAssignSlot?: (guestId: string) => void;
+    showGiftCards?: boolean;
+    giftCard?: ShowerWalmartGiftCard;
+    onIssueGiftCard?: (guestId: string, guestName: string, recordId: string) => void;
 }) => {
     const [isUpdating, setIsUpdating] = useState(false);
     const updateShowerStatus = useServicesStore((s) => s.updateShowerStatus);
@@ -122,6 +130,14 @@ const ShowerListRow = memo(({ record, guestId, guestName, housingStatus, onGuest
             <div className="flex flex-wrap items-center gap-2 pl-14 sm:shrink-0 sm:gap-3 sm:pl-0">
                 <ReminderIndicator guestId={record.guestId} serviceType="shower" compact />
                 <CompactWaiverIndicator guestId={record.guestId} serviceType="shower" />
+                {showGiftCards && guestId && (
+                    <WalmartGiftCardBadge
+                        card={giftCard}
+                        onClick={!readOnly && onIssueGiftCard
+                            ? () => onIssueGiftCard(guestId, guestName, record.id)
+                            : undefined}
+                    />
+                )}
 
                 {!readOnly && record.status === 'waitlisted' && onAssignSlot && <button type="button" onClick={(event) => { event.stopPropagation(); onAssignSlot(record.guestId); }} className="min-h-11 rounded-lg bg-sky-700 px-4 text-sm font-bold text-white">Assign slot</button>}
                 {!readOnly && isActive && (
@@ -201,9 +217,10 @@ const ShowerListRow = memo(({ record, guestId, guestName, housingStatus, onGuest
 });
 ShowerListRow.displayName = "ShowerListRow";
 
-const CompactShowerList = memo(({ records, onGuestClick, readOnly = false, waitlistQueueMap, timeCues, onAssignSlot }: Props) => {
+const CompactShowerList = memo(({ records, onGuestClick, readOnly = false, waitlistQueueMap, timeCues, onAssignSlot, showGiftCards = false, onIssueGiftCard }: Props) => {
     const guests = useGuestsStore((s) => s.guests);
     const fetchItemsForGuests = useItemsStore((s) => s.fetchItemsForGuests);
+    const giftCardsByGuestId = useShowerGiftCardsStore((s) => s.byGuestId);
 
     const guestMap = useMemo(() => {
         const map = new Map<string, (typeof guests)[number]>();
@@ -258,6 +275,9 @@ const CompactShowerList = memo(({ records, onGuestClick, readOnly = false, waitl
                             queuePosition={waitlistQueueMap?.get(record.id)}
                             timeCue={timeCues?.get(record.id)}
                             onAssignSlot={onAssignSlot}
+                            showGiftCards={showGiftCards}
+                            giftCard={record.guestId ? giftCardsByGuestId[record.guestId] : undefined}
+                            onIssueGiftCard={onIssueGiftCard}
                         />
                     );
                 })}
