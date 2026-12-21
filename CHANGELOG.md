@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.36] - 2026-12-21
+
+### Improved
+
+- **Upgraded Walmart shower gift card scanner to match Holiday gift card scanning.** Added `BarcodeDetector.getSupportedFormats()` filtering (QR + all 7 1D barcode formats), high-resolution band cropping (up to `1280px`), auto close-up 2× zoom toggle, tap-to-focus with animated focus ring, WebKit `scrollIntoView` before `play()`, framing reticle with glare-tilt guidance, two-frame confirmation (`Hold steady…`), ZXing `TRY_HARDER` fallback even when native detection returns empty, red-channel filtering fallback, `attemptBoth` QR inversion, and automatic whitespace stripping on manual/pasted card codes.
+
 ## [0.67.35] - 2026-12-21
 
 ### Added

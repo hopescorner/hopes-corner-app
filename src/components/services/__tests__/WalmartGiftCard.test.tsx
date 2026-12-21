@@ -221,6 +221,92 @@ describe('WalmartGiftCardModal', () => {
         fireEvent.change(screen.getByLabelText(/QR \/ Card Code/i), { target: { value: '87458600009999' } });
         expect(screen.getByRole('button', { name: /Issue \$25 Card/i })).toBeDisabled();
     });
+
+    it('strips whitespace from pasted or typed card codes', () => {
+        render(
+            <WalmartGiftCardModal
+                isOpen={true}
+                onClose={vi.fn()}
+                guestId="g-space"
+                guestName="Alex Rivera"
+            />,
+        );
+
+        const input = screen.getByLabelText(/QR \/ Card Code/i);
+        fireEvent.change(input, { target: { value: '8745 8600 0012 3456' } });
+        expect(input).toHaveValue('8745860000123456');
+    });
+
+    it('enables zoom, tap-to-focus, torch, and filters BarcodeDetector formats when scanning', async () => {
+        const applyConstraints = vi.fn().mockResolvedValue(undefined);
+        const stopTrack = vi.fn();
+        const track = {
+            stop: stopTrack,
+            getCapabilities: () => ({
+                zoom: { min: 1, max: 3, step: 0.5 },
+                focusMode: ['continuous', 'single-shot'],
+                pointsOfInterest: true,
+                torch: true,
+            }),
+            applyConstraints,
+        };
+        const stream = {
+            getTracks: () => [track],
+            getVideoTracks: () => [track],
+        } as unknown as MediaStream;
+
+        const originalMediaDevices = navigator.mediaDevices;
+        Object.defineProperty(navigator, 'mediaDevices', {
+            configurable: true,
+            value: { getUserMedia: vi.fn().mockResolvedValue(stream) },
+        });
+        const originalPlay = HTMLMediaElement.prototype.play;
+        HTMLMediaElement.prototype.play = vi.fn().mockResolvedValue(undefined);
+        const originalDetector = (window as unknown as { BarcodeDetector?: unknown }).BarcodeDetector;
+        const detectFormatsSpy = vi.fn();
+        class FakeBarcodeDetector {
+            static async getSupportedFormats() {
+                return ['qr_code', 'code_128'];
+            }
+            constructor(opts: { formats: string[] }) {
+                detectFormatsSpy(opts.formats);
+            }
+            async detect() {
+                return [];
+            }
+        }
+        (window as unknown as { BarcodeDetector?: unknown }).BarcodeDetector = FakeBarcodeDetector;
+
+        try {
+            render(
+                <WalmartGiftCardModal
+                    isOpen={true}
+                    onClose={vi.fn()}
+                    guestId="g-scan"
+                    guestName="Alex Rivera"
+                />,
+            );
+
+            fireEvent.click(screen.getByRole('button', { name: /Scan QR \/ Barcode/i }));
+
+            expect(await screen.findByRole('button', { name: /Switch to 1× zoom/i })).toHaveAttribute('aria-pressed', 'true');
+            expect(screen.getByRole('button', { name: /Tap to focus camera/i })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: /Turn on flashlight/i })).toBeInTheDocument();
+            expect(screen.getByText(/Hold card 6–8 in away/i)).toBeInTheDocument();
+            expect(detectFormatsSpy).toHaveBeenCalledWith(['qr_code', 'code_128']);
+            expect(applyConstraints).toHaveBeenCalledWith({ advanced: [{ zoom: 2 }] });
+
+            fireEvent.click(screen.getByRole('button', { name: /Turn on flashlight/i }));
+            await waitFor(() => expect(screen.getByRole('button', { name: /Turn off flashlight/i })).toHaveAttribute('aria-pressed', 'true'));
+
+            fireEvent.click(screen.getByRole('button', { name: /Close camera/i }));
+            expect(stopTrack).toHaveBeenCalled();
+        } finally {
+            Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: originalMediaDevices });
+            HTMLMediaElement.prototype.play = originalPlay;
+            (window as unknown as { BarcodeDetector?: unknown }).BarcodeDetector = originalDetector;
+        }
+    });
 });
 
 describe('WalmartGiftCardReportModal', () => {

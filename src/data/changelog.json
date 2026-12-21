@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.36",
+    "date": "December 21, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Stronger Walmart gift card scanner",
+        "description": "Added auto 2× zoom, tap-to-focus, higher-res crop band, two-frame confirm, and full ZXing/QR fallbacks."
+      }
+    ]
+  },
+  {
     "version": "0.67.35",
     "date": "December 21, 2026",
     "highlights": [

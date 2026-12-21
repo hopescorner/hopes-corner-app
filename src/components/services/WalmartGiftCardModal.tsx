@@ -1,17 +1,26 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import jsQR from 'jsqr';
-import { Check, CheckCircle2, Flashlight, FlashlightOff, Loader2, QrCode, Undo2, X } from 'lucide-react';
+import { Check, CheckCircle2, Flashlight, FlashlightOff, Loader2, QrCode, Undo2, X, ZoomIn, ZoomOut } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { HolidayCardBrandLogo } from './HolidayCardBrandPicker';
 import {
+    BARCODE_DETECTOR_FORMATS,
     CARD_SCAN_INTERVAL_MS,
+    canTapToFocus,
+    computeBarcodeCropRect,
     createBarcodeConfirmer,
     enableContinuousAutofocus,
+    filterRedBarcode,
+    formatZoomLabel,
+    getCameraZoomCapability,
     openBarcodeCameraStream,
     playCardScanFeedback,
+    setTrackZoom,
+    triggerTapFocus,
+    type CameraZoomCapability,
 } from '@/lib/holiday/cardCameraControls';
 import { findTorchTrack, setTrackTorch, type TorchCapableTrack } from '@/lib/holiday/cameraTorch';
 import {
@@ -34,8 +43,15 @@ interface WalmartGiftCardModalProps {
     onIssued?: (record: ShowerWalmartGiftCard) => void;
 }
 
+const WALMART_DETECTOR_FORMATS = ['qr_code', ...BARCODE_DETECTOR_FORMATS] as const;
+
 interface NativeBarcodeDetector {
     detect: (source: ImageBitmapSource) => Promise<Array<{ rawValue?: string }>>;
+}
+
+interface NativeBarcodeDetectorCtor {
+    new (opts: { formats: string[] }): NativeBarcodeDetector;
+    getSupportedFormats?: () => Promise<string[]>;
 }
 
 export function WalmartGiftCardModal({
@@ -63,19 +79,35 @@ export function WalmartGiftCardModal({
     const [cameraError, setCameraError] = useState<string | null>(null);
     const [torchSupported, setTorchSupported] = useState(false);
     const [torchOn, setTorchOn] = useState(false);
+    const [zoomCapability, setZoomCapability] = useState<CameraZoomCapability | null>(null);
+    const [isZoomed, setIsZoomed] = useState(false);
+    const [focusSupported, setFocusSupported] = useState(false);
+    const [focusRing, setFocusRing] = useState<{ x: number; y: number } | null>(null);
+    const [confirming, setConfirming] = useState(false);
 
     const videoRef = useRef<HTMLVideoElement | null>(null);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
+    const canvasCtxRef = useRef<CanvasRenderingContext2D | null>(null);
     const streamRef = useRef<MediaStream | null>(null);
+    const videoTrackRef = useRef<MediaStreamTrack | null>(null);
     const torchTrackRef = useRef<TorchCapableTrack | null>(null);
+    const torchOnRef = useRef(false);
+    const focusTimerRef = useRef<number | null>(null);
     const scanStopRef = useRef(false);
 
     const stopCamera = useCallback(() => {
         scanStopRef.current = true;
-        if (torchTrackRef.current) {
-            void setTrackTorch(torchTrackRef.current, false);
-            torchTrackRef.current = null;
+        if (focusTimerRef.current !== null) {
+            window.clearTimeout(focusTimerRef.current);
+            focusTimerRef.current = null;
         }
+        canvasCtxRef.current = null;
+        if (torchTrackRef.current && torchOnRef.current) {
+            void setTrackTorch(torchTrackRef.current, false);
+        }
+        torchTrackRef.current = null;
+        torchOnRef.current = false;
+        videoTrackRef.current = null;
         if (streamRef.current) {
             streamRef.current.getTracks().forEach((track) => track.stop());
             streamRef.current = null;
@@ -85,6 +117,11 @@ export function WalmartGiftCardModal({
         }
         setTorchSupported(false);
         setTorchOn(false);
+        setZoomCapability(null);
+        setIsZoomed(false);
+        setFocusSupported(false);
+        setFocusRing(null);
+        setConfirming(false);
         setIsScanning(false);
     }, []);
 
@@ -105,83 +142,111 @@ export function WalmartGiftCardModal({
         if (!isOpen || !isScanning) return;
         scanStopRef.current = false;
         let timerId: number | null = null;
+        let rafId: number | null = null;
         let detector: NativeBarcodeDetector | null = null;
         let detectorFailed = false;
-        let zxingReader: import('@zxing/browser').BrowserMultiFormatOneDReader | null = null;
-        const confirmer = createBarcodeConfirmer(1, 500);
+        type Reader = import('@zxing/browser').BrowserMultiFormatOneDReader;
+        let readers: { standard: Reader; filtered: Reader } | null = null;
+        const confirmer = createBarcodeConfirmer(2, 700);
 
         const schedule = () => {
             if (scanStopRef.current) return;
             timerId = window.setTimeout(() => {
                 timerId = null;
-                void scanFrame();
+                if (scanStopRef.current) return;
+                rafId = requestAnimationFrame(() => {
+                    rafId = null;
+                    void scanFrame();
+                });
             }, CARD_SCAN_INTERVAL_MS);
         };
 
-        const ensureDetector = () => {
-            if (detector || detectorFailed || !('BarcodeDetector' in window)) return detector;
-            try {
-                const Ctor = (window as unknown as {
-                    BarcodeDetector: new (opts: { formats: string[] }) => NativeBarcodeDetector;
-                }).BarcodeDetector;
-                detector = new Ctor({
-                    formats: ['qr_code', 'code_128', 'code_39', 'ean_13', 'upc_a', 'itf', 'codabar'],
-                });
-            } catch {
-                detectorFailed = true;
-            }
-            return detector;
-        };
-
-        const ensureZxing = async () => {
-            if (zxingReader) return zxingReader;
+        const ensureZxingReaders = async () => {
+            if (readers) return readers;
             const { BarcodeFormat, BrowserMultiFormatOneDReader } = await import('@zxing/browser');
-            zxingReader = new BrowserMultiFormatOneDReader(
-                new Map<number, boolean | number[]>([
-                    [3, true],
-                    [2, [BarcodeFormat.CODE_128, BarcodeFormat.CODE_39, BarcodeFormat.EAN_13, BarcodeFormat.UPC_A, BarcodeFormat.ITF, BarcodeFormat.CODABAR]],
-                ]),
+            const makeReader = (formats: number[]) => new BrowserMultiFormatOneDReader(
+                new Map<number, boolean | number[]>([[3, true], [2, formats]]),
             );
-            return zxingReader;
+            readers = {
+                standard: makeReader([
+                    BarcodeFormat.CODE_128,
+                    BarcodeFormat.CODE_39,
+                    BarcodeFormat.CODE_93,
+                    BarcodeFormat.ITF,
+                    BarcodeFormat.CODABAR,
+                    BarcodeFormat.EAN_13,
+                    BarcodeFormat.UPC_A,
+                ]),
+                filtered: makeReader([BarcodeFormat.CODE_128]),
+            };
+            return readers;
         };
 
         const scanFrame = async () => {
             if (scanStopRef.current) return;
             const video = videoRef.current;
             const canvas = canvasRef.current;
-            if (video && canvas && video.readyState >= video.HAVE_CURRENT_DATA && video.videoWidth > 0 && video.videoHeight > 0) {
-                const width = Math.min(video.videoWidth, 640);
-                const height = Math.round((video.videoHeight / video.videoWidth) * width);
-                if (canvas.width !== width || canvas.height !== height) {
-                    canvas.width = width;
-                    canvas.height = height;
+            if (
+                video
+                && canvas
+                && video.readyState >= video.HAVE_CURRENT_DATA
+                && video.videoWidth > 0
+                && video.videoHeight > 0
+            ) {
+                const crop = computeBarcodeCropRect(
+                    video.videoWidth,
+                    video.videoHeight,
+                    video.clientWidth,
+                    video.clientHeight,
+                );
+                if (canvas.width !== crop.dw || canvas.height !== crop.dh) {
+                    canvas.width = crop.dw;
+                    canvas.height = crop.dh;
+                    canvasCtxRef.current = null;
                 }
-                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                const ctx = canvasCtxRef.current || canvas.getContext('2d', { willReadFrequently: true });
+                canvasCtxRef.current = ctx;
+
                 if (ctx) {
-                    ctx.drawImage(video, 0, 0, width, height);
+                    ctx.drawImage(video, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, crop.dw, crop.dh);
                     let decoded: string | null = null;
 
-                    const activeDetector = ensureDetector();
-                    if (activeDetector) {
+                    if (detector && !detectorFailed) {
                         try {
-                            const found = await activeDetector.detect(canvas);
-                            if (found.length > 0 && found[0].rawValue) decoded = found[0].rawValue;
+                            const found = await detector.detect(canvas);
+                            if (scanStopRef.current) return;
+                            if (found.length > 0 && found[0].rawValue) {
+                                decoded = found[0].rawValue;
+                            }
                         } catch {
                             detector = null;
                             detectorFailed = true;
                         }
                     }
 
-                    if (!decoded) {
-                        const imgData = ctx.getImageData(0, 0, width, height);
-                        const qr = jsQR(imgData.data, width, height, { inversionAttempts: 'dontInvert' });
+                    if (!decoded && !scanStopRef.current) {
+                        const imgData = ctx.getImageData(0, 0, crop.dw, crop.dh);
+                        const qr = jsQR(imgData.data, crop.dw, crop.dh, { inversionAttempts: 'attemptBoth' });
                         if (qr?.data) decoded = qr.data;
                     }
 
-                    if (!decoded && !activeDetector) {
+                    if (!decoded && !scanStopRef.current) {
                         try {
-                            const reader = await ensureZxing();
-                            decoded = reader.decodeFromCanvas(canvas).getText();
+                            const { standard } = await ensureZxingReaders();
+                            if (scanStopRef.current) return;
+                            decoded = standard.decodeFromCanvas(canvas).getText();
+                        } catch {
+                            decoded = null;
+                        }
+                    }
+
+                    if (!decoded && !scanStopRef.current) {
+                        try {
+                            if (filterRedBarcode(ctx)) {
+                                const { filtered } = await ensureZxingReaders();
+                                if (scanStopRef.current) return;
+                                decoded = filtered.decodeFromCanvas(canvas).getText();
+                            }
                         } catch {
                             decoded = null;
                         }
@@ -198,6 +263,9 @@ export function WalmartGiftCardModal({
                             toast.success('Gift card code scanned');
                             return;
                         }
+                        setConfirming(true);
+                    } else if (!confirmer.hasPending()) {
+                        setConfirming(false);
                     }
                 }
             }
@@ -212,14 +280,55 @@ export function WalmartGiftCardModal({
                     return;
                 }
                 streamRef.current = stream;
+                videoRef.current.scrollIntoView?.({ block: 'center' });
                 videoRef.current.srcObject = stream;
                 await videoRef.current.play();
+                if (scanStopRef.current) return;
+
                 const primaryTrack = stream.getVideoTracks?.()[0] ?? null;
+                videoTrackRef.current = primaryTrack;
                 void enableContinuousAutofocus(primaryTrack);
+                setFocusSupported(canTapToFocus(primaryTrack));
+
+                const zoomCap = getCameraZoomCapability(primaryTrack);
+                setZoomCapability(zoomCap);
+                if (zoomCap && primaryTrack) {
+                    const applied = await setTrackZoom(primaryTrack, zoomCap.closeupZoom);
+                    if (!scanStopRef.current) setIsZoomed(applied);
+                } else {
+                    setIsZoomed(false);
+                }
+                if (scanStopRef.current) return;
+
                 const torchTrack = findTorchTrack(stream);
                 torchTrackRef.current = torchTrack;
+                torchOnRef.current = false;
                 setTorchSupported(Boolean(torchTrack));
-                schedule();
+                setTorchOn(false);
+
+                if ('BarcodeDetector' in window) {
+                    try {
+                        const DetectorCtor = (window as unknown as {
+                            BarcodeDetector: NativeBarcodeDetectorCtor;
+                        }).BarcodeDetector;
+                        const supported = typeof DetectorCtor.getSupportedFormats === 'function'
+                            ? await DetectorCtor.getSupportedFormats()
+                            : [...WALMART_DETECTOR_FORMATS];
+                        if (scanStopRef.current) return;
+                        const formats = WALMART_DETECTOR_FORMATS.filter((format) => supported.includes(format));
+                        if (formats.length > 0) {
+                            detector = new DetectorCtor({ formats });
+                        }
+                    } catch {
+                        detector = null;
+                        detectorFailed = true;
+                    }
+                }
+
+                rafId = requestAnimationFrame(() => {
+                    rafId = null;
+                    void scanFrame();
+                });
             } catch {
                 if (!scanStopRef.current) {
                     setCameraError('Could not access camera. Check permissions or enter the card code manually.');
@@ -233,14 +342,49 @@ export function WalmartGiftCardModal({
         return () => {
             scanStopRef.current = true;
             if (timerId !== null) window.clearTimeout(timerId);
+            if (rafId !== null) cancelAnimationFrame(rafId);
         };
     }, [isOpen, isScanning, stopCamera]);
 
     const handleToggleTorch = async () => {
         const track = torchTrackRef.current;
         if (!track) return;
-        const next = !torchOn;
-        if (await setTrackTorch(track, next)) setTorchOn(next);
+        const next = !torchOnRef.current;
+        const applied = await setTrackTorch(track, next);
+        if (applied && torchTrackRef.current === track) {
+            torchOnRef.current = next;
+            setTorchOn(next);
+        }
+    };
+
+    const handleToggleZoom = async () => {
+        const track = videoTrackRef.current;
+        if (!track || !zoomCapability) return;
+        const next = !isZoomed;
+        const applied = await setTrackZoom(track, next ? zoomCapability.closeupZoom : zoomCapability.baseZoom);
+        if (applied && videoTrackRef.current === track) {
+            setIsZoomed(next);
+        }
+    };
+
+    const handleFocusTap = (event: MouseEvent<HTMLButtonElement>) => {
+        const track = videoTrackRef.current;
+        if (!track || !focusSupported) return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        const xRatio = rect.width > 0 ? (event.clientX - rect.left) / rect.width : 0.5;
+        const yRatio = rect.height > 0 ? (event.clientY - rect.top) / rect.height : 0.5;
+        setFocusRing({
+            x: Math.min(94, Math.max(6, xRatio * 100)),
+            y: Math.min(94, Math.max(6, yRatio * 100)),
+        });
+        if (focusTimerRef.current !== null) {
+            window.clearTimeout(focusTimerRef.current);
+        }
+        focusTimerRef.current = window.setTimeout(() => {
+            focusTimerRef.current = null;
+            setFocusRing(null);
+        }, 700);
+        void triggerTapFocus(track, xRatio, yRatio);
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -308,7 +452,7 @@ export function WalmartGiftCardModal({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="walmart-gc-modal-title"
-                className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-xl border border-slate-200"
+                className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-xl border border-slate-200"
             >
                 <div className="flex items-center justify-between bg-[#0053E2] px-5 py-4 text-white">
                     <div className="flex items-center gap-3 min-w-0">
@@ -467,20 +611,101 @@ export function WalmartGiftCardModal({
                         </div>
 
                         {isScanning && (
-                            <div className="relative overflow-hidden rounded-xl border-2 border-[#0053E2] bg-slate-900 aspect-video">
-                                <video ref={videoRef} playsInline muted className="h-full w-full object-cover" />
-                                <canvas ref={canvasRef} className="hidden" />
-                                <div className="pointer-events-none absolute inset-4 rounded-lg border-2 border-[#FFC220]/90" />
-                                {torchSupported && (
+                            <div className="space-y-2 rounded-xl bg-slate-900 p-3 text-xs text-white">
+                                <p className="text-white/90">
+                                    Hold card 6–8 in away, line up the barcode or QR code inside the box, and tilt slightly to avoid glare.
+                                </p>
+                                <div className="relative overflow-hidden rounded-lg bg-black aspect-video">
+                                    <video ref={videoRef} playsInline muted autoPlay className="h-full w-full object-cover" />
+                                    <canvas ref={canvasRef} className="hidden" />
+                                    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+                                        <div className="h-[23%] w-full bg-slate-950/55" />
+                                        <div className="relative h-[54%] w-full border-y border-[#FFC220]/70">
+                                            <div className="absolute top-0 left-3 h-4 w-4 border-t-2 border-l-2 border-[#FFC220]" />
+                                            <div className="absolute top-0 right-3 h-4 w-4 border-t-2 border-r-2 border-[#FFC220]" />
+                                            <div className="absolute bottom-0 left-3 h-4 w-4 border-b-2 border-l-2 border-[#FFC220]" />
+                                            <div className="absolute bottom-0 right-3 h-4 w-4 border-b-2 border-r-2 border-[#FFC220]" />
+                                            <div className="absolute inset-x-4 top-1/2 h-px bg-[#FFC220]/80" />
+                                        </div>
+                                        <div className="h-[23%] w-full bg-slate-950/55" />
+                                    </div>
+                                    {focusRing && (
+                                        <span
+                                            aria-hidden="true"
+                                            className="pointer-events-none absolute size-12 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#FFC220] motion-safe:animate-ping"
+                                            style={{ left: `${focusRing.x}%`, top: `${focusRing.y}%` }}
+                                        />
+                                    )}
+                                    {focusSupported && (
+                                        <button
+                                            type="button"
+                                            onClick={handleFocusTap}
+                                            aria-label="Tap to focus camera"
+                                            className="absolute inset-0 z-10 cursor-crosshair focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#FFC220]"
+                                        />
+                                    )}
+                                    {(confirming || focusSupported) && (
+                                        <span
+                                            role="status"
+                                            className="pointer-events-none absolute bottom-2 left-1/2 z-20 -translate-x-1/2 rounded-full bg-slate-950/80 px-2.5 py-0.5 text-xs font-semibold text-[#FFC220]"
+                                        >
+                                            {confirming ? 'Hold steady…' : 'Tap to focus'}
+                                        </span>
+                                    )}
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                    {zoomCapability && (
+                                        <button
+                                            type="button"
+                                            onClick={() => void handleToggleZoom()}
+                                            aria-pressed={isZoomed}
+                                            aria-label={isZoomed
+                                                ? `Switch to ${formatZoomLabel(zoomCapability.baseZoom)} zoom`
+                                                : `Switch to ${formatZoomLabel(zoomCapability.closeupZoom)} zoom`}
+                                            className={cn(
+                                                'flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg px-3 font-semibold transition-colors',
+                                                isZoomed
+                                                    ? 'bg-[#FFC220] text-slate-950 hover:bg-[#ffcf4f]'
+                                                    : 'bg-slate-700 text-white hover:bg-slate-600',
+                                            )}
+                                        >
+                                            {isZoomed ? (
+                                                <ZoomOut className="size-4 shrink-0" aria-hidden="true" />
+                                            ) : (
+                                                <ZoomIn className="size-4 shrink-0" aria-hidden="true" />
+                                            )}
+                                            <span>{formatZoomLabel(isZoomed ? zoomCapability.closeupZoom : zoomCapability.baseZoom)} Zoom</span>
+                                        </button>
+                                    )}
+                                    {torchSupported && (
+                                        <button
+                                            type="button"
+                                            onClick={() => void handleToggleTorch()}
+                                            aria-pressed={torchOn}
+                                            aria-label={torchOn ? 'Turn off flashlight' : 'Turn on flashlight'}
+                                            className={cn(
+                                                'flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg px-3 font-semibold transition-colors',
+                                                torchOn
+                                                    ? 'bg-[#FFC220] text-slate-950 hover:bg-[#ffcf4f]'
+                                                    : 'bg-slate-700 text-white hover:bg-slate-600',
+                                            )}
+                                        >
+                                            {torchOn ? (
+                                                <Flashlight className="size-4 shrink-0" aria-hidden="true" />
+                                            ) : (
+                                                <FlashlightOff className="size-4 shrink-0" aria-hidden="true" />
+                                            )}
+                                            <span>{torchOn ? 'Flashlight On' : 'Flashlight'}</span>
+                                        </button>
+                                    )}
                                     <button
                                         type="button"
-                                        onClick={handleToggleTorch}
-                                        aria-label={torchOn ? 'Turn flashlight off' : 'Turn flashlight on'}
-                                        className="absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white"
+                                        onClick={stopCamera}
+                                        className="min-h-10 flex-1 rounded-lg bg-slate-700 px-3 font-semibold text-white hover:bg-slate-600"
                                     >
-                                        {torchOn ? <FlashlightOff size={18} /> : <Flashlight size={18} />}
+                                        Close camera
                                     </button>
-                                )}
+                                </div>
                             </div>
                         )}
 
@@ -495,12 +720,14 @@ export function WalmartGiftCardModal({
                             type="text"
                             value={serial}
                             onChange={(e) => {
-                                setSerial(e.target.value);
+                                setSerial(e.target.value.replace(/\s/g, ''));
                                 if (error) setError(null);
                             }}
                             placeholder="Scan or enter card number / QR code"
                             autoComplete="off"
-                            className="w-full min-h-11 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 placeholder:text-slate-500 focus:border-[#0053E2] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0053E2]/20"
+                            autoCapitalize="none"
+                            spellCheck={false}
+                            className="w-full min-h-11 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 font-mono text-sm font-semibold text-slate-900 placeholder:font-sans placeholder:text-slate-500 focus:border-[#0053E2] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0053E2]/20"
                         />
                         <p className="text-[11px] font-medium text-slate-600">
                             Limit 1 Walmart $25 gift card per guest per Dec–Jan season.
