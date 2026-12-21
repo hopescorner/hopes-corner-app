@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.31] - 2026-12-20
+
+### Fixed
+
+- **Atomic holiday fraud checks and review gating.** Fraud flags and review state are saved in the same database transaction as the registration, same-year duplicate-phone and shared-child checks run under the registration lock, and public registration fails closed when existing registrations cannot be loaded. Staff walk-in and waitlist entries now record fraud flags as approved, and registrations held for review cannot be checked in until staff approve them.
+
 ## [0.67.30] - 2026-12-20
 
 ### Changed

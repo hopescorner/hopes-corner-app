@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.31",
+    "date": "December 20, 2026",
+    "highlights": [
+      {
+        "type": "fix",
+        "title": "Atomic holiday fraud checks and review gating",
+        "description": "Holiday fraud flags are now saved with the registration in one database transaction, duplicate phone and shared child checks run under the database lock, and registration fails closed if history cannot be loaded. Staff walk-ins and waitlist entries record flags as approved, and registrations held for review cannot be checked in until a staff member approves them."
+      }
+    ]
+  },
+  {
     "version": "0.67.30",
     "date": "December 20, 2026",
     "highlights": [
