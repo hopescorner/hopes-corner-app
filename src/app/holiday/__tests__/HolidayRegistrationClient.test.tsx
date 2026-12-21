@@ -851,35 +851,35 @@ describe('HolidayRegistrationClient', () => {
         }
     });
 
-    it('renders trilingual Male/Female/Unknown gender options and submits selected values', async () => {
+    it('renders trilingual Boy/Girl/Prefer not to say gender options and submits selected values', async () => {
         render(<HolidayRegistrationClient />);
 
-        expect(screen.getByRole('button', { name: 'Masculino' })).toBeVisible();
-        expect(screen.getByRole('button', { name: 'Femenino' })).toBeVisible();
-        expect(screen.getByRole('button', { name: 'Desconocido' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Niño' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Niña' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Prefiero no decir' })).toBeVisible();
 
         fireEvent.click(screen.getByRole('button', { name: '中文 (Mandarin)' }));
-        expect(screen.getByRole('button', { name: '男' })).toBeVisible();
-        expect(screen.getByRole('button', { name: '女' })).toBeVisible();
-        expect(screen.getByRole('button', { name: '未知' })).toBeVisible();
+        expect(screen.getByRole('button', { name: '男孩' })).toBeVisible();
+        expect(screen.getByRole('button', { name: '女孩' })).toBeVisible();
+        expect(screen.getByRole('button', { name: '不愿透露' })).toBeVisible();
 
         switchToEnglish();
-        expect(screen.getByRole('button', { name: 'Male' })).toBeVisible();
-        expect(screen.getByRole('button', { name: 'Female' })).toBeVisible();
-        expect(screen.getByRole('button', { name: 'Unknown' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Boy' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Girl' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Prefer not to say' })).toBeVisible();
 
         fireEvent.change(screen.getByPlaceholderText(/e\.g\. Maria Gonzalez/i), { target: { value: 'Test Parent' } });
         fireEvent.change(screen.getByPlaceholderText(/e\.g\. \(650\) 555-0123/i), { target: { value: '6505550111' } });
         fireEvent.change(screen.getAllByPlaceholderText(/e\.g\. Alexander Gonzalez/i)[0], { target: { value: 'First Child' } });
         fireEvent.change(document.querySelectorAll('input[type="date"]')[0], { target: { value: '2018-04-10' } });
         fireEvent.change(screen.getAllByPlaceholderText(/e\.g\. Mountain View High/i)[0], { target: { value: 'Castro Elementary' } });
-        fireEvent.click(screen.getByRole('button', { name: 'Female' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Girl' }));
 
         fireEvent.click(screen.getByRole('button', { name: /Add Another Child/i }));
         fireEvent.change(screen.getAllByPlaceholderText(/e\.g\. Alexander Gonzalez/i)[1], { target: { value: 'Second Child' } });
         fireEvent.change(document.querySelectorAll('input[type="date"]')[1], { target: { value: '2020-07-15' } });
         fireEvent.change(screen.getAllByPlaceholderText(/e\.g\. Mountain View High/i)[1], { target: { value: 'Castro Elementary' } });
-        fireEvent.click(screen.getAllByRole('button', { name: 'Unknown' })[1]);
+        fireEvent.click(screen.getAllByRole('button', { name: 'Prefer not to say' })[1]);
 
         fireEvent.click(screen.getByRole('button', { name: /Complete Registration & Get Ticket/i }));
 
@@ -910,7 +910,7 @@ describe('HolidayRegistrationClient', () => {
 
         render(<HolidayRegistrationClient />);
 
-        expect(screen.getByRole('button', { name: 'Male' })).toHaveAttribute('aria-pressed', 'true');
-        expect(screen.getByRole('button', { name: 'Female' })).toHaveAttribute('aria-pressed', 'false');
+        expect(screen.getByRole('button', { name: 'Boy' })).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByRole('button', { name: 'Girl' })).toHaveAttribute('aria-pressed', 'false');
     });
 });

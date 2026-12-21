@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.30] - 2026-12-20
+
+### Changed
+
+- **Aligned public holiday child gender labels with existing terminology.** Updated the public `/holiday` child gender buttons to **Boy / Girl / Prefer not to say** (Spanish: **Niño / Niña / Prefiero no decir**, Chinese: **男孩 / 女孩 / 不愿透露**), matching staff modals, shopper checklists, CSV exports, and stored database values (`boy` / `girl` / `prefer_not_to_say`).
+
 ## [0.67.29] - 2026-12-20
 
 ### Added

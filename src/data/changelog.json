@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.30",
+    "date": "December 20, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Aligned public holiday child gender labels",
+        "description": "Updated the public holiday registration child gender buttons to Boy / Girl / Prefer not to say (with Spanish and Chinese translations) so they match existing staff modals, shopper checklists, and stored values."
+      }
+    ]
+  },
+  {
     "version": "0.67.29",
     "date": "December 20, 2026",
     "highlights": [

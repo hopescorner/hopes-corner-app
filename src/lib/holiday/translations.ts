@@ -208,9 +208,9 @@ export const HOLIDAY_TRANSLATIONS: Record<HolidayLanguage, HolidayTranslation> =
         childNotInSchoolLabel: "Not in school yet",
         childGenderLabel: "Gender",
         childGenderOptions: {
-            boy: "Male",
-            girl: "Female",
-            prefer_not_to_say: "Unknown",
+            boy: "Boy",
+            girl: "Girl",
+            prefer_not_to_say: "Prefer not to say",
         },
         ageGroupLabels: {
             infant: "Infant (0-1)",
@@ -360,9 +360,9 @@ export const HOLIDAY_TRANSLATIONS: Record<HolidayLanguage, HolidayTranslation> =
         childNotInSchoolLabel: "Aún no asiste a la escuela",
         childGenderLabel: "Género",
         childGenderOptions: {
-            boy: "Masculino",
-            girl: "Femenino",
-            prefer_not_to_say: "Desconocido",
+            boy: "Niño",
+            girl: "Niña",
+            prefer_not_to_say: "Prefiero no decir",
         },
         ageGroupLabels: {
             infant: "Bebé (0-1)",
@@ -512,9 +512,9 @@ export const HOLIDAY_TRANSLATIONS: Record<HolidayLanguage, HolidayTranslation> =
         childNotInSchoolLabel: "尚未入学",
         childGenderLabel: "性别",
         childGenderOptions: {
-            boy: "男",
-            girl: "女",
-            prefer_not_to_say: "未知",
+            boy: "男孩",
+            girl: "女孩",
+            prefer_not_to_say: "不愿透露",
         },
         ageGroupLabels: {
             infant: "婴儿 (0-1)",
