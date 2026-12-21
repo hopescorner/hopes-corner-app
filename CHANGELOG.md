@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.37] - 2026-12-21
+
+### Improved
+
+- **Playful active-tab icons.** Selecting a tab in the main navigation, Services, or Dashboard now plays a short scene made for that icon (water falls from the shower head, scissors snip, the cyclist rides through, the gift lid pops off) instead of zooming the tab. Each scene plays once per selection and is skipped when the device asks for reduced motion.
+
 ## [0.67.36] - 2026-12-21
 
 ### Improved

@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.37",
+    "date": "December 21, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Playful tab icons",
+        "description": "Each tab's icon now plays its own short animation when you select it."
+      }
+    ]
+  },
+  {
     "version": "0.67.36",
     "date": "December 21, 2026",
     "highlights": [
