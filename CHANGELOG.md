@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.67.38] - 2026-12-21
+
+### Improved
+
+- **Cleaner navigation on tablets and phones, in both orientations.** The header is taller with larger text and touch targets, and Help and Logout now live in the header on every device. The phone tab bar holds only the tabs, so it takes far less of the screen; the version and What's New link moved to the page footer.
+
+### Fixed
+
+- **Navigation no longer wraps or runs off screen.** On portrait iPads and sideways phones "Check In" broke onto two lines, and on 768px-wide iPads Logout was cut off. Layout tests now cover ten device sizes with both the regular and Christmas logos.
+
 ## [0.67.37] - 2026-12-21
 
 ### Improved

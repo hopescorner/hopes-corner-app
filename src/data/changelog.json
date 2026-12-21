@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.38",
+    "date": "December 21, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Cleaner navigation on tablets and phones",
+        "description": "Bigger buttons, a slimmer phone tab bar, and Help and Logout at the top in portrait and landscape."
+      }
+    ]
+  },
+  {
     "version": "0.67.37",
     "date": "December 21, 2026",
     "highlights": [
