@@ -5,8 +5,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Atomic holiday fraud checks and review gating",
-        "description": "Holiday fraud flags are now saved with the registration in one database transaction, duplicate phone and shared child checks run under the database lock, and registration fails closed if history cannot be loaded. Staff walk-ins and waitlist entries record flags as approved, and registrations held for review cannot be checked in until a staff member approves them."
+        "title": "Holiday sign-up checks and holds",
+        "description": "Flagged sign-ups wait for staff approval, and walk-ins are marked approved."
       }
     ]
   },
@@ -16,8 +16,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Aligned public holiday child gender labels",
-        "description": "Updated the public holiday registration child gender buttons to Boy / Girl / Prefer not to say (with Spanish and Chinese translations) so they match existing staff modals, shopper checklists, and stored values."
+        "title": "Clearer child gender options",
+        "description": "Public holiday sign-up now uses Boy, Girl, or Prefer not to say in 3 languages."
       }
     ]
   },
@@ -27,8 +27,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Child gender selection on public holiday registration",
-        "description": "Added a trilingual Male / Female / Unknown gender selector to each child card on the public holiday registration form, persisted in drafts and saved to holiday_children.gender using the existing canonical values."
+        "title": "Child gender on holiday sign-up",
+        "description": "Families can now choose a gender for each child and keep it in their saved draft."
       }
     ]
   },
@@ -38,8 +38,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Hold flagged holiday registrations for staff verification",
-        "description": "Flagged public holiday registrations are still saved for staff with review flags, but registrants now see a neutral message asking them to see staff to finish registering with no ticket or QR code issued until approved. Find My Ticket and duplicate-check also withhold held entries."
+        "title": "Holiday sign-ups held for approval",
+        "description": "Flagged families must see staff and get no ticket or QR code until approved."
       }
     ]
   },
@@ -49,8 +49,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Dynamic Pacific holiday event year across DB and app",
-        "description": "Replaced hardcoded 2026 event_year defaults and constants in Supabase holiday tables and RPCs with current_holiday_event_year() (America/Los_Angeles) and aligned HOLIDAY_EVENT_YEAR to Pacific time so future seasons roll over automatically."
+        "title": "Holiday year updates automatically",
+        "description": "The holiday event year now follows Pacific time and changes each new season."
       }
     ]
   },
@@ -60,8 +60,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Silent anti-fraud checks and staff review for holiday registration",
-        "description": "Public holiday registration now blocks duplicate same-year phone numbers neutrally and silently flags returning-family birthdate mismatches, extra/older unlisted children, shared children across tickets, and impossible sibling gaps for staff review with Approve/Cancel actions and a check-in verification banner."
+        "title": "Holiday sign-up checks and review",
+        "description": "Duplicate phone numbers are blocked, and staff can review other flagged sign-ups."
       }
     ]
   },
@@ -71,8 +71,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Holiday event operations and timing analytics report",
-        "description": "Services → Holiday adds an Event Report tab with arrival punctuality, check-in to gift card durations, family-size scaling, check-in waves, peak floor load, no-show timing, language breakdown, planning insights, and named outliers. The Board Holiday Report includes a strictly de-identified version."
+        "title": "New holiday event report",
+        "description": "A new Event Report shows arrival times, wait times, peak crowds, and key insights."
       }
     ]
   },
@@ -82,8 +82,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Mark families complete with fewer gift cards",
-        "description": "Staff can now mark checked-in families as Completed even when fewer gift cards (or zero cards) were given, using the Mark Complete button on the roster or the Mark complete checkbox in the Cards modal. The status persists on the server and resets on undo."
+        "title": "Complete families with fewer cards",
+        "description": "Staff can mark a family complete even if they got fewer or no gift cards."
       }
     ]
   },
@@ -93,8 +93,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Over-limit gift card audit flags",
-        "description": "Checked-in families who received more grocery or teen gift cards than eligible are now flagged with an Over GC badge, callout, filter button, and GC Audit CSV column. The printable Gift Card Report lists over-limit families and highlights extra cards, and the Executive Report shows an aggregate-only count."
+        "title": "Flags for extra gift cards",
+        "description": "Families given more gift cards than allowed now get a clear flag in reports."
       }
     ]
   },
@@ -104,8 +104,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Gift card store brands auto-detect from scanned serials",
-        "description": "Recognized Walmart, Target and Safeway barcode formats automatically select the store when no brand is chosen, both in the check-in form and on the server. Previously chosen stores are never overwritten. Previously saved teen cards missing a store are backfilled."
+        "title": "Gift card brands detected from scan",
+        "description": "Scanning a Walmart, Target, or Safeway card now fills in the brand if none is set."
       }
     ]
   },
@@ -115,8 +115,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Shopper checklists group children by age table",
-        "description": "The shopper link lists children together by age group (0–1, 2–4, 5–12 and 13–18). Each table shows how many toys are left to pick. Children keep their original numbers, and progress saved in the same browser carries over."
+        "title": "Shopper list grouped by age",
+        "description": "The shopper list now groups children by age and shows how many toys are left."
       }
     ]
   },
@@ -126,8 +126,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Updated holiday toy counts",
-        "description": "Children ages 5–12 now receive 3 toys each and teens ages 13–18 receive 2 each. These counts apply to shopper checklists, check-in and report estimates, including families already checked in. Toy counts for ages 0–4 and gift card eligibility stay the same."
+        "title": "New toy counts for older children",
+        "description": "Children ages 5–12 now get 3 toys, and teens ages 13–18 get 2 each."
       }
     ]
   },
@@ -137,8 +137,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Completed tab for holiday gift cards",
-        "description": "Families move from Checked In to Completed when you save all eligible grocery and teen gift card numbers. If a required card is removed, the family returns to Checked In. You can still edit cards and notes or undo check-in from Completed."
+        "title": "New Completed tab for gift cards",
+        "description": "Families move to Completed once all their gift card numbers are saved."
       }
     ]
   },
@@ -148,8 +148,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Holiday gift card scanner reads through red Target logos",
-        "description": "If the camera misses a barcode, the scanner automatically filters out red artwork and tries again. It still requires two matching scans before filling in the card number."
+        "title": "Scanner reads red Target logos",
+        "description": "The scanner now reads through red Target logos and still needs two matching scans."
       }
     ]
   },
@@ -159,8 +159,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Auto-populated gift card slots with GC-station validation",
-        "description": "Holiday check-ins pre-fill the eligible grocery and teen gift card slots, with − / + steppers to adjust counts. Check-in completes without serials since gift cards are recorded later at the GC station; saving card edits there requires a serial for every slot or removing unused cards with −."
+        "title": "Gift card slots filled in for you",
+        "description": "Check-in now fills in the right gift card slots, and cards can be added later."
       }
     ]
   },
@@ -170,13 +170,13 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Board Holiday Report hides family and child names",
-        "description": "Removed the Family Distribution Roster from the Dashboard Holiday Report, grouped gift card distribution by store only, and removed parent names, phone numbers, and notes from the CSV export."
+        "title": "Board report now hides family names",
+        "description": "The Board Holiday Report now hides family and child names and phone numbers."
       },
       {
         "type": "improvement",
-        "title": "Easier card count entry on iPhone",
-        "description": "Holiday Check-In grocery and teen card count fields now use − / + stepper buttons, select the current value on tap so typing replaces it, and stack full-width on small screens."
+        "title": "Easier card counts on iPhone",
+        "description": "Card count fields now use minus and plus buttons and fit small screens better."
       }
     ]
   },
@@ -186,8 +186,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "3 toys per infant (ages 0–1)",
-        "description": "Updated the Holiday program toy allocation for infants (ages 0–1) from 2 to 3 toys per child across the Volunteer Shopper checklist, check-in counts, metrics, reports, and CSV exports."
+        "title": "Infants now get 3 toys each",
+        "description": "Children ages 0–1 now get 3 toys each in shopper lists, check-in, and reports."
       }
     ]
   },
@@ -197,8 +197,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Default Holiday roster to Registered / Waiting",
-        "description": "The Holiday distribution roster now opens on Registered / Waiting so checked-in families clear from the active view after checkout, and remembers each device's selected status tab (All, Registered / Waiting, or Checked In) across reloads."
+        "title": "New default holiday roster view",
+        "description": "The holiday roster now opens on Registered / Waiting and remembers your tab."
       }
     ]
   },
@@ -208,8 +208,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Updated teen gift card tiers (13–14: 1 card, 15–18: 2 cards)",
-        "description": "Teens ages 13–14 now receive 1 × $25 teen gift card and teens ages 15–18 receive 2 × $25 teen gift cards across registration, edits, undo check-in, metrics, the Volunteer Shopper checklist, reports, CSV exports, and public registration labels (en/es/zh). Ages 0–12 remain 0 and waitlist families remain excluded until cards are entered."
+        "title": "Updated teen gift card counts",
+        "description": "Teens ages 13–14 now get one $25 card, and teens 15–18 get two cards."
       }
     ]
   },
@@ -219,18 +219,18 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Two $25 teen gift cards for ages 16–18",
-        "description": "Teens ages 16–18 now receive 2 × $25 teen gift cards across registration, edits, undo check-in, metrics, live check-in eligibility tracking, and the Volunteer Shopper checklist. Ages 14–15 remain 1 × $25 and waitlist families remain excluded until cards are entered."
+        "title": "More teen gift cards for ages 16–18",
+        "description": "Teens ages 16–18 now get two $25 gift cards, while ages 14–15 still get one card."
       },
       {
         "type": "improvement",
-        "title": "Accountant-friendly Print Card Report",
-        "description": "The Holiday Print Card Report now groups cards by store and dollar amount with serial numbers, an Accounting Summary table, per-group subtotals, and a Grand Total."
+        "title": "Clearer print report for gift cards",
+        "description": "The Print Card Report now groups cards by brand and amount and shows totals."
       },
       {
         "type": "improvement",
-        "title": "Compact mobile vertical layout for the GC station",
-        "description": "On portrait phones, the Holiday distribution page keeps a compact header, sticky search and QR scan bar, and family cards right at the top, collapsing stats and time slots behind a toggle while preserving the full iPad and desktop layout."
+        "title": "Compact phone view for card station",
+        "description": "On phones, the gift card station is easier to use with family cards near the top."
       }
     ]
   },
@@ -240,13 +240,13 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Family Grocery Card on Volunteer Shopper checklist",
-        "description": "Non-waitlist families with children now include a dedicated 1-per-family Grocery Gift Card checkbox alongside Teen Gift Cards, tracked in progress and reset. Waitlist families remain excluded."
+        "title": "Grocery card on shopper checklist",
+        "description": "Families with children now have one grocery card checkbox on the shopper list."
       },
       {
         "type": "improvement",
-        "title": "Live gift card eligibility and limit status at check-in",
-        "description": "The Holiday Check-In modal now displays live Grocery ($50) and Teen 14+ ($25) progress tiles showing how many more cards are left to scan, when the eligible limit is reached, when an extra card exceeds the limit, and per-row Needs serial / Counted / Extra (over limit) badges."
+        "title": "Gift card limits shown at check-in",
+        "description": "Check-in now shows how many grocery and teen cards are left and flags extras."
       }
     ]
   },
@@ -256,8 +256,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Count gift cards only with recorded serial numbers",
-        "description": "Check-in (including fast and auto check-in) no longer adds gift cards automatically. Totals, the Holiday Report, the printed card report, and CSV exports count only cards with a recorded serial number, with quick + Add Grocery Card ($50) and + Add Teen Card ($25) buttons when handing cards out."
+        "title": "Count cards only with serial numbers",
+        "description": "Gift cards now count only when a card number is saved."
       }
     ]
   },
@@ -267,8 +267,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Sharper gift card barcode scanning",
-        "description": "The gift card camera now uses HD video, continuous autofocus with tap-to-focus, a default 2× zoom toggle for close-up focus on phones and tablets, a horizontal aiming box that ignores neighboring barcodes, faster native barcode detection with ZXing TRY_HARDER fallback, and two-read confirmation with feedback."
+        "title": "Clearer gift card barcode scanning",
+        "description": "The gift card camera now focuses faster and reads barcodes more clearly."
       }
     ]
   },
@@ -278,18 +278,18 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Official Safeway logo and custom gift card icon",
-        "description": "The Safeway gift card option now displays the official Safeway emblem, and the Other store option uses a custom gift card image."
+        "title": "Safeway logo and new gift card icon",
+        "description": "The Safeway option now shows the Safeway logo, and Other shows a gift card image."
       },
       {
         "type": "feature",
-        "title": "Holiday Report gift card breakdown without ticket numbers",
-        "description": "The Dashboard Holiday Report and CSV export now show each checked-in family’s gift card stores and amounts plus store totals, without ticket numbers or card serial numbers."
+        "title": "Holiday Report gift card totals",
+        "description": "The Holiday Report now lists gift card shops and amounts, without ticket numbers."
       },
       {
         "type": "improvement",
-        "title": "Waitlist families require explicit gift card entry",
-        "description": "Waitlist families now start with 0 grocery and 0 teen gift cards until staff enter them at the gift card table."
+        "title": "No gift cards for waitlist families",
+        "description": "Waitlist families now start at zero cards until staff enter them."
       }
     ]
   },
@@ -299,8 +299,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Record gift cards from other stores",
-        "description": "Tap Other on a holiday gift card to enter any store name and its dollar amount. The fields appear only when Other is selected, and both are needed to save that card. The card report prints the store and amount beside the number."
+        "title": "Record gift cards from other shops",
+        "description": "Tap Other to type any shop and amount, and both show on the printed card list."
       }
     ]
   },
@@ -310,13 +310,13 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Pick the store for each holiday gift card",
-        "description": "Tap the Walmart, Target, or Safeway logo for a $50 grocery card, or Target or Walmart for a $25 teen card. The store is saved with the card number and printed in the card report. You can still save a card without a store."
+        "title": "Pick a shop for each gift card",
+        "description": "Tap a shop logo when adding a card, and it prints on the card list."
       },
       {
         "type": "improvement",
-        "title": "The holiday roster remembers its sort order",
-        "description": "The Ticket # order you choose stays on that device after a refresh or an app update."
+        "title": "Holiday list keeps your sort order",
+        "description": "The ticket order you choose stays on your device after a reload or update."
       }
     ]
   },
@@ -326,8 +326,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "The Holiday staff card respects reduced motion",
-        "description": "Decorative animation stays off when your device’s Reduce Motion setting is on. Screen readers skip the decoration."
+        "title": "Holiday cards respect reduced motion",
+        "description": "Holiday staff cards now skip the moving art when Reduced Motion is on."
       }
     ]
   },
@@ -337,28 +337,28 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Safer holiday check-in and undo",
-        "description": "If another station changes a check-in, reopen the ticket before undoing it. This protects newly saved card numbers and notes. Walk-in and waitlist forms stay open while saving."
+        "title": "Safer check-in and undo for holidays",
+        "description": "If another station changes a check-in, reopen the ticket before you undo it."
       },
       {
         "type": "fix",
-        "title": "Gift card entry after scanning",
-        "description": "Record cards is available immediately after Auto Check-In, even when the roster is behind. Save waits for an active barcode scan to finish or close and protects saved numbers if only part of the list loads."
+        "title": "Gift card entry right after scanning",
+        "description": "Record cards right after auto check-in, and save when the scan finishes."
       },
       {
         "type": "fix",
-        "title": "Consistent holiday reports",
-        "description": "CSV exports keep card totals in the correct columns. Reports and shopper QRs use each child’s age at check-in. Families still on the waitlist are excluded from demographic totals."
+        "title": "More consistent holiday reports",
+        "description": "Reports now use each child's age at check-in and leave out waitlist families."
       },
       {
         "type": "fix",
-        "title": "Clearer data errors",
-        "description": "The dashboard warns when holiday totals are unavailable or out of date. Failed lookups no longer show empty slots or issue a ticket with zero children."
+        "title": "Clearer warning messages",
+        "description": "The dashboard now warns when holiday totals are missing or out of date."
       },
       {
         "type": "improvement",
         "title": "Teen card reminders for shoppers",
-        "description": "When staff change the teen card count, the check-in form and shopper QR screen flag the difference. Confirm the quantity with the volunteer because the checklist still uses age eligibility."
+        "description": "Check-in and the shopper QR screen flag when a teen card count is changed."
       }
     ]
   },
@@ -368,8 +368,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Title-case holiday child names",
-        "description": "Child names for holiday registrations, walk-ins, waitlist entries, and edits now format in title case, including single-word last names and names with hyphens or apostrophes. Existing child names on file were corrected."
+        "title": "Child names now use title case",
+        "description": "Holiday child names now show in title case, and older names were fixed."
       }
     ]
   },
@@ -379,18 +379,18 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Camera flashlight toggle for holiday scanning",
-        "description": "Both the gift card barcode camera and the ticket QR scanner now include a Flashlight button on devices that support torch mode, turning off automatically when the camera closes."
+        "title": "Flashlight button for cameras",
+        "description": "Both holiday cameras now offer a Flashlight button that turns off when closed."
       },
       {
         "type": "improvement",
-        "title": "Shopper QR opens by default after check-in",
-        "description": "Show Shopper QR after check-in now starts checked for new check-ins so staff can hand off to shoppers faster, while still allowing opt-out."
+        "title": "Shopper QR opens by default",
+        "description": "After check-in, the shopper QR option now starts turned on for faster handoff."
       },
       {
         "type": "improvement",
-        "title": "Safer mobile spacing for Undo Check-In",
-        "description": "On mobile and tablet cards, Undo Check-In is now separated onto its own row below Shopper QR and Cards with a visible label to prevent accidental taps."
+        "title": "Safer spacing for Undo Check-In",
+        "description": "On phones and tablets, Undo Check-In now sits on its own row to stop mis-taps."
       }
     ]
   },
@@ -401,17 +401,17 @@
       {
         "type": "improvement",
         "title": "Clean undo for holiday check-in",
-        "description": "Undoing a holiday check-in now clears event-day notes and check-in attribution, resets grocery and teen card counts to defaults, and releases recorded gift card serials."
+        "description": "Undo now clears event notes and card counts and frees the saved card numbers."
       },
       {
         "type": "improvement",
-        "title": "Undo Check-In in the edit modal",
-        "description": "Staff can now undo a check-in directly inside Edit Cards and Notes with a confirmation prompt listing what will be reset, even if card numbers fail to load."
+        "title": "Undo Check-In in the edit window",
+        "description": "You can now undo a check-in from Edit Cards and Notes after a short confirm."
       },
       {
         "type": "fix",
-        "title": "Stronger undo request checks",
-        "description": "Undo requests now validate timestamps and restrict updates to the current event year to prevent stale or malformed updates."
+        "title": "Safer undo requests",
+        "description": "Undo now checks the time and only updates the current event year."
       }
     ]
   },
@@ -421,18 +421,18 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Record gift cards by family",
-        "description": "Scan or type grocery and teen card numbers at check-in, or tap Cards afterward. The roster shows how many numbers are saved and blocks duplicate assignments."
+        "title": "Record gift cards for each family",
+        "description": "Scan or type card numbers at check-in, or tap Cards later."
       },
       {
         "type": "feature",
         "title": "Print the holiday card report",
-        "description": "In Services → Holiday, choose Print Card Report to see each family’s ticket, card numbers and missing entries. Staff and admins can print the list or save it as a PDF."
+        "description": "Open Services, then Holiday, and choose Print Card Report to print or save a PDF."
       },
       {
         "type": "fix",
-        "title": "Gift estimates follow the shopper list",
-        "description": "Check-in counts toys by age and adds the recorded teen cards. Grocery cards are counted separately. Shopper checklist progress stays on the shopper’s device."
+        "title": "Gift counts follow the shopper list",
+        "description": "Check-in counts toys by age and adds teen cards, and grocery cards are separate."
       }
     ]
   },
@@ -442,8 +442,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Holiday staff action buttons are cleaner and easier to scan",
-        "description": "Export CSV and Public Link now share neutral styling and align cleanly with the top action row, and the waitlist divider was removed for a simpler header layout."
+        "title": "Cleaner holiday staff buttons",
+        "description": "Export CSV and Public Link now match the top buttons for a cleaner header."
       }
     ]
   },
@@ -453,8 +453,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Holiday staff header gets festive polish",
-        "description": "The Holiday staff hub now shows a larger gift icon, an emerald top accent, emerald subtitle text, subtle gold touches, and clearer action buttons while keeping the same layout and actions."
+        "title": "Festive holiday staff header",
+        "description": "The Holiday staff hub has a new gift icon, emerald accents and clearer buttons."
       }
     ]
   },
@@ -465,12 +465,12 @@
       {
         "type": "feature",
         "title": "New Hope's Corner app icon",
-        "description": "Browser tab, home-screen, and installed-app icons now use the green Hope's Corner mark instead of the old purple house, at every size up to a new 1024px icon."
+        "description": "The green Hope's Corner mark now shows as the app icon on tabs and home screens."
       },
       {
         "type": "improvement",
-        "title": "Icons display cleanly on every device",
-        "description": "Full-bleed maskable icons keep Android launchers from cropping the mark, a monochrome badge serves push notifications, and cache-busted icon URLs with proper PNG shortcuts make installed apps refresh their icon right away."
+        "title": "App icons look clean on every device",
+        "description": "App icons now fit every screen and update right away after an install."
       }
     ]
   },
@@ -480,8 +480,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Waitlist registrations can be edited",
-        "description": "Staff can now save changes to family details for waitlist registrations while keeping the family on the waitlist."
+        "title": "Waitlist sign-ups can now be edited",
+        "description": "Staff can now edit waitlist family details and keep the family on the waitlist."
       }
     ]
   },
@@ -491,8 +491,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Vibrating bell for active staff reminders",
-        "description": "Active guest reminders now show a golden bell that vibrates side to side with motion arcs across service lists, booking modals, and Check-In cards so staff spot reminders right away."
+        "title": "Vibrating bell for staff reminders",
+        "description": "Active guest reminders now show a shaking golden bell so staff spot them fast."
       }
     ]
   },
@@ -502,8 +502,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Smaller haircut photos without losing clarity",
-        "description": "Haircut before/after photos now resize cleanly up to 1080px and target ~150 KB JPEGs, staying crisp for social media while saving Supabase database space."
+        "title": "Smaller haircut photos keep quality",
+        "description": "Haircut photos now save at a smaller size and still look crisp for sharing."
       }
     ]
   },
@@ -513,13 +513,13 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Photos & Waivers archive across haircut days",
-        "description": "Open Photos & Waivers under Services → Haircuts to browse, search, filter by date, and download before/after haircut photos from past haircut days months later."
+        "title": "Look back at haircut photos",
+        "description": "Open Photos & Waivers under Haircuts to find and download past photos."
       },
       {
         "type": "improvement",
-        "title": "Past Haircut Days quick selector",
-        "description": "Jump straight to any historical haircut event from the Past Haircut Days dropdown without hunting through the calendar."
+        "title": "Jump to any past haircut day",
+        "description": "Pick any past haircut event from the dropdown without searching the calendar."
       }
     ]
   },
@@ -529,13 +529,13 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Live haircut schedule and slot picker",
-        "description": "Book exact haircut chairs or the waiting list from Check-In, track Assigned, Waiting, and Done statuses, move or swap guests across slots, cancel no-shows, and see updates in real time."
+        "title": "Live haircut schedule and slots",
+        "description": "Book a chair or waitlist spot, track status, move guests, and see changes live."
       },
       {
         "type": "feature",
-        "title": "Optional photo waiver and before/after photos",
-        "description": "Capture a guest's signed digital photo release when they opt in, save before-and-after haircut photos in Supabase, and download them named by guest name and date."
+        "title": "Optional photo waiver and photos",
+        "description": "Guests can sign a photo waiver, and before and after haircut photos can be saved."
       }
     ]
   },
@@ -546,12 +546,12 @@
       {
         "type": "improvement",
         "title": "Sign-in errors are easier to catch",
-        "description": "A failed sign-in is now announced, focus moves to the password field, and Caps Lock warns you while you type."
+        "description": "A failed sign-in now speaks up, moves to the password field and flags Caps Lock."
       },
       {
         "type": "improvement",
         "title": "Sign-in page fits small screens",
-        "description": "The page no longer clips on phones or iPads, and the subtitle is easier to read."
+        "description": "The page no longer cuts off on phones or iPads, and the subtitle is clearer."
       }
     ]
   },
@@ -562,17 +562,17 @@
       {
         "type": "improvement",
         "title": "Cleaner guest check-in card",
-        "description": "Quick actions now show clear labels for 1 Meal, 2 Meals, Shower, Laundry, and Details, with consistent times like 8:30 AM and active alerts kept visible."
+        "description": "Quick actions now have clear labels and times, and active alerts stay in view."
       },
       {
         "type": "improvement",
-        "title": "Clearer service status and search reset",
-        "description": "Logged items show booked, waitlist, or done status pills with inline Undo. Tap Clear selection or Complete check-in to reset and jump back to the search box."
+        "title": "Clearer item status and search reset",
+        "description": "Items show booked, waitlist or done status with Undo and a reset to search."
       },
       {
         "type": "improvement",
         "title": "Better Details grouping",
-        "description": "Details now separates More Services (Choose shower time, Laundry options, Bicycle, Haircut date picker, and Holiday Service) from Guest Information and the More menu for Edit and Ban."
+        "description": "Details now groups More Services, Guest Information, and Edit and Ban in More."
       }
     ]
   },
@@ -583,12 +583,12 @@
       {
         "type": "feature",
         "title": "A chilly Check-In visitor",
-        "description": "Below 44°F, a little snowman shivers beside the temperature. It stays still if you use reduced motion."
+        "description": "A snowman shivers by the temperature below 44°F and rests with reduced motion."
       },
       {
         "type": "improvement",
         "title": "Spot the Holiday waitlist button",
-        "description": "Look for the clipboard with a clock on Add to Waitlist. Add Walk-In still uses the plus sign."
+        "description": "Add to Waitlist shows a clipboard and clock, and Add Walk-In keeps its plus sign."
       }
     ]
   },
@@ -599,17 +599,17 @@
       {
         "type": "improvement",
         "title": "Hand off the shopper QR at check-in",
-        "description": "Select “Show Shopper QR after check-in” to open the code once the save succeeds. With Auto Check-In, tap Shopper QR or Scan Next. You can also find families by the last four digits of their phone number."
+        "description": "Set QR to open after check-in, tap Shopper QR or Scan Next, or search by phone."
       },
       {
         "type": "improvement",
-        "title": "See what’s left for the family",
-        "description": "The ticket number, number of children and remaining gifts stay at the top. Tap + for each toy or − to correct a count. Check the gift card box when it appears. Progress stays in the same browser."
+        "title": "See what's left for the family",
+        "description": "Ticket, child count and gifts left stay at top, and + or − fixes counts."
       },
       {
         "type": "fix",
-        "title": "Correct cards and notes after check-in",
-        "description": "Use the pencil beside a checked-in family and tap Save Changes. The original staff member and check-in time stay on the record."
+        "title": "Fix cards and notes after check-in",
+        "description": "Tap the pencil by a checked-in family and Save Changes to fix cards or notes."
       }
     ]
   },
@@ -620,7 +620,7 @@
       {
         "type": "fix",
         "title": "Holiday Waitlist Fixes",
-        "description": "Waitlist tickets keep counting forward, and staff can only remove families still waiting. Undo puts families back on the waitlist immediately. Capacity counts scheduled arrivals, and Find My Ticket shows waitlist status when a family has no confirmed arrival time."
+        "description": "Undo restores removed waitlist families, and Find My Ticket shows waitlist status."
       }
     ]
   },
@@ -631,7 +631,7 @@
       {
         "type": "fix",
         "title": "Holiday Waitlist Ticket Conflict Fix",
-        "description": "Holiday waitlist entries now always pick the next unused ticket number without colliding with existing records, so staff can keep adding waitlist families even when all 240 regular slots are full."
+        "description": "Waitlist tickets now use the next free number, even when regular slots are full."
       }
     ]
   },
@@ -642,7 +642,7 @@
       {
         "type": "feature",
         "title": "Holiday Waitlist Management",
-        "description": "Staff can now add families to a Holiday waitlist, edit or remove waitlist entries, check in waitlisted families without assigning arrival slots, and track waitlist family and child totals separately until check-in."
+        "description": "Add, edit or remove waitlist families and check them in with no time slot."
       }
     ]
   },
@@ -652,8 +652,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Holiday Gender Category Export Counts",
-        "description": "Holiday Edit Registration now offers Boy, Girl, and Prefer not to say. Holiday CSV exports now show family totals for Boy, Girl, and Prefer Not to Say instead of separate per-child gender columns."
+        "title": "Holiday gender choices and totals",
+        "description": "Registration offers Boy, Girl or Prefer not to say and exports show family totals."
       }
     ]
   },
@@ -663,8 +663,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Holiday CSV Child Gender Columns",
-        "description": "Holiday Event registration CSV exports now include one child gender column per child. Exports use each child’s latest saved gender and keep the field blank when no gender is selected."
+        "title": "Holiday child gender columns",
+        "description": "Exports now show each child's saved gender and leave it blank when not set."
       }
     ]
   },
@@ -675,7 +675,7 @@
       {
         "type": "fix",
         "title": "Holiday Registration Gender Editing",
-        "description": "Staff can now edit each child’s gender in the Holiday Edit Registration modal. Existing values are prefilled, updates save correctly, and ticket number, arrival slot, and gift allocations stay unchanged."
+        "description": "Staff can edit a child's gender without changing tickets, arrival slots or gifts."
       }
     ]
   },
@@ -686,7 +686,7 @@
       {
         "type": "feature",
         "title": "Animated Christmas Logo",
-        "description": "A Christmas wreath with twinkling lights replaces the Hope’s Corner logo through December 27, Pacific time. The regular logo returns on December 28. The wreath stays still when reduced motion is enabled."
+        "description": "Twinkling wreath replaces the logo through Dec. 27 and rests with reduced motion."
       }
     ]
   },
@@ -697,7 +697,7 @@
       {
         "type": "improvement",
         "title": "Polished LASD Donation Icons",
-        "description": "Apples, bananas, peaches, pears, oranges, carrots, mixed veggies, and school lunches now share polished artwork. Richer colors, soft shading, and clear details keep each tile easy to recognize at small sizes."
+        "description": "Fruit, veggie and school lunch tiles now have richer colors and clearer art."
       }
     ]
   },
@@ -708,12 +708,12 @@
       {
         "type": "feature",
         "title": "LASD Milk Quick Add",
-        "description": "The Donations tab now has a one-tap Milk tile that fills the LASD donor and Protein type. Its custom icon shows a school milk carton."
+        "description": "A Milk tile on Donations fills the LASD donor and Protein type in one tap."
       },
       {
         "type": "improvement",
-        "title": "Carrot and Edamame Mixed Veggies Icon",
-        "description": "The Mixed Veggies quick-add tile now shows carrot and edamame instead of broccoli and edamame."
+        "title": "New Mixed Veggies icon",
+        "description": "Mixed Veggies now shows carrot and edamame instead of broccoli."
       }
     ]
   },
@@ -723,8 +723,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Teen Shopper Category & Gift Card Rule Alignment",
-        "description": "Volunteer shopper cards now use the unified Teen (13\u201318) category, with age 13 set to 3 toys only and gift-card collection shown and required only for ages 14\u201318."
+        "title": "Teen shopper category and gift rules",
+        "description": "Teen cards now use one age group, with 3 toys at 13 and gift cards at 14 to 18."
       }
     ]
   },
@@ -735,7 +735,7 @@
       {
         "type": "improvement",
         "title": "Per-Child Shopper Progress Tracking",
-        "description": "Volunteer shoppers can now track each child\u2019s toy pickup as collected/allocated (for example 0/3 to 3/3), with a separate teen gift-card checkbox for ages 13\u201318 that is required for completion."
+        "description": "Shoppers track each child's toy count and check off the teen gift card to finish."
       }
     ]
   },
@@ -745,8 +745,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Teen Shopper Gifts: 3 Toys + Gift Card (Ages 13\u201318)",
-        "description": "Volunteer shopper cards now show 3 toys plus the gift-card indicator for all teens ages 13\u201318, and no longer indicate that teens should skip toy gifts."
+        "title": "Teen gifts: 3 toys and a gift card",
+        "description": "Shopper cards now show 3 toys and a gift card for all teens ages 13 to 18."
       }
     ]
   },
@@ -756,8 +756,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Toy Quantities on Volunteer Shopper Checklist",
-        "description": "Each child card on the volunteer shopper page now shows how many toys to select in bold: Infant (0\u20131) 2 toys, Toddler (1\u20134) 4 toys, Child (5\u201312) 4 toys, Teen 13 3 toys. Teen 14+ cards are unchanged and continue to show the Gift Card indicator."
+        "title": "Toy counts on shopper cards",
+        "description": "Shopper cards show toy counts by age, with 3 toys at 13 and a gift card from 14."
       }
     ]
   },
@@ -767,8 +767,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Live Holiday Gifts Handed-Out Tracking",
-        "description": "Track how many gifts have been handed out on event day directly from family check-ins, with live counts for total gifts, toys (ages 0\u201313), teen gift cards, grocery cards, and per-age-tier fulfillment across the Staff Holiday Hub, Executive Report, and CSV exports."
+        "title": "Live holiday gift tracking",
+        "description": "See live counts of gifts handed out, toys and gift cards as families check in."
       }
     ]
   },
@@ -778,8 +778,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Holiday Ticket Download & CSV Date Consistency",
-        "description": "Tapping Save Image or Download PDF on the /holiday confirmation page now cancels any pending automatic PNG download to prevent duplicate saves, and Holiday CSV age-group exports use the same Pacific service date snapshot as card totals."
+        "title": "Holiday ticket download fixes",
+        "description": "Saving image or PDF no longer downloads twice, and export dates match card totals."
       }
     ]
   },
@@ -789,13 +789,13 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Holiday Failure Recovery & Midnight Metric Refresh",
-        "description": "Failed optimistic check-ins, undos, note edits, and deletions now roll back immediately and reconcile cleanly against the server even during slow background refreshes, and Holiday summary metrics automatically recalculate across Pacific midnight."
+        "title": "Holiday fixes and midnight refresh",
+        "description": "Failed saves or deletes now roll back, and holiday counts refresh at midnight."
       },
       {
         "type": "performance",
-        "title": "Paginated Single-Breakpoint Holiday Roster & Lighter QR Scanner",
-        "description": "The Holiday staff hub now renders only the active desktop or mobile/iPad view with 50-per-page pagination (plus Show All), throttles and downscales QR camera scanning for smoother iPad performance, defers auto ticket PNG generation past first paint, and disables Walk-In Save when the chosen time slot is full."
+        "title": "Faster roster pages and QR scanning",
+        "description": "Roster pages show 50 families at a time, and full time slots block Walk-In Save."
       }
     ]
   },
@@ -805,8 +805,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Walk-In Ticket & Arrival Slot Confirmation",
-        "description": "The Walk-In registration modal now previews the next ticket number and live slot availability (auto-selecting the next open time slot), and stays on-screen for 2 seconds after saving with the assigned Ticket # and arrival time so staff can write it down."
+        "title": "Walk-In Ticket and Time Preview",
+        "description": "See the next ticket number and open time, and the result stays up for a moment."
       }
     ]
   },
@@ -816,8 +816,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Newest-First Holiday Ticket Sorting",
-        "description": "The Holiday registrations list now sorts by ticket number descending by default so newly registered walk-in families appear right at the top, with a one-tap toggle on the toolbar and Ticket & Arrival column header to switch to ascending order."
+        "title": "Holiday List Shows Newest First",
+        "description": "New walk-in families now appear at the top, and one tap switches the list order."
       }
     ]
   },
@@ -827,8 +827,8 @@
     "highlights": [
       {
         "type": "performance",
-        "title": "Faster Toy Drive Registration & Staff Hub",
-        "description": "Eliminated input lag when registering families on /holiday and in Walk-In, Edit Registration, Check-In, and search on the Holiday tab by caching Pacific date formatters, debouncing draft storage writes, isolating modal form state, and memoizing roster rows."
+        "title": "Faster Holiday Sign-Up and Search",
+        "description": "Typing, sign-ups, check-in, and holiday search now respond faster with less lag."
       }
     ]
   },
@@ -838,13 +838,13 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Suspicious Birthdate Flags & Quick Filter",
-        "description": "Flags Holiday registrations where children have birthdates within the same year, an infant has a school listed, or a child name is duplicated\u2014explaining why inline without blocking saves or check-ins, plus a one-tap Flagged filter."
+        "title": "Birthdate Flags and Quick Filter",
+        "description": "Get a note when a birthdate, school, or name looks off, plus a Flagged filter."
       },
       {
         "type": "improvement",
-        "title": "Zero-Scroll Holiday Table & First-Class iPad/Mobile Cards",
-        "description": "Redesigned the Holiday roster into a 5-column zero-horizontal-scroll table on desktop/iPad landscape and a touch-first 2-column iPad / 1-column mobile card grid with 44px targets, inline school names, and full notes."
+        "title": "Holiday List Fits Every Screen",
+        "description": "The Holiday list now fits without side scrolling and works on tablets and phones."
       }
     ]
   },
@@ -854,8 +854,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Consistent Holiday Child Ages & Teen Cards",
-        "description": "Edit Registration, Event Day Check-In, Walk-In, summary metrics, CSV exports, and Volunteer Shopper QR codes now derive child ages, age groups, and Teen 14+ gift card counts directly from birthdate on the Pacific service day, backed by a database trigger and pending teen-card backfill."
+        "title": "Child Ages and Teen Cards Match",
+        "description": "Child ages, age groups, and Teen 14+ gift card counts now match everywhere."
       }
     ]
   },
@@ -865,8 +865,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Recompute Holiday Age From Birthdate",
-        "description": "Database now recomputes holiday child age from birthdate in register_holiday_family and update_holiday_family. A stored 0 or missing age can't persist when a birthdate proves the child is older; age groups, teen-card counts, and existing rows are corrected. Genuine infants stay 0y."
+        "title": "Child Ages Now Use Birthdates",
+        "description": "Child ages now come from birthdates, so older children no longer show as 0."
       }
     ]
   },
@@ -876,8 +876,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Correct Holiday Ages on Mobile",
-        "description": "Family members no longer show as 0y on mobile. A stored 0 or missing age can't hide an older child when a birthdate is present; age is recomputed from birthdate. The same age resolver renders desktop and mobile identically, and infants still show 0y."
+        "title": "Correct Child Ages on Mobile",
+        "description": "Family members no longer show as age 0 on phones, and ages match the desktop view."
       }
     ]
   },
@@ -887,8 +887,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Holiday Test-Data Reset Removed",
-        "description": "The Reset Test Data button is gone from the Holiday tab, so an accidental tap can't wipe out family registrations. Ticket numbers keep counting forward from where they are."
+        "title": "Holiday Reset Button Removed",
+        "description": "Reset button is gone from the Holiday tab, so a stray tap cannot wipe sign-ups."
       }
     ]
   },
@@ -898,8 +898,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Routine maintenance",
-        "description": "Minor app updates."
+        "title": "Routine Maintenance",
+        "description": "Small behind-the-scenes updates keep the app running smoothly."
       }
     ]
   },
@@ -910,7 +910,7 @@
       {
         "type": "feature",
         "title": "Email-Ready Donation Summary",
-        "description": "The Copy Summary button on the Donations tab now copies a formatted summary \u2014 Hope's Corner heading with the day's date, a totals banner, and one table per donation type with donor names \u2014 that pastes straight into an email. A plain-text version is included for apps that can't show formatting."
+        "description": "Copy Summary now copies a donation summary with date, totals, and donor names."
       }
     ]
   },
@@ -921,7 +921,7 @@
       {
         "type": "feature",
         "title": "More LASD Quick Add Items",
-        "description": "The Donations tab now has one-tap tiles for Apples, Bananas, Peaches, Pears, Oranges, Carrots, Mixed Veggies, and School Lunches from LASD. The tiles use large, phone-friendly touch targets so logging is fast on smartphones."
+        "description": "One-tap tiles now log more fruits, veggies, and school lunches on Donations."
       }
     ]
   },
@@ -931,8 +931,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Recognizable Banana Icon",
-        "description": "The banana icon in the LASD Quick Add row now shows a clear banana with a ridge and brown tips instead of an ambiguous yellow hook."
+        "title": "Clearer Banana Icon",
+        "description": "The banana icon in the LASD Quick Add row now looks like a real banana."
       }
     ]
   },
@@ -943,7 +943,7 @@
       {
         "type": "feature",
         "title": "LASD Quick Add for Donations",
-        "description": "A new LASD Quick Add row logs Apples, Bananas, Peaches, Pears, Oranges, or School Lunches in one tap. It fills the item, donor, and type for you; just add the weight or trays and save."
+        "description": "Tap an item to fill in the donation details, then add weight or trays and save."
       }
     ]
   },
@@ -954,7 +954,7 @@
       {
         "type": "improvement",
         "title": "Easier Donation Logging",
-        "description": "Logging donations is roomier and easier to use, especially on phones. The save button is no longer clipped, the trays and weight steppers are bigger and stack full-width on small screens, and the layout is wider with less empty space. Empty days now show a friendly placeholder instead of a blank area."
+        "description": "Donation logging is easier on phones, with a Save button and bigger controls."
       }
     ]
   },
@@ -965,7 +965,7 @@
       {
         "type": "improvement",
         "title": "Housing Status Icons",
-        "description": "Housing status now shows the icon that matches each category everywhere it appears \u2014 a tent for unhoused guests, a house for housed guests, a hotel for temporary shelter, and an RV for guests living in a vehicle. You will see the icons on the guest card, in the shower and laundry queues, and on the holiday registration form."
+        "description": "Tent, house, hotel, and RV icons now show housing status across the app."
       }
     ]
   },
@@ -975,8 +975,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Working From / To Times in Manage Slots",
-        "description": "The From and To dropdowns now always list every time on the selected date, so they work at any hour instead of appearing empty. When today's times have already passed, a note explains this and offers a one-click jump to tomorrow."
+        "title": "From and To Times Always Work",
+        "description": "The time lists no longer go blank, and a note offers a quick jump to tomorrow."
       }
     ]
   },
@@ -987,7 +987,7 @@
       {
         "type": "fix",
         "title": "Cleaner Guest Names on Laundry Cards",
-        "description": "Guest names no longer wrap across two or three lines. Each name now sits on its own single line so cards line up neatly, and hovering shows the full name when it is too long to fit."
+        "description": "Guest names stay on one line so cards line up, and hover shows the full name."
       }
     ]
   },
@@ -997,13 +997,13 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Block One or Both Shower Spots for a Time Period",
-        "description": "When no staff are on-site, you can now block both shower spots across a time period in one tap, not just one spot. Choose how many spots to block, then pick a From and To time to cover the whole remaining day or just part of it. Unblock period reopens those times."
+        "title": "Block One or Both Shower Spots",
+        "description": "Block one or both shower spots for a set period, and unblock to reopen them."
       },
       {
         "type": "improvement",
-        "title": "Clearer Slot Blocking Controls",
-        "description": "Manage Slots now shows exactly how many shower spots are open at each time and gives one simple control to set 2 open, 1 open, or Blocked. Blocking never cancels existing bookings, and already blocked times are never accidentally reopened."
+        "title": "Clearer Shower Spot Controls",
+        "description": "See open spot counts and set 2 open, 1 open, or Blocked without losing bookings."
       }
     ]
   },
@@ -1013,8 +1013,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Routine Maintenance and Visual Polish",
-        "description": "Housekeeping and visual polish across the check-in page, including seasonal UI helpers, animation utilities, and small styling touch-ups."
+        "title": "Check-In Page Visual Polish",
+        "description": "Small visual touch-ups and behind-the-scenes cleanup improve the check-in page."
       }
     ]
   },
@@ -1024,18 +1024,18 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Keep Newer Service Updates During Refreshes",
-        "description": "Slow refreshes and failed saves now preserve newer shower and laundry bookings, status changes, bag numbers, and deletions. Failed loads show an error and a Retry button while keeping the last loaded bookings."
+        "title": "Keep Newer Service Updates",
+        "description": "Slow reloads and failed saves no longer undo newer shower or laundry changes."
       },
       {
         "type": "fix",
-        "title": "Consistent Service Dates and Availability",
-        "description": "Showers and laundry now share the same Today behavior across service days. Availability hints use the requested date, including the Saturday schedule."
+        "title": "Same Dates for Showers and Laundry",
+        "description": "Showers and laundry now share Today rules and availability for the chosen date."
       },
       {
         "type": "improvement",
-        "title": "Stronger Checks Before Deployment",
-        "description": "CI now checks TypeScript, tests service screens in WebKit with an iPad profile, runs all database test files, and tests competing bookings through separate database connections."
+        "title": "Stronger Checks Before Updates",
+        "description": "We now run stronger behind-the-scenes checks before each update."
       }
     ]
   },
@@ -1045,8 +1045,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Laundry Today Follows the Service Day",
-        "description": "When an iPad stays open overnight, Today now follows the new service day so new laundry bookings remain visible. Selecting Today keeps this behavior across reloads. Dates explicitly chosen for historical review stay selected."
+        "title": "Today Follows the New Service Day",
+        "description": "New laundry bookings stay visible when a tablet stays open overnight."
       }
     ]
   },
@@ -1056,13 +1056,13 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Keep Bookings Usable After Blocking Slots",
-        "description": "Blocked laundry times keep their booking counts visible. Existing shower and laundry bookings can still progress and finish after a block. Clear filters restores laundry hidden by saved search or pickup filters."
+        "title": "Bookings Still Work After a Block",
+        "description": "Blocked times still show bookings, and Clear filters brings back hidden laundry."
       },
       {
         "type": "fix",
-        "title": "Reliable Capacity and Block Saving",
-        "description": "Fixed shower booking database errors, Saturday availability, and availability counts for occupied blocked times. Block changes save atomically and failed saves show an error. Database regression checks now run before deployment."
+        "title": "Shower Booking and Saves Work Better",
+        "description": "Saturday slots and counts for blocked times work, and failed saves show an error."
       }
     ]
   },
@@ -1072,8 +1072,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Backfill Picker Shows Blocked and Full Shower Times",
-        "description": "The admin shower backfill picker now disables fully blocked and full times, and shows a 1 spot left note for half-blocked times with one spot still open, so staff see availability before saving."
+        "title": "See Full and Blocked Shower Times",
+        "description": "The shower picker marks full and blocked times and notes when one spot is left."
       }
     ]
   },
@@ -1084,7 +1084,7 @@
       {
         "type": "feature",
         "title": "Block One Shower Spot at a Time",
-        "description": "When one bathroom is down, staff can now block just one of two shower spots \u2014 per time slot or for the rest of the day in one tap. Each time shows Open, 1 Open, or Blocked, and booking follows the reduced single-spot capacity without canceling existing bookings."
+        "description": "Block just one of two shower spots and see Open, 1 Open, or Blocked."
       }
     ]
   },
@@ -1094,8 +1094,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Faster Donation Entry on Phones and Laptops",
-        "description": "The donation form now focuses on item, amount, and donor with details tucked behind a toggle, offers large tap targets, a sticky Save button, one-tap Duplicate pills, swipeable dates with yesterday totals, and Undo on every save."
+        "title": "Faster Donation Entry on Any Device",
+        "description": "Donation entry is faster with big buttons, one-tap copy, and Undo on each save."
       }
     ]
   },
@@ -1105,8 +1105,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Faster Donation Logging for Repeat Items",
-        "description": "Item names now use autocomplete with canonical suggestions, the form keeps the last item and donor loaded for quick re-entry, trays and weight have plus/minus steppers, and any donation card can be duplicated in one tap. Extra spaces and capitalization no longer split the same item or donor into separate counts."
+        "title": "Faster Logging for Repeat Donations",
+        "description": "Item names autocomplete, recent details stay filled, and any donation can be copied."
       }
     ]
   },
@@ -1116,8 +1116,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Reliable Ticket Image Saving",
-        "description": "Ticket images now save through a mobile-friendly blob download. A note and prominent buttons under the QR code let families save the image or PDF if their phone blocks the automatic download."
+        "title": "Save Ticket Images More Reliably",
+        "description": "Families can save the ticket image or PDF with clear buttons under the QR code."
       }
     ]
   },
@@ -1127,18 +1127,18 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Find My Ticket and Save Your Progress",
-        "description": "Families can look up a lost ticket with their phone number and parent/guardian name, or reopen an unfinished form after a refresh. Children can also be marked not in school yet."
+        "title": "Find a Lost Ticket and Resume Forms",
+        "description": "Families can look up a lost ticket or resume a form after reloading the page."
       },
       {
         "type": "improvement",
-        "title": "Fully Translated Holiday Registration",
-        "description": "Age-group labels, server validation messages, and screen-reader language now follow the selected language. Phone fields accept pasted +1 numbers, birthdates reject future dates, and walk-in registration records the family's language."
+        "title": "Holiday Sign-Up in Your Language",
+        "description": "Labels, error messages, and the read-aloud voice now match the chosen language."
       },
       {
         "type": "improvement",
-        "title": "Event Day Details and Privacy",
-        "description": "The confirmation page shows the event date or year, adds a calendar download and directions link, and prints just the ticket. A short privacy notice explains how family information is used."
+        "title": "Event Details and Privacy on Tickets",
+        "description": "The ticket shows the event date, a calendar link, directions, and a privacy notice."
       }
     ]
   },
@@ -1148,8 +1148,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Translated Holiday Form Validation",
-        "description": "The public holiday form now uses its own Spanish, English, or Mandarin validation messages instead of the browser's native tooltip, and scrolls the message into view when a field needs attention."
+        "title": "Holiday Form Messages in 3 Languages",
+        "description": "The holiday form now shows its own error messages in Spanish, English, or Mandarin."
       }
     ]
   },
@@ -1159,13 +1159,13 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Holiday Registration Opens in Spanish",
-        "description": "The public holiday registration form now starts in Spanish, with English and Mandarin one tap away. School name is required for every child, and online registration is limited to three children per family, with a clear message pointing larger families to the in-person table."
+        "title": "Holiday Sign-Up Starts in Spanish",
+        "description": "The Spanish form now asks for a school and limits online sign-up to three children."
       },
       {
         "type": "improvement",
-        "title": "Complete Walk-In Records and Localized Tickets",
-        "description": "Walk-in registration now captures each child's birthdate, calculates the age automatically, and records the school name. Tickets and PDFs are generated in the language the family used on the form."
+        "title": "Better Walk-In Records and Tickets",
+        "description": "Walk-in sign-up records birthdates and schools, and tickets match their language."
       }
     ]
   },
@@ -1175,13 +1175,13 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Select Multiple Family Households at Once",
-        "description": "The Family Meal Program now has Select all, Clear, and a bulk meals-per-member control. Select several households, apply the same count to all of them, then adjust individual households before saving."
+        "title": "Select Many Households at Once",
+        "description": "Staff can select several households, set one meal count, and adjust each one."
       },
       {
         "type": "improvement",
         "title": "Aligned Family Meal Rows",
-        "description": "Households now render in fixed columns with a header row, aligned meal counts, clear checkboxes, and a compact Add action, so long names no longer push the meal numbers out of line."
+        "description": "Meal rows line up in columns, and long names no longer push counts out of place."
       }
     ]
   },
@@ -1191,13 +1191,13 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Add Family Members Without the Full Guest Form",
-        "description": "Households now have an Add members action on the Meals tab and in Edit Guest. Staff can add several new people at once, inherit the primary's last name and contact details, link an existing guest, and enroll the household automatically."
+        "title": "Add Family Members in a Few Taps",
+        "description": "Staff can add several people to a household and reuse the main contact's details."
       },
       {
         "type": "improvement",
         "title": "Fewer Duplicate Guests",
-        "description": "Possible existing matches appear as staff type, with a one-click way to add the existing guest to the household instead of creating a second record."
+        "description": "Possible matches appear as staff type, so they can pick an existing guest."
       }
     ]
   },
@@ -1208,7 +1208,7 @@
       {
         "type": "fix",
         "title": "Family Households Load on Check In",
-        "description": "The Add to Existing Family list now loads every household after a fresh check-in page load. Staff can add new members to any existing household, including one created in an earlier session or on another device, without visiting another page first."
+        "description": "The family list loads every household right away, even one added on another device."
       }
     ]
   },
@@ -1218,8 +1218,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Meal Logs Support Calendar Date Selection",
-        "description": "Daily Meal Logs now include the same month-view calendar date picker used for showers, so staff can click any day, browse months, and quickly switch between historical meal log dates without losing the existing day navigation and logging flows."
+        "title": "Pick Meal Log Dates From a Calendar",
+        "description": "Meal logs now have a month view so staff can jump to any day or month."
       }
     ]
   },
@@ -1229,8 +1229,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Blocked Slots Update Instantly Everywhere",
-        "description": "Blocking or unblocking a shower or laundry slot now refreshes guest cards, status overviews, booking dialogs, and next-available hints immediately, and a slow fetch can no longer undo a fresh block or unblock."
+        "title": "Blocked Times Update Right Away",
+        "description": "Blocking or unblocking a shower or laundry time updates every screen right away."
       }
     ]
   },
@@ -1240,8 +1240,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Shower & Laundry Sign-Ups Restored",
-        "description": "Fixed a database trigger error that blocked all shower, laundry, and other service bookings. Staff can sign guests up for showers and laundry again; no guest records or history were affected."
+        "title": "Shower and Laundry Sign-Ups Are Back",
+        "description": "Staff can sign guests up for showers and laundry again, with no lost records."
       }
     ]
   },
@@ -1251,8 +1251,8 @@
     "highlights": [
       {
         "type": "performance",
-        "title": "Client Device & Tablet Responsiveness Optimizations",
-        "description": "Cached waiver and item availability lookups, eliminated repeated guest array scans with weak-cached Map lookups, precomputed recent guest status maps, introduced fine-grained Zustand subscriptions, and optimized touch responsiveness and offscreen rendering."
+        "title": "Faster App on Tablets and Phones",
+        "description": "The app feels faster on tablets and other touch screens."
       }
     ]
   },
@@ -1262,8 +1262,8 @@
     "highlights": [
       {
         "type": "performance",
-        "title": "Comprehensive App Performance Optimizations",
-        "description": "Optimized check-in snapshot queries with database partial indexes, accelerated guest store lookups and search indexing, eliminated array spreads in family meal aggregations, and memoized guest cards and status selectors to eliminate redundant re-renders."
+        "title": "Faster App All Around",
+        "description": "The app loads and updates faster across daily tasks."
       }
     ]
   },
@@ -1273,8 +1273,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Donations CSV Export Loads Fresh Data",
-        "description": "The Donations Log CSV now loads the latest donation records before downloading, so staff can export the report even when the dashboard opens without cached donation data."
+        "title": "Donation Export Uses the Newest Data",
+        "description": "The donations report now loads the newest records before you download."
       }
     ]
   },
@@ -1284,8 +1284,8 @@
     "highlights": [
       {
         "type": "performance",
-        "title": "Snappier Page And Service-Tab Navigation",
-        "description": "Top-level Check-In, Services, and Dashboard navigation now switches immediately on the client while visited page views stay mounted, avoiding server reloads and preserving search, service-tab, scroll, and report state."
+        "title": "Faster Page and Tab Switching",
+        "description": "Pages and service tabs now switch right away and keep your place."
       }
     ]
   },
@@ -1296,7 +1296,7 @@
       {
         "type": "improvement",
         "title": "Compact Shelter Guest Card",
-        "description": "Shelter guest cards now show a single compact notice for shower and laundry instead of two disabled buttons plus repeated text, while existing bookings stay visible with undo controls and the Shelter Guest badge stays on one line."
+        "description": "Shelter guest cards now show one compact notice for shower and laundry."
       }
     ]
   },
@@ -1306,8 +1306,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Shelter Guest Edit State and Snapshot Sync",
-        "description": "Shelter guest enrollment now flows through the check-in snapshot into guest cards and the profile edit screen, so the designation stays checked and staff can switch guests between shelter and non-shelter status with immediate effect."
+        "title": "Shelter Status Stays Checked",
+        "description": "Staff can switch guests between shelter and non-shelter status, and it stays set."
       }
     ]
   },
@@ -1317,13 +1317,13 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Shelter Guest Enrollment",
-        "description": "Staff can mark guests as shelter guests from the new-guest form or profile edit screen. Shelter guests are clearly labeled during check-in, and shower and laundry bookings are blocked while the designation is active."
+        "title": "Mark Guests as Shelter Guests",
+        "description": "Staff can mark guests as shelter and block their shower and laundry bookings."
       },
       {
         "type": "fix",
-        "title": "Shelter Guest Booking Enforcement and Save Fallback",
-        "description": "Database triggers consistently enforce shower and laundry restrictions regardless of ban status, guest profile updates verify the shelter flag against fallback responses, and existing reservations remain visible and manageable."
+        "title": "Shelter Guest Booking Rules",
+        "description": "Shower and laundry limits now apply to all guests, and old bookings stay editable."
       }
     ]
   },
@@ -1333,23 +1333,23 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Spanish-Language UI Localization",
-        "description": "Added reactive English and Spanish language toggling for guest-facing check-in flows, including localized search inputs, action buttons, and status labels."
+        "title": "Spanish at Check-In",
+        "description": "Guests can switch check-in between English and Spanish, including key labels."
       },
       {
         "type": "feature",
-        "title": "Offline Check-in Queue Replay",
-        "description": "Implemented native IndexedDB mutation queue that buffers meal check-ins when connectivity is lost and automatically synchronizes them upon reconnecting."
+        "title": "Offline Meal Check-In",
+        "description": "Meal check-ins work offline and send automatically when the connection returns."
       },
       {
         "type": "improvement",
-        "title": "Modular GuestCard Decomposition & App Router Boundaries",
-        "description": "Decomposed GuestCard into focused subcomponents (meal actions, service slots, linked section, identity, and warnings) and introduced root-level error, loading, and not-found boundaries."
+        "title": "Behind-the-Scenes Improvements",
+        "description": "Small behind-the-scenes improvements."
       },
       {
         "type": "improvement",
-        "title": "Dependency & Bundle Optimization",
-        "description": "Removed unused runtime packages, pruned dead exports, and enabled mobile pinch-to-zoom accessibility."
+        "title": "Pinch to Zoom on Mobile",
+        "description": "Pinch to zoom now works on mobile, with small behind-the-scenes cleanups."
       }
     ]
   },
@@ -1359,18 +1359,18 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Unenrolling a Household Keeps Its Members and Meal History",
-        "description": "Unchecking enrollment for a primary household member no longer deletes the household. The household stays with all its members and meal history and is simply unenrolled, so editing one guest can never wipe out a whole family."
+        "title": "Unenrolling Keeps the Family",
+        "description": "Unchecking a household now keeps its members and meal history safe."
       },
       {
         "type": "fix",
-        "title": "Failed Enrollment Saves Are Reported Instead of Silent",
-        "description": "If the household enrollment step fails while saving, the window now shows the real error instead of reporting success. Moving a primary with recorded meal history is also checked before anything saves, so a failed move never leaves half-saved changes behind."
+        "title": "Clearer Enrollment Save Errors",
+        "description": "If a household save fails, a clear error appears, and family moves are checked first."
       },
       {
         "type": "improvement",
-        "title": "Guest and Enrollment Updates Survive Surprising Server Responses",
-        "description": "Profile and enrollment saves now reconcile against local data instead of trusting the server echo blindly, so a guest or household can never silently change identity or lose its primary after saving."
+        "title": "Saves Keep Details Correct",
+        "description": "Guest and household saves now keep names and primary members correct."
       }
     ]
   },
@@ -1380,13 +1380,13 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Primary Household Members Cannot Be Deleted Before Their Dependents",
-        "description": "Deleting a guest who heads a family household with dependents is now blocked. The delete window names each dependent and asks staff to delete them first, and the block holds even when transferring records, so dependents are never orphaned or handed to an unrelated guest."
+        "title": "Delete Dependents First",
+        "description": "Family leads need dependents removed first, and the warning names each one."
       },
       {
         "type": "improvement",
-        "title": "Sturdier Family Meal Program Linking",
-        "description": "Household linking now validates every step: moving a primary with dependents or meal history is refused with a clear reason, unenrolling a household with meal history keeps the history instead of deleting it, duplicate links are cleaned up instead of rejected by the database, and household sizes always count the primary. Family meal history also counts in the delete check so it is transferred instead of lost."
+        "title": "Safer Family Meal Linking",
+        "description": "Family linking now checks each step and keeps meal history instead of deleting it."
       }
     ]
   },
@@ -1396,8 +1396,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "New Outline-Style Jacket Icon",
-        "description": "The jacket icon now follows the bomber-style parka design with a stand-up collar, chest yoke seam, center zipper, pocket zippers, and ribbed cuffs and hem, redrawn as a fill-free outline with thick strokes to match the other supply icons."
+        "title": "New Jacket Icon",
+        "description": "The jacket icon is now an outline style that matches the other supply icons."
       }
     ]
   },
@@ -1407,8 +1407,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Daily Meals & Weather Table Excludes Lunch Bags",
-        "description": "The MEALS column in the Daily Meals & Weather table now counts every meal type except lunch bags, on both the Meal Report and Analytics Trends tabs. Charts, totals, and breakdowns elsewhere still include lunch bags, and the table subtitle notes the exclusion."
+        "title": "Daily Meals Table Skips Lunch Bags",
+        "description": "The Daily Meals table skips lunch bags, but charts and totals still include them."
       }
     ]
   },
@@ -1418,8 +1418,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Bolder Jacket and Backpack Icons in Shower Rows",
-        "description": "The jacket and backpack icons in the shower rows unavailable-supply badges now use thicker lines matching the other supply icons, with a slightly larger size and darker color, so blocked supplies are easier to spot at a glance."
+        "title": "Bolder Shower Supply Icons",
+        "description": "Supply icons in shower rows are now bolder and easier to spot."
       }
     ]
   },
@@ -1429,8 +1429,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Unavailable Supply Badges Appear Without a Tab Switch",
-        "description": "Shower rows now show unavailable-supply badges as soon as item history loads instead of waiting for staff to switch tabs. The badges recompute automatically when the history fetch resolves."
+        "title": "Supply Warnings Show Right Away",
+        "description": "Shower rows now show unavailable supply badges right away, without switching tabs."
       }
     ]
   },
@@ -1440,13 +1440,13 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Bay Area Headlines No Longer Double Up",
-        "description": "The Daily Meals & Weather table sometimes showed each headline twice, growing with every reload. Repeat loads now replace each day\u2019s list instead of stacking copies, and the table collapses any leftover duplicates so each of the top 5 stories appears once."
+        "title": "Bay Area Headlines Show Once",
+        "description": "Each Bay Area headline now appears once in the Daily Meals table after reloading."
       },
       {
         "type": "feature",
-        "title": "Day and Federal Holiday Columns in Daily Meals Table",
-        "description": "Each service-day row now shows the full weekday name and a federal holiday pill (for example Columbus Day on Oct 12) with observed-day labels when a holiday falls on a weekend, making it easier to spot holiday effects on attendance."
+        "title": "Weekday and Holiday Labels",
+        "description": "Service days now show the weekday and federal holiday, including observed days."
       }
     ]
   },
@@ -1456,8 +1456,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Shower Rows Fit Narrow Portrait Screens",
-        "description": "On phones and narrow portrait screens, each shower row now stacks the guest info above the action buttons, with the unavailable-supply icons on their own line under the name. Blocked supplies stay visible even on crowded rows instead of being squeezed off screen. Larger screens look the same as before."
+        "title": "Shower Rows Fit Small Screens",
+        "description": "Shower rows now stack guest info above the buttons on narrow phones."
       }
     ]
   },
@@ -1467,8 +1467,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Bolder Unavailable Supply Badges in Showers List",
-        "description": "Unavailable supply icons beside each guest name in the showers list are now larger with a red-tinted tile, darker icon, thicker red slash, and stronger border, so blocked supplies are easier to spot without opening the amenities panel."
+        "title": "Clearer Blocked Supply Badges",
+        "description": "Unavailable supply icons in the showers list are now larger and easier to see."
       }
     ]
   },
@@ -1478,8 +1478,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Laundry Bag Numbers in List View",
-        "description": "Laundry list rows now let staff add or edit the bag number inline with Add/Edit, Save, and Cancel controls, matching the kanban card Edit field. The editor starts from the latest saved value so bags entered on another device are never wiped."
+        "title": "Laundry Bag Numbers in List",
+        "description": "Staff can add or edit bag numbers directly in the laundry list."
       }
     ]
   },
@@ -1489,8 +1489,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Unique Guest Retention Totals",
-        "description": "The Guest Retention summary in dashboard Analytics Overview now counts unique new and returning guests across the selected span instead of summing per-month counts, so a guest active in multiple months counts once. Monthly bars are unchanged."
+        "title": "Accurate Guest Retention Totals",
+        "description": "Guest retention now counts each guest once, even across several months."
       }
     ]
   },
@@ -1500,8 +1500,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Top 5 Bay Area Headlines Per Service Day",
-        "description": "Each service day now records the top 5 Bay Area news stories with outlet and link, so a big sports result at number one no longer hides policy stories like ICE activity or SNAP benefit changes further down. The Analytics trends table and chart tooltips show the ranked list beside weather, and staff can correct all five inline."
+        "title": "Top 5 Bay Area Headlines",
+        "description": "Each service day lists its top five Bay Area news stories, which staff can edit."
       }
     ]
   },
@@ -1511,8 +1511,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Supply Blocks Visible in Showers List",
-        "description": "The showers list now shows a gray icon with a red slash beside each guest name for every supply they cannot receive right now, with the days remaining in the tooltip. Staff can see what can still be handed out without opening the amenities panel."
+        "title": "Supply Blocks in Showers List",
+        "description": "The showers list now shows blocked supplies for each guest and the days left."
       }
     ]
   },
@@ -1523,17 +1523,17 @@
       {
         "type": "performance",
         "title": "Faster Donations Tab",
-        "description": "The donations tab subscribes only to the data it needs, filters and totals in a single pass, and keeps typing in the log form from re-rendering the list."
+        "description": "The donations tab now feels faster and smoother while you type in the log form."
       },
       {
         "type": "feature",
         "title": "Search and Filter Donations",
-        "description": "Find donations by donor or item, filter by type, and expand or collapse all donor groups. Copy Summary now includes every donation type with day totals."
+        "description": "Find donations by donor or item, filter by type, and copy a full summary."
       },
       {
         "type": "improvement",
         "title": "Easier Donation Entry on Tablets",
-        "description": "Edit and delete actions stay visible on touch screens, expanders and dialogs work with keyboards, the form validates trays and weight, and donor names offer suggestions."
+        "description": "Edit and delete stay visible on touch screens, and donor names are suggested."
       }
     ]
   },
@@ -1543,18 +1543,18 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "More Room for Service Work on iPad",
-        "description": "Compact controls leave more room for guests in portrait. End Service Day now appears below the working lists."
+        "title": "More Room on iPad",
+        "description": "Compact controls leave more room for guests, with End Service Day below the lists."
       },
       {
         "type": "feature",
         "title": "Laundry Pickup Filter and Undo",
-        "description": "Find ready loads from today and earlier days with the pickup count and filter. Undo individual laundry step changes for 10 seconds, keeping bag numbers intact. Undo checks that the load still has the status from that action."
+        "description": "Filter ready loads for pickup and undo a step for 10 seconds."
       },
       {
         "type": "improvement",
-        "title": "Broader Readability Checks",
-        "description": "Status badges, empty states, dialogs, calendar labels, and disabled close-day controls have expanded browser contrast checks and darker text where needed."
+        "title": "Better Text Contrast",
+        "description": "More labels, badges, pop-ups, and calendar text now have stronger contrast."
       }
     ]
   },
@@ -1565,7 +1565,7 @@
       {
         "type": "improvement",
         "title": "Clearer Service Text and Buttons",
-        "description": "Shower and laundry cards stay fully visible when appearing or moving between steps. Darker labels and action buttons improve readability, with browser checks for text contrast."
+        "description": "Shower and laundry cards stay visible as they move, with darker text and buttons."
       }
     ]
   },
@@ -1575,18 +1575,18 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Showers and Laundry Optimized for iPad",
-        "description": "Larger touch controls, guest and bag search, sticky service controls, remembered views and scroll positions, and automatic portrait list and landscape board layouts. Laundry has direct next-step buttons and an accessible bag-number dialog; showers show full appointment times and support assigning waitlisted guests to available slots."
+        "title": "Better Showers and Laundry on iPad",
+        "description": "Showers and laundry on iPad now have larger touch controls and easier search."
       },
       {
         "type": "fix",
-        "title": "Reliable History and Pickup Tracking",
-        "description": "Laundry list and board views now show the same selected date. Returned off-site loads stay visible until pickup, and ready loads remain actionable. Open shower details reflect live changes, while historical shower status changes are disabled."
+        "title": "Reliable Laundry and Shower Updates",
+        "description": "Returned laundry stays visible until pickup, and open showers update live."
       },
       {
         "type": "performance",
-        "title": "Fewer Unnecessary Service Updates",
-        "description": "Laundry subscribes only to the data it needs and groups board records once per update. Shower cards use guest lookups, and visible elapsed times refresh each minute. Item cooldowns also count calendar days correctly across daylight saving changes."
+        "title": "Smoother Service Screens and Timers",
+        "description": "Elapsed times now update each minute and service screens run more smoothly."
       }
     ]
   },
@@ -1596,8 +1596,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Daily Meals & Weather Tables on the Dashboard",
-        "description": "The Meal Report and Analytics tabs now show a per-service-day table pairing meals served with the recorded Mountain View weather (condition, high/low, rain) for that day."
+        "title": "Daily Meals and Weather Together",
+        "description": "The Meal Report and Analytics tabs now pair meals with that day's weather."
       }
     ]
   },
@@ -1607,8 +1607,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Daily Weather Now Saved on Service Days",
-        "description": "The check-in page now persists today\u2019s Mountain View weather to the daily weather table on every load, so service days get attendance correlation data. Weather API routes also use the server database client instead of the browser client."
+        "title": "Check-In Now Saves Daily Weather",
+        "description": "Today's Mountain View weather is now saved each time Check-In opens."
       }
     ]
   },
@@ -1618,8 +1618,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Single-Program Bans No Longer Block Haircut and Holiday",
-        "description": "Guests banned from only one program (e.g. showers) can now be signed up for haircuts and holiday services. Those actions are blocked only by a blanket ban covering all programs."
+        "title": "One-Program Ban Now Blocks Only One",
+        "description": "A guest banned from one program can still sign up for other services."
       }
     ]
   },
@@ -1629,8 +1629,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Daily Weather Tracking & Attendance Correlation",
-        "description": "Mountain View daily weather (high and low temperatures, weather condition, rain, and precipitation) is now stored in the database. The analytics trends view displays weather badges on hover and highlights guest attendance correlations across sunny, cloudy, and rainy days."
+        "title": "Daily Weather and Attendance Trends",
+        "description": "The trends view now shows weather and how it relates to guest attendance."
       }
     ]
   },
@@ -1640,8 +1640,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Shortcut Hints Hidden on Mobile",
-        "description": "The keyboard shortcut chips (1, 2, S, L, and the rest) no longer show on phones and tablets, where there is no physical keyboard to use them. The shortcut bar is now desktop-only."
+        "title": "Shortcut Hints Hidden on Phones",
+        "description": "Keyboard shortcut hints no longer appear on phones and tablets."
       }
     ]
   },
@@ -1651,8 +1651,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Weather Badge Loads Reliably",
-        "description": "The Mountain View weather on the Check-In header now loads its data on the server and renders immediately, instead of waiting on a browser request that could hang on a loading placeholder."
+        "title": "Check-In Weather Appears Right Away",
+        "description": "The Mountain View weather now shows up right away without a long wait."
       }
     ]
   },
@@ -1662,8 +1662,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Weather on the Check-In Header",
-        "description": "The Check-In page now shows the current weather and temperature for Mountain View, CA next to the date, with a condition icon and the temperature in Fahrenheit."
+        "title": "Weather on the Check-In Page",
+        "description": "The Check-In page now shows Mountain View's current weather and temperature."
       }
     ]
   },
@@ -1673,8 +1673,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Undo Removes the Whole Meal Tap",
-        "description": "Logging 2 meals in one tap and then undoing now clears the count completely instead of leaving a stray \"1\" on the card. The tapped quantity is recorded with the action so undo knows exactly how much to remove."
+        "title": "Undo Fully Removes a Two-Meal Tap",
+        "description": "Undo now clears all meals from one tap instead of leaving a stray count."
       }
     ]
   },
@@ -1684,23 +1684,23 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Check-In Cards Read at a Glance",
-        "description": "Each guest card now has a colored edge and tint that shows whether the guest has been served today, so staff can scan the list without reading every badge. Name, housing, gender, and age details are quieter so service status stands out first."
+        "title": "Check-In Cards Show Service Status",
+        "description": "Guest cards now use color to show who has been served today."
       },
       {
         "type": "improvement",
-        "title": "One Consistent Undo Button",
-        "description": "Every undo on a guest card now uses the same orange control and meets the 44px minimum tap size, including the shower, laundry, and bicycle tiles where the old undo was only 28px."
+        "title": "One Clear Undo Button on Every Card",
+        "description": "Every undo button now looks the same and is easier to tap."
       },
       {
         "type": "improvement",
-        "title": "Clearer Banned Actions",
-        "description": "When a guest is banned from a program, the action now shows a disabled control with the reason inline instead of a faded button, so it is obvious why a service cannot be logged."
+        "title": "Clear Reasons for Blocked Actions",
+        "description": "Blocked services now show why they are disabled right on the card."
       },
       {
         "type": "improvement",
-        "title": "Visible Success Feedback",
-        "description": "After a successful meal, shower, or laundry action, the matching card badge pulses so staff see the tap register even on a busy screen."
+        "title": "See When a Service Action Works",
+        "description": "A badge pulses after a meal, shower, or laundry action succeeds."
       }
     ]
   },
@@ -1710,8 +1710,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Warnings Actually Appear on Check-In Cards",
-        "description": "The check-in page now loads full warning records alongside the snapshot, so the warning panel shows by default instead of an empty space under the badge."
+        "title": "Guest Warnings Now Show on Check-In",
+        "description": "The warning panel now appears on check-in cards instead of an empty space."
       }
     ]
   },
@@ -1721,8 +1721,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Guest Warnings Shown by Default",
-        "description": "Warning details (severity, date, message, Manage shortcut) now appear directly on the check-in card with no expanding needed. The truncated preview is gone since the full panel is always visible."
+        "title": "Warnings Show Without Expanding",
+        "description": "Warning details now appear right on the card without extra taps."
       }
     ]
   },
@@ -1732,8 +1732,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Clearer Guest Warning Display",
-        "description": "Guest warnings are now color-coded by severity, preview the first message on the collapsed card, and open with one tap on the badge. The expanded panel shows severity, date, and a Manage shortcut, and the Warnings button carries the count."
+        "title": "Clearer Guest Warnings on Cards",
+        "description": "Warnings now use color, open with one tap, and show the full details."
       }
     ]
   },
@@ -1743,8 +1743,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Holiday Test-Data Reset Completes",
-        "description": "The ticket-counter reset now clears test data and restarts at Ticket #1. If it ever fails again, the message on screen explains the real reason."
+        "title": "Holiday Reset Now Finishes Cleanly",
+        "description": "The holiday reset now clears practice sign-ups and restarts at Ticket #1."
       }
     ]
   },
@@ -1754,8 +1754,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Holiday Test-Data Reset Works Again",
-        "description": "Clearing test registrations and restarting at Ticket #1 now completes instead of failing. Reset errors also report the real reason now instead of a blank message."
+        "title": "Holiday Reset Works Again",
+        "description": "Clearing holiday practice sign-ups now works and restarts at Ticket #1."
       }
     ]
   },
@@ -1765,23 +1765,23 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Honest Bulk Pickup Results",
-        "description": "Marking all previous-day laundry as picked up now names any items that failed instead of silently skipping them, so nothing looks done that is not."
+        "title": "Bulk Pickup Shows What Failed",
+        "description": "Marking all laundry picked up now names any items that failed."
       },
       {
         "type": "fix",
-        "title": "Reliable Bag-Number Checks",
-        "description": "The laundry list view now checks the latest saved bag number before asking for one, matching the kanban view, and both views share one rule."
+        "title": "Laundry Bag Number Checks Now Match",
+        "description": "Both laundry views now check the saved bag number before asking for one."
       },
       {
         "type": "fix",
-        "title": "Steadier Shower Status and End-of-Day",
-        "description": "Reopened showers no longer flash an unstyled status before settling, and End-of-Day cancel skips already closed no-show rows, matching its confirmation message."
+        "title": "Smoother Shower Status at Day Close",
+        "description": "Reopened showers no longer flash, and End-of-Day skips closed no-show rows."
       },
       {
         "type": "improvement",
-        "title": "Stronger Booking Locks",
-        "description": "Shower booking locks now use the same 64-bit hashing as laundry, lowering the chance that unrelated slots interfere with each other during busy check-ins."
+        "title": "Fewer Shower Booking Conflicts",
+        "description": "Small behind-the-scenes fix."
       }
     ]
   },
@@ -1791,23 +1791,23 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Blocked Slots Enforced Everywhere",
-        "description": "Blocked shower and laundry slots are now rejected by the database on every write path, not just greyed out in the booking dialog, so a blocked slot can no longer be booked from a stale screen or backfill form."
+        "title": "Blocked Slots Are Always Blocked",
+        "description": "Blocked shower and laundry slots can no longer be booked by mistake."
       },
       {
         "type": "fix",
-        "title": "Bookings Survive a Later Ban",
-        "description": "Closing out a shower or laundry booking (done, cancelled, no-show, pickup) is no longer rejected when the guest was banned after booking, so End-of-Day can always finish open rows."
+        "title": "Closing a Booking Works After a Ban",
+        "description": "Staff can now close a booking even if the guest was banned later."
       },
       {
         "type": "fix",
-        "title": "Proxy Pickups Keep Their Lunch Bag",
-        "description": "Collecting a meal for a linked buddy on the Check-In page now records who picked it up and grants the picker their own lunch bag, matching the Services page."
+        "title": "Buddy Meal Pickups Now Keep the Bag",
+        "description": "Picking up a meal for a buddy now records who picked it up and gives a lunch bag."
       },
       {
         "type": "fix",
-        "title": "Undo Removes One Tap at a Time",
-        "description": "Undoing a check-in meal now removes only that tap instead of clearing the whole day, including when two taps share one record. Cancelled laundry bookings can also be re-booked the same day."
+        "title": "Undo Removes One Meal Tap at a Time",
+        "description": "Undo now removes only that meal tap and lets cancelled laundry be booked again."
       }
     ]
   },
@@ -1817,13 +1817,13 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Keep Recent Check-Ins Visible",
-        "description": "Background refreshes no longer replace newer meal counts when a guest is checked in while the refresh is loading, including when only one laptop is recording meals."
+        "title": "Recent Meal Counts Stay Visible",
+        "description": "Background updates no longer replace newer meal counts."
       },
       {
         "type": "fix",
-        "title": "Count Each Saved Meal Once",
-        "description": "Keyboard and Services meal entries no longer count the same saved record twice when its live update arrives before the save response."
+        "title": "Each Saved Meal Is Counted Once",
+        "description": "A meal entered from the keyboard or Services page is no longer counted twice."
       }
     ]
   },
@@ -1833,13 +1833,13 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Reliable Meal Updates Across Devices",
-        "description": "Meal sign-ups and automatic lunch bags arriving together no longer cause meal updates to be missed on other laptops or tablets."
+        "title": "Meal Updates Reach All Devices",
+        "description": "Meal sign-ups now update correctly on other laptops and tablets."
       },
       {
         "type": "fix",
-        "title": "Refresh Counts After a Meal Limit Error",
-        "description": "Check-in now fetches the guest\u2019s current meal counts after a daily meal limit error, so a stale screen can recover without logging out. Daily limits remain enforced."
+        "title": "Meal Error Now Updates Counts",
+        "description": "After a daily limit error, Check-In now shows the guest's current meal counts."
       }
     ]
   },
@@ -1849,8 +1849,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Penalty Shootout Visuals & Physics",
-        "description": "The hidden penalty kick game features an athletic goalkeeper with natural ready stance and diving animations, a bright amber kit with navy details, 3D cylindrical goal posts with corner joints, and a perspective net with ball-impact ripples."
+        "title": "Better Penalty Shootout Visuals",
+        "description": "The hidden penalty game now has smoother keeper moves and a more realistic goal."
       }
     ]
   },
@@ -1861,12 +1861,12 @@
       {
         "type": "improvement",
         "title": "Clearer Linked Guest Check-In",
-        "description": "Linked guests now have a dedicated, responsive meal panel with a clear served count, named group actions, and larger individual meal and undo controls across desktop, tablet, and mobile."
+        "description": "Linked guests now have a clearer meal panel with bigger controls on all devices."
       },
       {
         "type": "improvement",
         "title": "Safer Link Management",
-        "description": "Unlinking is now separated behind Manage links so routine meal service stays focused and accidental unlink taps are less likely."
+        "description": "Unlinking is now tucked under Manage links so it is harder to tap by mistake."
       }
     ]
   },
@@ -1877,12 +1877,12 @@
       {
         "type": "fix",
         "title": "Meal Undo Includes Lunch Bags",
-        "description": "Undoing the last meal now removes the guest\u2019s automatic lunch bag even immediately after check-in. This also covers meals added with All \u00d71, All \u00d72, and Buddy buttons, including the primary guest\u2019s bag after their last linked pickup is undone. Bags remain when another meal or pickup still qualifies; manually entered bags are preserved."
+        "description": "Undoing a meal now also removes the guest's automatic lunch bag."
       },
       {
         "type": "fix",
         "title": "Failed Meal Undo Can Be Retried",
-        "description": "If a meal cannot be deleted, it stays visible and the undo action remains available to retry."
+        "description": "If a meal cannot be removed, it stays visible so staff can try again."
       }
     ]
   },
@@ -1893,12 +1893,12 @@
       {
         "type": "improvement",
         "title": "Linked Guest Meal Visibility",
-        "description": "Guest cards now show whether linked buddies have received meals and provide a one-tap \"+ Buddy \u00d71\" button when unserved, eliminating the need to expand cards."
+        "description": "Guest cards show if buddies got meals and add a one-tap Buddy button when needed."
       },
       {
         "type": "fix",
         "title": "Multi-Guest Meal Recording",
-        "description": "Fixed an issue in snapshot mode where linked guests were not loaded initially, preventing \"All \u00d71\" and \"All \u00d72\" meal actions from recording buddy meals."
+        "description": "Fixed a problem where All ×1 and All ×2 did not record meals for linked guests."
       }
     ]
   },
@@ -1909,7 +1909,7 @@
       {
         "type": "fix",
         "title": "Linked Guests Stay Visible",
-        "description": "Background check-in refreshes now preserve loaded linked guests, warnings, notes, and bicycle descriptions, including when staff are recording meals."
+        "description": "Automatic page updates now keep linked guests, notes, and warnings visible."
       }
     ]
   },
@@ -1920,17 +1920,17 @@
       {
         "type": "improvement",
         "title": "Easier-to-Read Meals Page",
-        "description": "The Meals page now has a compact toolbar with date navigation and the Add button, a slimmer automation switch, and clearly grouped entry forms so staff can find what they need faster."
+        "description": "The Meals page now has a compact toolbar and clearly grouped entry forms."
       },
       {
         "type": "improvement",
         "title": "Compact Bulk Entry Rows",
-        "description": "Bulk meal entries are now a tidy list of rows instead of large cards, and the entry forms sit side by side: individual and multi-guest entry on the left, the family meal program on the right."
+        "description": "Bulk meal entries are now a tidy list of rows, with entry forms side by side."
       },
       {
         "type": "improvement",
         "title": "Cleaner Summary and Activity Log",
-        "description": "Day summary tiles are easier to read, and activity log rows are half as tall with the type badge shown next to each name and edit and delete buttons always visible."
+        "description": "Day summary tiles are easier to read, and activity log rows are shorter."
       }
     ]
   },
@@ -1941,22 +1941,22 @@
       {
         "type": "improvement",
         "title": "Check-In Page Puts Search First",
-        "description": "The name search is now the first thing on the check-in page, with recent check-ins inside the search card so staff can tap a guest they just served instead of searching again."
+        "description": "Search now comes first, and recent check-ins appear inside the search card."
       },
       {
         "type": "improvement",
-        "title": "Capacity Bars on Service Cards",
-        "description": "Shower and laundry cards now show how full the day is (for example, 2 of 20 booked) with a bar that turns amber when nearly full and red when full, plus a Book hint pointing to the next open slot."
+        "title": "Shower and Laundry Capacity Bars",
+        "description": "Shower and laundry cards show how full the day is with amber or red bars."
       },
       {
         "type": "improvement",
         "title": "Calmer Header and Shortcuts",
-        "description": "Status pills share a single row, Daily Notes shrinks to one slim line, keyboard hints show only the essentials with a question-mark button for the rest, and the meal service ended notice is now amber."
+        "description": "The header is tidier, Daily Notes is one line, and shortcut hints are simpler."
       },
       {
         "type": "improvement",
-        "title": "Lunch Bag Sanity Check",
-        "description": "Today's stats now include the lunch bag count and turn amber when bags don't match guests served, so orphan bags are spotted the same day."
+        "title": "Lunch Bag Count Check",
+        "description": "Today's stats show lunch bag counts and turn amber if bags do not match guests."
       }
     ]
   },
@@ -1966,8 +1966,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Next Shower & Laundry Slots on Mobile",
-        "description": "The mobile services sheet now displays the next available shower and laundry slot times directly on the buttons with one-tap quick booking and dedicated time picker buttons."
+        "title": "Next Shower and Laundry Slots",
+        "description": "Mobile services show the next open shower and laundry times on the buttons."
       }
     ]
   },
@@ -1977,8 +1977,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Toy Drive Registration Includes Age 18",
-        "description": "Teens who are 18 can now register for the toy drive. Registration, staff check-in tools, shopper lists, gift-card counts, and reports all use the same ages 0\u201318 rule."
+        "title": "Toy Drive Now Includes Age 18",
+        "description": "Teens who are 18 can now sign up, and all age rules cover ages 0 to 18."
       }
     ]
   },
@@ -1989,17 +1989,17 @@
       {
         "type": "feature",
         "title": "Two-Meal Buttons on Mobile",
-        "description": "Guest cards on phones and tablets now have meal buttons for one meal and two meals. Staff no longer need to open the sheet to give two meals."
+        "description": "Guest cards on phones and tablets now have buttons for one meal and two meals."
       },
       {
         "type": "feature",
         "title": "Undo Button for Mobile Meals",
-        "description": "After a meal is logged, an undo button shows next to the meal count on the card. Staff can remove a meal with one tap."
+        "description": "After a meal is logged, an undo button appears next to the meal count on the card."
       },
       {
         "type": "feature",
         "title": "Next Button for Skipped Guests",
-        "description": "A Next button now shows on guest cards without a service today. Staff can skip to the next search result without clearing the search."
+        "description": "A Next button moves to the next search result without clearing the search."
       }
     ]
   },
@@ -2010,27 +2010,27 @@
       {
         "type": "feature",
         "title": "One-Tap Meal on Phones",
-        "description": "A one-tap meal button now shows on each guest card on phones and tablets. Staff can log a meal without opening the service sheet."
+        "description": "Each guest card on phones and tablets now has a one-tap meal button."
       },
       {
         "type": "feature",
         "title": "Move to Next Guest After Check-In",
-        "description": "After staff finish a check-in, the page moves to the next guest in the search results. Staff no longer need to search again for each person."
+        "description": "After check-in, the page moves to the next guest in the search results."
       },
       {
         "type": "feature",
         "title": "Undo Bar for Recent Actions",
-        "description": "A small Undo bar now shows after each action. Staff can undo the last meal, shower, laundry, bicycle, haircut, or holiday in one tap."
+        "description": "A small Undo bar lets staff undo the last action in one tap."
       },
       {
         "type": "improvement",
-        "title": "Sticky Search Box",
-        "description": "The search box now stays at the top of the screen while staff scroll through results."
+        "title": "Search Box Stays on Top",
+        "description": "The search box now stays at the top while staff scroll through results."
       },
       {
         "type": "improvement",
-        "title": "Clearer Loading and Shortcut Hints",
-        "description": "The loading screen now shows placeholders that match the guest cards instead of a spinning circle. Phones and tablets now show a compact row of shortcut hints."
+        "title": "Clearer Loading Screen and Hints",
+        "description": "Loading now shows guest card shapes, and devices show brief shortcut hints."
       }
     ]
   },
@@ -2041,17 +2041,17 @@
       {
         "type": "feature",
         "title": "Smarter Penalty Kick Challenge",
-        "description": "The hidden penalty shootout is now a real challenge. The goalkeeper starts at full skill and learns your favorite corners. The game also fits phone screens and runs more smoothly."
+        "description": "The hidden penalty game fits phones and the goalkeeper learns your favorite shots."
       },
       {
         "type": "feature",
         "title": "Up-to-Date Help Tour",
-        "description": "The Need Help guide now teaches the current shortcuts and one-click shower and laundry booking. It also shows how to undo mistakes and avoid duplicate profiles."
+        "description": "The Need Help guide now covers current shortcuts, one-click booking, and undo."
       },
       {
         "type": "improvement",
         "title": "Holiday Program Age Rule",
-        "description": "The holiday toy program is now only for children under 18. Registration and check-in enforce this rule."
+        "description": "The holiday toy program is now only for children under 18 at sign-up and check-in."
       }
     ]
   },
@@ -2062,7 +2062,7 @@
       {
         "type": "feature",
         "title": "Penalty Kick Mini-Game",
-        "description": "The check-in page hides a penalty shootout game. Aim and shoot past the diving goalkeeper and count your goals. Scores are not saved. It is only for fun."
+        "description": "A hidden penalty game lets you shoot past the goalkeeper for fun."
       }
     ]
   },
@@ -2073,27 +2073,27 @@
       {
         "type": "feature",
         "title": "Staff Registration Editing",
-        "description": "You can now fix a family registration before check-in. Edit parent details, or add, change, or remove children. The ticket number and arrival time stay the same. Gift card counts update by themselves."
+        "description": "Staff can now edit parent or child details before check-in."
       },
       {
         "type": "feature",
-        "title": "Registration Explainer Illustration",
-        "description": "The public holiday sign-up page now shows a 3-step picture guide at the top: register, get a ticket, pick up gifts."
+        "title": "Sign-Up Picture Guide",
+        "description": "A new picture guide on the sign-up page shows three steps."
       },
       {
         "type": "improvement",
         "title": "Simpler Registration Instructions",
-        "description": "Sign-up instructions are now shorter and plainer in English, Spanish, and Mandarin."
+        "description": "Sign-up instructions are shorter and plainer in English, Spanish, and Mandarin."
       },
       {
         "type": "feature",
         "title": "Save and Share Tickets",
-        "description": "Tickets now save to your device as a picture right after sign-up. You can also save them to photos, download a PDF, or print."
+        "description": "Guests can save their ticket as a picture or print it after sign-up."
       },
       {
         "type": "improvement",
         "title": "Security and Reliability Updates",
-        "description": "Behind-the-scenes updates keep the app fast and safe. This round includes fixes for serious security problems."
+        "description": "Bug fixes and stability improvements."
       }
     ]
   },
@@ -2103,8 +2103,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Behind-the-Scenes Reliability Fixes",
-        "description": "Fixed hidden errors in data export and live updates. These fixes keep the app stable. You will not see any change on screen."
+        "title": "Behind-the-Scenes Fixes",
+        "description": "Small behind-the-scenes fix."
       }
     ]
   },
@@ -2115,12 +2115,12 @@
       {
         "type": "fix",
         "title": "Quick-Book Finds the Next Open Slot",
-        "description": "The quick-book buttons for showers and laundry now skip full time slots. They always offer the next open time."
+        "description": "Quick-book now skips full shower and laundry times and offers the next open slot."
       },
       {
         "type": "fix",
         "title": "Smoother Running App",
-        "description": "Fixed a hidden problem that sometimes froze the app or showed errors. The app now runs more smoothly."
+        "description": "Fixed a hidden problem that sometimes froze the app or showed errors."
       }
     ]
   },
@@ -2131,7 +2131,7 @@
       {
         "type": "fix",
         "title": "Correct Next-Open Times at a Glance",
-        "description": "The shower and laundry status cards now show the correct next open time right away. They skip times that staff blocked off. You no longer need to open the booking window to see this."
+        "description": "Shower and laundry cards now show the next open time and skip blocked times."
       }
     ]
   },
@@ -2141,23 +2141,23 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Hotkeys and Recent Check-Ins",
-        "description": "New hotkeys speed up check-in. Press 1 or 2 to log meals. Press S, L, or B to book showers, laundry, or bicycle repair. A new Recent Check-ins bar shows the last 5 guests for quick review or undo."
+        "title": "Shortcuts and Recent Check-Ins",
+        "description": "New shortcuts speed up check-in, and a bar shows the last five check-ins."
       },
       {
         "type": "feature",
         "title": "One-Click Booking and Waitlist",
-        "description": "Book the next open shower or laundry slot with one click. If showers are full, join the waitlist with one click."
+        "description": "One click books the next open shower or laundry slot, or joins the waitlist."
       },
       {
         "type": "improvement",
         "title": "Colored Initials on Guest Cards",
-        "description": "Guest cards now show colored initials instead of plain icons. Each guest keeps the same color, so regulars are easy to spot."
+        "description": "Guest cards now show colored initials, and each guest keeps the same color."
       },
       {
         "type": "feature",
-        "title": "Duplicate Check and Sync Indicator",
-        "description": "If the name matches an existing profile, you can switch to it with one click. A new indicator in the header shows whether live sync is on."
+        "title": "Duplicate Check and Live Updates",
+        "description": "Matching names offer a one-click switch, and a header dot shows if updates are on."
       }
     ]
   },
@@ -2168,7 +2168,7 @@
       {
         "type": "feature",
         "title": "Holiday Toy Distribution Program",
-        "description": "Families can sign up online in English, Spanish, or Mandarin to receive an arrival time slot and ticket number. Staff can manage registrations, check in families, record gift cards, add notes, and register walk-in guests on the Services page."
+        "description": "Families can sign up online in three languages, and staff can manage the sign-ups."
       }
     ]
   },
@@ -2179,12 +2179,12 @@
       {
         "type": "feature",
         "title": "Family Meal Program",
-        "description": "Staff can enroll guests into household profiles and track family meal distributions on the Meals tab. Family meal counts are included in dashboard metrics, reports, and CSV exports."
+        "description": "Staff can enroll guests in household profiles and track family meals."
       },
       {
         "type": "feature",
-        "title": "Grants User Access",
-        "description": "Users with grants email addresses now receive board-level dashboard access to view reports and export data."
+        "title": "Board Reports for Grants Staff",
+        "description": "Staff with grants emails can now view board reports and export data."
       }
     ]
   },
@@ -2194,8 +2194,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Saturday and Toggle Meal Automation",
-        "description": "Automatic meal additions now trigger immediately when resuming automation and reliably evaluate Saturday schedule in Pacific Time regardless of server or client timezone."
+        "title": "Saturday Meal Timing and Auto Mode",
+        "description": "Automatic meals restart right away and use the Saturday schedule in Pacific Time."
       }
     ]
   },
@@ -2205,8 +2205,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Monthly Summary Unique Guest Totals",
-        "description": "Monthly summary reports now count unique guests only once across the selected month range, preventing repeated visits from inflating the Selected Months Total."
+        "title": "Monthly Summary Counts Guests Once",
+        "description": "Monthly totals now count each guest once, even with repeat visits."
       }
     ]
   },
@@ -2216,8 +2216,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "iPad and Tablet Check-In Optimizations",
-        "description": "Optimized touch targets to meet 44px standards across guest cards and actions, added touch keyboard dismissal during search result scrolling, and enlarged tap targets for quick service buttons and undos."
+        "title": "Easier Check-In on iPad and Tablets",
+        "description": "Buttons and tap areas are now bigger, and the keyboard hides while you scroll."
       }
     ]
   },
@@ -2227,8 +2227,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Check-In Search Enter Key Behavior",
-        "description": "Pressing Enter in the Check-In search bar with no matching results no longer triggers the Create New Guest modal automatically, requiring an explicit button click instead."
+        "title": "Enter Key No Longer Opens New Guest",
+        "description": "Pressing Enter with no search match now waits for you to click Create New Guest."
       }
     ]
   },
@@ -2238,8 +2238,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Program-Specific Ban Details",
-        "description": "Ban notices and badges now clearly show which specific programs a guest is restricted from (meals, showers, laundry, or bicycles) versus which programs remain accessible."
+        "title": "Bans Show Which Programs Are Blocked",
+        "description": "Ban notices now list the programs a guest cannot use and the ones they still can."
       }
     ]
   },
@@ -2249,8 +2249,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Preferred and Full Names on Check-In",
-        "description": "When a guest uses a preferred name, Check-In keeps that name first and now shows the guest\u2019s full name underneath for identification. Staff can search by either name."
+        "title": "Check-In Shows Chosen and Full Names",
+        "description": "Check-In puts the chosen name first, shows the full name below, and searches both."
       }
     ]
   },
@@ -2260,13 +2260,13 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Guest History Timeline",
-        "description": "Staff can open History from an expanded guest card on the Check-In page. The timeline shows meals, proxy pickups, services, distributed items, warnings, reminders, waivers, bans, and profile creation. Staff can view the last 30 days, the last 90 days, or all records."
+        "title": "Guest History Timeline on Check-In",
+        "description": "Open History on a guest card to see meals, services, warnings, bans, and more."
       },
       {
         "type": "improvement",
-        "title": "Accurate Legacy History",
-        "description": "Imported meal records use the original service date instead of the date when the legacy data was migrated. Guest history loads only when staff open it, which keeps the Check-In list fast."
+        "title": "Imported Meals Keep Their Real Dates",
+        "description": "Imported meals now show their original dates, and History loads only when opened."
       }
     ]
   },
@@ -2276,8 +2276,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Duplicate Guest Review and Merge",
-        "description": "The Check-In page now shows potential duplicate guest profiles from legacy migrations. Staff must review a matched pair before using either profile. Staff can keep one profile and move all records from the duplicate in one database transaction. Staff can also mark the profiles as different people."
+        "title": "Review and Merge Duplicate Guests",
+        "description": "Check-In flags duplicate guests so you can merge them or mark them as different."
       }
     ]
   },
@@ -2287,8 +2287,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Day Worker Meals Moved to Monday Automation",
-        "description": "Automatic Day Worker meal entries now run on Mondays instead of Saturdays. RV and lunch bag automation stay on their existing schedules."
+        "title": "Day Worker Meals Now Run on Mondays",
+        "description": "Day Worker meals are now added on Mondays, and other meal schedules stay the same."
       }
     ]
   },
@@ -2298,8 +2298,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Month Range Filter for All Summary Reports",
-        "description": "The Meals Summary, Bicycle Services Summary, and Shower & Laundry Services Summary now include a shared month range filter. Select a start and end month to display and export only that range \u2014 totals are automatically recalculated."
+        "title": "Month Range for Summary Reports",
+        "description": "Summary reports now let you choose a start and end month for totals and export."
       }
     ]
   },
@@ -2309,8 +2309,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Month Filter for Meals Summary Export",
-        "description": "The Meals Summary CSV export now includes a month filter. Select which months to include before exporting \u2014 no more manually deleting rows for mid-year or custom-range reports."
+        "title": "Choose Months for the Meals Export",
+        "description": "You can now pick which months to include before you export the Meals Summary."
       }
     ]
   },
@@ -2320,8 +2320,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Undo Cancellation for Shower Appointments",
-        "description": "A new \"Undo Cancel\" button now appears on cancelled shower appointments in the Cancelled tab. Staff can restore an accidentally cancelled appointment back to booked status without having to re-enter the guest."
+        "title": "Undo a Cancelled Shower Appointment",
+        "description": "Use Undo Cancel on a cancelled shower to put it back without re-entering a guest."
       }
     ]
   },
@@ -2331,8 +2331,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Historical Notes Inside Each Service Tab",
-        "description": "Meals, Showers, and Laundry now show the operational note for whichever date you are viewing. Navigate to a previous service day to add missing context or edit an existing note directly from that service section."
+        "title": "Service Notes for Any Past Date",
+        "description": "Meals, Showers, and Laundry now show each date's note, and you can edit it."
       }
     ]
   },
@@ -2342,13 +2342,13 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Undoing a Check-In Removes Its Lunch Bag",
-        "description": "Undoing a meal left the automatically-added lunch bag behind, so every corrected entry quietly added one to the day's bag count. The bag now goes with the meal \u2014 unless the guest still has another meal, or still picked up for someone else, in which case they keep it."
+        "title": "Undoing a Meal Removes Its Lunch Bag",
+        "description": "Undoing a meal now removes its lunch bag unless a meal or proxy pickup remains."
       },
       {
         "type": "fix",
-        "title": "Past Lunch Bag Counts Corrected",
-        "description": "Lunch bag totals for July 25, 27, and 29 were overstated by duplicate bags given to guests who picked up for a buddy and also ate. Those extra rows have been removed, so all three days now show exactly one bag per person served. Meal counts were not affected."
+        "title": "July Lunch Bag Totals Corrected",
+        "description": "Lunch bag totals for July 25, 27, and 29 now show one bag per person served."
       }
     ]
   },
@@ -2358,18 +2358,18 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Check-In Card Shows the Right Meal Count",
-        "description": "Assigning 2 meals on the Check-In page saved both but displayed \"1 MEAL\" on the guest card. The lunch bag added alongside the meal was being counted as if it were that guest's meal, overwriting the real total. The card now matches what was actually recorded."
+        "title": "Right Meal Count on Check-In Card",
+        "description": "The guest card now shows the correct meal total, so it matches what was saved."
       },
       {
         "type": "fix",
-        "title": "Every Guest Served Gets Exactly One Lunch Bag",
-        "description": "Some guests were missing a bag entirely \u2014 anyone whose only meal was an extra, or whose meal was already recorded by another device or an import \u2014 which is why bag counts ran slightly under the number of people served. Meanwhile a guest who picked up for a buddy and also ate could receive two. Every route now lands on exactly one bag per person per day."
+        "title": "One Lunch Bag for Every Guest Served",
+        "description": "Each guest now gets one lunch bag per day, even when picking up for someone else."
       },
       {
         "type": "feature",
         "title": "Guests Served at a Glance",
-        "description": "The Meals tab now shows the number of distinct guests served next to the meal counts, so you can read meals and people together \u2014 and spot any gap against lunch bags immediately."
+        "description": "The Meals tab now shows how many guests were served next to the meal totals."
       }
     ]
   },
@@ -2380,22 +2380,22 @@
       {
         "type": "fix",
         "title": "Lunch Bags Now Match People Served",
-        "description": "Meals recorded through the Check-In page now auto-add a lunch bag like the Services flow always did, and auto-adds follow a strict one-bag-per-person-per-day rule \u2014 so daily lunch bag counts finally equal the number of people who got meals."
+        "description": "Check-In meals now add one lunch bag per day, so bag counts match guests served."
       },
       {
         "type": "feature",
-        "title": "Per-Guest Lunch Bag Assignments",
-        "description": "Auto-added lunch bags are attributed to the guest they were assigned to, and a new \"Lunch Bag Assignments\" panel on the Meals page shows each bag with the guest's name and assignment time, separating guest-assigned bags from bulk entries."
+        "title": "See Who Each Lunch Bag Was for",
+        "description": "The Meals page now shows each lunch bag with the guest's name and time assigned."
       },
       {
         "type": "improvement",
-        "title": "Safe Parallel Use Across Devices",
-        "description": "Daily meal limits, holiday visits, laundry slots, and the weekly laundry allowance are now enforced by the database itself, so multiple staff devices working at the same time can no longer double-book slots, duplicate records, or exceed guest limits \u2014 and the Check-In page automatically re-syncs when a device wakes up or regains connection."
+        "title": "Safe Use on Several Devices at Once",
+        "description": "Staff can use several devices at once without double-booking or going over limits."
       },
       {
         "type": "improvement",
         "title": "Redesigned Meals Summary",
-        "description": "The Meals page now shows who picked up meals for whom (with times) in the Proxy Pickup Activity card, plus a lightweight \"Service Mix\" bar breakdown of the day's distribution \u2014 in a responsive layout that works equally well on laptops, tablets, and phones."
+        "description": "The Meals page shows who picked up for whom, a service mix bar, and fits any screen."
       }
     ]
   },
@@ -2405,8 +2405,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Proxy Pickup Card No Longer Flashes Empty",
-        "description": "The Meals \"Proxy Pickup Activity\" card now shows a loading state instead of falsely reporting \"No proxy pickups logged\" during the brief window after Check-In hydrates today's placeholder data, before the real records finish loading."
+        "title": "No More Empty Flash on Proxy Pickups",
+        "description": "The Proxy Pickup card now shows a loading message until the pickup list appears."
       }
     ]
   },
@@ -2416,13 +2416,13 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Accurate Meal Times and Totals",
-        "description": "The Meals activity log no longer shows the same 5:00 AM time for every guest after visiting Check-In, and meal totals no longer double-count or miss RV, lunch bag, and day worker meals \u2014 the Services and Dashboard pages now always fetch the real records instead of reusing check-in placeholder data."
+        "title": "Correct Meal Times and Totals",
+        "description": "Meal times and totals on Meals, Services, and Dashboard are now correct."
       },
       {
         "type": "fix",
-        "title": "Check-In No Longer Clears Loaded Data",
-        "description": "Returning to the Check-In page no longer wipes already-loaded meal and service history back to today-only placeholder records."
+        "title": "Check-In No Longer Clears History",
+        "description": "Going back to Check-In no longer clears the meal and service history."
       }
     ]
   },
@@ -2432,13 +2432,13 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Service Center Loads Its Own Data",
-        "description": "The Services page no longer appears empty (no guests, meals, showers, or laundry) when opened directly \u2014 it previously only showed data if another page had loaded it first."
+        "title": "Services Page No Longer Empty",
+        "description": "The Services page now shows guests, meals, showers, and laundry right away."
       },
       {
         "type": "improvement",
-        "title": "Releases Published Automatically",
-        "description": "Every production deploy now creates a Git tag and a GitHub release with notes from the changelog, and the release check verifies both changelogs cover the latest version."
+        "title": "Small Behind-the-Scenes Updates",
+        "description": "Small behind-the-scenes improvement."
       }
     ]
   },
@@ -2448,13 +2448,13 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Laundry Bag Numbers No Longer Disappear",
-        "description": "The bag number Edit field now always starts from the latest saved value, and updates from other devices are no longer dropped when several laundry records change at nearly the same time."
+        "title": "No More Missing Laundry Bag Numbers",
+        "description": "Laundry bag numbers now keep the newest value and changes made on other devices."
       },
       {
         "type": "improvement",
-        "title": "Off-site Laundry Board Always Visible",
-        "description": "The Off-site Laundry board now appears on the Laundry tab even when no off-site loads are booked yet, matching the on-site board."
+        "title": "Off-site Laundry Board Now Visible",
+        "description": "The Off-site Laundry board now appears on the Laundry tab even without loads."
       }
     ]
   },
@@ -2464,8 +2464,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Mobile/Tablet Undo Actions",
-        "description": "Exposed direct Undo buttons inside the mobile/tablet bottom sheet (MobileServiceSheet) for checked-in meals, shower bookings, and laundry bookings."
+        "title": "Undo Actions on Mobile and Tablet",
+        "description": "Meals, showers, and laundry can now be undone on phones and tablets."
       }
     ]
   },
@@ -2475,13 +2475,13 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Neon Arcade Pinball Visual Upgrade",
-        "description": "Upgraded the in-app pinball mini-game with custom neon aesthetics, glowing bumper pulse animations, a chrome 3D ball shader, and a dynamic spark/particle physics system on collisions."
+        "title": "Pinball Gets Neon Upgrade",
+        "description": "The pinball game now has a neon look with glowing bumpers and spark effects."
       },
       {
         "type": "improvement",
-        "title": "Verified deployment gates and parallel testing",
-        "description": "Ensured deployment workflow does not trigger until parallel test suites fully pass."
+        "title": "Behind-the-Scenes Fixes",
+        "description": "Bug fixes and stability improvements."
       }
     ]
   },
@@ -2491,8 +2491,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Undo Updates Check-In Immediately",
-        "description": "Undoing a meal or service now updates the guest card immediately and stays in sync when the real-time confirmation arrives."
+        "title": "Undo Updates Check-In Right Away",
+        "description": "Undoing a meal or service updates the guest card right away and keeps it current."
       }
     ]
   },
@@ -2502,8 +2502,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Remove GitHub Feedback Feature",
-        "description": "Removed the in-app GitHub issue filing feature that used Copilot to triage feedback."
+        "title": "In-App Feedback Option Removed",
+        "description": "The in-app feedback option has been removed."
       }
     ]
   },
@@ -2513,13 +2513,13 @@
     "highlights": [
       {
         "type": "performance",
-        "title": "Blazingly Fast Check-In",
-        "description": "Check-in now opens from a compact daily snapshot, searches a prebuilt guest directory, and loads full guest details only when needed for a much faster, more responsive tablet experience."
+        "title": "Faster Check-In",
+        "description": "Check-in now opens faster and finds guests quickly on the tablet."
       },
       {
         "type": "improvement",
-        "title": "Instant, Reliable Multi-Tablet Actions",
-        "description": "Meal and service actions now respond immediately and reconcile with the server so check-in tablets stay aligned when staff work at the same time."
+        "title": "Actions Work Together on Tablets",
+        "description": "Meal and service actions respond right away and stay up to date across tablets."
       }
     ]
   },
@@ -2529,8 +2529,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Correct Shelter Meal Daily Totals",
-        "description": "The Meals service summary now shows shelter meals only for the selected date instead of displaying the total across all loaded dates."
+        "title": "Correct Daily Shelter Meal Totals",
+        "description": "The Meals summary now shows shelter meals for the selected date only."
       }
     ]
   },
@@ -2541,7 +2541,7 @@
       {
         "type": "fix",
         "title": "Rebook Cancelled Showers",
-        "description": "Guests with a cancelled or no-show shower can now be rebooked or marked completed. If the original slot has filled, the completion is recorded as an unscheduled waitlist shower instead of failing."
+        "description": "Staff can now rebook cancelled or missed showers or mark them complete."
       }
     ]
   },
@@ -2551,8 +2551,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Disable RV Meal Distribution on Wednesdays",
-        "description": "RV meals (40) are no longer automatically added on Wednesdays, and the RV bulk entry option is hidden when the selected date falls on a Wednesday."
+        "title": "No RV Meals on Wednesdays",
+        "description": "RV meals are no longer added on Wednesdays and the RV bulk entry option is hidden."
       }
     ]
   },
@@ -2562,8 +2562,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Enhanced Visibility for Jacket and Backpack Icons",
-        "description": "Increased the rendering size and stroke width of the Jacket and Backpack icons in the amenities grid, making them significantly easier to see against thin-line styles."
+        "title": "Clearer Jacket and Backpack Icons",
+        "description": "The Jacket and Backpack icons are now larger and easier to see."
       }
     ]
   },
@@ -2573,8 +2573,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Distinct Color for Distributed Amenities",
-        "description": "Assigned supplies (backpack, jacket, sleeping bag, etc.) now display in a distinct, muted gray style when unavailable or on cooldown, providing clearer visual separation from available items."
+        "title": "Clearer Colors for Assigned Items",
+        "description": "Items that are given out or unavailable now show in a muted gray style."
       }
     ]
   },
@@ -2584,8 +2584,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Cancel Historical Waiting Laundry Bookings",
-        "description": "Allowed staff to cancel past laundry slots that were assigned in the waiting lane but never processed, preventing those stale entries from showing up as legacy Action Required items on subsequent service days."
+        "title": "Cancel Old Waiting Laundry Slots",
+        "description": "Staff can now cancel past laundry slots that were waiting but never processed."
       }
     ]
   },
@@ -2595,8 +2595,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Stable Pagination Tiebreaker",
-        "description": "Added stable tiebreaker ordering to database pagination queries when ordering by a non-unique column, resolving potential skipped or duplicated rows across pagination pages."
+        "title": "Behind-the-Scenes Fix",
+        "description": "Small behind-the-scenes fix."
       }
     ]
   },
@@ -2606,8 +2606,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Custom Handshake Icon for Proxy Pickups",
-        "description": "Proxy pickup stat cards on the Meals service summary now use a custom two-handed handshake glyph instead of the generic Lucide icon, matching the visual style of other custom amenity icons throughout the app."
+        "title": "New Handshake Icon for Proxy Pickups",
+        "description": "Proxy pickup cards on the Meals summary now show a new handshake icon."
       }
     ]
   },
@@ -2617,8 +2617,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Proxy Pickup Activity Card",
-        "description": "The Meals service summary now shows how many people performed proxy pickups, the meals they collected for themselves, and the collective pickup total \u2014 replacing the previous percentage-only Proxy Share card with clearer per-person and per-meal breakdowns."
+        "title": "New Proxy Pickup Activity Card",
+        "description": "The Meals summary now breaks down proxy pickups by person and by meal."
       }
     ]
   },
@@ -2628,8 +2628,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Redesigned Sleeping Bag Amenity Icon",
-        "description": "The Sleeping Bag amenity on the Showers detail view now uses a detailed silhouette of a person curled inside a mummy sleeping bag, replacing the previous abstract line icon."
+        "title": "New Sleeping Bag Icon",
+        "description": "The Sleeping Bag icon on Showers now shows a person curled inside a bag."
       }
     ]
   },
@@ -2639,8 +2639,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Board Dashboard Crash Fix",
-        "description": "Resolved the client-side crash that affected the board role when landing directly on the dashboard. Each dashboard section is now wrapped in an error boundary that shows a graceful fallback instead of taking down the page, and the Analytics charts now defer mounting until after a layout-stable paint frame to avoid the recharts infinite-render loop (React error #185)."
+        "title": "Board Dashboard No Longer Crashes",
+        "description": "The board dashboard no longer crashes and shows a message if a section fails."
       }
     ]
   },
@@ -2650,13 +2650,13 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Redesigned Jacket Amenity Icon",
-        "description": "The Jacket amenity on the Showers detail view now uses a hooded rain jacket silhouette with a visible hood, sleeves extending past the torso, drawstrings, and a center zipper instead of the previous vest-like shape."
+        "title": "New Jacket Icon",
+        "description": "The Jacket icon on Showers now shows a hooded rain jacket."
       },
       {
         "type": "improvement",
-        "title": "Backpack Amenity Icon",
-        "description": "The Backpack amenity on the Showers detail view now uses a custom backpack icon instead of a generic package icon."
+        "title": "New Backpack Icon",
+        "description": "The Backpack icon on Showers now shows a backpack instead of a box."
       }
     ]
   },
@@ -2666,8 +2666,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Sleeping Bag Amenity Icon",
-        "description": "The Sleeping Bag amenity on the Showers detail view now uses a custom sleeping bag icon instead of a generic package icon."
+        "title": "New Sleeping Bag Icon",
+        "description": "The Sleeping Bag icon on Showers now shows a sleeping bag instead of a box."
       }
     ]
   },
@@ -2677,13 +2677,13 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Meal Proxy Share Summary",
-        "description": "The Meals service summary now shows what percentage of guest meals were proxy pickups, with direct and proxy counts shown side by side."
+        "title": "Proxy Pickup Share on Meals",
+        "description": "The Meals summary now shows the share of guest meals that were proxy pickups."
       },
       {
         "type": "improvement",
-        "title": "Professional Meal Summary Icons",
-        "description": "Meal summary and distribution cards now use clear Lucide icons, and proxy pickup labels no longer rely on emoji."
+        "title": "Clearer Icons on Meal Cards",
+        "description": "Meal summary cards now use clear icons, and proxy labels no longer use emoji."
       }
     ]
   },
@@ -2693,8 +2693,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Dashboard Chunk Load Recovery",
-        "description": "The app now clears cached assets and reloads once when a stale dashboard JavaScript chunk fails to load, preventing board users from getting stuck on a client-side application error after deploys."
+        "title": "Dashboard Recovers After Updates",
+        "description": "The dashboard now reloads once on its own if it fails to load after an update."
       }
     ]
   },
@@ -2704,8 +2704,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Laundry Booking Weekly Limit Query Fix",
-        "description": "Laundry bookings now verify weekly usage with valid database statuses only, preventing the weekly-limit check from blocking valid onsite and offsite bookings."
+        "title": "Laundry Weekly Limit Fixed",
+        "description": "The weekly limit check no longer blocks valid onsite or offsite laundry bookings."
       }
     ]
   },
@@ -2715,8 +2715,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Laundry Weekly Limit Booking Fix",
-        "description": "Fixed a laundry booking bug that could incorrectly block valid onsite and offsite assignments when checking a guest\u2019s weekly laundry limit."
+        "title": "Laundry Weekly Limit Fix",
+        "description": "Laundry bookings no longer block valid visits that stay within the weekly limit."
       }
     ]
   },
@@ -2727,7 +2727,7 @@
       {
         "type": "feature",
         "title": "Weekly Laundry Limit per Guest",
-        "description": "Each guest is now limited to 2 laundry loads per week (onsite + offsite combined). The week resets on Monday, and the laundry booking modal and admin backfill form show the guest load count, remaining slots, and a clear \"limit reached\" banner that blocks further assignments until next Monday."
+        "description": "Guests get two laundry loads a week, reset every Monday, and see a limit banner."
       }
     ]
   },
@@ -2737,8 +2737,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Multi-Select Analytics Demographic Filters",
-        "description": "Analytics demographic filters now allow more than one selection, so reports can include multiple cities, age groups, genders, or housing statuses at the same time."
+        "title": "Pick Multiple Analytics Filters",
+        "description": "Analytics filters allow multiple cities, age groups, genders, or housing types."
       }
     ]
   },
@@ -2748,8 +2748,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Dashboard Board-Role Render Loop Fix",
-        "description": "Resolved client-side infinite render loop (React error 185) on the admin dashboard, specifically affecting the board role upon direct login, by deferring chart mounting until transitions complete."
+        "title": "Board Dashboard Login Fix",
+        "description": "Board users can now sign in without the dashboard getting stuck loading."
       }
     ]
   },
@@ -2759,18 +2759,18 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Responsive Chart & Infinite-Render Fix",
-        "description": "Prevented repeated ResizeObserver measurements and infinite loops by disabling chart entrance animation scale, deferring mounting via requestAnimationFrame, and enforcing explicit minWidth/minHeight constraints."
+        "title": "Chart Display Fix",
+        "description": "Charts now stay steady when the screen size changes."
       },
       {
         "type": "feature",
-        "title": "CSV Export for Monthly Summary Report",
-        "description": "Added a dedicated CSV export feature for the Monthly Summary Report to support detailed per-section offline spreadsheets."
+        "title": "Monthly Summary Spreadsheet Export",
+        "description": "Staff can now download the Monthly Summary Report as a spreadsheet file."
       },
       {
         "type": "performance",
-        "title": "Ref-Based Report Preloading",
-        "description": "Optimized preloading inside the dashboard by migrating loadedReportYears to a ref (loadedReportYearsRef), eliminating unnecessary state dependency tracking."
+        "title": "Faster Dashboard Reports",
+        "description": "Dashboard reports open faster after the page loads."
       }
     ]
   },
@@ -2780,13 +2780,13 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Self-Healing Queue Guest Names",
-        "description": "Implemented a background-fetching mechanism to resolve and display guest names correctly in shower and laundry queues instead of falling back to \"Unknown Guest\"."
+        "title": "Guest Names in Queues Fixed",
+        "description": "Guest names now show correctly in shower and laundry queues."
       },
       {
         "type": "feature",
-        "title": "Header Logo App Refresh",
-        "description": "Clicking the Hope's Corner logo in the top left header now triggers a page reload, enabling PWA users to easily refresh the application."
+        "title": "Tap Logo to Reload the App",
+        "description": "Tap the Hope's Corner logo to reload the app."
       }
     ]
   },
@@ -2796,8 +2796,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "YTD Cumulative Meal Metrics",
-        "description": "Added Year-to-Date (YTD) cumulative metrics on the Meal Services Report page, featuring a dedicated count of all meals served excluding lunch bags for the YTD."
+        "title": "Year-to-Date Meal Totals",
+        "description": "Meal Services Report now shows year-to-date meals served, excluding lunch bags."
       }
     ]
   },
@@ -2807,8 +2807,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Donation Log Line-Item Value",
-        "description": "The Donations Log export now includes a per-row estimated dollar value at $1.97 per pound, leaving the value blank for donations without a usable weight."
+        "title": "Donation Log Shows Value",
+        "description": "Exports show an estimated $1.97 per pound value, left blank if weight is missing."
       }
     ]
   },
@@ -2819,12 +2819,12 @@
       {
         "type": "feature",
         "title": "Donation Value Reporting",
-        "description": "Donation totals now show an estimated dollar value at $1.97 per pound across daily donations, analytics, and monthly reports, while records without a usable weight are ignored."
+        "description": "Donation totals now show estimated dollar values at $1.97 per pound."
       },
       {
         "type": "feature",
         "title": "Donation Value Summary Cards",
-        "description": "The Donations section now shows the selected day's estimated value alongside weight, trays, and servings so staff can see pounds and dollars together."
+        "description": "Donation cards show the day's value beside weight, trays, and servings."
       }
     ]
   },
@@ -2834,8 +2834,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "More Reliable In-App GitHub Feedback",
-        "description": "Filing an issue or feature request now creates the GitHub issue first, then applies assignment and labels separately so optional GitHub metadata problems no longer block submission."
+        "title": "More Reliable Feedback",
+        "description": "Feedback now submits even if extra details fail to attach."
       }
     ]
   },
@@ -2845,13 +2845,13 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Guest Last Visit Date on Cards",
-        "description": "Guest cards now show the most recent visit date using meals and service records, giving staff quick context about when someone was last seen."
+        "title": "Last Visit Date on Guest Cards",
+        "description": "Guest cards now show the most recent visit date from meals and services."
       },
       {
         "type": "improvement",
-        "title": "Shared Last-Visit Selector Coverage",
-        "description": "The app now uses a shared selector to calculate last-visit dates across meals, showers, laundry, bicycles, haircuts, and holiday visits with test coverage for each source."
+        "title": "Consistent Visit Dates",
+        "description": "Visit dates now stay consistent across all service types."
       }
     ]
   },
@@ -2861,13 +2861,13 @@
     "highlights": [
       {
         "type": "performance",
-        "title": "Snappier Dashboard and Reports",
-        "description": "Dashboard cards now calculate totals with less CPU work, and report data warms up during idle time so the app stays more responsive on modest laptops."
+        "title": "Faster Dashboard and Reports",
+        "description": "The dashboard and reports feel faster, especially on slower laptops."
       },
       {
         "type": "performance",
-        "title": "Quicker Repeat Report Generation",
-        "description": "Report generation now reuses parsed dates and focused store subscriptions to reduce repeated processing and memory churn when switching between report views."
+        "title": "Quicker Repeat Reports",
+        "description": "Switching between report views is now faster."
       }
     ]
   },
@@ -2877,13 +2877,13 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "In-App Feedback to GitHub",
-        "description": "Staff, admin, board, and bicycle users can now file issues or feature requests from the app with browser and device details attached for faster troubleshooting."
+        "title": "Send Feedback from the App",
+        "description": "Staff, admin, board, and bicycle users can send feedback or requests in the app."
       },
       {
         "type": "feature",
-        "title": "Dashboard Time-Frame Comparisons",
-        "description": "The dashboard now compares any two selected time frames with cards, graphs, percent changes, and area filters for guest and service metrics."
+        "title": "Compare Dashboard Time Frames",
+        "description": "Compare dashboard periods with cards, graphs, percent changes, and area filters."
       }
     ]
   },
@@ -2893,8 +2893,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Meal Automation Pause Applies Across Check-In",
-        "description": "Paused meal automation now blocks guest check-in lunch bag auto-additions and Saturday RV, lunch bag, and day worker automatic entries across the app."
+        "title": "Meal Automation Pause Fix",
+        "description": "Pausing meal automation now stops all automatic meal entries across the app."
       }
     ]
   },
@@ -2904,13 +2904,13 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Day Worker Added to Meal Automation Pause",
-        "description": "The meal automation pause/resume toggle now also controls Saturday day worker automatic meal entries alongside RV and lunch bags."
+        "title": "Pause Saturday Day Worker Meals",
+        "description": "The meal automation pause now also covers Saturday day worker meals."
       },
       {
         "type": "performance",
         "title": "Faster Dashboard Reports",
-        "description": "Dashboard report tabs now reuse prebuilt month summaries, so the monthly report, meal report, and summary views open much faster after the dashboard finishes loading data."
+        "description": "Monthly, meal, and summary reports now open faster after the dashboard loads."
       }
     ]
   },
@@ -2921,7 +2921,7 @@
       {
         "type": "feature",
         "title": "Pause Automatic Meal Entries",
-        "description": "Meals now includes a toggle to pause automatic RV and lunch bag entries while leaving Saturday day worker totals untouched."
+        "description": "Meals now has a switch to pause automatic RV and lunch bag entries."
       }
     ]
   },
@@ -2931,8 +2931,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Analytics Filters Stay In Sync",
-        "description": "Analytics meal and demographic filters now stay visible and apply consistently across Overview, Trends, and Demographics."
+        "title": "Analytics Filters Stay in Sync",
+        "description": "Analytics filters stay in sync across Overview, Trends, and Demographics."
       }
     ]
   },
@@ -2943,7 +2943,7 @@
       {
         "type": "feature",
         "title": "Bicycle-Only User Role",
-        "description": "A new bicycle role allows dedicated bicycle volunteers to access the guest check-in page and the bicycle services tab without seeing other service areas."
+        "description": "Bicycle volunteers can now access guest check-in and bicycle services only."
       }
     ]
   },
@@ -2954,7 +2954,7 @@
       {
         "type": "feature",
         "title": "Multi-Day Notes",
-        "description": "Daily notes can now span a date range. Toggle \"Multi-day note\" when adding a note to set a start and end date, useful for equipment outages or multi-day events."
+        "description": "Turn on Multi-day note to set a start and end date for outages or events."
       }
     ]
   },
@@ -2964,8 +2964,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Realtime Booking Notifications",
-        "description": "Staff viewing the Showers or Laundry section now see a toast notification when a guest is booked into a slot from another device, showing the guest name and time slot."
+        "title": "Shower and Laundry Alerts",
+        "description": "Staff see a pop-up with the guest name and time slot when another device books."
       }
     ]
   },
@@ -2976,12 +2976,12 @@
       {
         "type": "feature",
         "title": "Peak Activity Heatmap",
-        "description": "New heatmap in the Analytics dashboard shows check-in hotspots across Monday, Wednesday, and Saturday service hours so staff can plan coverage."
+        "description": "See check-in hotspots by day and service hour in the Analytics heatmap."
       },
       {
         "type": "feature",
         "title": "Guest Retention Chart",
-        "description": "Monthly bar chart showing new versus returning guests, with toggleable 6- and 12-month views to track community engagement trends."
+        "description": "Track new versus returning guests and switch between 6- and 12-month views."
       }
     ]
   },
@@ -2991,8 +2991,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Housing Labels in Shower and Laundry Queues",
-        "description": "Shower and laundry guest cards now show housing labels like Unhoused or Housed, so staff can see that context without opening the full guest record."
+        "title": "Housing Labels on Service Cards",
+        "description": "Shower and laundry guest cards now show whether a guest is Unhoused or Housed."
       }
     ]
   },
@@ -3002,8 +3002,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Smarter Bulk Meal Handling",
-        "description": "Bulk multi-guest meal add now skips guests already at the 2 base meals/day limit instead of erroring. Added a \"Can Add More\" filter to show only guests who have room. Guests at the limit are clearly marked with an amber \"(limit)\" badge."
+        "title": "Smarter Group Meal Entry",
+        "description": "Group meals now skip guests at the limit, with a filter and limit badge."
       }
     ]
   },
@@ -3013,8 +3013,8 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Bulk Multi-Guest Meal Addition",
-        "description": "Added a Multi-Guest Meal Entry panel that lets staff select all guests served on a specific date and bulk-add meals to them at once, instead of updating each guest individually."
+        "title": "Meals for Many Guests",
+        "description": "Add meals for many guests on a date at once instead of one by one."
       }
     ]
   },
@@ -3025,17 +3025,17 @@
       {
         "type": "fix",
         "title": "One Haircut Per Guest Per Day",
-        "description": "Guests can now only be scheduled for one haircut per day. Duplicates are blocked at the database, store, and UI level."
+        "description": "Staff can now schedule only one haircut per guest each day."
       },
       {
         "type": "improvement",
-        "title": "Redesigned Previous Day Laundry Section",
-        "description": "Stale laundry from past days now appears in a prominent Action Required banner with age badges, waiver status indicators, and a bulk Mark All Picked Up button."
+        "title": "Redesigned Past Laundry",
+        "description": "Past laundry now has an Action Required banner with age, waiver, and pickup tools."
       },
       {
         "type": "fix",
-        "title": "Past Laundry No Longer Duplicated in Today View",
-        "description": "On-site laundry from previous days no longer appears in the All Laundry (Today) list. They are now shown exclusively in the Action Required section."
+        "title": "Past Laundry Leaves Today List",
+        "description": "Past laundry now shows only in Action Required, not in the Today list."
       }
     ]
   },
@@ -3045,8 +3045,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Atomic Shower Slot Booking",
-        "description": "Shower bookings now use an atomic database function with advisory locking to prevent double-booking the same slot when multiple staff book simultaneously."
+        "title": "No More Double-Booked Showers",
+        "description": "Two staff can no longer book the same shower slot at the same time."
       }
     ]
   },
@@ -3056,8 +3056,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Consistent Unique Guest Counts in Analytics",
-        "description": "Aligned Overview unique guest totals with Demographics program/date logic so custom-range counts stay consistent when filtering to Meals only."
+        "title": "Consistent Unique Guest Counts",
+        "description": "Unique guest totals now match when you choose Meals only in Analytics."
       }
     ]
   },
@@ -3067,8 +3067,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Mobile Analytics Tab Overflow",
-        "description": "Fixed the Analytics view tabs on mobile so labels like Demographics no longer bleed outside the card border."
+        "title": "Mobile Analytics Tabs Fixed",
+        "description": "Analytics tabs on mobile now stay inside the card instead of spilling out."
       }
     ]
   },
@@ -3078,13 +3078,13 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Accurate Haircut Range Filtering in Analytics",
-        "description": "Haircuts in analytics now prioritize service date fields when filtering by time range, preventing backfilled past-date haircuts from being counted in recent periods."
+        "title": "Haircut Date Filters Fixed",
+        "description": "Haircuts now use the service date, so past haircuts stay out of recent totals."
       },
       {
         "type": "fix",
-        "title": "Board Login Redirect",
-        "description": "Board users now default to the dashboard after login (when no callback URL is specified), instead of being sent to check-in."
+        "title": "Board Login Goes to Dashboard",
+        "description": "Board members now land on the dashboard after login instead of check-in."
       }
     ]
   },
@@ -3094,8 +3094,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Haircuts Now Included in Analytics and Monthly Reports",
-        "description": "Fixed an issue where haircut backfills could be missing from analytics and monthly reports. Haircut counts now use the service date/date key and the correct data source."
+        "title": "Haircuts in Reports Fixed",
+        "description": "Haircuts now show in Analytics and monthly reports on the right service date."
       }
     ]
   },
@@ -3105,8 +3105,8 @@
     "highlights": [
       {
         "type": "improvement",
-        "title": "Backdate Haircuts from Check-In",
-        "description": "Staff can now choose a past service date when logging a haircut directly from the guest check-in card, making historical backfill easier without leaving check-in."
+        "title": "Log Haircuts for Past Dates",
+        "description": "Staff can now pick a past date when logging a haircut from check-in."
       }
     ]
   },
@@ -3117,12 +3117,12 @@
       {
         "type": "feature",
         "title": "Haircut Slot Scheduler",
-        "description": "Added a new Haircuts services page with a paper-style grid to assign guests to 15-minute time slots and stylists, plus quick slot clearing for corrections."
+        "description": "A new Haircuts page lets staff assign guests to 15-minute slots and stylists."
       },
       {
         "type": "improvement",
-        "title": "Haircut Data Model Upgrade",
-        "description": "Haircut records now support service date, slot time, and stylist fields so schedules can be saved and viewed by date."
+        "title": "Haircut Schedules Save by Date",
+        "description": "Haircut schedules can now be saved and viewed by date, slot time, and stylist."
       }
     ]
   },
@@ -3132,8 +3132,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Correct Shower Next-Slot Availability",
-        "description": "Fixed an issue where the check-in overview could show a shower slot as next available even when it was already full. The app now correctly treats awaiting and done shower records as slot-occupying when computing next availability."
+        "title": "Correct Next Shower Slot",
+        "description": "The next shower slot now shows as full when booked, awaiting, or done."
       }
     ]
   },
@@ -3143,13 +3143,13 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Slot Capacity Enforcement",
-        "description": "Shower and laundry slots are now enforced at the application and database level, preventing overbooking even through admin backfill or race conditions."
+        "title": "Shower and Laundry Slot Limits",
+        "description": "Shower and laundry slots can no longer be overbooked, even when added later."
       },
       {
         "type": "fix",
-        "title": "Accurate Next-Available Slot Display",
-        "description": "The \"Next\" slot shown on the check-in page now correctly accounts for completed showers and finished laundry, so fully-booked slots no longer appear available."
+        "title": "Next Available Slot Corrected",
+        "description": "The next slot now includes finished showers and laundry, so full slots stay full."
       }
     ]
   },
@@ -3159,8 +3159,8 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Shower Slot Capacity Enforcement",
-        "description": "Fixed a critical bug where more guests than allowed could be booked into a single shower time slot. Capacity is now enforced at both the application and database level."
+        "title": "Shower Slot Limits Fixed",
+        "description": "Shower time slots can no longer hold more guests than allowed."
       }
     ]
   },
@@ -3170,13 +3170,13 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Accurate Per-Day Average",
-        "description": "The \"per day\" average for Unique Guests now divides only by service days that have already occurred this month, so the number is not diluted by future days."
+        "title": "Accurate Daily Guest Average",
+        "description": "The daily average now uses only service days already passed this month."
       },
       {
         "type": "improvement",
         "title": "Cleaner Mobile Header",
-        "description": "Removed the non-functional hamburger menu from the mobile header. Navigation is handled entirely by the bottom tab bar."
+        "description": "The unused menu icon is gone on mobile, and bottom tabs handle navigation."
       }
     ]
   },
@@ -3187,32 +3187,32 @@
       {
         "type": "feature",
         "title": "Daily Meal Limit",
-        "description": "Guests are now limited to 4 meals per day (2 regular + 2 extra). The check-in card shows a clear indicator when the limit is reached."
+        "description": "Guests now have a limit of 4 meals a day, and check-in shows when they reach it."
       },
       {
         "type": "fix",
         "title": "Undo Extra Meals",
-        "description": "The undo button now works for extra meals too. A dedicated undo control appears on both desktop and mobile after logging an extra meal."
+        "description": "The undo button now works for extra meals on both desktop and mobile."
       },
       {
         "type": "improvement",
         "title": "Board Report Redesign",
-        "description": "The monthly Service Statistics table now uses color-coded left borders for each service category, replacing the hard-to-read gray backgrounds."
+        "description": "The monthly Service Statistics table now has color-coded borders by service."
       },
       {
         "type": "fix",
-        "title": "Bicycle Undo Fix",
-        "description": "Fixed a bug where undoing a bicycle booking would attempt to delete the record twice."
+        "title": "Bicycle Undo Fixed",
+        "description": "Undoing a bicycle booking no longer tries to delete it twice."
       },
       {
         "type": "fix",
-        "title": "Chart Tooltip Fix",
-        "description": "Chart tooltips on mobile are now fully opaque and no longer hidden behind other elements."
+        "title": "Mobile Chart Pop-Up Fix",
+        "description": "Chart pop-ups on mobile now stay fully visible above other items on the page."
       },
       {
         "type": "improvement",
-        "title": "Mobile-Optimized Charts",
-        "description": "All graphs now scale gracefully on smaller screens with reduced margins, compact labels, and stacked pie-chart layouts."
+        "title": "Charts Fit Better on Mobile",
+        "description": "All charts now fit smaller screens with tighter labels and stacked pie charts."
       }
     ]
   },
@@ -3222,13 +3222,13 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Shower Cancellations Now Tracked",
-        "description": "Cancelling a shower now moves it to the Cancelled tab instead of deleting it, so staff can see a full history of the day."
+        "title": "Shower Cancellations Tracked",
+        "description": "Cancelled showers now move to a Cancelled tab instead of being deleted."
       },
       {
         "type": "fix",
-        "title": "Shower Modal Closes on Done",
-        "description": "The shower detail modal now closes automatically after marking a shower as done, returning you straight to the list."
+        "title": "Shower Popup Closes on Done",
+        "description": "The shower details window now closes by itself after you mark a shower as done."
       }
     ]
   },
@@ -3238,13 +3238,13 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Guest Reminders on Services Page",
-        "description": "Reminders now load automatically on the Services page, so notes like \"no extra shirt this week\" appear in the shower and laundry sections without visiting Check-In first."
+        "title": "Guest Reminders on Services",
+        "description": "Reminders now load on the Services page without needing to visit Check-In first."
       },
       {
         "type": "fix",
-        "title": "App Update Notifications",
-        "description": "The \"new version available\" banner now reliably appears after every deployment. A background version check catches updates even when the service worker cache stays the same."
+        "title": "App Update Notices",
+        "description": "The new version banner now appears after every app update."
       }
     ]
   },
@@ -3255,32 +3255,32 @@
       {
         "type": "feature",
         "title": "Extra Meal Confirmation",
-        "description": "Extra meals now require a confirmation step and have their own dedicated section, reducing accidental entries."
+        "description": "Extra meals now need confirmation and have their own section to stop mistakes."
       },
       {
         "type": "feature",
-        "title": "Refreshed Login Page",
-        "description": "The login page now features animated illustrations and an updated design for a friendlier first impression."
+        "title": "New Login Page",
+        "description": "The login page has a fresh look with animated pictures for a friendlier welcome."
       },
       {
         "type": "improvement",
-        "title": "Sorted Service Views",
-        "description": "Showers are sorted by slot time and laundry/service Kanban lists are sorted chronologically so the oldest entries appear first."
+        "title": "Sorted Service Lists",
+        "description": "Showers and laundry/service lists now sort by time so the oldest items show first."
       },
       {
         "type": "improvement",
-        "title": "Shower Auto-Disable on Completion",
-        "description": "Shower action buttons are now automatically disabled once a reservation is marked as done, preventing accidental status changes."
+        "title": "Shower Buttons Lock When Done",
+        "description": "Shower buttons now turn off after a booking is done to stop mistakes."
       },
       {
         "type": "fix",
-        "title": "Laundry Kanban Drag & Drop",
-        "description": "Fixed an issue where stale records could prevent laundry items from being moved between status columns in the Kanban view."
+        "title": "Laundry Board Drag and Drop",
+        "description": "Laundry items on the status board can now be moved between columns again."
       },
       {
         "type": "fix",
-        "title": "Test Stability Improvements",
-        "description": "Resolved flaky test failures with deterministic slot helpers and improved mocking strategies."
+        "title": "Behind-the-Scenes Fixes",
+        "description": "Small behind-the-scenes fix."
       }
     ]
   },
@@ -3290,28 +3290,28 @@
     "highlights": [
       {
         "type": "performance",
-        "title": "Faster Check-In Search and Navigation",
-        "description": "Search input, tab switching, and key workflows now respond faster by reducing repeated data reloads and expensive re-renders."
+        "title": "Faster Check-In Search",
+        "description": "Search, tabs, and key tasks now respond faster."
       },
       {
         "type": "performance",
-        "title": "Smarter Background Updates",
-        "description": "Live updates now patch only the changed records instead of reloading entire datasets, making the app feel snappier during active use."
+        "title": "Smarter Live Updates",
+        "description": "Live updates now change only what's changed, so the app feels quicker."
       },
       {
         "type": "improvement",
-        "title": "Lower Memory Use in Long Sessions",
-        "description": "Large operational data is no longer persisted unnecessarily, helping prevent slowdown during long kiosk-style sessions."
+        "title": "Stays Smooth in Long Sessions",
+        "description": "The app stays smoother during long sessions on shared devices."
       },
       {
         "type": "improvement",
-        "title": "Faster Initial Load for Heavy Sections",
-        "description": "Dashboard/service sections and booking modals now load on demand, so the app starts faster and uses less JavaScript upfront."
+        "title": "Faster Start for Big Sections",
+        "description": "Big sections now open only when needed, so the app starts faster."
       },
       {
         "type": "performance",
-        "title": "Database Query and Index Optimization",
-        "description": "Operational queries now use date windows and tuned indexes for better speed as data grows."
+        "title": "Stays Fast as Records Grow",
+        "description": "Small behind-the-scenes fix."
       }
     ]
   },
@@ -3321,23 +3321,23 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "App Update Prompt",
-        "description": "A banner now appears when a new version of the app is available, prompting users to refresh instead of serving stale cached content."
+        "title": "Update Prompt Banner",
+        "description": "A banner now appears when a new app version is ready and asks you to refresh."
       },
       {
         "type": "feature",
-        "title": "Donor Grouping in Donations",
-        "description": "Donations are now grouped by donor with collapsible cards showing totals for weight, trays, and servings at a glance."
+        "title": "Donations Grouped by Donor",
+        "description": "Donations are now grouped by donor, with totals for weight, trays, and servings."
       },
       {
         "type": "feature",
-        "title": "Meal Activity Log Filters & Batch Delete",
-        "description": "Filter the activity log by meal type and batch-delete all lunch bag entries for the day with one click."
+        "title": "Meal Log Filters and Bulk Delete",
+        "description": "Filter the meal log by meal type and delete the day's lunch bag entries at once."
       },
       {
         "type": "fix",
-        "title": "Friday Lunch Bag Skip",
-        "description": "Lunch bags are no longer auto-added on Fridays, matching the real-world schedule."
+        "title": "No Friday Lunch Bags",
+        "description": "Lunch bags are no longer added on Fridays, which matches the real schedule."
       }
     ]
   },
@@ -3347,13 +3347,13 @@
     "highlights": [
       {
         "type": "fix",
-        "title": "Consistent Meal Report Numbers",
-        "description": "Fixed discrepancies across the 7-Month Trend, Service Statistics PDF, and Monthly Summary reports. Bulk meal types (RV, Day Worker, Shelter) are no longer incorrectly filtered by onsite service days, and all three views now produce matching totals."
+        "title": "Matching Meal Report Totals",
+        "description": "The 7-Month Trend, Service Statistics PDF, and Monthly Summary now match."
       },
       {
         "type": "improvement",
         "title": "New Report Columns",
-        "description": "Monthly Summary now shows RV Other and Shelter as separate columns for full transparency. The PDF report breaks out RV Meals and Shelter under RV / Safe Park."
+        "description": "Monthly Summary and the PDF now show RV and Shelter separately."
       }
     ]
   },
@@ -3363,18 +3363,18 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Inline Status Changes in List View",
-        "description": "Shower and laundry list views now show quick-action buttons to advance, reopen, or cancel statuses directly \u2014 no need to open a detail modal."
+        "title": "Quick Status Buttons",
+        "description": "Shower and laundry lists now have buttons to advance, reopen, or cancel a status."
       },
       {
         "type": "feature",
         "title": "Laundry Status Dropdown",
-        "description": "A compact dropdown on each laundry row lets you jump to any status in the workflow, with automatic bag-number prompts when required."
+        "description": "Each laundry row has a dropdown to pick any status, with bag prompts when needed."
       },
       {
         "type": "improvement",
-        "title": "Collapsible Add-Entry Forms",
-        "description": "The shower and laundry \"Add Record\" forms are now collapsed by default, freeing up screen space while still accessible with one click."
+        "title": "Add Record Forms Start Closed",
+        "description": "Shower and laundry Add Record forms now start closed, freeing up screen space."
       }
     ]
   },
@@ -3384,13 +3384,13 @@
     "highlights": [
       {
         "type": "feature",
-        "title": "Enhanced Guest Management",
-        "description": "New guest edit, ban management, and warning modals with a streamlined interface for faster check-ins."
+        "title": "Better Guest Management",
+        "description": "Guest edit, ban, and warning screens have a cleaner look for faster check-ins."
       },
       {
         "type": "feature",
         "title": "Keyboard Shortcuts",
-        "description": "Press \u2318K (or Ctrl+K) to quickly focus the search bar, and \u2318\u2325G (or Ctrl+Alt+G) to open the new guest form."
+        "description": "Use Cmd/Ctrl+K for search and Cmd+Option+G or Ctrl+Alt+G for a new guest."
       }
     ]
   }
