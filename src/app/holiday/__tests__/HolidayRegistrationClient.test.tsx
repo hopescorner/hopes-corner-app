@@ -497,45 +497,58 @@ describe('HolidayRegistrationClient', () => {
         const { downloadTicketImage } = await import('@/lib/holiday/ticketImage');
         (downloadTicketImage as any).mockClear();
 
-        render(<HolidayRegistrationClient />);
-
-        fireEvent.click(screen.getByRole('button', { name: 'English' }));
-        fireEvent.change(screen.getByPlaceholderText(/e\.g\. Maria Gonzalez/i), {
-            target: { value: 'Quick Clicker' },
+        const rafCallbacks: FrameRequestCallback[] = [];
+        let nextRafId = 1;
+        const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+            rafCallbacks.push(cb);
+            return nextRafId++;
         });
-        fireEvent.change(screen.getByPlaceholderText(/e\.g\. \(650\) 555-0123/i), {
-            target: { value: '650-555-0111' },
-        });
-        fireEvent.change(screen.getByPlaceholderText(/e\.g\. Alexander Gonzalez/i), {
-            target: { value: 'Child 1' },
-        });
-        const birthdateInput = document.querySelector('input[type="date"]') as HTMLInputElement;
-        fireEvent.change(birthdateInput, { target: { value: '2015-06-01' } });
-        fireEvent.change(screen.getByPlaceholderText(/e\.g\. Mountain View High/i), {
-            target: { value: 'Mountain View High' },
-        });
+        const cancelRafSpy = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
 
-        fireEvent.click(screen.getByRole('button', { name: /Complete Registration & Get Ticket/i }));
+        try {
+            render(<HolidayRegistrationClient />);
 
-        await waitFor(() => {
-            expect(screen.getByText('#88')).toBeDefined();
-        });
+            fireEvent.click(screen.getByRole('button', { name: 'English' }));
+            fireEvent.change(screen.getByPlaceholderText(/e\.g\. Maria Gonzalez/i), {
+                target: { value: 'Quick Clicker' },
+            });
+            fireEvent.change(screen.getByPlaceholderText(/e\.g\. \(650\) 555-0123/i), {
+                target: { value: '650-555-0111' },
+            });
+            fireEvent.change(screen.getByPlaceholderText(/e\.g\. Alexander Gonzalez/i), {
+                target: { value: 'Child 1' },
+            });
+            const birthdateInput = document.querySelector('input[type="date"]') as HTMLInputElement;
+            fireEvent.change(birthdateInput, { target: { value: '2015-06-01' } });
+            fireEvent.change(screen.getByPlaceholderText(/e\.g\. Mountain View High/i), {
+                target: { value: 'Mountain View High' },
+            });
 
-        // Immediately tap manual Download Image before the 100ms auto-download fires
-        fireEvent.click(screen.getByRole('button', { name: /Save \/ Download Image/i }));
+            fireEvent.click(screen.getByRole('button', { name: /Complete Registration & Get Ticket/i }));
 
-        await waitFor(() => {
-            expect(downloadTicketImage).toHaveBeenCalledWith(
-                expect.objectContaining({ ticketNumber: 88 }),
-                { auto: false }
-            );
-        });
+            await waitFor(() => {
+                expect(screen.getByText('#88')).toBeDefined();
+            });
 
-        // Wait well past the 100ms deferred auto-download window
-        await new Promise((resolve) => setTimeout(resolve, 200));
+            const pendingRafs = rafCallbacks.splice(0);
+            for (const cb of pendingRafs) cb(0);
 
-        // Automatic download was cancelled — only the single manual download ran
-        expect(downloadTicketImage).toHaveBeenCalledTimes(1);
+            fireEvent.click(screen.getByRole('button', { name: /Save \/ Download Image/i }));
+
+            await waitFor(() => {
+                expect(downloadTicketImage).toHaveBeenCalledWith(
+                    expect.objectContaining({ ticketNumber: 88 }),
+                    { auto: false }
+                );
+            });
+
+            await new Promise((resolve) => setTimeout(resolve, 200));
+
+            expect(downloadTicketImage).toHaveBeenCalledTimes(1);
+        } finally {
+            rafSpy.mockRestore();
+            cancelRafSpy.mockRestore();
+        }
     });
 
     it('keeps the ticket in the language the family used on the form', async () => {
