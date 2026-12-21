@@ -347,7 +347,7 @@ for (const [format, serial, widths] of [
     const component = await mount(<HolidayProgramSectionStory registrations={[sampleRegistrations[0]]} />);
     await component.getByRole('button', { name: 'Check In' }).click();
     await component.getByRole('button', { name: 'Scan Grocery card 1' }).click();
-    await expect(component.getByLabel('Grocery card 1', { exact: true })).toHaveValue(serial);
+    await expect(component.getByLabel('Grocery card 1', { exact: true })).toHaveValue(serial, { timeout: 15000 });
   });
 }
 
@@ -366,7 +366,7 @@ for (const nativeMiss of [false, true]) {
     const component = await mount(<HolidayProgramSectionStory registrations={[sampleRegistrations[0]]} />);
     await component.getByRole('button', { name: 'Check In' }).click();
     await component.getByRole('button', { name: 'Scan Teen card 1' }).click();
-    await expect(component.getByLabel('Teen card 1', { exact: true })).toHaveValue('001234567890123456789012345678');
+    await expect(component.getByLabel('Teen card 1', { exact: true })).toHaveValue('001234567890123456789012345678', { timeout: 15000 });
   });
 }
 

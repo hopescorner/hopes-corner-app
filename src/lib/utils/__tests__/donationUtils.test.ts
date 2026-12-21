@@ -130,13 +130,13 @@ describe('donationUtils', () => {
         });
 
         it('handles Date objects', () => {
-            const date = new Date(2023, 0, 10); // Jan 10
+            const date = new Date('2023-01-10T20:00:00Z');
             // We expect en-CA format YYYY-MM-DD
             expect(deriveDonationDateKey({ date })).toBe('2023-01-10');
         });
 
         it('handles timestamps', () => {
-            const ts = new Date(2023, 0, 11).getTime();
+            const ts = new Date('2023-01-11T20:00:00Z').getTime();
             expect(deriveDonationDateKey({ date: ts })).toBe('2023-01-11');
         });
 
@@ -147,7 +147,7 @@ describe('donationUtils', () => {
         });
 
         it('handles candidate with non-YYYY-MM-DD string', () => {
-            expect(deriveDonationDateKey({ donatedAt: 'Jan 12 2023' })).toBe('2023-01-12');
+            expect(deriveDonationDateKey({ donatedAt: 'Jan 12 2023 12:00:00 GMT-0800' })).toBe('2023-01-12');
         });
 
         it('prioritizes dateKey over other properties', () => {

@@ -720,7 +720,7 @@ export function LaundrySection() {
                                             "px-4 py-2.5 rounded-lg text-sm font-bold transition-colors",
                                             !backfillGuestId || isAddingBackfill || backfillWeeklyLimitReached || (backfillLaundryType === 'onsite' && !backfillSlotLabel)
                                                 ? 'bg-slate-100 text-slate-600 cursor-not-allowed'
-                                                : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                                                : 'bg-emerald-700 text-white hover:bg-emerald-800'
                                         )}
                                     >
                                         {isAddingBackfill ? 'Saving...' : 'Add Laundry'}
@@ -1063,7 +1063,7 @@ function LaundryCard({ record, guestDetails, isDragging, dragListeners, onStatus
                         </div>
                     )}
 
-                    {!readOnly && nextAction && <button type="button" disabled={isUpdating} onClick={() => onStatusChange(nextAction.status)} className="min-h-11 min-w-11 w-full rounded-lg bg-emerald-600 px-3 py-2 text-sm font-bold text-white disabled:cursor-not-allowed">{isUpdating ? 'Saving…' : nextAction.label}</button>}
+                    {!readOnly && nextAction && <button type="button" disabled={isUpdating} onClick={() => onStatusChange(nextAction.status)} className="min-h-11 min-w-11 w-full rounded-lg bg-emerald-700 hover:bg-emerald-800 px-3 py-2 text-sm font-bold text-white disabled:cursor-not-allowed">{isUpdating ? 'Saving…' : nextAction.label}</button>}
                     {isExpanded && (
                         <div className="pt-2 mt-2 border-t border-slate-100 space-y-2">
                             <div>
@@ -1080,7 +1080,7 @@ function LaundryCard({ record, guestDetails, isDragging, dragListeners, onStatus
                                             className="min-h-11 min-w-11 flex-1 border border-slate-200 rounded px-2 py-1.5 text-base focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400"
                                             autoFocus
                                         />
-                                        <button onClick={handleSaveBag} className="min-h-11 min-w-11 px-2 py-1 bg-emerald-600 text-white rounded text-sm font-bold">
+                                        <button onClick={handleSaveBag} className="min-h-11 min-w-11 px-2 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded text-sm font-bold">
                                             <Save size={12} />
                                         </button>
                                     </div>
