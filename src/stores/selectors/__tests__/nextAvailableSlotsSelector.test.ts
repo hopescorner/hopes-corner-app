@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 
 vi.mock('@/stores/useMealsStore', () => ({
     useMealsStore: vi.fn(),
@@ -31,7 +31,7 @@ describe('useNextAvailableSlots', () => {
 
     beforeEach(() => {
         vi.useFakeTimers();
-        vi.setSystemTime(new Date('2026-01-20T20:00:00Z'));
+        vi.setSystemTime(new Date('2026-01-20T14:00:00Z'));
 
         const stableMealState = { mealRecords: [], extraMealRecords: [] };
         const stableActionHistoryState = { actionHistory: [] };
@@ -105,6 +105,14 @@ describe('useNextAvailableSlots', () => {
             isSlotBlocked: (service: string, slot: string) => service === 'laundry' && slot === '07:30 - 08:30',
         }));
         const { result } = renderHook(() => useNextAvailableSlots());
+        expect(result.current.nextAvailableLaundrySlot?.slotLabel).toBe('08:00 - 09:00');
+    });
+
+    it('moves to the next slot as time passes', () => {
+        setupServicesStore();
+        const { result } = renderHook(() => useNextAvailableSlots());
+        act(() => { vi.advanceTimersByTime(105 * 60_000); }); // 7:45 AM Pacific
+        expect(result.current.nextAvailableShowerSlot?.slotTime).toBe('08:00');
         expect(result.current.nextAvailableLaundrySlot?.slotLabel).toBe('08:00 - 09:00');
     });
 

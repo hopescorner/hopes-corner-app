@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 import { LaundryBookingModal } from '../LaundryBookingModal';
@@ -92,6 +92,13 @@ vi.mock('@/stores/useRemindersStore', () => ({
 vi.mock('@/components/ui/ReminderIndicator', () => ({
     ServiceCardReminder: () => null,
 }));
+
+// Slots depend on the time of day, so run on a fixed Monday before opening.
+beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-21T06:00:00-08:00'));
+});
+afterEach(() => vi.useRealTimers());
 
 describe('LaundryBookingModal — weekly limit UX', () => {
     beforeEach(() => {

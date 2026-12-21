@@ -26,6 +26,7 @@ import {
     type NextAvailableHaircutSlot,
 } from '@/lib/utils/haircutSlots';
 import { getEffectiveCapacity as effectiveCapacityFor } from '@/lib/utils/blockedSlots';
+import { useSlotClock } from '@/hooks/useServiceClock';
 
 export type { NextAvailableShowerSlot, NextAvailableLaundrySlot, NextAvailableHaircutSlot };
 
@@ -207,7 +208,11 @@ export function useTodayServiceStatusMap(): ServiceStatusMap {
         
         // Laundry
         for (const record of laundryRecords) {
-            if (recordDateKey(record) === today) {
+            if (
+                recordDateKey(record) === today &&
+                record.status !== 'cancelled' &&
+                record.status !== 'no_show'
+            ) {
                 const status = getOrCreate(record.guestId);
                 status.hasLaundry = true;
                 status.laundryRecord = { id: record.id, time: record.time, status: record.status };
@@ -361,6 +366,7 @@ export function useNextAvailableSlots(): {
     const haircutRecords = useServicesStore((s) => s.haircutRecords);
     const isSlotBlocked = useBlockedSlotsStore((s) => s.isSlotBlocked);
     const blockedSlots = useBlockedSlotsStore((s) => s.blockedSlots);
+    const now = useSlotClock();
 
     return useMemo(() => {
         const today = todayPacificDateString();
@@ -371,15 +377,15 @@ export function useNextAvailableSlots(): {
             ? (service: 'shower' | 'laundry', slot: string, date: string) =>
                   effectiveCapacityFor(blockedSlots, service, slot, date)
             : undefined;
-        const nextShower = findNextAvailableShowerSlot(showerRecords, isSlotBlocked, today, getEffectiveCapacity);
-        const nextLaundry = findNextAvailableLaundrySlot(laundryRecords, isSlotBlocked, today, getEffectiveCapacity);
+        const nextShower = findNextAvailableShowerSlot(showerRecords, isSlotBlocked, today, getEffectiveCapacity, now);
+        const nextLaundry = findNextAvailableLaundrySlot(laundryRecords, isSlotBlocked, today, getEffectiveCapacity, now);
         const nextHaircut = findNextAvailableHaircutSlot(haircutRecords, today);
         return {
             nextAvailableShowerSlot: nextShower,
             nextAvailableLaundrySlot: nextLaundry,
             nextAvailableHaircutSlot: nextHaircut,
         };
-    }, [showerRecords, laundryRecords, haircutRecords, isSlotBlocked, blockedSlots]);
+    }, [showerRecords, laundryRecords, haircutRecords, isSlotBlocked, blockedSlots, now]);
 }
 
 /**

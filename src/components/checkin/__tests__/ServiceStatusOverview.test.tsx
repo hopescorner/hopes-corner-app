@@ -79,6 +79,13 @@ vi.mock('@/stores/useBlockedSlotsStore', () => ({
     })),
 }));
 
+// Slots depend on the time of day, so run on a fixed Monday before opening.
+beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-21T06:00:00-08:00'));
+});
+afterEach(() => vi.useRealTimers());
+
 describe('ServiceStatusOverview', () => {
     it('does not subtract blocked occupied laundry times twice', () => {
         mockLaundryRecords.push({ date: '2026-01-22', time: '07:30 - 08:30', laundryType: 'onsite', status: 'waiting' });
@@ -267,7 +274,7 @@ describe('ServiceStatusOverview', () => {
         expect(screen.getByText('10')).toBeDefined();
     });
 
-    it('always finds next slot when available > 0 (no time filtering)', () => {
+    it('always finds next slot when available > 0', () => {
         // Book some but not all slots
         mockShowerRecords.push(
             { id: '1', guestId: 'g1', date: '2026-01-22', status: 'booked', time: '07:30' },
@@ -326,6 +333,31 @@ describe('ServiceStatusOverview', () => {
         render(<ServiceStatusOverview />);
 
         expect(screen.getByText('No more onsite slots')).toBeDefined();
+    });
+});
+
+describe('ServiceStatusOverview — passed slots', () => {
+    beforeEach(() => {
+        mockShowerRecords.length = 0;
+        mockLaundryRecords.length = 0;
+    });
+
+    it('leaves passed slots out of the next slot and the available counts', () => {
+        vi.setSystemTime(new Date('2026-12-21T09:15:00-08:00'));
+        render(<ServiceStatusOverview />);
+        const [shower, laundry] = screen.getAllByRole('link');
+        expect(within(shower).getByText('Next: 09:30')).toBeVisible();
+        expect(within(shower).getByText('4')).toBeVisible();
+        expect(within(laundry).getByText('Next: 09:30 - 10:30')).toBeVisible();
+        expect(within(laundry).getByText('3')).toBeVisible();
+    });
+
+    it('shows Closed, not Full, once every slot has passed', () => {
+        vi.setSystemTime(new Date('2026-12-21T15:00:00-08:00'));
+        render(<ServiceStatusOverview />);
+        expect(screen.getAllByText('CLOSED')).toHaveLength(2);
+        expect(screen.getAllByText('No more times today')).toHaveLength(2);
+        expect(screen.queryByText('FULL')).toBeNull();
     });
 });
 

@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import React from 'react';
 import { ShowerBookingModal } from '../ShowerBookingModal';
 import { LaundryBookingModal } from '../LaundryBookingModal';
@@ -119,6 +119,13 @@ vi.mock('@/stores/useRemindersStore', () => ({
 vi.mock('@/components/ui/ReminderIndicator', () => ({
     ServiceCardReminder: () => null,
 }));
+
+// Slots depend on the time of day, so run on a fixed Monday before opening.
+beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-21T06:00:00-08:00'));
+});
+afterEach(() => vi.useRealTimers());
 
 describe('ShowerBookingModal — Book Next Available', () => {
     beforeEach(() => {
@@ -493,5 +500,83 @@ describe('LaundryBookingModal — Staff Offsite & Blocked Slots', () => {
         fireEvent.click(bookButton);
 
         expect(mockAddLaundryRecord).toHaveBeenCalledWith('g1', 'onsite', expect.any(String), 'BAG-42');
+    });
+});
+
+describe('Booking modals — passed slots and dialog behavior', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        mockRole = 'staff';
+        mockShowerRecords.length = 0;
+        mockLaundryRecords.length = 0;
+        mockIsSlotBlocked.mockImplementation(() => false);
+    });
+
+    it('offers check-in staff the next shower that has not passed', () => {
+        mockRole = 'checkin';
+        vi.setSystemTime(new Date('2026-12-21T11:00:00-08:00'));
+        mockAddShowerRecord.mockResolvedValueOnce({ id: 'r1' });
+        render(<ShowerBookingModal />);
+        fireEvent.click(screen.getByRole('button', { name: 'Confirm Booking' }));
+        expect(mockAddShowerRecord).toHaveBeenCalledWith('g1', '11:00');
+    });
+
+    it('groups shower times and disables the ones that passed', () => {
+        vi.setSystemTime(new Date('2026-12-21T09:05:00-08:00'));
+        mockIsSlotBlocked.mockImplementation((...args: any[]) => args[1] === '11:00');
+        render(<ShowerBookingModal />);
+        const labels = (name: string) => within(screen.getByRole('group', { name }))
+            .getAllByRole('button').map((button) => button.textContent);
+        expect(labels('Open now')).toEqual(['9:00 AM 0/2 booked', '9:30 AM 0/2 booked']);
+        expect(labels('Later today')).toHaveLength(4);
+        expect(labels('Full or unavailable')).toEqual([
+            '7:30 AM Passed', '8:00 AM Passed', '8:30 AM Passed', '11:00 AM Blocked',
+        ]);
+        expect(screen.getByRole('button', { name: /7:30 AM Passed/ })).toBeDisabled();
+    });
+
+    it('says the day is over instead of full, and still allows the waitlist', () => {
+        mockRole = 'checkin';
+        vi.setSystemTime(new Date('2026-12-21T15:00:00-08:00'));
+        render(<ShowerBookingModal />);
+        expect(screen.getByText('No more shower times today')).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Join Waitlist' })).toBeEnabled();
+    });
+
+    it('skips passed laundry slots', () => {
+        vi.setSystemTime(new Date('2026-12-21T08:45:00-08:00'));
+        mockAddLaundryRecord.mockResolvedValueOnce({ id: 'r1' });
+        render(<LaundryBookingModal />);
+        fireEvent.click(screen.getByRole('button', { name: /Book Next Available Slot/ }));
+        expect(mockAddLaundryRecord).toHaveBeenCalledWith('g1', 'onsite', '09:00 - 10:15', '');
+    });
+
+    it('names the dialogs and their close buttons', () => {
+        render(<ShowerBookingModal />);
+        fireEvent.click(within(screen.getByRole('dialog', { name: 'Book a Shower' })).getByRole('button', { name: 'Close shower booking' }));
+        expect(mockSetShowerPickerGuest).toHaveBeenCalledWith(null);
+        render(<LaundryBookingModal />);
+        expect(screen.getByRole('button', { name: 'Close laundry booking' })).toBeVisible();
+    });
+
+    it('closes on Escape, but not while a booking is saving', async () => {
+        let finish: (value: any) => void = () => {};
+        mockAddShowerRecord.mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+        render(<ShowerBookingModal />);
+        const dialog = screen.getByRole('dialog');
+        fireEvent.click(screen.getByRole('button', { name: /Book Next Available Slot/ }));
+        fireEvent(dialog, new Event('cancel', { cancelable: true }));
+        expect(mockSetShowerPickerGuest).not.toHaveBeenCalled();
+        finish(null);
+        await waitFor(() => expect(mockSetShowerPickerGuest).toHaveBeenCalledTimes(1));
+        fireEvent(dialog, new Event('cancel', { cancelable: true }));
+        expect(mockSetShowerPickerGuest).toHaveBeenCalledTimes(2);
+    });
+
+    it('shows a failed booking inside the dialog', async () => {
+        mockAddLaundryRecord.mockRejectedValueOnce(new Error('This laundry slot was just booked on another device.'));
+        render(<LaundryBookingModal />);
+        fireEvent.click(screen.getByRole('button', { name: /Book Next Available Slot/ }));
+        expect(await screen.findByRole('alert')).toHaveTextContent('just booked on another device');
     });
 });

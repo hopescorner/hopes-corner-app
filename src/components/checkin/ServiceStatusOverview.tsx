@@ -12,6 +12,8 @@ import { todayPacificDateString, pacificDateStringFrom } from '@/lib/utils/date'
 import { generateShowerSlots, generateLaundrySlots, formatSlotLabel } from '@/lib/utils/serviceSlots';
 import { MAX_GUESTS_PER_SHOWER_SLOT, SHOWER_SLOT_OCCUPYING_STATUSES, LAUNDRY_SLOT_OCCUPYING_STATUSES } from '@/lib/constants/constants';
 import { getEffectiveCapacity as effectiveCapacityFor, normalizeBlockedCount } from '@/lib/utils/blockedSlots';
+import { hasSlotPassed } from '@/lib/utils/slotTiming';
+import { useSlotClock } from '@/hooks/useServiceClock';
 import { cn } from '@/lib/utils/cn';
 
 // Subscribe to array lengths to ensure re-renders when records change
@@ -68,7 +70,7 @@ const CardContent = ({ stats, nextSlotLabel, type, canNavigate }: CardContentPro
                     ? 'bg-red-100 text-red-700 border border-red-200'
                     : 'bg-emerald-100 text-emerald-700 border border-emerald-200'
                     }`}>
-                    {stats.isFull ? 'FULL' : 'OPEN'}
+                    {stats.isOver ? 'CLOSED' : stats.isFull ? 'FULL' : 'OPEN'}
                 </div>
             </div>
 
@@ -119,6 +121,7 @@ export function ServiceStatusOverview({ onShowerClick, onLaundryClick }: Service
     const { showerRecords, laundryRecords } = useServicesStore();
     const { targets } = useSettingsStore();
     const todayString = todayPacificDateString();
+    const now = useSlotClock();
     const getRecordDate = (record: { date?: string | null; scheduledFor?: string | null }) =>
         record.date || record.scheduledFor || null;
 
@@ -160,12 +163,12 @@ export function ServiceStatusOverview({ onShowerClick, onLaundryClick }: Service
         const totalSlots = allShowerSlots?.length || 0;
         const totalCapacity = Math.max(0, (totalSlots * MAX_GUESTS_PER_SHOWER_SLOT) - blockedShowerCapacity);
         const booked = todaysRecords.length;
-        const unavailableBookings = allShowerSlots.reduce((count, slot) => {
+        const remainingSlots = allShowerSlots.filter((slot) => !hasSlotPassed(slot, todayString, now));
+        const available = remainingSlots.reduce((count, slot) => {
             const occupied = todaysRecords.filter(record => record.time === slot).length;
             const capacity = effectiveCapacityFor(blockedSlots, 'shower', slot, todayString);
-            return count + Math.min(occupied, capacity);
+            return count + Math.max(capacity - occupied, 0);
         }, 0);
-        const available = Math.max(totalCapacity - unavailableBookings, 0);
         const waitlisted = (showerRecords || []).filter(
             (record: any) =>
                 record.status === 'waitlisted' &&
@@ -178,9 +181,10 @@ export function ServiceStatusOverview({ onShowerClick, onLaundryClick }: Service
             available,
             waitlisted,
             isFull: available === 0,
+            isOver: allShowerSlots.length > 0 && remainingSlots.length === 0,
             isNearlyFull: available <= 2 && available > 0,
         };
-    }, [showerRecords, allShowerSlots, todayString, blockedShowerCapacity, blockedSlots, showerRecordsLength]);
+    }, [showerRecords, allShowerSlots, todayString, blockedShowerCapacity, blockedSlots, showerRecordsLength, now]);
 
     // Calculate laundry statistics
     const laundryStats = useMemo(() => {
@@ -196,7 +200,17 @@ export function ServiceStatusOverview({ onShowerClick, onLaundryClick }: Service
                 && isSlotBlocked('laundry', record.time || '', todayString)
         ).length;
         const effectiveMaxSlots = Math.max(maxSlots - blockedLaundrySlotsCount, 0);
-        const onsiteAvailable = Math.max(effectiveMaxSlots - onsiteSlotsTaken + bookingsInBlockedSlots, 0);
+        const passedSlots = allLaundrySlots.filter((slot) => hasSlotPassed(slot, todayString, now));
+        const isOver = allLaundrySlots.length > 0 && passedSlots.length === allLaundrySlots.length;
+        // Open slots nobody booked before their time passed are no longer available.
+        const unusedPassedSlots = passedSlots.filter((slot) =>
+            !isSlotBlocked('laundry', slot, todayString) &&
+            !todaysRecords.some((record: any) =>
+                record.time === slot && record.laundryType !== 'offsite' && LAUNDRY_SLOT_OCCUPYING_STATUSES.has(record.status))
+        ).length;
+        const onsiteAvailable = isOver
+            ? 0
+            : Math.max(effectiveMaxSlots - onsiteSlotsTaken + bookingsInBlockedSlots - unusedPassedSlots, 0);
 
         return {
             totalCapacity: effectiveMaxSlots,
@@ -204,11 +218,12 @@ export function ServiceStatusOverview({ onShowerClick, onLaundryClick }: Service
             onsiteAvailable,
             totalToday: todaysRecords.length,
             isFull: onsiteAvailable === 0,
+            isOver,
             isNearlyFull: onsiteAvailable === 1,
         };
-    }, [laundryRecords, todayString, targets, blockedLaundrySlotsCount, blockedSlots, isSlotBlocked, laundryRecordsLength]);
+    }, [laundryRecords, allLaundrySlots, now, todayString, targets, blockedLaundrySlotsCount, blockedSlots, isSlotBlocked, laundryRecordsLength]);
 
-    // Find next available shower slot (any unbooked slot regardless of time)
+    // Find next available shower slot (any unbooked slot that has not passed)
     const nextAvailableShowerSlot = useMemo(() => {
         if (!allShowerSlots?.length || showerStats.available === 0) return null;
         const todayOccupyingRecords = (showerRecords || []).filter(
@@ -222,7 +237,7 @@ export function ServiceStatusOverview({ onShowerClick, onLaundryClick }: Service
             if (time) slotCounts[time] = (slotCounts[time] || 0) + 1;
         });
         for (const slot of allShowerSlots) {
-            if (!slot) continue;
+            if (!slot || hasSlotPassed(slot, todayString, now)) continue;
             const hasRows = Array.isArray(blockedSlots);
             const effective = hasRows
                 ? effectiveCapacityFor(blockedSlots as any, 'shower', slot, todayString)
@@ -230,9 +245,9 @@ export function ServiceStatusOverview({ onShowerClick, onLaundryClick }: Service
             if ((slotCounts[slot] || 0) < effective) return slot;
         }
         return null;
-    }, [allShowerSlots, showerRecords, todayString, showerStats.available, isSlotBlocked, blockedSlots, showerRecordsLength]);
+    }, [allShowerSlots, showerRecords, todayString, showerStats.available, isSlotBlocked, blockedSlots, showerRecordsLength, now]);
 
-    // Find next available laundry slot (any unbooked slot regardless of time)
+    // Find next available laundry slot (any unbooked slot that has not passed)
     const nextAvailableLaundrySlot = useMemo(() => {
         if (!allLaundrySlots?.length || laundryStats.onsiteAvailable === 0) return null;
         const todayLaundryRecords = (laundryRecords || []).filter(
@@ -245,19 +260,19 @@ export function ServiceStatusOverview({ onShowerClick, onLaundryClick }: Service
             todayLaundryRecords.map((record: any) => record.slotLabel || record.time).filter(Boolean)
         );
         for (const slot of allLaundrySlots) {
-            if (!slot || isSlotBlocked('laundry', slot, todayString)) continue;
+            if (!slot || hasSlotPassed(slot, todayString, now) || isSlotBlocked('laundry', slot, todayString)) continue;
             if (!bookedLaundrySlots.has(slot)) return slot;
         }
         return null;
-    }, [allLaundrySlots, laundryRecords, todayString, laundryStats.onsiteAvailable, isSlotBlocked, blockedSlots, laundryRecordsLength]);
+    }, [allLaundrySlots, laundryRecords, todayString, laundryStats.onsiteAvailable, isSlotBlocked, blockedSlots, laundryRecordsLength, now]);
 
     const nextShowerSlotLabel = nextAvailableShowerSlot
         ? `Next: ${formatSlotLabel(nextAvailableShowerSlot)}`
-        : 'Waitlist only';
+        : showerStats.isOver ? 'No more times today' : 'Waitlist only';
 
     const nextLaundrySlotLabel = nextAvailableLaundrySlot
         ? `Next: ${formatSlotLabel(nextAvailableLaundrySlot)}`
-        : 'No more onsite slots';
+        : laundryStats.isOver ? 'No more times today' : 'No more onsite slots';
 
     const { data: session } = useSession();
     const role = session?.user?.role as UserRole;

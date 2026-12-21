@@ -40,3 +40,24 @@ export function usePacificServiceDate(): string {
     }, []);
     return todayIso;
 }
+
+const SLOT_CLOCK_STEP_MS = 5 * 60_000;
+const slotClockNow = () => Math.floor(Date.now() / SLOT_CLOCK_STEP_MS) * SLOT_CLOCK_STEP_MS;
+
+/**
+ * Current time in 5-minute steps, for deciding which slots have passed.
+ * Slots start on 5-minute marks, so finer ticks would only cause re-renders.
+ */
+export function useSlotClock(): number {
+    const [now, setNow] = useState(slotClockNow);
+    useEffect(() => {
+        const refresh = () => { if (document.visibilityState === 'visible') setNow(slotClockNow()); };
+        const timer = window.setInterval(refresh, 30_000);
+        document.addEventListener('visibilitychange', refresh);
+        return () => {
+            window.clearInterval(timer);
+            document.removeEventListener('visibilitychange', refresh);
+        };
+    }, []);
+    return now;
+}

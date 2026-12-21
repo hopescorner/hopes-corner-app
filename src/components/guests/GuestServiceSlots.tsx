@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils/cn';
 import { formatSlotStartTime } from '@/lib/utils/serviceSlots';
 import { displayHaircutSlotTime, type NextAvailableHaircutSlot } from '@/lib/utils/haircutSlots';
 import { formatDateForDisplay } from '@/lib/utils/date';
+import { MAX_LAUNDRY_LOADS_PER_WEEK } from '@/lib/constants/constants';
 import { DisabledAction, CompletedActionPill } from './GuestActionControls';
 import type { NextAvailableShowerSlot, NextAvailableLaundrySlot } from '@/lib/utils/nextAvailableSlot';
 import type { TodayServiceStatus } from '@/stores/selectors/todayStatusSelectors';
@@ -53,6 +54,7 @@ export interface GuestQuickServiceSlotsProps {
     nextAvailableShowerSlot?: NextAvailableShowerSlot | null;
     nextAvailableLaundrySlot?: NextAvailableLaundrySlot | null;
     nextAvailableHaircutSlot?: NextAvailableHaircutSlot | null;
+    laundryLimitReached?: boolean;
     onQuickShower: (e?: React.MouseEvent | React.KeyboardEvent) => void;
     onQuickLaundry: (e?: React.MouseEvent | React.KeyboardEvent) => void;
     onOpenHaircutPicker?: () => void;
@@ -75,6 +77,7 @@ export function GuestQuickServiceSlots({
     nextAvailableShowerSlot,
     nextAvailableLaundrySlot,
     nextAvailableHaircutSlot,
+    laundryLimitReached = false,
     onQuickShower,
     onQuickLaundry,
     onOpenHaircutPicker,
@@ -179,6 +182,13 @@ export function GuestQuickServiceSlots({
                             reason="Shelter guest"
                             title="Shower and laundry services provided at shelter."
                             tone="shelter"
+                        />
+                    ) : laundryLimitReached ? (
+                        <DisabledAction
+                            label="Laundry"
+                            reason={`${MAX_LAUNDRY_LOADS_PER_WEEK}/${MAX_LAUNDRY_LOADS_PER_WEEK} this week, back Monday`}
+                            title="Weekly laundry limit reached. This guest can book again on Monday."
+                            tone="neutral"
                         />
                     ) : nextAvailableLaundrySlot ? (
                         <button

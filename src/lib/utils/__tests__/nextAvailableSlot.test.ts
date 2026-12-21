@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { findNextAvailableShowerSlot, findNextAvailableLaundrySlot } from '../nextAvailableSlot';
 import { generateShowerSlots, generateLaundrySlots } from '../serviceSlots';
 import { MAX_GUESTS_PER_SHOWER_SLOT } from '@/lib/constants/constants';
@@ -15,6 +15,24 @@ describe('nextAvailableSlot', () => {
         expect(find([], () => false, '2026-11-14')).toMatchObject(expected);
     });
     const today = todayPacificDateString();
+    beforeEach(() => {
+        // Before the first slot of the day.
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date(`${today}T06:00:00-08:00`));
+    });
+
+    it('skips slots that started more than 10 minutes ago', () => {
+        const at = (time: string) => new Date(`2026-12-21T${time}:00-08:00`).getTime();
+        const shower = (time: string) => findNextAvailableShowerSlot([], () => false, '2026-12-21', undefined, at(time))?.slotTime;
+        const laundry = (time: string) => findNextAvailableLaundrySlot([], () => false, '2026-12-21', undefined, at(time))?.slotLabel;
+        expect(shower('11:00')).toBe('11:00');
+        expect(shower('11:09')).toBe('11:00');
+        expect(shower('11:10')).toBe('11:30');
+        expect(shower('12:10')).toBeUndefined();
+        expect(laundry('08:39')).toBe('08:30 - 09:45');
+        expect(laundry('08:40')).toBe('09:00 - 10:15');
+        expect(laundry('09:40')).toBeUndefined();
+    });
     const isSlotBlocked = () => false;
     // Slot schedules depend on the weekday of the Pacific service day — derive
     // from the same Pacific date the functions under test use, not from the

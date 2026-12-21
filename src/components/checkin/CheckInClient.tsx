@@ -30,6 +30,8 @@ import { useLanguage } from '@/components/providers/LanguageProvider';
 import { useSecretTap } from '@/hooks/useSecretTap';
 import dynamic from 'next/dynamic';
 import { useCheckInStore } from '@/stores/useCheckInStore';
+import { getServiceBookingBlock } from '@/lib/checkin/serviceBookingBlock';
+import { useWeeklyLaundryLimit } from '@/hooks/useWeeklyLaundryLimit';
 import { hydrateLegacyStoresFromSnapshot, snapshotToMealStatusMap } from '@/lib/checkin/legacyAdapter';
 import { replayOfflineCommands } from '@/lib/checkin/offlineQueue';
 import type { CheckInSnapshot } from '@/types/checkin';
@@ -198,6 +200,7 @@ export default function CheckInClient({
         nextAvailableLaundrySlot,
         nextAvailableHaircutSlot,
     } = useTodayStatusMaps();
+    const laundryLimitGuestIds = useWeeklyLaundryLimit();
     const mealStatus = useMemo(() => snapshotReady
         ? snapshotToMealStatusMap(snapshotTodayByGuest, snapshotServiceDate)
         : legacyMealStatus,
@@ -541,6 +544,8 @@ export default function CheckInClient({
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if (searchInputRef.current?.closest('[hidden]')) return;
+            // An open booking window owns the keyboard, including Escape.
+            if (document.querySelector('dialog[open]')) return;
             const target = e.target as HTMLElement;
             const isEditable = target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA' || target?.isContentEditable;
 
@@ -618,7 +623,9 @@ export default function CheckInClient({
                 if (e.key.toLowerCase() === 's' && selectedIndex >= 0 && sortedGuests[selectedIndex]) {
                     e.preventDefault();
                     const guest = sortedGuests[selectedIndex];
-                    setShowerPickerGuest(guest);
+                    const block = getServiceBookingBlock(guest, 'shower', serviceStatus?.get(guest.id));
+                    if (block) toast.error(block);
+                    else setShowerPickerGuest(guest);
                     return;
                 }
 
@@ -626,7 +633,9 @@ export default function CheckInClient({
                 if (e.key.toLowerCase() === 'l' && selectedIndex >= 0 && sortedGuests[selectedIndex]) {
                     e.preventDefault();
                     const guest = sortedGuests[selectedIndex];
-                    setLaundryPickerGuest(guest);
+                    const block = getServiceBookingBlock(guest, 'laundry', serviceStatus?.get(guest.id), laundryLimitGuestIds.has(guest.id));
+                    if (block) toast.error(block);
+                    else setLaundryPickerGuest(guest);
                     return;
                 }
 
@@ -706,7 +715,7 @@ export default function CheckInClient({
 
         document.addEventListener('keydown', handleKeyDown);
         return () => document.removeEventListener('keydown', handleKeyDown);
-    }, [showCreateModal, sortedGuests, selectedIndex, handleClearSearch, handleShowCreateForm, mealStatus, addMealRecord, addAction, undoAction, getActionsForGuestToday, setShowerPickerGuest, setLaundryPickerGuest, setBicyclePickerGuest]);
+    }, [showCreateModal, sortedGuests, selectedIndex, handleClearSearch, handleShowCreateForm, mealStatus, serviceStatus, laundryLimitGuestIds, addMealRecord, addAction, undoAction, getActionsForGuestToday, setShowerPickerGuest, setLaundryPickerGuest, setBicyclePickerGuest]);
 
     return (
         <div className="max-w-4xl mx-auto space-y-6 pb-20">
@@ -1034,6 +1043,7 @@ export default function CheckInClient({
                                                     nextAvailableShowerSlot={nextAvailableShowerSlot}
                                                     nextAvailableLaundrySlot={nextAvailableLaundrySlot}
                                                     nextAvailableHaircutSlot={nextAvailableHaircutSlot}
+                                                    laundryLimitReached={laundryLimitGuestIds.has(guest.id)}
                                                     warningsCount={warningsCountMap.get(guest.id) || 0}
                                                     linkedGuestsCount={linkedGuestsCountMap.get(guest.id) || 0}
                                                     activeRemindersCount={activeRemindersCountMap.get(guest.id) || 0}
@@ -1069,6 +1079,7 @@ export default function CheckInClient({
                                                     nextAvailableShowerSlot={nextAvailableShowerSlot}
                                                     nextAvailableLaundrySlot={nextAvailableLaundrySlot}
                                                     nextAvailableHaircutSlot={nextAvailableHaircutSlot}
+                                                    laundryLimitReached={laundryLimitGuestIds.has(guest.id)}
                                                     warningsCount={warningsCountMap.get(guest.id) || 0}
                                                     linkedGuestsCount={linkedGuestsCountMap.get(guest.id) || 0}
                                                     activeRemindersCount={activeRemindersCountMap.get(guest.id) || 0}

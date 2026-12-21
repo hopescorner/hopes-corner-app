@@ -81,6 +81,16 @@ describe('useTodayServiceStatusMap', () => {
             expect(result.current.size).toBe(0);
         });
 
+        it.each(['cancelled', 'no_show'])('does not treat %s laundry as booked today', (status) => {
+            setupStore({
+                laundryRecords: [
+                    { id: 'l1', guestId: 'g1', dateKey: '2026-01-20', time: '08:30 - 09:45', status },
+                ],
+            });
+            const { result } = renderHook(() => useTodayServiceStatusMap());
+            expect(result.current.get('g1')?.hasLaundry).not.toBe(true);
+        });
+
         it.each(['cancelled', 'no_show'])('does not treat a %s shower as an active shower for today', (status) => {
             setupStore({
                 showerRecords: [

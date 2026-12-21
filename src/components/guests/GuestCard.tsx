@@ -82,6 +82,7 @@ interface GuestCardProps {
     nextAvailableShowerSlot?: NextAvailableShowerSlot | null;
     nextAvailableLaundrySlot?: NextAvailableLaundrySlot | null;
     nextAvailableHaircutSlot?: NextAvailableHaircutSlot | null;
+    laundryLimitReached?: boolean;
     disableLayoutAnimation?: boolean;
     warningsCount?: number;
     linkedGuestsCount?: number;
@@ -176,6 +177,7 @@ function PureGuestCard({
     nextAvailableShowerSlot: propNextAvailableShowerSlot,
     nextAvailableLaundrySlot: propNextAvailableLaundrySlot,
     nextAvailableHaircutSlot: propNextAvailableHaircutSlot,
+    laundryLimitReached = false,
     disableLayoutAnimation: _disableLayoutAnimation = false,
     warningsCount,
     linkedGuestsCount,
@@ -349,7 +351,11 @@ function PureGuestCard({
                 r.status !== 'no_show'
         );
         const laundry = laundryRecords.find(
-            (r) => r.guestId === guest.id && pacificDateStringFrom(r.date) === today
+            (r) =>
+                r.guestId === guest.id &&
+                pacificDateStringFrom(r.date) === today &&
+                r.status !== 'cancelled' &&
+                r.status !== 'no_show'
         );
         const bicycle = (bicycleRecords || []).find(
             (r) => r.guestId === guest.id && pacificDateStringFrom(r.date) === today
@@ -926,6 +932,7 @@ function PureGuestCard({
                         nextAvailableShowerSlot={nextAvailableShowerSlot}
                         nextAvailableLaundrySlot={nextAvailableLaundrySlot}
                         nextAvailableHaircutSlot={nextAvailableHaircutSlot}
+                        laundryLimitReached={laundryLimitReached}
                         onQuickShower={handleQuickShower}
                         onQuickLaundry={handleQuickLaundry}
                         onOpenHaircutPicker={setHaircutPickerGuest ? () => setHaircutPickerGuest(guest, today) : undefined}
@@ -1198,6 +1205,7 @@ function PureGuestCard({
                 isBannedFromLaundry={isBannedFromLaundry}
                 onLaundryUndo={laundryAction ? () => handleUndo(undefined, laundryAction.id, 'Laundry booking') : undefined}
                 nextAvailableLaundrySlot={nextAvailableLaundrySlot}
+                laundryLimitReached={laundryLimitReached}
                 bookedLaundryTime={serviceStatus.laundryRecord?.time}
                 bookedLaundryStatus={serviceStatus.laundryRecord?.status}
                 isPendingLaundry={isPending}
@@ -1548,6 +1556,7 @@ export const GuestCard = memo(GuestCardImpl, (prev, next) => {
         haircutSlotEqual &&
         prev.isSelected === next.isSelected &&
         prev.compact === next.compact &&
+        Boolean(prev.laundryLimitReached) === Boolean(next.laundryLimitReached) &&
         Boolean(prev.onClearSearch) === Boolean(next.onClearSearch) &&
         prev.disableLayoutAnimation === next.disableLayoutAnimation &&
         (prev.warningsCount || 0) === (next.warningsCount || 0) &&

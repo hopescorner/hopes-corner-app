@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils/cn';
 import { formatSlotLabel, formatSlotStartTime } from '@/lib/utils/serviceSlots';
 import { displayHaircutSlotTime, type NextAvailableHaircutSlot } from '@/lib/utils/haircutSlots';
 import type { NextAvailableShowerSlot, NextAvailableLaundrySlot } from '@/lib/utils/nextAvailableSlot';
+import { MAX_LAUNDRY_LOADS_PER_WEEK } from '@/lib/constants/constants';
 import { GuestBanNotice } from '@/components/guests/GuestBanNotice';
 
 interface Guest {
@@ -64,6 +65,7 @@ interface MobileServiceSheetProps {
     isBannedFromLaundry?: boolean;
     onLaundryUndo?: () => void;
     nextAvailableLaundrySlot?: NextAvailableLaundrySlot | null;
+    laundryLimitReached?: boolean;
     bookedLaundryTime?: string | null;
     bookedLaundryStatus?: string | null;
     isPendingLaundry?: boolean;
@@ -113,6 +115,7 @@ export function MobileServiceSheet({
     isBannedFromLaundry = false,
     onLaundryUndo,
     nextAvailableLaundrySlot,
+    laundryLimitReached = false,
     bookedLaundryTime,
     bookedLaundryStatus,
     isPendingLaundry = false,
@@ -500,6 +503,11 @@ export function MobileServiceSheet({
                                 ) : isShelterGuest ? (
                                     <div className="flex items-center justify-center gap-3 h-16 rounded-2xl bg-cyan-50 border-2 border-cyan-200 text-cyan-900 font-bold dark:bg-cyan-950/50 dark:border-cyan-800 dark:text-cyan-200">
                                         <span>Laundry provided at shelter</span>
+                                    </div>
+                                ) : laundryLimitReached ? (
+                                    <div className="flex flex-col items-center justify-center h-16 rounded-2xl bg-slate-100 border-2 border-slate-300 text-slate-700 font-bold dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200">
+                                        <span>Weekly laundry limit reached</span>
+                                        <span className="text-sm font-semibold">{MAX_LAUNDRY_LOADS_PER_WEEK}/{MAX_LAUNDRY_LOADS_PER_WEEK} this week, back Monday</span>
                                     </div>
                                 ) : (
                                     <div className="flex items-center gap-2">

@@ -3,6 +3,8 @@ import { LaundryBookingStory } from '../__ct__/stories';
 
 const testGuest = { id: 'g1', name: 'John Smith', preferredName: 'Johnny' };
 
+test.beforeEach(({ page }) => page.clock.setFixedTime(new Date('2026-12-21T09:00:00-08:00')));
+
 test.describe('LaundryBookingModal', () => {
   test('renders header with guest name', async ({ mount }) => {
     const component = await mount(
@@ -79,7 +81,7 @@ test.describe('LaundryBookingModal', () => {
     const component = await mount(
       <LaundryBookingStory guest={testGuest} />
     );
-    const headerCloseBtn = component.locator('.border-b button');
+    const headerCloseBtn = component.getByRole('button', { name: 'Close laundry booking' });
     await headerCloseBtn.click();
     await expect(page.getByTestId('modal-closed')).toBeVisible();
   });
@@ -89,5 +91,24 @@ test.describe('LaundryBookingModal', () => {
       <LaundryBookingStory guest={testGuest} role="checkin" />
     );
     await expect(component.getByText('Optional Details')).toBeVisible();
+  });
+
+  test('Escape closes the modal', async ({ mount, page }) => {
+    await mount(<LaundryBookingStory guest={testGuest} role="staff" />);
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('modal-closed')).toBeVisible();
+  });
+
+  test('groups times and fits a phone without sideways scrolling', async ({ mount, page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await mount(<LaundryBookingStory guest={testGuest} role="staff" />);
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('group', { name: 'Open now' }).getByRole('button').first()).toBeEnabled();
+    await expect(dialog.getByRole('group', { name: 'Full or unavailable' }).getByRole('button', { name: /Passed/ }).first()).toBeDisabled();
+    expect(await dialog.evaluate((el) => [...el.querySelectorAll('*'), el].every((node) => node.scrollWidth <= node.clientWidth + 1 || getComputedStyle(node).display === 'inline'))).toBe(true);
+    for (const button of await dialog.getByRole('button').all()) {
+      expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
   });
 });

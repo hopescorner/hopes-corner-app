@@ -1,10 +1,14 @@
 import { test, expect } from '@playwright/experimental-ct-react';
 import { ServiceStatusOverviewStory } from '../__ct__/stories';
-import { todayPacificDateString } from '@/lib/utils/date';
 import { generateShowerSlots, generateLaundrySlots, formatSlotLabel } from '@/lib/utils/serviceSlots';
 
 // Expected schedules must match the Pacific service day the component uses.
-const pacificNoon = () => new Date(`${todayPacificDateString()}T12:00:00`);
+const TODAY = '2026-12-21';
+const pacificNoon = () => new Date(`${TODAY}T12:00:00`);
+
+// Slots depend on the time of day, so run on a fixed Monday before opening.
+const EARLY_MORNING = new Date('2026-12-21T06:00:00-08:00');
+test.beforeEach(({ page }) => page.clock.setFixedTime(EARLY_MORNING));
 
 test.describe('ServiceStatusOverview Component Tests', () => {
   test('renders Showers and Laundry cards with OPEN status', async ({ mount }) => {
@@ -16,7 +20,7 @@ test.describe('ServiceStatusOverview Component Tests', () => {
   });
 
   test('reflects next unblocked slot when earlier slots are blocked for showers', async ({ mount }) => {
-    const today = todayPacificDateString();
+    const today = TODAY;
     const allSlots = generateShowerSlots(pacificNoon());
     const firstSlot = allSlots[0];
     const secondSlot = allSlots[1];
@@ -34,7 +38,7 @@ test.describe('ServiceStatusOverview Component Tests', () => {
   });
 
   test('reflects next unblocked slot when earlier slots are blocked for laundry', async ({ mount }) => {
-    const today = todayPacificDateString();
+    const today = TODAY;
     const allSlots = generateLaundrySlots(pacificNoon());
     const firstSlot = allSlots[0];
     const secondSlot = allSlots[1];
@@ -52,7 +56,7 @@ test.describe('ServiceStatusOverview Component Tests', () => {
   });
 
   test('shows Waitlist only when all shower slots are blocked', async ({ mount }) => {
-    const today = todayPacificDateString();
+    const today = TODAY;
     const allSlots = generateShowerSlots(pacificNoon());
     const blockedSlots = allSlots.map((slot) => ({
       serviceType: 'shower' as const,
@@ -68,7 +72,7 @@ test.describe('ServiceStatusOverview Component Tests', () => {
   });
 
   test('shows No more onsite slots when all laundry slots are blocked', async ({ mount }) => {
-    const today = todayPacificDateString();
+    const today = TODAY;
     const allSlots = generateLaundrySlots(pacificNoon());
     const blockedSlots = allSlots.map((slot) => ({
       serviceType: 'laundry' as const,
