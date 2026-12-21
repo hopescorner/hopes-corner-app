@@ -221,7 +221,7 @@ describe('MainLayout', () => {
 
         render(<MainLayout>Content</MainLayout>);
         const main = screen.getByRole('main');
-        expect(main.className).toContain('pb-[7.5rem]');
+        expect(main.parentElement!.className).toContain('pb-[var(--bottom-nav-height)]');
         expect(mutationObserve).not.toHaveBeenCalled();
     });
 

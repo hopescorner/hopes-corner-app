@@ -23,6 +23,8 @@ const CheckInPageView = dynamic(() => import('@/components/checkin/CheckInClient
 const ServicesPageView = dynamic(() => import('@/app/(protected)/services/page'));
 const DashboardPageView = dynamic(() => import('@/app/(protected)/dashboard/page'));
 
+const HEADER_BUTTON = 'flex min-h-11 min-w-11 items-center justify-center rounded-lg text-emerald-100 transition-colors hover:bg-emerald-800 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200';
+
 interface NavItem {
     id: string;
     label: string;
@@ -173,13 +175,13 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     };
 
     return (
-        <div className="min-h-screen bg-emerald-50 flex flex-col">
+        <div className="min-h-screen bg-emerald-50 flex flex-col pb-[var(--bottom-nav-height)] md:pb-0">
             {/* Header */}
             <header className="bg-green-950 text-white shadow-lg">
                 <div className="container mx-auto px-4">
-                    <div className="flex items-center h-12 md:h-16">
+                    <div className="flex h-16 items-center gap-3 md:h-20 short:h-14">
                         {/* Left Zone: Brand */}
-                        <div className="flex items-center gap-3 shrink-0">
+                        <div className="flex shrink-0 items-center gap-2 lg:flex-1 lg:gap-3">
                             <Link
                                 href={defaultRoute}
                                 prefetch={true}
@@ -190,12 +192,12 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
                             >
                                 <AppLogo
                                     alt="Hope's Corner logo"
-                                    className="h-8 md:h-10 w-auto"
+                                    className="h-10 w-auto lg:h-12 short:h-9"
                                 />
                             </Link>
-                            <div className="hidden sm:block">
+                            <div className="max-[359px]:hidden md:hidden lg:block">
                                 <h1
-                                    className="text-lg md:text-xl font-bold leading-tight font-heading"
+                                    className="whitespace-nowrap text-lg font-bold leading-tight font-heading lg:text-xl"
                                     aria-label="Hope's Corner"
                                 >
                                     {showHalloweenBrand ? (
@@ -208,17 +210,14 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
                                         <>Hope&apos;s Corner</>
                                     )}
                                 </h1>
-                                <p className="text-emerald-100 text-[10px] md:text-xs">
+                                <p className="hidden whitespace-nowrap text-xs text-emerald-100 lg:block short:hidden">
                                     Guest Check-In System
                                 </p>
                             </div>
                         </div>
 
-                        {/* Mobile spacer */}
-                        <div className="md:hidden flex-1" />
-
-                        {/* Center Zone: Primary Navigation (desktop only) */}
-                        <nav className="hidden md:flex flex-1 justify-center">
+                        {/* Center Zone: Primary Navigation (tablet and desktop) */}
+                        <nav aria-label="Primary" className="hidden flex-1 justify-center md:flex lg:flex-none">
                             <div className="inline-flex items-center gap-1 bg-emerald-900/50 rounded-xl p-1">
                                 {navItems.map((item) => {
                                     const Icon = item.icon;
@@ -233,7 +232,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
                                             onMouseEnter={() => preloadRouteIntent(item.id)}
                                             onFocus={() => preloadRouteIntent(item.id)}
                                             aria-current={isActive ? 'page' : undefined}
-                                            className={`relative flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200 ${isActive
+                                            className={`relative flex min-h-12 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-base font-semibold transition-all short:min-h-11 lg:gap-2.5 lg:px-5 xl:px-6 duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200 ${isActive
                                                 ? 'bg-white text-emerald-900 shadow-md'
                                                 : 'text-emerald-100 hover:bg-emerald-800/60 hover:text-white'
                                                 }`}
@@ -246,35 +245,37 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
                             </div>
                         </nav>
 
-                        {/* Right Zone: User Controls (desktop only) */}
-                        <div className="hidden md:flex items-center gap-2 shrink-0">
-                            <span className="px-2 py-1 rounded-md text-emerald-200/80 text-[11px] font-medium bg-emerald-800/30">
+                        {/* Right Zone: User Controls (label collapses to an icon below lg) */}
+                        <div className="ml-auto flex shrink-0 items-center gap-1 lg:ml-0 lg:flex-1 lg:justify-end lg:gap-2">
+                            <span className="hidden whitespace-nowrap rounded-full bg-emerald-900 px-3 py-1 text-xs font-semibold text-emerald-100 lg:block">
                                 {roleLabel}
                             </span>
-                            <div className="w-px h-5 bg-emerald-700/50" />
                             <button
+                                type="button"
                                 onClick={() => setShowTutorial(true)}
-                                className="p-2 rounded-lg text-emerald-200 hover:text-white hover:bg-emerald-800/50 transition-colors"
+                                className={HEADER_BUTTON}
                                 aria-label="Help"
                                 title="Need help?"
                             >
-                                <HelpCircle size={18} />
+                                <HelpCircle size={22} aria-hidden="true" />
                             </button>
                             <button
+                                type="button"
                                 onClick={handleLogout}
-                                className="px-3 py-1.5 rounded-lg bg-emerald-700/80 hover:bg-emerald-600 text-white text-sm font-medium transition-colors"
+                                className={`${HEADER_BUTTON} gap-2 text-sm font-semibold lg:bg-emerald-800 lg:px-4 lg:text-white`}
+                                title="Logout"
                             >
-                                Logout
+                                <LogOut size={20} aria-hidden="true" />
+                                <span className="sr-only lg:not-sr-only">Logout</span>
                             </button>
                         </div>
-
                     </div>
                 </div>
             </header>
 
             {/* Main Content */}
             <main
-                className="container mx-auto flex-1 px-4 pt-4 pb-[7.5rem] md:pb-8 md:px-6 min-h-[calc(100vh-4rem)]"
+                className="container mx-auto flex-1 px-4 pt-4 pb-8 md:px-6 min-h-[calc(100vh-4rem)]"
             >
                 <div className="max-w-7xl mx-auto space-y-4">
                     <div hidden={Boolean(initialTab && activeTab !== initialTab)}>
@@ -295,12 +296,13 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
 
             {/* Mobile Bottom Navigation */}
             <nav
+                aria-label="Primary"
                 className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-emerald-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80"
                 data-fixed-bottom
-                style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 18px)' }}
+                style={{ height: 'var(--bottom-nav-height)', paddingBottom: 'env(safe-area-inset-bottom)' }}
             >
                 <div
-                    className={`grid gap-1 px-2 pt-3 ${navItems.length === 1
+                    className={`mx-auto grid h-full max-w-lg gap-1 px-2 py-1.5 ${navItems.length === 1
                         ? 'grid-cols-1'
                         : navItems.length === 2
                             ? 'grid-cols-2'
@@ -322,46 +324,24 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
                                 onMouseEnter={() => preloadRouteIntent(item.id)}
                                 onFocus={() => preloadRouteIntent(item.id)}
                                 aria-current={isActive ? 'page' : undefined}
-                                className={`flex flex-col items-center justify-center rounded-lg border py-2 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 ${isActive
-                                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700 shadow'
-                                    : 'border-transparent text-slate-700 hover:border-emerald-200 hover:bg-emerald-50/70'
+                                className={`flex flex-col items-center justify-center gap-1 rounded-xl text-xs font-semibold transition-colors short:flex-row short:gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 ${isActive
+                                    ? 'bg-emerald-100 text-emerald-800'
+                                    : 'text-slate-600 hover:bg-emerald-50'
                                     }`}
                             >
-                                <div className={`mb-1 rounded-lg p-2 ${isActive ? 'bg-emerald-100' : 'bg-slate-100'}`}>
-                                    <Icon size={18} active={isActive} />
-                                </div>
-                                <span className="text-[11px] leading-none">{item.label.replace(' Dashboard', '')}</span>
+                                <Icon size={22} active={isActive} />
+                                <span className="leading-none">{item.label.replace(' Dashboard', '')}</span>
                             </Link>
                         );
                     })}
                 </div>
-                <div className="px-2 pb-3 space-y-2">
-                    <div className="flex justify-center items-center gap-3">
-                        <AppVersion />
-                        <button
-                            onClick={() => setShowTutorial(true)}
-                            className="flex items-center gap-1 text-xs text-emerald-600 hover:text-emerald-700"
-                            aria-label="Help"
-                        >
-                            <HelpCircle size={14} />
-                            <span>Need help?</span>
-                        </button>
-                    </div>
-                    <button
-                        onClick={handleLogout}
-                        className="w-full flex items-center justify-center gap-2 rounded-lg bg-emerald-600 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
-                    >
-                        <LogOut size={14} />
-                        Logout
-                    </button>
-                </div>
             </nav>
 
-            {/* Desktop Footer */}
-            <footer className="hidden md:block bg-white border-t border-emerald-200 py-6">
+            {/* Footer */}
+            <footer className="border-t border-emerald-200 bg-white py-4 md:py-6">
                 <div className="container mx-auto px-4 text-center space-y-2">
-                    <p className="text-emerald-700 text-sm">Hope&apos;s Corner Guest Check-In System</p>
-                    <p className="text-emerald-400 text-xs">
+                    <p className="hidden text-sm text-emerald-700 md:block">Hope&apos;s Corner Guest Check-In System</p>
+                    <p className="hidden text-xs text-emerald-700 md:block">
                         &copy; {new Date().getFullYear()} - Building community one meal and shower at a time
                     </p>
                     <AppVersion />

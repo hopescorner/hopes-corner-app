@@ -31,8 +31,8 @@ export function AppLogo({ alt = "Hope's Corner", width = 1000, height = 580, cla
     }
 
     return (
-        <span className={`relative inline-block ${className}`} style={{ aspectRatio: `${width} / ${height}` }}>
-            <span className="absolute inset-y-0 left-1/2 aspect-square h-full -translate-x-1/2 overflow-hidden">
+        <span className={`relative inline-block ${className}`} style={{ aspectRatio: 1 }}>
+            <span className="absolute inset-0 overflow-hidden">
                 <img
                     src="/hope-corner-christmas-sprites.webp"
                     alt={alt}

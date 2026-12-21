@@ -225,7 +225,7 @@ Test files follow pattern: `*.test.ts` or `*.test.tsx`; CT: `*.ct.tsx` (story wr
 - Add a regression test for each changed booking rule. Test real UI, store, or database behavior. Arithmetic on test constants does not test database enforcement.
 - Test updates received during a slow refresh or failed save. Newer bookings, status changes, and deletions must survive those requests.
 - Keep `database/schema.sql` and `supabase/migrations/` in agreement — but know migrations win where they diverge; fix schema.sql when you notice drift. SQL tests and competing-booking checks run in CI on a disposable database.
-- Run `npm run typecheck`, `npm test`, `npm run test:ct`, `npm run build`, and `npm run version:check` before release. Playwright CT covers Chromium for all `.ct.tsx`; WebKit with an iPad (gen 7) profile runs only the showers/laundry CT files.
+- Run `npm run typecheck`, `npm test`, `npm run test:ct`, `npm run build`, and `npm run version:check` before release. Playwright CT covers Chromium for all `.ct.tsx`; WebKit with an iPad (gen 7) profile runs only the CT files listed in `playwright-ct.config.ts` (services, booking modals, main navigation).
 
 ## Scripts
 

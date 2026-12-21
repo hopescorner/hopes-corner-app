@@ -1,12 +1,16 @@
 @import "tailwindcss";
 @import "./tab-icons.css";
 @custom-variant dark (&:where(.dark, .dark *));
+/* Phones held sideways: wide enough for tablet layouts, but very little height. */
+@custom-variant short (@media (max-height: 500px));
 
 .dark {
   color-scheme: dark;
 }
 
 :root {
+  /* Phone tab bar in MainLayout; anything floating above it offsets by this. */
+  --bottom-nav-height: calc(4.25rem + env(safe-area-inset-bottom));
   --font-body: var(--font-inter), "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --font-heading: var(--font-plus-jakarta-sans), "Work Sans", "Source Sans 3", var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-metric: var(--font-inter), "IBM Plex Sans", "PT Sans Caption", "Source Sans 3", system-ui, sans-serif;
@@ -20,6 +24,12 @@
 body {
   font-family: var(--font-body);
   line-height: 1.55;
+}
+
+@media (max-height: 500px) {
+  :root {
+    --bottom-nav-height: calc(3.25rem + env(safe-area-inset-bottom));
+  }
 }
 
 @media (max-width: 480px) {

@@ -88,7 +88,7 @@ export function UndoTray() {
         <div
             role="status"
             aria-live="polite"
-            className="fixed bottom-28 md:bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xl"
+            className="fixed bottom-[calc(var(--bottom-nav-height)+0.75rem)] md:bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xl"
         >
             <span className="text-sm font-bold text-slate-900">
                 {label} · {guestName}

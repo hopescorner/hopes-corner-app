@@ -101,7 +101,7 @@ export function RunningTurkey({ active, mode = 'checkin' }: { active?: boolean; 
         <div
             data-testid="running-turkey-overlay"
             aria-hidden="true"
-            className="pointer-events-none fixed inset-x-0 bottom-[9.5rem] z-20 select-none overflow-hidden md:bottom-6 motion-reduce:hidden"
+            className="pointer-events-none fixed inset-x-0 bottom-[var(--bottom-nav-height)] z-20 select-none overflow-hidden md:bottom-6 motion-reduce:hidden"
         >
             <div
                 data-testid="running-turkey-runner"
