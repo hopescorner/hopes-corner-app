@@ -30,7 +30,7 @@ test.describe('WhatsNewModal', () => {
       <WhatsNewModal isOpen={true} onClose={() => {}} />
     );
     // Should show at least one changelog highlight
-    await expect(component.getByText('Enhanced Guest Management')).toBeVisible();
+    await expect(component.getByText('Better Guest Management')).toBeVisible();
     await expect(component.getByText('Keyboard Shortcuts')).toBeVisible();
   });
 
