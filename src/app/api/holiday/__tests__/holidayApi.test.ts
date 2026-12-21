@@ -2388,4 +2388,87 @@ describe('Holiday API Routes', () => {
             expect(conflictRes.status).toBe(409);
         });
     });
+
+    describe('GET /api/holiday/report', () => {
+        const rawRow = {
+            id: 'rep-1',
+            ticket_number: 42,
+            event_year: new Date().getFullYear(),
+            parent_name: 'Secret Parent',
+            phone: '650-555-0199',
+            city: 'Mountain View',
+            housing_status: 'house_apartment',
+            income_range: '0_40k',
+            time_slot: '09:00 AM - 09:20 AM',
+            language: 'es',
+            status: 'checked_in',
+            grocery_cards: 1,
+            teen_cards: 1,
+            notes: 'Private note',
+            checked_in_at: '2026-12-20T18:00:00Z',
+            checked_in_by: 'Staff Name',
+            review_status: 'needs_review',
+            fraud_flags: [{ code: 'impossible_sibling_gap', severity: 'high', message: 'Sensitive flag' }],
+            reviewed_by: 'Reviewer',
+            reviewed_at: '2026-12-20T18:01:00Z',
+            created_at: '2026-11-01T10:00:00Z',
+            updated_at: '2026-12-20T18:00:00Z',
+            holiday_children: [
+                {
+                    id: 'c-1',
+                    name: 'Secret Child',
+                    birthdate: '2012-04-10',
+                    age: 14,
+                    school: 'Castro',
+                    gender: 'girl',
+                    created_at: '2026-11-01T10:00:00Z',
+                },
+            ],
+            holiday_gift_cards: [],
+        };
+
+        it('returns de-identified registrations for board role and rejects unauthorized roles', async () => {
+            mockFrom.mockImplementation(() => ({
+                select: () => ({
+                    eq: () => ({
+                        order: () => Promise.resolve({ data: [rawRow], error: null }),
+                    }),
+                }),
+            }));
+
+            const { GET } = await import('../report/route');
+
+            mockAuth.mockResolvedValueOnce(null);
+            expect((await GET()).status).toBe(401);
+
+            mockAuth.mockResolvedValueOnce({
+                user: { id: 'chk-1', email: 'checkin@example.com', role: 'checkin' },
+            });
+            expect((await GET()).status).toBe(403);
+
+            mockAuth.mockResolvedValueOnce({
+                user: { id: 'board-1', email: 'board@example.com', role: 'board' },
+            });
+            const res = await GET();
+            expect(res.status).toBe(200);
+            const json = await res.json();
+            const reg = json.registrations[0];
+            expect(reg.parentName).toBe('');
+            expect(reg.phone).toBe('');
+            expect(reg.ticketNumber).toBe(0);
+            expect(reg.notes).toBeUndefined();
+            expect(reg.checkedInBy).toBeUndefined();
+            expect(reg.fraudFlags).toBeUndefined();
+            expect(reg.reviewStatus).toBeUndefined();
+            expect(reg.shopperToken).toBeUndefined();
+            expect(reg.children[0]).toEqual({
+                id: 'c-1',
+                name: '',
+                age: 14,
+                ageGroup: 'teen_14',
+                gender: 'girl',
+            });
+            expect(JSON.stringify(json)).not.toMatch(/Secret Parent|650-555-0199|Private note|Staff Name|Sensitive flag|Secret Child|Castro/);
+        });
+    });
 });

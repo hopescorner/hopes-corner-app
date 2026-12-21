@@ -443,4 +443,11 @@ describe('donationUtils', () => {
             expect(getDonorSuggestions(records)).toEqual(['waymo', 'WayMo Inc']);
         });
     });
+
+    describe('deriveDonationDateKey timezone handling', () => {
+        it('maps UTC evening timestamps to Pacific calendar dates', () => {
+            expect(deriveDonationDateKey({ donatedAt: '2026-12-17T01:34:52.519Z' })).toBe('2026-12-16');
+            expect(deriveDonationDateKey({ date: '2026-12-16' })).toBe('2026-12-16');
+        });
+    });
 });

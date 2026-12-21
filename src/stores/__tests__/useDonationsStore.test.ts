@@ -358,6 +358,34 @@ describe('useDonationsStore', () => {
                 const state = useDonationsStore.getState();
                 expect(Array.isArray(state.donationRecords)).toBe(true);
             });
+
+            it('paginates all donations beyond 1000 rows and passes since filters', async () => {
+                const { fetchAllPaginated } = await import('@/lib/utils/supabasePagination');
+                const mockedFetchAll = vi.mocked(fetchAllPaginated);
+                mockedFetchAll.mockClear();
+                const manyRows = Array.from({ length: 1250 }, (_, i) =>
+                    createMockDonation({ id: `d-${i}` })
+                );
+                mockedFetchAll.mockResolvedValueOnce(manyRows);
+
+                await useDonationsStore.getState().ensureLoaded({
+                    force: true,
+                    since: '2025-01-01T00:00:00.000Z',
+                });
+
+                expect(mockedFetchAll).toHaveBeenCalledWith(
+                    expect.anything(),
+                    expect.objectContaining({
+                        table: 'donations',
+                        orderBy: 'donated_at',
+                        ascending: false,
+                        pageSize: 1000,
+                        sinceColumn: 'donated_at',
+                        sinceValue: '2025-01-01T00:00:00.000Z',
+                    })
+                );
+                expect(useDonationsStore.getState().donationRecords).toHaveLength(1250);
+            });
         });
 
         describe('getRecentDonations sorting', () => {

@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.32",
+    "date": "December 21, 2026",
+    "highlights": [
+      {
+        "type": "fix",
+        "title": "Dashboard donations and holiday totals",
+        "description": "Donations load past 1,000 rows in Pacific time, and Analytics counts checked-in holiday families with board-safe access."
+      }
+    ]
+  },
+  {
     "version": "0.67.31",
     "date": "December 20, 2026",
     "highlights": [

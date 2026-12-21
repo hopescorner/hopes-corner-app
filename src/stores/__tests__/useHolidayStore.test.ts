@@ -1047,5 +1047,27 @@ describe('useHolidayStore & Selectors', () => {
                 reviewStatus: 'rejected',
             });
         });
+
+        it('falls back to de-identified /api/holiday/report when staff endpoint returns 403', async () => {
+            useHolidayStore.setState({ registrations: [], isLoaded: false, loadFailed: false });
+            global.fetch = vi.fn()
+                .mockResolvedValueOnce({ ok: false, status: 403 })
+                .mockResolvedValueOnce({
+                    ok: true,
+                    status: 200,
+                    json: async () => ({
+                        registrations: [
+                            { ...mockRegistrations[0], parentName: '', phone: '', ticketNumber: 0 },
+                        ],
+                    }),
+                });
+
+            await useHolidayStore.getState().loadFromSupabase({ force: true });
+
+            expect(global.fetch).toHaveBeenNthCalledWith(1, '/api/holiday/staff/registrations');
+            expect(global.fetch).toHaveBeenNthCalledWith(2, '/api/holiday/report');
+            expect(useHolidayStore.getState().registrations).toHaveLength(1);
+            expect(useHolidayStore.getState().loadFailed).toBe(false);
+        });
     });
 });

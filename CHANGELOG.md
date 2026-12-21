@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.32] - 2026-12-21
+
+### Fixed
+
+- **Fixed Dashboard Donations and Holidays loading and totals.** Paginated `useDonationsStore.ensureLoaded()` past PostgREST's 1,000-row cap (previously dropping ~\$27k+ of Jan–Apr 2026 and all 2025 donations from YTD reports and exports), made the Dashboard load both donations and holiday registrations (warming `donationRecords` into the report cache), switched donation date derivation and CSV export to Pacific calendar dates, updated Analytics **Holidays** to count checked-in Holiday Program families (with family/children counts and `vs prev` delta), and added a de-identified `GET /api/holiday/report` endpoint so `board` users can load Holiday Report and Analytics without accessing PII.
+
 ## [0.67.31] - 2026-12-20
 
 ### Fixed

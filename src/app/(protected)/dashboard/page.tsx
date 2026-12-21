@@ -18,6 +18,8 @@ import { useSettingsStore } from '@/stores/useSettingsStore';
 import { useMealsStore } from '@/stores/useMealsStore';
 import { useServicesStore } from '@/stores/useServicesStore';
 import { useGuestsStore } from '@/stores/useGuestsStore';
+import { useDonationsStore } from '@/stores/useDonationsStore';
+import { useHolidayStore } from '@/stores/useHolidayStore';
 import { cn } from '@/lib/utils/cn';
 import { warmDashboardReportCache } from '@/lib/utils/dashboardReportCache';
 import { DashboardSectionErrorBoundary } from '@/components/admin/DashboardSectionErrorBoundary';
@@ -78,6 +80,8 @@ export default function DashboardPage() {
     const ensureMealsLoaded = useMealsStore((s) => s.ensureLoaded);
     const ensureServicesLoaded = useServicesStore((s) => s.ensureLoaded);
     const ensureGuestsLoaded = useGuestsStore((s) => s.ensureLoaded);
+    const ensureDonationsLoaded = useDonationsStore((s) => s.ensureLoaded);
+    const ensureHolidayLoaded = useHolidayStore((s) => s.ensureLoaded);
     const preloadYearOptions = useMemo(() => {
         const years = new Set<number>([currentYear, currentYear - 1, REPORT_BASELINE_YEAR]);
         return Array.from(years).filter((year) => year >= REPORT_BASELINE_YEAR).sort((a, b) => b - a);
@@ -109,14 +113,18 @@ export default function DashboardPage() {
                 ensureMealsLoaded({ force: true, since }),
                 ensureServicesLoaded({ force: true, since }),
                 ensureGuestsLoaded(),
+                ensureDonationsLoaded({ force: true, since }),
+                ensureHolidayLoaded(),
                 preloadReportModules(),
             ]);
             const mealsState = typeof useMealsStore.getState === 'function' ? useMealsStore.getState() : {};
             const servicesState = typeof useServicesStore.getState === 'function' ? useServicesStore.getState() : {};
             const guestsState = typeof useGuestsStore.getState === 'function' ? useGuestsStore.getState() : { guests: [] };
+            const donationsState = typeof useDonationsStore.getState === 'function' ? useDonationsStore.getState() : { donationRecords: [] };
             warmDashboardReportCache({
                 ...mealsState,
                 ...servicesState,
+                donationRecords: donationsState.donationRecords,
                 guests: guestsState.guests,
             });
             setLoadedReportYears((prev) => {
@@ -128,7 +136,7 @@ export default function DashboardPage() {
             preloadingYearRef.current = null;
             if (showProgress) setIsPreparingReports(false);
         }
-    }, [ensureGuestsLoaded, ensureMealsLoaded, ensureServicesLoaded, preloadReportModules]);
+    }, [ensureDonationsLoaded, ensureGuestsLoaded, ensureHolidayLoaded, ensureMealsLoaded, ensureServicesLoaded, preloadReportModules]);
 
     useEffect(() => {
         loadSettings();
@@ -136,7 +144,9 @@ export default function DashboardPage() {
         ensureMealsLoaded();
         ensureServicesLoaded();
         ensureGuestsLoaded();
-    }, [loadSettings, ensureMealsLoaded, ensureServicesLoaded, ensureGuestsLoaded]);
+        ensureDonationsLoaded();
+        ensureHolidayLoaded();
+    }, [loadSettings, ensureMealsLoaded, ensureServicesLoaded, ensureGuestsLoaded, ensureDonationsLoaded, ensureHolidayLoaded]);
 
     useEffect(() => {
         if (REPORT_TAB_IDS.has(activeTab)) return;

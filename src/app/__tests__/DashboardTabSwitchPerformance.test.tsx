@@ -56,6 +56,8 @@ const loadSettings = vi.fn();
 const ensureMealsLoaded = vi.fn(async () => undefined);
 const ensureServicesLoaded = vi.fn(async () => undefined);
 const ensureGuestsLoaded = vi.fn(async () => undefined);
+const ensureDonationsLoaded = vi.fn(async () => undefined);
+const ensureHolidayLoaded = vi.fn(async () => undefined);
 
 const mealStoreState = {
     mealRecords: [],
@@ -76,6 +78,10 @@ const serviceStoreState = {
 
 const guestsStoreState = {
     guests: [],
+};
+
+const donationsStoreState = {
+    donationRecords: [{ id: 'don-1', weightLbs: 10, dateKey: '2026-12-01' }],
 };
 
 vi.mock('@/stores/useSettingsStore', () => ({
@@ -112,6 +118,21 @@ vi.mock('@/stores/useGuestsStore', () => ({
     ),
 }));
 
+vi.mock('@/stores/useDonationsStore', () => ({
+    useDonationsStore: Object.assign(
+        (selector: (state: { ensureLoaded: typeof ensureDonationsLoaded }) => unknown) =>
+            selector({ ensureLoaded: ensureDonationsLoaded }),
+        {
+            getState: () => donationsStoreState,
+        },
+    ),
+}));
+
+vi.mock('@/stores/useHolidayStore', () => ({
+    useHolidayStore: (selector: (state: { ensureLoaded: typeof ensureHolidayLoaded }) => unknown) =>
+        selector({ ensureLoaded: ensureHolidayLoaded }),
+}));
+
 vi.mock('@/lib/utils/dashboardReportCache', () => ({
     warmDashboardReportCache,
 }));
@@ -126,6 +147,8 @@ describe('Dashboard tab switching performance', () => {
         ensureMealsLoaded.mockClear();
         ensureServicesLoaded.mockClear();
         ensureGuestsLoaded.mockClear();
+        ensureDonationsLoaded.mockClear();
+        ensureHolidayLoaded.mockClear();
         warmDashboardReportCache.mockClear();
     });
 
@@ -163,12 +186,17 @@ describe('Dashboard tab switching performance', () => {
         await waitFor(() => expect(loadSettings).toHaveBeenCalled());
 
         expect(ensureMealsLoaded).not.toHaveBeenCalledWith(expect.objectContaining({ force: true }));
+        expect(ensureDonationsLoaded).toHaveBeenCalledTimes(1);
+        expect(ensureHolidayLoaded).toHaveBeenCalledTimes(1);
         expect(warmDashboardReportCache).not.toHaveBeenCalled();
 
         idleCallbacks.forEach((callback) => callback());
 
         await waitFor(() => expect(ensureMealsLoaded).toHaveBeenCalledWith(expect.objectContaining({ force: true })));
-        await waitFor(() => expect(warmDashboardReportCache).toHaveBeenCalledTimes(1));
+        await waitFor(() => expect(ensureDonationsLoaded).toHaveBeenCalledWith(expect.objectContaining({ force: true })));
+        await waitFor(() => expect(warmDashboardReportCache).toHaveBeenCalledWith(expect.objectContaining({
+            donationRecords: donationsStoreState.donationRecords,
+        })));
 
         vi.unstubAllGlobals();
     });

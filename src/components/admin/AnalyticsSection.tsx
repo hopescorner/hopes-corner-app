@@ -44,6 +44,7 @@ import { useMealsStore } from '@/stores/useMealsStore';
 import { useServicesStore } from '@/stores/useServicesStore';
 import { useGuestsStore } from '@/stores/useGuestsStore';
 import { useDonationsStore } from '@/stores/useDonationsStore';
+import { useHolidayStore } from '@/stores/useHolidayStore';
 import { useDailyNotesStore, DailyNote } from '@/stores/useDailyNotesStore';
 import { useWeatherStore } from '@/stores/useWeatherStore';
 import { useHeadlinesStore } from '@/stores/useHeadlinesStore';
@@ -160,6 +161,7 @@ export function AnalyticsSection() {
 
     const guests = useGuestsStore((s) => s.guests);
     const { donationRecords = [] } = useDonationsStore() as { donationRecords?: any[] };
+    const holidayRegistrations = useHolidayStore((s) => s?.registrations) ?? [];
 
     const { notes, getNotesForDateRange, loadFromSupabase: loadDailyNotes } = useDailyNotesStore(
         useShallow((s) => ({
@@ -436,9 +438,21 @@ export function AnalyticsSection() {
             )
             .length;
 
-        const holidays = (holidayRecords || [])
+        const holidayVisits = (holidayRecords || [])
             .filter((r: { date: string; dateKey?: string; guestId?: string }) => isRecordInRange(r) && isGuestIncluded((r as any).guestId))
             .length;
+        const checkedInHolidayRegs = !demographicFilteredGuestIds
+            ? holidayRegistrations.filter((r) => {
+                if (r.status !== 'checked_in') return false;
+                const ts = r.checkedInAt || r.updatedAt || r.createdAt;
+                if (!ts) return false;
+                const parsed = new Date(ts);
+                return !Number.isNaN(parsed.getTime()) && isInRange(pacificDateStringFrom(parsed), start, end);
+            })
+            : [];
+        const holidayFamilies = checkedInHolidayRegs.length;
+        const holidayChildren = checkedInHolidayRegs.reduce((sum, r) => sum + (r.children?.length || 0), 0);
+        const holidays = holidayVisits + holidayFamilies;
 
         const donationValue = calculateDonationValue(
             (donationRecords as any[]).filter((record) => {
@@ -501,8 +515,8 @@ export function AnalyticsSection() {
                 .forEach((r: { guestId?: string }) => r.guestId && guestIds.add(r.guestId));
         }
 
-        return { meals, showers, laundry, bicycles, bicycleServices, haircuts, holidays, donationValue, uniqueGuests: guestIds.size };
-    }, [dateRange, mealRecords, rvMealRecords, extraMealRecords, dayWorkerMealRecords, shelterMealRecords, unitedEffortMealRecords, lunchBagRecords, familyMealRecords, showerRecords, laundryRecords, bicycleRecords, haircutRecords, holidayRecords, donationRecords, isInRange, dateKeyOf, mealGuestIdOf, countBicycleServices, selectedPrograms, demoMealTypeFilters, isGuestIncluded]);
+        return { meals, showers, laundry, bicycles, bicycleServices, haircuts, holidays, holidayFamilies, holidayChildren, donationValue, uniqueGuests: guestIds.size };
+    }, [dateRange, mealRecords, rvMealRecords, extraMealRecords, dayWorkerMealRecords, shelterMealRecords, unitedEffortMealRecords, lunchBagRecords, familyMealRecords, showerRecords, laundryRecords, bicycleRecords, haircutRecords, holidayRecords, holidayRegistrations, donationRecords, isInRange, dateKeyOf, mealGuestIdOf, countBicycleServices, selectedPrograms, demoMealTypeFilters, isGuestIncluded, demographicFilteredGuestIds]);
 
     // Calculate comparison metrics (previous period)
     const prevPeriod = useMemo(() => {
@@ -549,6 +563,18 @@ export function AnalyticsSection() {
             .filter(r => isRecordInPreviousRange(r) && r.status === 'done' && isGuestIncluded(r.guestId));
         const prevBicycles = prevDoneBicycles.length;
         const prevBicycleServices = prevDoneBicycles.reduce((sum, r) => sum + countBicycleServices(r), 0);
+        const prevHolidayVisits = (holidayRecords || [])
+            .filter((r: { date: string; dateKey?: string; guestId?: string }) => isRecordInPreviousRange(r) && isGuestIncluded((r as any).guestId)).length;
+        const prevHolidayFamilies = !demographicFilteredGuestIds
+            ? holidayRegistrations.filter((r) => {
+                if (r.status !== 'checked_in') return false;
+                const ts = r.checkedInAt || r.updatedAt || r.createdAt;
+                if (!ts) return false;
+                const parsed = new Date(ts);
+                return !Number.isNaN(parsed.getTime()) && isInRange(pacificDateStringFrom(parsed), pStart, pEnd);
+            }).length
+            : 0;
+        const prevHolidays = prevHolidayVisits + prevHolidayFamilies;
         const prevDonationValue = calculateDonationValue(
             (donationRecords as any[]).filter((record) => {
                 const dateKey = deriveDonationDateKey(record);
@@ -562,9 +588,10 @@ export function AnalyticsSection() {
             laundry: metrics.laundry - prevLaundry,
             bicycles: metrics.bicycles - prevBicycles,
             bicycleServices: metrics.bicycleServices - prevBicycleServices,
+            holidays: metrics.holidays - prevHolidays,
             donationValue: metrics.donationValue - prevDonationValue,
         };
-    }, [dateRange, showComparison, metrics, prevPeriod, mealRecords, rvMealRecords, extraMealRecords, dayWorkerMealRecords, shelterMealRecords, unitedEffortMealRecords, lunchBagRecords, familyMealRecords, showerRecords, laundryRecords, bicycleRecords, donationRecords, isInRange, dateKeyOf, mealGuestIdOf, countBicycleServices, demoMealTypeFilters, isGuestIncluded]);
+    }, [dateRange, showComparison, metrics, prevPeriod, mealRecords, rvMealRecords, extraMealRecords, dayWorkerMealRecords, shelterMealRecords, unitedEffortMealRecords, lunchBagRecords, familyMealRecords, showerRecords, laundryRecords, bicycleRecords, holidayRecords, holidayRegistrations, donationRecords, isInRange, dateKeyOf, mealGuestIdOf, countBicycleServices, demoMealTypeFilters, isGuestIncluded, demographicFilteredGuestIds]);
 
     // Daily breakdown for trends
     const dailyData = useMemo(() => {
@@ -827,6 +854,17 @@ export function AnalyticsSection() {
                             <span className="font-bold text-xs uppercase tracking-wider">Holidays</span>
                         </div>
                         <p className="text-3xl font-black text-pink-900">{metrics.holidays.toLocaleString()}</p>
+                        {metrics.holidayFamilies > 0 && (
+                            <p className="text-xs text-pink-700/70 font-medium mt-0.5">
+                                {metrics.holidayFamilies.toLocaleString()} {metrics.holidayFamilies === 1 ? 'family' : 'families'} · {metrics.holidayChildren.toLocaleString()} {metrics.holidayChildren === 1 ? 'child' : 'children'}
+                            </p>
+                        )}
+                        {comparison && (metrics.holidays > 0 || comparison.holidays !== 0) && (
+                            <div className={cn("flex items-center gap-1 mt-2 text-xs font-bold", comparison.holidays >= 0 ? "text-emerald-600" : "text-red-600")}>
+                                {comparison.holidays >= 0 ? <ArrowUp size={12} /> : <ArrowDown size={12} />}
+                                {Math.abs(comparison.holidays)} vs prev
+                            </div>
+                        )}
                     </div>
                 )}
 

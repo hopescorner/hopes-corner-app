@@ -22,7 +22,7 @@ import { useServicesStore } from '@/stores/useServicesStore';
 import { useDonationsStore } from '@/stores/useDonationsStore';
 import { todayPacificDateString } from '@/lib/utils/date';
 import { createClient } from '@/lib/supabase/client';
-import { calculateDonationLineItemValue, formatDonationCurrency } from '@/lib/utils/donationUtils';
+import { calculateDonationLineItemValue, deriveDonationDateKey, formatDonationCurrency } from '@/lib/utils/donationUtils';
 
 // Helper to convert data to CSV and trigger download.
 // Returns true when a file was generated, false when there was no data.
@@ -232,7 +232,7 @@ export function DataExportSection() {
                         donationRecords.map(r => {
                             const lineItemValue = calculateDonationLineItemValue(r);
                             return {
-                                Date: new Date(r.date).toLocaleDateString(),
+                                Date: deriveDonationDateKey(r) || '',
                                 Type: r.type || '-',
                                 Item: r.itemName || '-',
                                 Trays: r.trays || '-',

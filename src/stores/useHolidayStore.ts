@@ -189,7 +189,10 @@ export const useHolidayStore = create<HolidayStoreState>()(
                 const startMutationVersion = mutationVersion;
                 const loadPromise = (async () => {
                     try {
-                        const res = await fetch('/api/holiday/staff/registrations');
+                        let res = await fetch('/api/holiday/staff/registrations');
+                        if (res.status === 403) {
+                            res = await fetch('/api/holiday/report');
+                        }
                         if (!res.ok) {
                             throw new Error('Registration request failed (' + res.status + ')');
                         }

@@ -3,6 +3,7 @@ import { persist, devtools, subscribeWithSelector } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
 import { createClient } from '@/lib/supabase/client';
 import { mapDonationRow } from '@/lib/utils/mappers';
+import { fetchAllPaginated } from '@/lib/utils/supabasePagination';
 import { Donation } from '@/types/database';
 
 export interface DonationRecord {
@@ -115,7 +116,12 @@ export const useDonationsStore = create<DonationsState>()(
 
                     ensureLoaded: async ({ force = false, since }: { force?: boolean; since?: string } = {}) => {
                         if (!force && get().isLoaded) return;
-                        if (get().isLoading) return;
+                        if (get().isLoading) {
+                            if (!force) return;
+                            while (get().isLoading) {
+                                await new Promise((resolve) => setTimeout(resolve, 25));
+                            }
+                        }
 
                         set((state) => {
                             state.isLoading = true;
@@ -123,20 +129,18 @@ export const useDonationsStore = create<DonationsState>()(
 
                         const supabase = createClient();
                         try {
-                            const query = supabase
-                                .from('donations')
-                                .select('*')
-                                .order('donated_at', { ascending: false })
-                                .limit(2000);
-
-                            const { data: donations, error } = since
-                                ? await query.gte('donated_at', since)
-                                : await query;
-
-                            if (error) throw error;
+                            const mapped = await fetchAllPaginated(supabase, {
+                                table: 'donations',
+                                select: '*',
+                                orderBy: 'donated_at',
+                                ascending: false,
+                                pageSize: 1000,
+                                ...(since ? { sinceColumn: 'donated_at', sinceValue: since } : {}),
+                                mapper: mapDonationRow,
+                            });
 
                             set((state) => {
-                                state.donationRecords = (donations || []).map(mapDonationRow);
+                                state.donationRecords = mapped || [];
                                 state.isLoaded = true;
                                 state.lastLoadedAt = new Date().toISOString();
                             });

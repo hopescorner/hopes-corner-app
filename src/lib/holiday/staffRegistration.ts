@@ -137,3 +137,27 @@ export function staffRegistration(row: Record<string, any>): HolidayRegistration
         }) : undefined,
     };
 }
+
+export function deidentifiedHolidayRegistration(row: Record<string, any>): HolidayRegistration {
+    const reg = staffRegistration(row);
+    return {
+        ...reg,
+        ticketNumber: 0,
+        parentName: '',
+        phone: '',
+        notes: undefined,
+        checkedInBy: undefined,
+        reviewStatus: undefined,
+        fraudFlags: undefined,
+        reviewedAt: undefined,
+        reviewedBy: undefined,
+        shopperToken: undefined,
+        children: (reg.children ?? []).map((child) => ({
+            id: child.id,
+            name: '',
+            age: child.age,
+            ageGroup: child.ageGroup,
+            gender: child.gender,
+        })),
+    };
+}

@@ -1,4 +1,4 @@
-import { formatDateForDisplay } from './date';
+import { formatDateForDisplay, pacificDateStringFrom } from './date';
 
 export const DENSITY_SERVINGS = {
     light: 10,
@@ -75,12 +75,9 @@ export const getDonorSuggestions = (records: any[] = [], limit = 10): string[] =
         .map((v) => v.display);
 };
 
-const formatLocalDateKey = (date: Date) => {
+const formatPacificDateKey = (date: Date) => {
     if (Number.isNaN(date.getTime())) return null;
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`;
+    return pacificDateStringFrom(date);
 };
 
 export const calculateServings = (type: string, weightLbs: any, trays: any = 0, density: any = "medium") => {
@@ -150,16 +147,15 @@ export const deriveDonationDateKey = (record: any, DATE_ONLY_REGEX = /^\d{4}-\d{
                 return trimmed;
             }
             const parsed = new Date(trimmed);
-            const localKey = formatLocalDateKey(parsed);
-            if (localKey) return localKey;
+            const pacificKey = formatPacificDateKey(parsed);
+            if (pacificKey) return pacificKey;
         } else if (value instanceof Date) {
-            const localKey = formatLocalDateKey(value);
-            if (localKey) return localKey;
+            const pacificKey = formatPacificDateKey(value);
+            if (pacificKey) return pacificKey;
         } else {
-            // timestamp?
             const parsed = new Date(value);
-            const localKey = formatLocalDateKey(parsed);
-            if (localKey) return localKey;
+            const pacificKey = formatPacificDateKey(parsed);
+            if (pacificKey) return pacificKey;
         }
     }
     return null;

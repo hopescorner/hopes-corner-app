@@ -6,6 +6,7 @@ import { useMealsStore } from '@/stores/useMealsStore';
 import { useServicesStore } from '@/stores/useServicesStore';
 import { useGuestsStore } from '@/stores/useGuestsStore';
 import { useDonationsStore } from '@/stores/useDonationsStore';
+import { useHolidayStore } from '@/stores/useHolidayStore';
 import { useDailyNotesStore } from '@/stores/useDailyNotesStore';
 import { useWeatherStore } from '@/stores/useWeatherStore';
 import { useHeadlinesStore } from '@/stores/useHeadlinesStore';
@@ -27,6 +28,13 @@ vi.mock('@/stores/useGuestsStore', () => ({
 
 vi.mock('@/stores/useDonationsStore', () => ({
     useDonationsStore: vi.fn(),
+}));
+
+vi.mock('@/stores/useHolidayStore', () => ({
+    useHolidayStore: vi.fn((selector) => {
+        const state = { registrations: [] };
+        return typeof selector === 'function' ? selector(state) : state;
+    }),
 }));
 
 vi.mock('@/stores/useDailyNotesStore', () => ({
@@ -1114,6 +1122,47 @@ describe('AnalyticsSection Weather Attendance Impact', () => {
         expect(screen.getByText(/Weather & Guest Attendance Impact/i)).toBeDefined();
         expect(screen.getByText('Sunny / Clear Days')).toBeDefined();
         expect(screen.getByText('120 meals')).toBeDefined();
+    });
+
+    it('counts checked-in holiday program families and children in range', () => {
+        vi.mocked(useHolidayStore).mockImplementation((selector: any) => {
+            const state = {
+                registrations: [
+                    {
+                        id: 'h-1',
+                        status: 'checked_in',
+                        checkedInAt: `${today}T18:00:00Z`,
+                        children: [{ id: 'c1' }, { id: 'c2' }, { id: 'c3' }],
+                    },
+                    {
+                        id: 'h-2',
+                        status: 'checked_in',
+                        checkedInAt: `${today}T19:00:00Z`,
+                        children: [{ id: 'c4' }, { id: 'c5' }],
+                    },
+                    {
+                        id: 'h-3',
+                        status: 'registered',
+                        createdAt: `${today}T12:00:00Z`,
+                        children: [{ id: 'c6' }],
+                    },
+                    {
+                        id: 'h-4',
+                        status: 'checked_in',
+                        checkedInAt: '2020-12-20T18:00:00Z',
+                        children: [{ id: 'c7' }],
+                    },
+                ],
+            };
+            return typeof selector === 'function' ? selector(state) : state;
+        });
+
+        render(<AnalyticsSection />);
+
+        const subtitle = screen.getByText('2 families · 5 children');
+        const card = subtitle.closest('div');
+        expect(card?.textContent).toContain('Holidays');
+        expect(card?.textContent).toContain('2');
     });
 });
 

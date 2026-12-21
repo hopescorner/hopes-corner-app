@@ -168,6 +168,17 @@ vi.mock('@/stores/useDonationsStore', () => ({
     }),
 }));
 
+vi.mock('@/stores/useHolidayStore', () => ({
+    useHolidayStore: vi.fn((selector) => {
+        const state = {
+            registrations: [],
+            ensureLoaded: vi.fn(),
+            loadFromSupabase: vi.fn(),
+        };
+        return typeof selector === 'function' ? selector(state) : state;
+    }),
+}));
+
 vi.mock('@/stores/useModalStore', () => ({
     useModalStore: vi.fn((selector) => {
         const state = { openNoteModal: vi.fn() };
