@@ -62,9 +62,9 @@ const CardContent = ({ stats, nextSlotLabel, type, canNavigate }: CardContentPro
                     <div className={`p-2 rounded-lg ${stats.isFull ? 'bg-red-100 text-red-600' : `bg-${colorClass}-100 text-${colorClass}-600`}`}>
                         <Icon size={18} />
                     </div>
-                    <span className="font-bold text-gray-900 text-sm">{label}</span>
+                    <span className="font-bold text-slate-900 text-sm">{label}</span>
                 </div>
-                <div className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${stats.isFull
+                <div className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${stats.isFull
                     ? 'bg-red-100 text-red-700 border border-red-200'
                     : 'bg-emerald-100 text-emerald-700 border border-emerald-200'
                     }`}>
@@ -72,14 +72,14 @@ const CardContent = ({ stats, nextSlotLabel, type, canNavigate }: CardContentPro
                 </div>
             </div>
 
-            <div className="bg-white/80 rounded-lg p-3 border border-gray-100 shadow-sm">
+            <div className="bg-white/80 rounded-lg p-3 border border-slate-100 shadow-sm">
                 <div className="flex items-center justify-between">
-                    <span className="text-[10px] uppercase tracking-wider text-gray-500 font-bold">
+                    <span className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">
                         {isShower ? (stats.available > 0 ? 'Available' : 'Waitlist') : 'Available'}
                     </span>
-                    <span className={`text-2xl font-black ${isShower
-                            ? (stats.available > 0 ? 'text-blue-600' : 'text-amber-600')
-                            : (stats.onsiteAvailable > 0 ? 'text-purple-600' : 'text-gray-400')
+                    <span className={`text-2xl font-extrabold ${isShower
+                            ? (stats.available > 0 ? 'text-emerald-700' : 'text-amber-600')
+                            : (stats.onsiteAvailable > 0 ? 'text-emerald-700' : 'text-slate-400')
                         }`}>
                         {isShower
                             ? (stats.available > 0 ? stats.available : stats.waitlisted)
@@ -88,7 +88,7 @@ const CardContent = ({ stats, nextSlotLabel, type, canNavigate }: CardContentPro
                     </span>
                 </div>
                 <div className="mt-2 flex items-center gap-2">
-                    <div className="h-1.5 flex-1 bg-gray-100 rounded-full overflow-hidden">
+                    <div className="h-1.5 flex-1 bg-slate-100 rounded-full overflow-hidden">
                         <div
                             className={cn(
                                 'h-full rounded-full transition-all duration-500',
@@ -97,18 +97,15 @@ const CardContent = ({ stats, nextSlotLabel, type, canNavigate }: CardContentPro
                             style={{ width: `${fillPct}%` }}
                         />
                     </div>
-                    <span className="text-[10px] font-semibold text-gray-400 whitespace-nowrap tabular-nums">
+                    <span className="text-[10px] font-semibold text-slate-600 whitespace-nowrap tabular-nums">
                         {booked} of {stats.totalCapacity} booked
                     </span>
                 </div>
             </div>
             <div className="mt-2 flex items-center justify-between">
-                <p className="text-xs text-gray-500 font-medium">{nextSlotLabel}</p>
+                <p className="text-xs text-slate-500 font-medium">{nextSlotLabel}</p>
                 {canNavigate && !stats.isFull && (
-                    <span className={cn(
-                        'inline-flex items-center gap-0.5 text-xs font-bold',
-                        isShower ? 'text-blue-600' : 'text-purple-600'
-                    )}>
+                    <span className="inline-flex items-center gap-0.5 text-xs font-bold text-emerald-700">
                         Book
                         <ArrowRight size={12} strokeWidth={2.5} />
                     </span>
@@ -300,7 +297,7 @@ export function ServiceStatusOverview({ onShowerClick, onLaundryClick }: Service
                     prefetch={false}
                     className={`${cardBaseClasses} cursor-pointer ${laundryStats.isFull
                         ? 'bg-red-50/50 border-red-200 hover:bg-red-50'
-                        : 'bg-purple-50/30 border-purple-100 hover:bg-purple-50/50'
+                        : 'bg-emerald-50/30 border-emerald-100 hover:bg-emerald-50/50'
                         }`}
                 >
                     <CardContent stats={laundryStats} nextSlotLabel={nextLaundrySlotLabel} type="laundry" canNavigate={canNavigate} />
@@ -309,7 +306,7 @@ export function ServiceStatusOverview({ onShowerClick, onLaundryClick }: Service
                 <div
                     className={`${cardBaseClasses} cursor-default ${laundryStats.isFull
                         ? 'bg-red-50/50 border-red-200'
-                        : 'bg-purple-50/30 border-purple-100'
+                        : 'bg-emerald-50/30 border-emerald-100'
                         }`}
                 >
                     <CardContent stats={laundryStats} nextSlotLabel={nextLaundrySlotLabel} type="laundry" canNavigate={canNavigate} />

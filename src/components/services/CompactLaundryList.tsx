@@ -83,7 +83,7 @@ const LaundryStatusBadge = memo(({ status }: { status: string }) => {
         [LAUNDRY_STATUS.DRYER]: {
             icon: Wind,
             label: "Dryer",
-            className: "bg-purple-100 text-purple-700"
+            className: "bg-emerald-100 text-emerald-700"
         },
         [LAUNDRY_STATUS.DONE]: {
             icon: Package,
@@ -120,7 +120,7 @@ const LaundryStatusBadge = memo(({ status }: { status: string }) => {
     const config = statusConfig[status] || {
         icon: Clock,
         label: status || "Unknown",
-        className: "bg-gray-100 text-gray-600"
+        className: "bg-slate-100 text-slate-600"
     };
     const Icon = config.icon;
 
@@ -137,7 +137,7 @@ LaundryStatusBadge.displayName = "LaundryStatusBadge";
 // Display mode shows the saved bag (or "No Bag #") with an Add/Edit button;
 // editing mode shows an input with Save/Cancel. Reads the freshest store
 // value when opening so a bag saved elsewhere isn't wiped on Save.
-const LaundryBagEditor = memo(({ booking, readOnly = false, displayClassName = "text-purple-600" }: { booking: LaundryBooking; readOnly?: boolean; displayClassName?: string }) => {
+const LaundryBagEditor = memo(({ booking, readOnly = false, displayClassName = "text-emerald-600" }: { booking: LaundryBooking; readOnly?: boolean; displayClassName?: string }) => {
     const { updateLaundryBagNumber } = useServicesStore(useShallow((s) => ({ updateLaundryBagNumber: s.updateLaundryBagNumber })));
     const [isEditing, setIsEditing] = useState(false);
     const [bagValue, setBagValue] = useState('');
@@ -196,14 +196,14 @@ const LaundryBagEditor = memo(({ booking, readOnly = false, displayClassName = "
                     aria-label={`Bag number for ${booking.name}`}
                     autoFocus
                     disabled={isSaving}
-                    className="min-h-11 w-28 rounded-lg border border-gray-300 px-2 py-1 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-400"
+                    className="min-h-11 w-28 rounded-lg border border-slate-300 px-2 py-1 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-400"
                 />
                 <button
                     type="submit"
                     disabled={isSaving}
                     onClick={handleSave}
                     aria-label={`Save bag number for ${booking.name}`}
-                    className="min-h-11 min-w-11 flex items-center justify-center rounded-lg bg-purple-700 px-2 text-white hover:bg-purple-600 disabled:cursor-wait"
+                    className="min-h-11 min-w-11 flex items-center justify-center rounded-lg bg-emerald-700 px-2 text-white hover:bg-emerald-600 disabled:cursor-wait"
                 >
                     {isSaving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
                 </button>
@@ -212,7 +212,7 @@ const LaundryBagEditor = memo(({ booking, readOnly = false, displayClassName = "
                     disabled={isSaving}
                     onClick={closeEditor}
                     aria-label={`Cancel editing bag number for ${booking.name}`}
-                    className="min-h-11 min-w-11 flex items-center justify-center rounded-lg border border-gray-300 px-2 text-gray-600 hover:bg-gray-100"
+                    className="min-h-11 min-w-11 flex items-center justify-center rounded-lg border border-slate-300 px-2 text-slate-600 hover:bg-slate-100"
                 >
                     <X size={14} />
                 </button>
@@ -222,14 +222,14 @@ const LaundryBagEditor = memo(({ booking, readOnly = false, displayClassName = "
 
     return (
         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span className={cn("text-xs", booking.bagNumber ? displayClassName : "italic text-gray-500")}>
+            <span className={cn("text-xs", booking.bagNumber ? displayClassName : "italic text-slate-500")}>
                 {booking.bagNumber ? `Bag #${booking.bagNumber}` : 'No Bag #'}
             </span>
             <button
                 type="button"
                 onClick={openEditor}
                 aria-label={`${booking.bagNumber ? 'Edit' : 'Add'} bag number for ${booking.name}`}
-                className="min-h-11 min-w-11 inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-bold text-purple-700 hover:bg-purple-50 hover:underline"
+                className="min-h-11 min-w-11 inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-bold text-emerald-700 hover:bg-emerald-50 hover:underline"
             >
                 <Pencil size={12} />
                 {booking.bagNumber ? 'Edit' : 'Add'}
@@ -304,21 +304,21 @@ const ActiveLaundryRow = memo(({ booking, onGuestClick, readOnly = false }: { bo
             onClick={handleClick}
             className={cn(
                 "px-4 py-3 flex flex-wrap items-center justify-between gap-3 transition-colors duration-75",
-                onGuestClick ? "hover:bg-purple-50 cursor-pointer active:bg-purple-100" : "hover:bg-gray-50"
+                onGuestClick ? "hover:bg-emerald-50 cursor-pointer active:bg-emerald-100" : "hover:bg-slate-50"
             )}
         >
             <div className="flex items-center gap-3 min-w-0 flex-1">
-                <span className="text-xs font-medium text-gray-600 w-16 flex-shrink-0">
+                <span className="text-xs font-medium text-slate-600 w-16 flex-shrink-0">
                     {booking.timeLabel}
                 </span>
                 <div className="min-w-0 flex-1">
-                    <span className="font-medium text-gray-900 text-base truncate block" title={booking.name}>
+                    <span className="font-medium text-slate-900 text-base truncate block" title={booking.name}>
                         {booking.name}
                     </span>
                     <div className="mt-1 flex items-center gap-2 flex-wrap">
                         <HousingStatusBadge housingStatus={booking.housingStatus} />
                     </div>
-                    <LaundryBagEditor booking={booking} readOnly={readOnly} displayClassName="text-purple-600" />
+                    <LaundryBagEditor booking={booking} readOnly={readOnly} displayClassName="text-emerald-600" />
                 </div>
             </div>
             <div className="flex flex-wrap items-center gap-3">
@@ -329,7 +329,7 @@ const ActiveLaundryRow = memo(({ booking, onGuestClick, readOnly = false }: { bo
                     <button
                         disabled={isUpdating}
                         onClick={(e) => handleStatusChange(e, nextStatus, booking)}
-                        className="min-h-11 min-w-11 px-2 py-1 rounded-lg text-sm font-bold bg-purple-700 text-white hover:bg-purple-600 transition-colors flex items-center gap-1 shadow-sm"
+                        className="min-h-11 min-w-11 px-2 py-1 rounded-lg text-sm font-bold bg-emerald-700 text-white hover:bg-emerald-600 transition-colors flex items-center gap-1 shadow-sm"
                         aria-label={`Advance to ${getNextStatusLabel(nextStatus)}`}
                     >
                         {isUpdating ? <Loader2 size={10} className="animate-spin" /> : <ChevronRight size={10} />}
@@ -343,7 +343,7 @@ const ActiveLaundryRow = memo(({ booking, onGuestClick, readOnly = false }: { bo
                         onClick={(e) => e.stopPropagation()}
                         onChange={(e) => handleStatusChange(e, e.target.value, booking)}
                         disabled={isUpdating}
-                        className="min-h-11 min-w-11 text-base font-medium border border-gray-200 rounded-lg px-1.5 py-1 bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-purple-400 cursor-pointer"
+                        className="min-h-11 min-w-11 text-base font-medium border border-slate-200 rounded-lg px-1.5 py-1 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-400 cursor-pointer"
                         aria-label="Change laundry status"
                     >
                         {statusOptions.map((opt) => (
@@ -384,7 +384,7 @@ const DoneLaundryRow = memo(({ booking, onGuestClick, readOnly = false }: { book
                     {booking.timeLabel}
                 </span>
                 <div className="min-w-0 flex-1">
-                    <span className="font-medium text-gray-700 text-base truncate block" title={booking.name}>
+                    <span className="font-medium text-slate-700 text-base truncate block" title={booking.name}>
                         {booking.name}
                     </span>
                     <div className="mt-1 flex items-center gap-2 flex-wrap">
@@ -400,7 +400,7 @@ const DoneLaundryRow = memo(({ booking, onGuestClick, readOnly = false }: { book
                         onClick={(e) => e.stopPropagation()}
                         onChange={(e) => handleStatusChange(e, e.target.value, booking)}
                         disabled={isUpdating}
-                        className="min-h-11 min-w-11 text-base font-medium border border-gray-200 rounded-lg px-1.5 py-1 bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-purple-400 cursor-pointer"
+                        className="min-h-11 min-w-11 text-base font-medium border border-slate-200 rounded-lg px-1.5 py-1 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-400 cursor-pointer"
                         aria-label="Change laundry status"
                     >
                         {statusOptions.map((opt) => (
@@ -466,7 +466,7 @@ const OffsiteActiveRow = memo(({ item, onGuestClick, readOnly = false }: { item:
                         onClick={(e) => e.stopPropagation()}
                         onChange={(e) => handleStatusChange(e, e.target.value, item)}
                         disabled={isUpdating}
-                        className="min-h-11 min-w-11 text-base font-medium border border-gray-200 rounded-lg px-1.5 py-1 bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-400 cursor-pointer"
+                        className="min-h-11 min-w-11 text-base font-medium border border-slate-200 rounded-lg px-1.5 py-1 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-400 cursor-pointer"
                         aria-label="Change laundry status"
                     >
                         {OFFSITE_STATUS_OPTIONS.map((opt) => (
@@ -517,7 +517,7 @@ const OffsiteDoneRow = memo(({ item, onGuestClick, readOnly = false }: { item: L
                         onClick={(e) => e.stopPropagation()}
                         onChange={(e) => handleStatusChange(e, e.target.value, item)}
                         disabled={isUpdating}
-                        className="min-h-11 min-w-11 text-base font-medium border border-gray-200 rounded-lg px-1.5 py-1 bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-400 cursor-pointer"
+                        className="min-h-11 min-w-11 text-base font-medium border border-slate-200 rounded-lg px-1.5 py-1 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-400 cursor-pointer"
                         aria-label="Change laundry status"
                     >
                         {OFFSITE_STATUS_OPTIONS.map((opt) => (
@@ -665,17 +665,17 @@ const CompactLaundryList = memo(({ viewDate = null, onGuestClick, readOnly = fal
 
     if (laundryData.total === 0) {
         return (
-            <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4">
+            <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
                 <div className="flex items-center gap-2 mb-3">
-                    <WashingMachine size={18} className="text-purple-600" />
-                    <h3 className="font-semibold text-gray-900 text-sm">
+                    <WashingMachine size={18} className="text-emerald-600" />
+                    <h3 className="font-semibold text-slate-900 text-sm">
                         Laundry {isViewingPastDate ? `(${dateLabel})` : "Today"}
                     </h3>
-                    <span className="text-xs text-gray-600 ml-auto flex items-center gap-1">
+                    <span className="text-xs text-slate-600 ml-auto flex items-center gap-1">
                         <Eye size={12} /> Quick View
                     </span>
                 </div>
-                <p className="text-sm text-gray-600 text-center py-4">
+                <p className="text-sm text-slate-600 text-center py-4">
                     No laundry bookings for {dateLabel.toLowerCase()}
                 </p>
             </div>
@@ -683,21 +683,21 @@ const CompactLaundryList = memo(({ viewDate = null, onGuestClick, readOnly = fal
     }
 
     return (
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             {/* Header */}
-            <div className="bg-gradient-to-r from-purple-50 to-white px-4 py-3 border-b border-gray-100">
+            <div className="bg-gradient-to-r from-emerald-50/60 to-white px-4 py-3 border-b border-slate-100">
                 <div className="flex items-center justify-between">
                     <div className="flex flex-wrap items-center gap-3">
-                        <WashingMachine size={18} className="text-purple-600" />
-                        <h3 className="font-semibold text-gray-900 text-sm">
+                        <WashingMachine size={18} className="text-emerald-600" />
+                        <h3 className="font-semibold text-slate-900 text-sm">
                             {isViewingPastDate ? `Laundry (${dateLabel})` : "All Laundry (Today)"}
                         </h3>
                     </div>
                     <div className="flex flex-wrap items-center gap-3">
-                        <span className="text-xs text-gray-600 flex items-center gap-1">
+                        <span className="text-xs text-slate-600 flex items-center gap-1">
                             <Eye size={12} /> Quick View
                         </span>
-                        <span className="text-xs font-medium bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">
+                        <span className="text-xs font-medium bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">
                             {laundryData.total} total
                         </span>
                     </div>
@@ -706,11 +706,11 @@ const CompactLaundryList = memo(({ viewDate = null, onGuestClick, readOnly = fal
 
             {/* On-site List */}
             {(laundryData.onsiteActive.length > 0 || laundryData.onsiteDone.length > 0) && (
-                <div className="divide-y divide-gray-100 ">
+                <div className="divide-y divide-slate-100 ">
                     {laundryData.onsiteActive.length === 0 && laundryData.onsiteDone.length > 0 && (
                         <div className="px-4 py-8 text-center">
                             <CheckCircle size={24} className="mx-auto text-emerald-400 mb-2" />
-                            <p className="text-sm text-gray-600">All on-site laundry completed</p>
+                            <p className="text-sm text-slate-600">All on-site laundry completed</p>
                         </div>
                     )}
                     {laundryData.onsiteActive.map((booking) => (

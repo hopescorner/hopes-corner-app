@@ -152,7 +152,6 @@ export function WaiverBadge({ guestId, serviceType, onDismissed, onModalOpen, on
             >
                 <AlertTriangle size={14} className="flex-shrink-0" />
                 <span className="hidden sm:inline">Waiver needed</span>
-                <span className="sm:hidden">⚠️</span>
             </button>
 
             {/* Modal Dialog */}
@@ -170,7 +169,7 @@ export function WaiverBadge({ guestId, serviceType, onDismissed, onModalOpen, on
                                 setShowModal(false);
                                 onModalClose?.();
                             }}
-                            className="absolute top-4 right-4 p-1 text-gray-400 hover:text-gray-600 z-10"
+                            className="absolute top-4 right-4 p-1 text-slate-400 hover:text-slate-600 z-10"
                             aria-label="Close"
                         >
                             <X size={20} />
@@ -187,14 +186,14 @@ export function WaiverBadge({ guestId, serviceType, onDismissed, onModalOpen, on
                                             <AlertTriangle size={24} className="text-amber-600" strokeWidth={1.5} />
                                         </div>
                                         <div>
-                                            <h2 className="text-lg font-semibold text-gray-900">{waiverTitle}</h2>
-                                            <p className="text-sm text-gray-500 mt-1">{waiverDescription}</p>
+                                            <h2 className="text-lg font-semibold text-slate-900">{waiverTitle}</h2>
+                                            <p className="text-sm text-slate-500 mt-1">{waiverDescription}</p>
                                         </div>
                                     </div>
 
                                     {/* Waiver info box */}
                                     <div className="bg-amber-50 border border-amber-200 rounded-md p-4 mb-4">
-                                        <p className="text-sm text-gray-700 leading-relaxed">
+                                        <p className="text-sm text-slate-700 leading-relaxed">
                                             This guest has used {serviceName.toLowerCase()} services. They need to sign the waiver form.
                                         </p>
                                     </div>
@@ -229,7 +228,7 @@ export function WaiverBadge({ guestId, serviceType, onDismissed, onModalOpen, on
                                         </div>
                                     )}
 
-                                    <p className="text-xs text-gray-500 mb-6 text-center">
+                                    <p className="text-xs text-slate-500 mb-6 text-center">
                                         This waiver requirement will reset on January 1st of next year.
                                     </p>
 
@@ -240,7 +239,7 @@ export function WaiverBadge({ guestId, serviceType, onDismissed, onModalOpen, on
                                                 setShowModal(false);
                                                 onModalClose?.();
                                             }}
-                                            className="flex-1 px-4 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-lg hover:bg-gray-200 transition-colors"
+                                            className="flex-1 px-4 py-2.5 text-sm font-medium text-slate-700 bg-slate-100 border border-slate-300 rounded-lg hover:bg-slate-200 transition-colors"
                                         >
                                             Cancel
                                         </button>
@@ -264,8 +263,8 @@ export function WaiverBadge({ guestId, serviceType, onDismissed, onModalOpen, on
                                             <AlertTriangle size={24} className="text-amber-600" strokeWidth={1.5} />
                                         </div>
                                         <div>
-                                            <h2 className="text-lg font-semibold text-gray-900">Waiver Submitted</h2>
-                                            <p className="text-sm text-gray-500 mt-1">Confirming waiver signature</p>
+                                            <h2 className="text-lg font-semibold text-slate-900">Waiver Submitted</h2>
+                                            <p className="text-sm text-slate-500 mt-1">Confirming waiver signature</p>
                                         </div>
                                     </div>
 
@@ -290,7 +289,7 @@ export function WaiverBadge({ guestId, serviceType, onDismissed, onModalOpen, on
                                                 setWaiverStep('initial');
                                                 onModalClose?.();
                                             }}
-                                            className="flex-1 px-4 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-lg hover:bg-gray-200 transition-colors"
+                                            className="flex-1 px-4 py-2.5 text-sm font-medium text-slate-700 bg-slate-100 border border-slate-300 rounded-lg hover:bg-slate-200 transition-colors"
                                         >
                                             Back
                                         </button>

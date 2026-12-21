@@ -23,12 +23,12 @@ const HOUSING_STATUS_STYLES: Record<string, HousingBadgeTone> = {
         icon: 'text-amber-500',
     },
     'RV or vehicle': {
-        container: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-        icon: 'text-indigo-500',
+        container: 'bg-slate-100 text-slate-700 border-slate-200',
+        icon: 'text-slate-500',
     },
     Unknown: {
-        container: 'bg-gray-100 text-gray-600 border-gray-200',
-        icon: 'text-gray-400',
+        container: 'bg-slate-100 text-slate-600 border-slate-200',
+        icon: 'text-slate-400',
     },
 };
 

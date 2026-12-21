@@ -73,7 +73,7 @@ function ShopperCode({ registration, onClose }: {
 
     return (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl shadow-2xl max-w-sm w-full max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain border border-slate-200 animate-in fade-in zoom-in duration-150">
+            <div className="bg-white rounded-3xl shadow-xl max-w-sm w-full max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain border border-slate-200 animate-in fade-in zoom-in duration-150">
                 <div className="bg-emerald-900 text-white p-5 flex items-center justify-between">
                     <div className="flex items-center gap-2">
                         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-800 text-emerald-300">
@@ -83,7 +83,7 @@ function ShopperCode({ registration, onClose }: {
                             <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300 block">
                                 Volunteer Shopper QR
                             </span>
-                            <h2 className="text-lg font-black leading-tight">
+                            <h2 className="text-lg font-extrabold leading-tight">
                                 Ticket #{registration.ticketNumber}
                             </h2>
                         </div>
@@ -130,7 +130,7 @@ function ShopperCode({ registration, onClose }: {
                                     unoptimized
                                 />
                             ) : (
-                                <div className="text-xs text-slate-400 animate-pulse">Generating QR code...</div>
+                                <div className="text-xs text-slate-600 animate-pulse">Generating QR code...</div>
                             )}
                         </div>
                     </div>

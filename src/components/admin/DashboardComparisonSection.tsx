@@ -50,13 +50,13 @@ const METRIC_ICONS: Record<DashboardComparisonMetricKey, React.ElementType> = {
 };
 
 const METRIC_STYLES: Record<DashboardComparisonMetricKey, string> = {
-    newGuests: 'bg-emerald-50 text-emerald-700 border-emerald-100',
-    totalGuests: 'bg-indigo-50 text-indigo-700 border-indigo-100',
-    proxyPickups: 'bg-cyan-50 text-cyan-700 border-cyan-100',
-    meals: 'bg-blue-50 text-blue-700 border-blue-100',
-    showers: 'bg-sky-50 text-sky-700 border-sky-100',
-    bicycles: 'bg-lime-50 text-lime-700 border-lime-100',
-    laundry: 'bg-violet-50 text-violet-700 border-violet-100',
+    newGuests: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    totalGuests: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    proxyPickups: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    meals: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    showers: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    bicycles: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    laundry: 'bg-emerald-50 text-emerald-800 border-emerald-200',
 };
 
 function getDefaultRanges(): { first: DashboardComparisonRange; second: DashboardComparisonRange } {
@@ -170,21 +170,21 @@ export function DashboardComparisonSection() {
         <div className="space-y-6">
             <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
                 <div>
-                    <h2 className="flex items-center gap-3 text-2xl font-black text-gray-900">
-                        <ArrowLeftRight className="text-cyan-600" /> Compare Time Frames
+                    <h2 className="flex items-center gap-3 text-2xl font-extrabold text-slate-900">
+                        <ArrowLeftRight className="text-emerald-700" /> Compare Time Frames
                     </h2>
-                    <p className="mt-1 text-sm font-medium text-gray-500">
+                    <p className="mt-1 text-sm font-medium text-slate-500">
                         Pick any two periods and compare guest, meal, pickup, and service changes.
                     </p>
                 </div>
             </div>
 
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                <div className="rounded-2xl border border-cyan-100 bg-white p-4 shadow-sm">
-                    <p className="mb-3 text-xs font-black uppercase tracking-widest text-cyan-700">Range A</p>
+                <div className="rounded-2xl border border-emerald-200 bg-white p-4 shadow-sm">
+                    <p className="mb-3 text-xs font-extrabold uppercase tracking-widest text-emerald-700">Range A</p>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div className="space-y-1.5">
-                            <label htmlFor="comparison-range-a-start" className="text-xs font-bold text-gray-500">Start</label>
+                            <label htmlFor="comparison-range-a-start" className="text-xs font-bold text-slate-500">Start</label>
                             <input
                                 id="comparison-range-a-start"
                                 aria-label="Range A start"
@@ -192,11 +192,11 @@ export function DashboardComparisonSection() {
                                 value={firstRange.start}
                                 max={firstRange.end}
                                 onChange={(event) => setFirstRange((current) => ({ ...current, start: event.target.value }))}
-                                className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-700 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+                                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <label htmlFor="comparison-range-a-end" className="text-xs font-bold text-gray-500">End</label>
+                            <label htmlFor="comparison-range-a-end" className="text-xs font-bold text-slate-500">End</label>
                             <input
                                 id="comparison-range-a-end"
                                 aria-label="Range A end"
@@ -204,17 +204,17 @@ export function DashboardComparisonSection() {
                                 value={firstRange.end}
                                 min={firstRange.start}
                                 onChange={(event) => setFirstRange((current) => ({ ...current, end: event.target.value }))}
-                                className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-700 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+                                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                             />
                         </div>
                     </div>
                 </div>
 
-                <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-                    <p className="mb-3 text-xs font-black uppercase tracking-widest text-gray-500">Range B</p>
+                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                    <p className="mb-3 text-xs font-extrabold uppercase tracking-widest text-slate-500">Range B</p>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div className="space-y-1.5">
-                            <label htmlFor="comparison-range-b-start" className="text-xs font-bold text-gray-500">Start</label>
+                            <label htmlFor="comparison-range-b-start" className="text-xs font-bold text-slate-500">Start</label>
                             <input
                                 id="comparison-range-b-start"
                                 aria-label="Range B start"
@@ -222,11 +222,11 @@ export function DashboardComparisonSection() {
                                 value={secondRange.start}
                                 max={secondRange.end}
                                 onChange={(event) => setSecondRange((current) => ({ ...current, start: event.target.value }))}
-                                className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-700 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+                                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <label htmlFor="comparison-range-b-end" className="text-xs font-bold text-gray-500">End</label>
+                            <label htmlFor="comparison-range-b-end" className="text-xs font-bold text-slate-500">End</label>
                             <input
                                 id="comparison-range-b-end"
                                 aria-label="Range B end"
@@ -234,18 +234,18 @@ export function DashboardComparisonSection() {
                                 value={secondRange.end}
                                 min={secondRange.start}
                                 onChange={(event) => setSecondRange((current) => ({ ...current, end: event.target.value }))}
-                                className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-700 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+                                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                             />
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+            <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
                 <div className="mb-4 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
-                        <Filter size={16} className="text-gray-400" />
-                        <p className="text-xs font-black uppercase tracking-widest text-gray-400">Area Filters</p>
+                        <Filter size={16} className="text-slate-400" />
+                        <p className="text-xs font-extrabold uppercase tracking-widest text-slate-600">Area Filters</p>
                     </div>
                     {hasActiveFilters && (
                         <button
@@ -262,7 +262,7 @@ export function DashboardComparisonSection() {
                         aria-label="Filter by location"
                         value={filters.location}
                         onChange={(event) => updateFilter('location', event.target.value)}
-                        className="rounded-xl border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-700 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+                        className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                     >
                         <option value="all">All Locations</option>
                         {locationOptions.map((location) => <option key={location} value={location}>{location}</option>)}
@@ -272,7 +272,7 @@ export function DashboardComparisonSection() {
                         aria-label="Filter by age group"
                         value={filters.ageGroup}
                         onChange={(event) => updateFilter('ageGroup', event.target.value)}
-                        className="rounded-xl border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-700 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+                        className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                     >
                         <option value="all">All Age Groups</option>
                         {AGE_GROUPS.map((age) => <option key={age} value={age}>{age}</option>)}
@@ -282,7 +282,7 @@ export function DashboardComparisonSection() {
                         aria-label="Filter by gender"
                         value={filters.gender}
                         onChange={(event) => updateFilter('gender', event.target.value)}
-                        className="rounded-xl border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-700 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+                        className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                     >
                         <option value="all">All Genders</option>
                         {GENDERS.map((gender) => <option key={gender} value={gender}>{gender}</option>)}
@@ -291,7 +291,7 @@ export function DashboardComparisonSection() {
                         aria-label="Filter by housing status"
                         value={filters.housingStatus}
                         onChange={(event) => updateFilter('housingStatus', event.target.value)}
-                        className="rounded-xl border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-700 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+                        className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                     >
                         <option value="all">All Housing Statuses</option>
                         {HOUSING_STATUSES.map((status) => <option key={status} value={status}>{status}</option>)}
@@ -300,8 +300,8 @@ export function DashboardComparisonSection() {
                 </div>
             </div>
 
-            <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-                <p className="mb-3 text-xs font-black uppercase tracking-widest text-gray-400">Metrics</p>
+            <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+                <p className="mb-3 text-xs font-extrabold uppercase tracking-widest text-slate-600">Metrics</p>
                 <div className="flex flex-wrap gap-2">
                     {DASHBOARD_COMPARISON_METRICS.map((metric) => {
                         const Icon = METRIC_ICONS[metric.key];
@@ -313,7 +313,7 @@ export function DashboardComparisonSection() {
                                 onClick={() => toggleMetric(metric.key)}
                                 className={cn(
                                     'flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold transition-all',
-                                    selected ? METRIC_STYLES[metric.key] : 'border-gray-200 bg-gray-50 text-gray-500 hover:border-gray-300',
+                                    selected ? METRIC_STYLES[metric.key] : 'border-slate-200 bg-slate-50 text-slate-500 hover:border-slate-300',
                                 )}
                             >
                                 <Icon size={16} aria-hidden="true" />
@@ -332,28 +332,28 @@ export function DashboardComparisonSection() {
                         <div
                             key={row.key}
                             data-testid={`comparison-card-${row.key}`}
-                            className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm"
+                            className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm"
                         >
                             <div className="mb-4 flex items-start justify-between gap-3">
                                 <div className={cn('flex h-11 w-11 items-center justify-center rounded-xl border', METRIC_STYLES[row.key])}>
                                     <Icon size={21} aria-hidden="true" />
                                 </div>
                                 <div className="text-right">
-                                    <p className="text-xs font-black uppercase tracking-widest text-gray-400">{row.label}</p>
-                                    <p className={cn('mt-1 inline-flex items-center gap-1 text-sm font-black', deltaPositive ? 'text-emerald-600' : 'text-red-600')}>
+                                    <p className="text-xs font-extrabold uppercase tracking-widest text-slate-600">{row.label}</p>
+                                    <p className={cn('mt-1 inline-flex items-center gap-1 text-sm font-extrabold', deltaPositive ? 'text-emerald-600' : 'text-red-600')}>
                                         {deltaPositive ? <ArrowUp size={14} /> : <ArrowDown size={14} />}
                                         {formatPercent(row.percentChange, row.firstValue)}
                                     </p>
                                 </div>
                             </div>
                             <div className="grid grid-cols-2 gap-3">
-                                <div className="rounded-xl bg-cyan-50 p-3">
-                                    <p className="text-[10px] font-black uppercase tracking-widest text-cyan-600">Range A</p>
-                                    <p className="mt-1 text-2xl font-black text-gray-900">{row.firstValue.toLocaleString()}</p>
+                                <div className="rounded-xl bg-emerald-50 p-3">
+                                    <p className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-700">Range A</p>
+                                    <p className="mt-1 text-2xl font-extrabold text-slate-900">{row.firstValue.toLocaleString()}</p>
                                 </div>
-                                <div className="rounded-xl bg-gray-50 p-3">
-                                    <p className="text-[10px] font-black uppercase tracking-widest text-gray-500">Range B</p>
-                                    <p className="mt-1 text-2xl font-black text-gray-900">{row.secondValue.toLocaleString()}</p>
+                                <div className="rounded-xl bg-slate-50 p-3">
+                                    <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-500">Range B</p>
+                                    <p className="mt-1 text-2xl font-extrabold text-slate-900">{row.secondValue.toLocaleString()}</p>
                                 </div>
                             </div>
                             <p className={cn('mt-3 text-sm font-bold', deltaPositive ? 'text-emerald-700' : 'text-red-700')}>
@@ -364,11 +364,11 @@ export function DashboardComparisonSection() {
                 })}
             </div>
 
-            <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
+            <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm sm:p-6">
                 <div className="mb-5 flex items-center justify-between gap-3">
                     <div>
-                        <h3 className="text-lg font-black text-gray-900">Side-by-Side Comparison</h3>
-                        <p className="text-sm font-medium text-gray-500">Range A and Range B totals for the selected metrics.</p>
+                        <h3 className="text-lg font-extrabold text-slate-900">Side-by-Side Comparison</h3>
+                        <p className="text-sm font-medium text-slate-500">Range A and Range B totals for the selected metrics.</p>
                     </div>
                 </div>
                 <div className="h-[360px] w-full">
@@ -380,13 +380,13 @@ export function DashboardComparisonSection() {
                                 <YAxis tick={{ fontSize: 11, fontWeight: 700, fill: '#6b7280' }} />
                                 <Tooltip />
                                 <Legend />
-                                <Bar dataKey="firstValue" name="Range A" fill="#0891b2" radius={[6, 6, 0, 0]} />
-                                <Bar dataKey="secondValue" name="Range B" fill="#94a3b8" radius={[6, 6, 0, 0]} />
+                                <Bar dataKey="firstValue" name="Range A" fill="#059669" radius={[6, 6, 0, 0]} />
+                                <Bar dataKey="secondValue" name="Range B" fill="#64748b" radius={[6, 6, 0, 0]} />
                             </BarChart>
                         </ResponsiveContainer>
                     ) : (
-                        <div className="h-full flex items-center justify-center bg-gray-50 rounded-xl animate-pulse">
-                            <span className="text-gray-400">Loading chart...</span>
+                        <div className="h-full flex items-center justify-center bg-slate-50 rounded-xl animate-pulse">
+                            <span className="text-slate-600">Loading chart...</span>
                         </div>
                     )}
                 </div>

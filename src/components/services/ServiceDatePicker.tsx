@@ -131,7 +131,7 @@ export function ServiceDatePicker({ selectedDate, onDateChange, isAdmin }: Servi
                 {/* Previous Day Button */}
                 <button
                     onClick={goToPreviousDay}
-                    className="min-h-11 min-w-11 p-2 rounded-lg hover:bg-gray-100 text-gray-600 hover:text-gray-700 transition-colors"
+                    className="min-h-11 min-w-11 p-2 rounded-lg hover:bg-slate-100 text-slate-600 hover:text-slate-700 transition-colors"
                     title="Previous day"
                     aria-label="Previous day"
                 >
@@ -145,7 +145,7 @@ export function ServiceDatePicker({ selectedDate, onDateChange, isAdmin }: Servi
                         "min-h-11 flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-sm transition-all border",
                         isPast
                             ? "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100"
-                            : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
+                            : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
                     )}
                     aria-label="Toggle calendar"
                 >
@@ -160,8 +160,8 @@ export function ServiceDatePicker({ selectedDate, onDateChange, isAdmin }: Servi
                     className={cn(
                         "min-h-11 min-w-11 p-2 rounded-lg transition-colors",
                         isToday
-                            ? "text-gray-600 cursor-not-allowed"
-                            : "hover:bg-gray-100 text-gray-600 hover:text-gray-700"
+                            ? "text-slate-600 cursor-not-allowed"
+                            : "hover:bg-slate-100 text-slate-600 hover:text-slate-700"
                     )}
                     title="Next day"
                     aria-label="Next day"
@@ -182,18 +182,18 @@ export function ServiceDatePicker({ selectedDate, onDateChange, isAdmin }: Servi
 
             {/* Calendar Dropdown */}
             {isCalendarOpen && (
-                <div className="absolute top-full left-0 mt-2 bg-white rounded-xl shadow-xl border border-gray-200 p-4 z-50 w-[352px] max-w-[calc(100vw-2rem)]">
+                <div className="absolute top-full left-0 mt-2 bg-white rounded-xl shadow-xl border border-slate-200 p-4 z-50 w-[352px] max-w-[calc(100vw-2rem)]">
                     {/* Month Navigation */}
                     <div className="flex items-center justify-between mb-4">
                         <button
                             onClick={goToPreviousMonth}
-                            className="min-h-11 min-w-11 p-1.5 rounded-lg hover:bg-gray-100 text-gray-600"
+                            className="min-h-11 min-w-11 p-1.5 rounded-lg hover:bg-slate-100 text-slate-600"
                             title="Previous month"
                             aria-label="Previous month"
                         >
                             <ChevronLeft size={18} />
                         </button>
-                        <span className="font-bold text-gray-900">{monthYear}</span>
+                        <span className="font-bold text-slate-900">{monthYear}</span>
                         <button
                             onClick={goToNextMonth}
                             disabled={new Date(selectedDate + 'T12:00:00').getMonth() === new Date().getMonth() &&
@@ -201,8 +201,8 @@ export function ServiceDatePicker({ selectedDate, onDateChange, isAdmin }: Servi
                             className={cn(
                                 "p-1.5 rounded-lg",
                                 new Date(selectedDate + 'T12:00:00').getMonth() === new Date().getMonth()
-                                    ? "text-gray-600 cursor-not-allowed"
-                                    : "hover:bg-gray-100 text-gray-600"
+                                    ? "text-slate-600 cursor-not-allowed"
+                                    : "hover:bg-slate-100 text-slate-600"
                             )}
                             title="Next month"
                             aria-label="Next month"
@@ -214,7 +214,7 @@ export function ServiceDatePicker({ selectedDate, onDateChange, isAdmin }: Servi
                     {/* Day Headers */}
                     <div className="grid grid-cols-7 gap-1 mb-2">
                         {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(day => (
-                            <div key={day} className="text-center text-xs font-bold text-gray-600 py-1">
+                            <div key={day} className="text-center text-xs font-bold text-slate-600 py-1">
                                 {day}
                             </div>
                         ))}
@@ -234,11 +234,11 @@ export function ServiceDatePicker({ selectedDate, onDateChange, isAdmin }: Servi
                                 disabled={day.isDisabled}
                                 className={cn(
                                     "w-11 h-11 shrink-0 rounded-lg text-sm font-medium transition-all",
-                                    day.isDisabled && "text-gray-600 cursor-not-allowed",
+                                    day.isDisabled && "text-slate-600 cursor-not-allowed",
                                     !day.isDisabled && day.date === selectedDate && "bg-emerald-500 text-white",
                                     !day.isDisabled && day.date === today && day.date !== selectedDate && "ring-2 ring-emerald-300",
-                                    !day.isDisabled && day.date !== selectedDate && "hover:bg-gray-100",
-                                    !day.isCurrentMonth && "text-gray-600"
+                                    !day.isDisabled && day.date !== selectedDate && "hover:bg-slate-100",
+                                    !day.isCurrentMonth && "text-slate-600"
                                 )}
                             >
                                 {new Date(day.date + 'T12:00:00').getDate()}
@@ -247,7 +247,7 @@ export function ServiceDatePicker({ selectedDate, onDateChange, isAdmin }: Servi
                     </div>
 
                     {/* Quick Actions */}
-                    <div className="mt-4 pt-3 border-t border-gray-100 flex gap-2">
+                    <div className="mt-4 pt-3 border-t border-slate-100 flex gap-2">
                         <button
                             onClick={goToToday}
                             className="min-h-11 min-w-11 flex-1 px-3 py-2 rounded-lg bg-emerald-100 text-emerald-700 hover:bg-emerald-200 text-sm font-bold transition-colors"
@@ -261,7 +261,7 @@ export function ServiceDatePicker({ selectedDate, onDateChange, isAdmin }: Servi
                                 onDateChange(pacificDateStringFrom(yesterday.toISOString()));
                                 setIsCalendarOpen(false);
                             }}
-                            className="min-h-11 min-w-11 flex-1 px-3 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 text-sm font-bold transition-colors"
+                            className="min-h-11 min-w-11 flex-1 px-3 py-2 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-sm font-bold transition-colors"
                         >
                             Yesterday
                         </button>

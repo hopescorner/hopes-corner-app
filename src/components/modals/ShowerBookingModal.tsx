@@ -132,24 +132,24 @@ export function ShowerBookingModal() {
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.95, opacity: 0 }}
-                className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col"
+                className="bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col"
             >
                 {/* Header */}
-                <div className="p-6 border-b border-gray-100 bg-sky-50/50 flex items-center justify-between">
+                <div className="p-6 border-b border-slate-100 bg-emerald-50/50 flex items-center justify-between">
                     <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-2xl bg-sky-500 flex items-center justify-center text-white shadow-lg shadow-sky-200">
+                        <div className="w-12 h-12 rounded-2xl bg-emerald-600 flex items-center justify-center text-white shadow-md">
                             <ShowerHead size={28} />
                         </div>
                         <div>
-                            <h2 className="text-2xl font-black text-gray-900 tracking-tight">Book a Shower</h2>
-                            <p className="text-sm text-gray-500 font-medium">
-                                Scheduling for <span className="text-sky-600 font-bold">{showerPickerGuest.preferredName || showerPickerGuest.name}</span>
+                            <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Book a Shower</h2>
+                            <p className="text-sm text-slate-500 font-medium">
+                                Scheduling for <span className="text-emerald-700 font-bold">{showerPickerGuest.preferredName || showerPickerGuest.name}</span>
                             </p>
                         </div>
                     </div>
                     <button
                         onClick={() => setShowerPickerGuest(null)}
-                        className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-all"
+                        className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-all"
                     >
                         <X size={24} />
                     </button>
@@ -162,18 +162,18 @@ export function ShowerBookingModal() {
                     
                     {isCheckinRole ? (
                         <div className="space-y-6">
-                            <div className="p-8 rounded-2xl bg-sky-50 border-2 border-sky-100 flex flex-col items-center text-center space-y-4">
-                                <div className="p-4 rounded-full bg-white shadow-sm text-sky-500">
+                            <div className="p-8 rounded-2xl bg-emerald-50 border-2 border-emerald-100 flex flex-col items-center text-center space-y-4">
+                                <div className="p-4 rounded-full bg-white shadow-sm text-emerald-600">
                                     <Clock size={48} />
                                 </div>
                                 <div className="space-y-2">
-                                    <h3 className="text-xl font-black text-gray-900">Book Next Slot</h3>
+                                    <h3 className="text-xl font-extrabold text-slate-900">Book Next Slot</h3>
                                     {nextAvailableSlot ? (
                                         <>
-                                            <p className="text-gray-500 text-sm font-medium">
+                                            <p className="text-slate-500 text-sm font-medium">
                                                 The next available shower is at
                                             </p>
-                                            <p className="text-3xl font-black text-sky-600 tracking-tight">
+                                            <p className="text-3xl font-extrabold text-emerald-700 tracking-tight">
                                                 {nextAvailableSlot.label}
                                             </p>
                                         </>
@@ -186,7 +186,7 @@ export function ShowerBookingModal() {
                                     <button
                                         onClick={() => handleBook(nextAvailableSlot.slotTime)}
                                         disabled={isPending}
-                                        className="w-full max-w-xs py-4 rounded-2xl bg-sky-500 text-white font-black text-lg hover:bg-sky-600 shadow-lg shadow-sky-200 transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
+                                        className="w-full max-w-xs py-4 rounded-2xl bg-emerald-600 text-white font-extrabold text-lg hover:bg-emerald-700 shadow-md transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
                                     >
                                         {isPending ? <Loader2 className="animate-spin" /> : <ShowerHead size={20} />}
                                         Confirm Booking
@@ -195,7 +195,7 @@ export function ShowerBookingModal() {
                                     <button
                                         onClick={handleWaitlist}
                                         disabled={isPending}
-                                        className="w-full max-w-xs py-4 rounded-2xl bg-amber-500 text-white font-black text-lg hover:bg-amber-600 shadow-lg shadow-amber-200 transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
+                                        className="w-full max-w-xs py-4 rounded-2xl bg-amber-500 text-white font-extrabold text-lg hover:bg-amber-600 shadow-lg shadow-amber-200 transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
                                     >
                                         {isPending ? <Loader2 className="animate-spin" /> : <Users size={20} />}
                                         Join Waitlist
@@ -219,45 +219,45 @@ export function ShowerBookingModal() {
                                 className={cn(
                                     'w-full flex items-center gap-4 p-4 rounded-2xl border-2 transition-all active:scale-[0.98]',
                                     nextAvailableSlot
-                                        ? 'bg-sky-50 border-sky-200 hover:border-sky-400 hover:shadow-lg hover:shadow-sky-100'
-                                        : 'bg-gray-50 border-gray-100 opacity-60 cursor-not-allowed'
+                                        ? 'bg-emerald-50 border-emerald-200 hover:border-emerald-400 hover:shadow-md'
+                                        : 'bg-slate-50 border-slate-100 opacity-60 cursor-not-allowed'
                                 )}
                             >
                                 <div className={cn(
                                     'w-11 h-11 rounded-xl flex items-center justify-center shrink-0',
-                                    nextAvailableSlot ? 'bg-sky-500 text-white shadow-md shadow-sky-200' : 'bg-gray-200 text-gray-400'
+                                    nextAvailableSlot ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-200 text-slate-400'
                                 )}>
                                     <Zap size={22} />
                                 </div>
                                 <div className="text-left flex-1">
-                                    <h3 className="text-sm font-black text-gray-900">Book Next Available Slot</h3>
+                                    <h3 className="text-sm font-extrabold text-slate-900">Book Next Available Slot</h3>
                                     {nextAvailableSlot ? (
                                         <>
-                                            <p className="text-xs text-gray-500 font-medium mt-0.5">Next open:</p>
-                                            <p className="text-2xl font-black text-sky-600 tracking-tight leading-tight">{nextAvailableSlot.label}</p>
+                                            <p className="text-xs text-slate-500 font-medium mt-0.5">Next open:</p>
+                                            <p className="text-2xl font-extrabold text-emerald-700 tracking-tight leading-tight">{nextAvailableSlot.label}</p>
                                         </>
                                     ) : (
                                         <p className="text-xs text-amber-600 font-bold mt-0.5">All slots are full for today</p>
                                     )}
                                 </div>
                                 {nextAvailableSlot && !isPending && (
-                                    <div className="px-4 py-2 rounded-xl bg-sky-500 text-white text-xs font-black uppercase tracking-wider shadow-sm">
+                                    <div className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold uppercase tracking-wider shadow-sm">
                                         Book
                                     </div>
                                 )}
-                                {isPending && <Loader2 size={18} className="animate-spin text-sky-500" />}
+                                {isPending && <Loader2 size={18} className="animate-spin text-emerald-600" />}
                             </button>
 
                             <div className="flex items-center gap-3">
-                                <div className="flex-1 h-px bg-gray-200" />
-                                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">or pick a time</span>
-                                <div className="flex-1 h-px bg-gray-200" />
+                                <div className="flex-1 h-px bg-slate-200" />
+                                <span className="text-[10px] font-bold text-slate-600 uppercase tracking-widest">or pick a time</span>
+                                <div className="flex-1 h-px bg-slate-200" />
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div className="md:col-span-2 space-y-4">
                                     <div className="flex items-center justify-between mb-2">
-                                        <h3 className="text-sm font-black text-gray-400 uppercase tracking-widest">Select an available time</h3>
+                                        <h3 className="text-sm font-extrabold text-slate-600 uppercase tracking-widest">Select an available time</h3>
                                         <span className="text-[10px] font-bold text-sky-600 bg-sky-50 px-2 py-0.5 rounded-full border border-sky-100">
                                             {MAX_GUESTS_PER_SHOWER_SLOT} GUESTS PER SLOT
                                         </span>
@@ -272,28 +272,28 @@ export function ShowerBookingModal() {
                                                 className={cn(
                                                     'flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all active:scale-95',
                                                     slot.isFull
-                                                        ? 'bg-gray-50 border-gray-100 opacity-50 cursor-not-allowed'
+                                                        ? 'bg-slate-50 border-slate-100 opacity-50 cursor-not-allowed'
                                                         : slot.isBlocked
                                                             ? 'bg-red-50 border-red-100 opacity-80 cursor-not-allowed'
                                                             : slot.isNearlyFull
                                                                 ? 'bg-amber-50 border-amber-200 hover:border-amber-400'
-                                                                : 'bg-white border-gray-100 hover:border-sky-400 hover:shadow-lg hover:shadow-sky-100'
+                                                                : 'bg-white border-slate-100 hover:border-sky-400 hover:shadow-lg hover:shadow-sky-100'
                                                 )}
                                             >
                                                 <span className={cn(
-                                                    'text-lg font-black',
-                                                    slot.isFull ? 'text-gray-400' : slot.isBlocked ? 'text-red-400' : 'text-gray-900'
+                                                    'text-lg font-extrabold',
+                                                    slot.isFull ? 'text-slate-400' : slot.isBlocked ? 'text-red-400' : 'text-slate-900'
                                                 )}>{slot.label}</span>
 
                                                 {slot.isBlocked ? (
-                                                    <div className="flex items-center gap-1 mt-1 text-red-500">
+                                                    <div className="flex items-center gap-1 mt-1 text-red-700">
                                                         <ShieldAlert size={12} />
                                                         <span className="text-[10px] font-bold uppercase">Blocked</span>
                                                     </div>
                                                 ) : (
                                                     <div className="flex items-center gap-1 mt-1">
-                                                        <Users size={12} className={slot.isFull ? 'text-gray-300' : 'text-sky-500'} />
-                                                        <span className="text-[10px] font-bold text-gray-500">{slot.count}/{slot.effectiveCapacity}</span>
+                                                        <Users size={12} className={slot.isFull ? 'text-slate-300' : 'text-sky-500'} />
+                                                        <span className="text-[10px] font-bold text-slate-500">{slot.count}/{slot.effectiveCapacity}</span>
                                                     </div>
                                                 )}
                                             </button>
@@ -302,14 +302,14 @@ export function ShowerBookingModal() {
                                 </div>
 
                                 <div className="space-y-4">
-                                    <div className="p-5 rounded-2xl bg-gray-50 border border-gray-100 space-y-4">
+                                    <div className="p-5 rounded-2xl bg-slate-50 border border-slate-100 space-y-4">
                                         <div className="flex items-start gap-3">
                                             <div className="p-2 rounded-xl bg-amber-100 text-amber-600">
                                                 <Clock size={20} />
                                             </div>
                                             <div>
-                                                <h4 className="text-sm font-bold text-gray-900">Waitlist info</h4>
-                                                <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">
+                                                <h4 className="text-sm font-bold text-slate-900">Waitlist info</h4>
+                                                <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
                                                     If no slots work, we can put them on the waitlist.
                                                 </p>
                                             </div>
@@ -317,7 +317,7 @@ export function ShowerBookingModal() {
                                         <button
                                             onClick={handleWaitlist}
                                             disabled={isPending}
-                                            className="w-full py-3 rounded-xl bg-white border border-gray-200 text-gray-700 font-bold text-sm shadow-sm hover:bg-gray-100 transition-all flex items-center justify-center gap-2"
+                                            className="w-full py-3 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-sm shadow-sm hover:bg-slate-100 transition-all flex items-center justify-center gap-2"
                                         >
                                             <Users size={16} />
                                             Add to Waitlist
@@ -332,10 +332,10 @@ export function ShowerBookingModal() {
                 </div>
 
                 {/* Footer */}
-                <div className="p-6 border-t border-gray-100 bg-gray-50 flex items-center justify-end gap-3">
+                <div className="p-6 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-3">
                     <button
                         onClick={() => setShowerPickerGuest(null)}
-                        className="px-6 py-2.5 rounded-xl text-sm font-bold text-gray-600 hover:bg-gray-100 transition-all"
+                        className="px-6 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition-all"
                     >
                         Cancel
                     </button>

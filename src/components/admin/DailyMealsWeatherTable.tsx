@@ -35,13 +35,13 @@ const CATEGORY_ICON: Record<WeatherConditionCategory, typeof Sun> = {
 
 function WeatherCell({ weather }: { weather: DailyWeather | null }) {
     if (!weather) {
-        return <span className="text-xs text-gray-300">—</span>;
+        return <span className="text-xs text-slate-500">—</span>;
     }
     const Icon = CATEGORY_ICON[weather.conditionCategory] ?? CloudSun;
     return (
         <span className="inline-flex items-center gap-1.5 text-xs">
             <Icon size={15} className={weather.conditionCategory === 'sunny' ? 'text-amber-500' : 'text-sky-500'} aria-hidden="true" />
-            <span className="font-semibold text-gray-700">{weather.condition}</span>
+            <span className="font-semibold text-slate-700">{weather.condition}</span>
             <span className="font-medium text-sky-600">
                 {Math.round(weather.tempHigh)}° / {Math.round(weather.tempLow)}°F
             </span>
@@ -104,20 +104,20 @@ function HeadlineCell({ fullDate, headlines }: { fullDate: string; headlines: Da
             <div className="flex min-w-64 flex-col gap-1.5">
                 {drafts.map((draft, i) => (
                     <div key={i} className="flex items-center gap-1.5">
-                        <span className="w-4 flex-shrink-0 text-right text-xs font-bold text-gray-400">{i + 1}.</span>
+                        <span className="w-4 flex-shrink-0 text-right text-xs font-bold text-slate-600">{i + 1}.</span>
                         <input
                             value={draft.headline}
                             onChange={(e) => setDraft(i, 'headline', e.target.value)}
                             placeholder={`Headline ${i + 1}`}
                             aria-label={`Headline ${i + 1} for ${fullDate}`}
-                            className="w-full rounded-lg border border-gray-300 px-2 py-1 text-xs text-gray-900 focus:border-sky-500 focus:outline-none"
+                            className="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-900 focus:border-sky-500 focus:outline-none"
                         />
                         <input
                             value={draft.source}
                             onChange={(e) => setDraft(i, 'source', e.target.value)}
                             placeholder="Outlet"
                             aria-label={`Headline ${i + 1} source for ${fullDate}`}
-                            className="w-24 flex-shrink-0 rounded-lg border border-gray-300 px-2 py-1 text-xs text-gray-900 focus:border-sky-500 focus:outline-none"
+                            className="w-24 flex-shrink-0 rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
                         />
                     </div>
                 ))}
@@ -126,14 +126,14 @@ function HeadlineCell({ fullDate, headlines }: { fullDate: string; headlines: Da
                         type="button"
                         onClick={save}
                         disabled={!hasContent || saving}
-                        className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-2 py-1 text-xs font-bold text-white disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2 py-1 text-xs font-bold text-white disabled:opacity-50"
                     >
                         <Check size={12} /> Save
                     </button>
                     <button
                         type="button"
                         onClick={() => setEditing(false)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-gray-300 px-2 py-1 text-xs font-semibold text-gray-600"
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-600"
                     >
                         <X size={12} /> Cancel
                     </button>
@@ -144,37 +144,37 @@ function HeadlineCell({ fullDate, headlines }: { fullDate: string; headlines: Da
 
     return (
         <span className="group inline-flex max-w-80 items-start gap-1.5 text-xs">
-            <Newspaper size={14} className="mt-0.5 flex-shrink-0 text-gray-400" aria-hidden="true" />
+            <Newspaper size={14} className="mt-0.5 flex-shrink-0 text-slate-400" aria-hidden="true" />
             {headlines.length > 0 ? (
                 <ol className="flex flex-col gap-0.5">
                     {uniqueHeadlines.map((item) => (
                         <li key={item.id ?? item.rank} className="line-clamp-2">
-                            <span className="font-bold text-gray-400">{item.rank}. </span>
+                            <span className="font-bold text-slate-600">{item.rank}. </span>
                             {item.url ? (
                                 <a
                                     href={item.url}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="font-medium text-gray-700 underline decoration-gray-300 underline-offset-2 hover:text-sky-700"
+                                    className="font-medium text-slate-700 underline decoration-slate-300 underline-offset-2 hover:text-sky-700"
                                 >
                                     {item.headline}
                                 </a>
                             ) : (
-                                <span className="font-medium text-gray-700">{item.headline}</span>
+                                <span className="font-medium text-slate-700">{item.headline}</span>
                             )}
-                            <span className="text-gray-400"> — {item.source}</span>
+                            <span className="text-slate-600"> — {item.source}</span>
                         </li>
                     ))}
                 </ol>
             ) : (
-                <span className="text-gray-300">—</span>
+                <span className="text-slate-500">—</span>
             )}
             <button
                 type="button"
                 onClick={startEditing}
                 title={headlines.length > 0 ? 'Correct headlines' : 'Record headlines'}
                 aria-label={`${headlines.length > 0 ? 'Correct' : 'Record'} headlines for ${fullDate}`}
-                className="mt-0.5 flex-shrink-0 rounded p-0.5 text-gray-300 opacity-0 hover:text-sky-600 focus:opacity-100 group-hover:opacity-100"
+                className="mt-0.5 flex-shrink-0 rounded p-0.5 text-slate-300 opacity-0 hover:text-sky-600 focus:opacity-100 group-hover:opacity-100"
             >
                 <Pencil size={12} />
             </button>
@@ -208,20 +208,20 @@ export function DailyMealsWeatherTable({ rows, title, subtitle }: DailyMealsWeat
     const daysWithWeather = serviceDays.filter((row) => weatherByDate[row.fullDate]).length;
 
     return (
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
-            <h3 className="font-bold text-lg text-gray-900 flex items-center gap-2">
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
                 <UtensilsCrossed size={20} className="text-orange-500" />
                 {title}
             </h3>
-            {subtitle && <p className="text-sm text-gray-500 mt-1">{subtitle}</p>}
+            {subtitle && <p className="text-sm text-slate-500 mt-1">{subtitle}</p>}
             {serviceDays.length === 0 ? (
-                <p className="text-sm text-gray-400 mt-4">No meal service days in this period.</p>
+                <p className="text-sm text-slate-600 mt-4">No meal service days in this period.</p>
             ) : (
                 <>
-                    <div className="mt-4 max-h-96 overflow-auto rounded-xl border border-gray-100">
+                    <div className="mt-4 max-h-96 overflow-auto rounded-xl border border-slate-100">
                         <table className="w-full text-sm">
-                            <thead className="sticky top-0 bg-gray-50">
-                                <tr className="text-left text-xs uppercase tracking-wider text-gray-500">
+                            <thead className="sticky top-0 bg-slate-50">
+                                <tr className="text-left text-xs uppercase tracking-wider text-slate-500">
                                     <th className="px-4 py-2.5 font-bold">
                                         <span className="inline-flex items-center gap-1.5">
                                             <CalendarDays size={13} /> Date
@@ -237,18 +237,18 @@ export function DailyMealsWeatherTable({ rows, title, subtitle }: DailyMealsWeat
                             </thead>
                             <tbody>
                                 {serviceDays.map((row) => (
-                                    <tr key={row.fullDate} className="border-t border-gray-100 hover:bg-gray-50/60">
-                                        <td className="px-4 py-2.5 font-semibold text-gray-900 whitespace-nowrap">
+                                    <tr key={row.fullDate} className="border-t border-slate-100 hover:bg-slate-50/60">
+                                        <td className="px-4 py-2.5 font-semibold text-slate-900 whitespace-nowrap">
                                             {row.dateLabel || row.fullDate}
                                         </td>
-                                        <td className="px-4 py-2.5 text-gray-600 whitespace-nowrap text-xs font-medium">
+                                        <td className="px-4 py-2.5 text-slate-600 whitespace-nowrap text-xs font-medium">
                                             {getWeekdayName(row.fullDate) ?? '—'}
                                         </td>
-                                        <td className="px-4 py-2.5 text-right font-bold text-gray-900 tabular-nums">
+                                        <td className="px-4 py-2.5 text-right font-bold text-slate-900 tabular-nums">
                                             {row.meals.toLocaleString()}
                                         </td>
                                         {showGuests && (
-                                            <td className="px-4 py-2.5 text-right text-gray-600 tabular-nums">
+                                            <td className="px-4 py-2.5 text-right text-slate-600 tabular-nums">
                                                 {row.uniqueGuests ?? '—'}
                                             </td>
                                         )}
@@ -259,11 +259,11 @@ export function DailyMealsWeatherTable({ rows, title, subtitle }: DailyMealsWeat
                                             {(() => {
                                                 const holiday = getFederalHoliday(row.fullDate);
                                                 return holiday ? (
-                                                    <span className="inline-flex items-center rounded-full bg-violet-50 border border-violet-200 px-2 py-0.5 font-semibold text-violet-700">
+                                                    <span className="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 font-semibold text-emerald-700">
                                                         {holiday}
                                                     </span>
                                                 ) : (
-                                                    <span className="text-gray-300">—</span>
+                                                    <span className="text-slate-500">—</span>
                                                 );
                                             })()}
                                         </td>
@@ -279,7 +279,7 @@ export function DailyMealsWeatherTable({ rows, title, subtitle }: DailyMealsWeat
                         </table>
                     </div>
                     {daysWithWeather === 0 && (
-                        <p className={cn('text-xs text-gray-400 mt-3')}>
+                        <p className={cn('text-xs text-slate-600 mt-3')}>
                             No weather recorded for these days yet — rows appear as service days are saved.
                         </p>
                     )}

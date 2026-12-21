@@ -577,14 +577,14 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                     e.preventDefault();
                     void handleConfirmCheckIn();
                 }}
-                className="holiday-panel-contain bg-white rounded-3xl shadow-2xl max-w-lg w-full max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain border border-slate-200 animate-in fade-in zoom-in duration-150"
+                className="holiday-panel-contain bg-white rounded-3xl shadow-xl max-w-lg w-full max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain border border-slate-200 animate-in fade-in zoom-in duration-150"
             >
                 <div className="bg-emerald-800 text-white p-6 flex items-center justify-between">
                     <div>
                         <div className="text-xs font-bold uppercase tracking-wider text-emerald-200">
                             {editing ? 'Edit Cards and Notes' : 'Event Day Check-In'}
                         </div>
-                        <h2 className="text-xl font-black mt-0.5">
+                        <h2 className="text-xl font-extrabold mt-0.5">
                             Ticket #{registration.ticketNumber} – {registration.parentName}
                         </h2>
                     </div>
@@ -713,7 +713,7 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                                                 <span>{tile.status.badge}</span>
                                             </span>
                                         </div>
-                                        <div className="text-xl font-black tabular-nums text-slate-900">
+                                        <div className="text-xl font-extrabold tabular-nums text-slate-900">
                                             {isWaitlist ? tile.recorded : `${tile.recorded} / ${tile.eligible}`}
                                         </div>
                                         <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/80">
@@ -1081,7 +1081,7 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
 
     return (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="holiday-panel-contain bg-white rounded-3xl shadow-2xl max-w-xl w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in duration-150">
+            <div className="holiday-panel-contain bg-white rounded-3xl shadow-xl max-w-xl w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in duration-150">
                 <div className="bg-emerald-900 text-white p-6 flex items-center justify-between">
                     <div>
                         <div className="text-xs font-bold uppercase tracking-wider text-emerald-200">
@@ -1089,7 +1089,7 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                                 ? (isWaitlistMode ? 'Waitlist Entry Saved' : 'Walk-In Registered')
                                 : (isWaitlistMode ? 'Holiday Waitlist' : 'In-Person Walk-In')}
                         </div>
-                        <h2 className="text-xl font-black mt-0.5">
+                        <h2 className="text-xl font-extrabold mt-0.5">
                             {savedRegistration
                                 ? `Ticket #${savedRegistration.ticketNumber} – ${savedRegistration.parentName}`
                                 : (isWaitlistMode ? 'Add Family to Waitlist' : 'Register Family On-Site')}
@@ -1121,7 +1121,7 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                                 </div>
                                 <div
                                     data-testid="walkin-confirmed-ticket"
-                                    className="mt-1 font-mono text-5xl font-black tracking-tight text-emerald-950"
+                                    className="mt-1 font-mono text-5xl font-extrabold tracking-tight text-emerald-950"
                                 >
                                     #{savedRegistration.ticketNumber}
                                 </div>
@@ -1695,13 +1695,13 @@ export const HolidayEditRegistrationModal = memo(function HolidayEditRegistratio
 
     return (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="holiday-panel-contain bg-white rounded-3xl shadow-2xl max-w-xl w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in duration-150">
+            <div className="holiday-panel-contain bg-white rounded-3xl shadow-xl max-w-xl w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in duration-150">
                 <div className="bg-emerald-900 text-white p-6 flex items-center justify-between">
                     <div>
                         <div className="text-xs font-bold uppercase tracking-wider text-emerald-200">
                             Edit Registration
                         </div>
-                        <h2 className="text-xl font-black mt-0.5">
+                        <h2 className="text-xl font-extrabold mt-0.5">
                             Ticket #{registration.ticketNumber} – {registration.timeSlot || 'Waitlist'}
                         </h2>
                     </div>
@@ -1878,7 +1878,7 @@ export const HolidayShareModal = memo(function HolidayShareModal({
 
     return (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="holiday-panel-contain bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 text-center space-y-4 border border-slate-200 animate-in fade-in zoom-in duration-150">
+            <div className="holiday-panel-contain bg-white rounded-3xl shadow-xl max-w-md w-full p-6 text-center space-y-4 border border-slate-200 animate-in fade-in zoom-in duration-150">
                 <div className="inline-flex p-3 bg-emerald-50 text-emerald-700 rounded-2xl">
                     <QrCode className="w-8 h-8" />
                 </div>

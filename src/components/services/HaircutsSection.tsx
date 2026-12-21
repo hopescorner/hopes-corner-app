@@ -52,7 +52,7 @@ type ListFilter = 'active' | 'assigned' | 'waiting' | 'done' | 'cancelled';
 const STATUS_BADGE: Record<string, { label: string; className: string }> = {
     assigned: {
         label: 'Assigned',
-        className: 'bg-violet-100 text-violet-800 border-violet-200 dark:bg-violet-950/60 dark:text-violet-200 dark:border-violet-800',
+        className: 'bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-800',
     },
     waiting: {
         label: 'Waiting',
@@ -64,7 +64,7 @@ const STATUS_BADGE: Record<string, { label: string; className: string }> = {
     },
     cancelled: {
         label: 'Cancelled',
-        className: 'bg-gray-100 text-gray-700 border-gray-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+        className: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
     },
     no_show: {
         label: 'No-Show',
@@ -472,7 +472,7 @@ export function HaircutsSection() {
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div>
                     <div className="flex flex-wrap items-center gap-2.5">
-                        <h2 className="text-2xl font-black text-gray-900 dark:text-slate-50">
+                        <h2 className="text-2xl font-extrabold text-slate-900 dark:text-slate-50">
                             {viewMode === 'photos' ? 'Haircut Photos & Waivers' : 'Haircut Schedule'}
                         </h2>
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200">
@@ -480,7 +480,7 @@ export function HaircutsSection() {
                             Live sync
                         </span>
                     </div>
-                    <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
+                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                         {viewMode === 'photos'
                             ? 'Browse, search, and download signed photo waivers and before/after haircut photos from any haircut day.'
                             : 'Manage stylist chairs, waiting guests, cancellations, and optional photo waivers in real time.'}
@@ -493,8 +493,8 @@ export function HaircutsSection() {
                             <ServiceDatePicker selectedDate={selectedDate} onDateChange={setSelectedDate} isAdmin={isAdmin} />
 
                             {isAdmin && pastHaircutDays.length > 0 && (
-                                <label className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-700 shadow-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                                    <Calendar size={14} className="text-violet-600 dark:text-violet-400 shrink-0" aria-hidden="true" />
+                                <label className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                                    <Calendar size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
                                     <span className="sr-only">Past haircut days</span>
                                     <select
                                         aria-label="Past haircut days"
@@ -530,15 +530,15 @@ export function HaircutsSection() {
                         </>
                     )}
 
-                    <div className="inline-flex rounded-xl border border-gray-200 bg-gray-100 p-1 dark:border-slate-700 dark:bg-slate-800">
+                    <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-800">
                         <button
                             type="button"
                             onClick={() => setViewMode('board')}
                             className={cn(
                                 'inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors',
                                 viewMode === 'board'
-                                    ? 'bg-white text-gray-900 shadow-xs dark:bg-slate-900 dark:text-slate-100'
-                                    : 'text-gray-600 hover:text-gray-900 dark:text-slate-300',
+                                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-slate-100'
+                                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300',
                             )}
                         >
                             <LayoutGrid size={14} aria-hidden="true" />
@@ -550,8 +550,8 @@ export function HaircutsSection() {
                             className={cn(
                                 'inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors',
                                 viewMode === 'list'
-                                    ? 'bg-white text-gray-900 shadow-xs dark:bg-slate-900 dark:text-slate-100'
-                                    : 'text-gray-600 hover:text-gray-900 dark:text-slate-300',
+                                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-slate-100'
+                                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300',
                             )}
                         >
                             <List size={14} aria-hidden="true" />
@@ -563,14 +563,14 @@ export function HaircutsSection() {
                             className={cn(
                                 'inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors',
                                 viewMode === 'photos'
-                                    ? 'bg-white text-gray-900 shadow-xs dark:bg-slate-900 dark:text-slate-100'
-                                    : 'text-gray-600 hover:text-gray-900 dark:text-slate-300',
+                                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-slate-100'
+                                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300',
                             )}
                         >
                             <Camera size={14} aria-hidden="true" />
                             Photos & Waivers
                             {totalWaiverCount > 0 && (
-                                <span className="rounded-full bg-violet-100 px-1.5 py-0.5 text-[10px] font-black text-violet-800 dark:bg-violet-950/70 dark:text-violet-200">
+                                <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200">
                                     {totalWaiverCount}
                                 </span>
                             )}
@@ -581,7 +581,7 @@ export function HaircutsSection() {
                         <button
                             type="button"
                             onClick={() => setQuickAddTarget({ open: true, slotTime: null, stylistName: null })}
-                            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-violet-600 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-xs transition-colors hover:bg-violet-700 active:scale-95"
+                            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-xs transition-colors hover:bg-emerald-700 active:scale-95"
                         >
                             <Plus size={16} aria-hidden="true" />
                             Add Guest
@@ -605,31 +605,31 @@ export function HaircutsSection() {
 
             {/* Summary Strip */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-                <div className="rounded-xl border border-violet-200 bg-violet-50/70 px-3.5 py-2.5 dark:border-violet-800 dark:bg-violet-950/40">
-                    <p className="text-[10px] font-black uppercase tracking-wider text-violet-700 dark:text-violet-300">Assigned</p>
-                    <p className="text-xl font-black text-violet-950 dark:text-violet-50">{assignedCount}</p>
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 dark:border-emerald-800 dark:bg-emerald-950/40">
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Assigned</p>
+                    <p className="text-xl font-extrabold text-emerald-950 dark:text-emerald-50">{assignedCount}</p>
                 </div>
                 <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 dark:border-amber-800 dark:bg-amber-950/40">
-                    <p className="text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300">Waiting</p>
-                    <p className="text-xl font-black text-amber-950 dark:text-amber-50">{waitingCount}</p>
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">Waiting</p>
+                    <p className="text-xl font-extrabold text-amber-950 dark:text-amber-50">{waitingCount}</p>
                 </div>
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 dark:border-emerald-800 dark:bg-emerald-950/40">
-                    <p className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Done</p>
-                    <p className="text-xl font-black text-emerald-950 dark:text-emerald-50">{doneCount}</p>
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Done</p>
+                    <p className="text-xl font-extrabold text-emerald-950 dark:text-emerald-50">{doneCount}</p>
                 </div>
-                <div className="rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 dark:border-slate-700 dark:bg-slate-800">
-                    <p className="text-[10px] font-black uppercase tracking-wider text-gray-500 dark:text-slate-400">Open Chairs</p>
-                    <p className="text-xl font-black text-gray-900 dark:text-slate-100">
-                        {openSlotsCount} <span className="text-xs font-bold text-gray-400">/ {totalBoardSlots}</span>
+                <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 dark:border-slate-700 dark:bg-slate-800">
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Open Chairs</p>
+                    <p className="text-xl font-extrabold text-slate-900 dark:text-slate-100">
+                        {openSlotsCount} <span className="text-xs font-bold text-slate-400">/ {totalBoardSlots}</span>
                     </p>
                 </div>
-                <div className="rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 dark:border-slate-700 dark:bg-slate-800">
-                    <p className="text-[10px] font-black uppercase tracking-wider text-gray-500 dark:text-slate-400">Photo Waivers</p>
-                    <p className="text-xl font-black text-gray-900 dark:text-slate-100">{waiverCount}</p>
+                <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 dark:border-slate-700 dark:bg-slate-800">
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Photo Waivers</p>
+                    <p className="text-xl font-extrabold text-slate-900 dark:text-slate-100">{waiverCount}</p>
                 </div>
-                <div className="rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 dark:border-slate-700 dark:bg-slate-800">
-                    <p className="text-[10px] font-black uppercase tracking-wider text-gray-500 dark:text-slate-400">Cancelled / No-Show</p>
-                    <p className="text-xl font-black text-gray-900 dark:text-slate-100">{cancelledRecords.length}</p>
+                <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 dark:border-slate-700 dark:bg-slate-800">
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Cancelled / No-Show</p>
+                    <p className="text-xl font-extrabold text-slate-900 dark:text-slate-100">{cancelledRecords.length}</p>
                 </div>
             </div>
 
@@ -637,10 +637,10 @@ export function HaircutsSection() {
             {movingRecord && !readOnly && (
                 <div
                     role="status"
-                    className="sticky top-2 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-violet-500 bg-violet-50 px-4 py-3 shadow-lg dark:border-violet-600 dark:bg-violet-950"
+                    className="sticky top-2 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 px-4 py-3 shadow-lg dark:border-emerald-600 dark:bg-emerald-950"
                 >
-                    <div className="flex items-center gap-2.5 text-sm font-bold text-violet-950 dark:text-violet-100">
-                        <ArrowLeftRight size={18} className="text-violet-600 dark:text-violet-300 shrink-0" aria-hidden="true" />
+                    <div className="flex items-center gap-2.5 text-sm font-bold text-emerald-950 dark:text-emerald-100">
+                        <ArrowLeftRight size={18} className="text-emerald-600 dark:text-emerald-300 shrink-0" aria-hidden="true" />
                         <span>
                             Moving <strong>{guestNameById.get(movingRecord.guestId) || 'Guest'}</strong>
                             {movingRecord.slotTime && movingRecord.stylistName
@@ -663,7 +663,7 @@ export function HaircutsSection() {
                         <button
                             type="button"
                             onClick={() => setMovingRecordId(null)}
-                            className="min-h-[38px] rounded-xl border border-gray-300 bg-white px-3 py-1.5 text-xs font-bold text-gray-700 hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                            className="min-h-[38px] rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                         >
                             Cancel Move
                         </button>
@@ -677,7 +677,7 @@ export function HaircutsSection() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                             <Clock size={16} className="text-amber-700 dark:text-amber-300" aria-hidden="true" />
-                            <h3 className="text-sm font-black text-amber-900 dark:text-amber-100">
+                            <h3 className="text-sm font-extrabold text-amber-900 dark:text-amber-100">
                                 Waiting / Walk-in Queue ({waitingQueue.length})
                             </h3>
                         </div>
@@ -698,22 +698,22 @@ export function HaircutsSection() {
                                     className={cn(
                                         'flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-white p-3 dark:bg-slate-900',
                                         isMovingThis
-                                            ? 'border-violet-500 ring-2 ring-violet-400/50'
+                                            ? 'border-emerald-500 ring-2 ring-emerald-400/50'
                                             : 'border-amber-200 dark:border-amber-800',
                                     )}
                                 >
                                     <div className="flex items-center gap-2.5 min-w-0">
-                                        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-xs font-black text-amber-900">
+                                        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-xs font-extrabold text-amber-900">
                                             #{index + 1}
                                         </span>
                                         <div className="min-w-0">
-                                            <p className="truncate text-sm font-bold text-gray-900 dark:text-slate-100">
+                                            <p className="truncate text-sm font-bold text-slate-900 dark:text-slate-100">
                                                 {guestName}
                                             </p>
                                             <div className="flex items-center gap-1.5 mt-0.5">
                                                 {renderMediaBadge(record)}
                                                 {record.notes && (
-                                                    <span className="truncate text-[11px] text-gray-500">{record.notes}</span>
+                                                    <span className="truncate text-[11px] text-slate-500">{record.notes}</span>
                                                 )}
                                             </div>
                                         </div>
@@ -733,7 +733,7 @@ export function HaircutsSection() {
                                                             'waiting',
                                                         )
                                                     }
-                                                    className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-violet-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-violet-700 disabled:opacity-50"
+                                                    className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
                                                 >
                                                     Assign {displayHaircutSlotTime(nextAvailableSlot.slotTime)}
                                                 </button>
@@ -745,7 +745,7 @@ export function HaircutsSection() {
                                                     setMovingRecordId(isMovingThis ? null : record.id);
                                                     setViewMode('board');
                                                 }}
-                                                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-bold text-gray-700 hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                             >
                                                 <ArrowLeftRight size={12} aria-hidden="true" />
                                                 Pick Slot
@@ -765,7 +765,7 @@ export function HaircutsSection() {
                                                 onClick={() => setMediaTarget({ record })}
                                                 aria-label={`Photo waiver and photos for ${guestName}`}
                                                 title="Photo waiver & before/after photos (optional)"
-                                                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-gray-200 bg-white p-1.5 text-gray-600 hover:bg-violet-50 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                                                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
                                             >
                                                 <Camera size={14} aria-hidden="true" />
                                             </button>
@@ -775,7 +775,7 @@ export function HaircutsSection() {
                                                 onClick={() => void handleStatusChange(record.id, 'no_show', guestName)}
                                                 aria-label={`Mark ${guestName} no-show`}
                                                 title="Mark no-show"
-                                                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-gray-200 bg-white p-1.5 text-gray-500 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:bg-slate-800"
+                                                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:bg-slate-800"
                                             >
                                                 <UserX size={14} aria-hidden="true" />
                                             </button>
@@ -785,7 +785,7 @@ export function HaircutsSection() {
                                                 onClick={() => void handleStatusChange(record.id, 'cancelled', guestName)}
                                                 aria-label={`Cancel ${guestName} haircut`}
                                                 title="Cancel slot"
-                                                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-gray-200 bg-white p-1.5 text-gray-500 hover:bg-red-50 hover:text-red-600 dark:border-slate-700 dark:bg-slate-800"
+                                                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600 dark:border-slate-700 dark:bg-slate-800"
                                             >
                                                 <XCircle size={14} aria-hidden="true" />
                                             </button>
@@ -801,17 +801,17 @@ export function HaircutsSection() {
             {/* Board View */}
             {viewMode === 'board' ? (
                 <div className="space-y-4">
-                    <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-xs dark:border-slate-700 dark:bg-slate-900">
+                    <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-700 dark:bg-slate-900">
                         <table className="min-w-full border-collapse">
                             <thead>
-                                <tr className="bg-gray-50 dark:bg-slate-800/80">
-                                    <th className="sticky left-0 z-10 border-b border-r border-gray-200 bg-gray-50 px-3 py-3 text-left text-xs font-black uppercase tracking-wide text-gray-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                                <tr className="bg-slate-50 dark:bg-slate-800/80">
+                                    <th className="sticky left-0 z-10 border-b border-r border-slate-200 bg-slate-50 px-3 py-3 text-left text-xs font-extrabold uppercase tracking-wide text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                                         Time
                                     </th>
                                     {HAIRCUT_STYLISTS.map((stylist) => (
                                         <th
                                             key={stylist}
-                                            className="min-w-[210px] border-b border-r border-gray-200 px-3 py-3 text-left text-xs font-black uppercase tracking-wide text-gray-600 last:border-r-0 dark:border-slate-700 dark:text-slate-300"
+                                            className="min-w-[210px] border-b border-r border-slate-200 px-3 py-3 text-left text-xs font-extrabold uppercase tracking-wide text-slate-600 last:border-r-0 dark:border-slate-700 dark:text-slate-300"
                                         >
                                             {stylist}
                                         </th>
@@ -821,7 +821,7 @@ export function HaircutsSection() {
                             <tbody>
                                 {slots.map((slot) => (
                                     <tr key={slot}>
-                                        <td className="sticky left-0 z-10 border-b border-r border-gray-100 bg-white px-3 py-3 text-xs sm:text-sm font-bold text-gray-700 whitespace-nowrap dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
+                                        <td className="sticky left-0 z-10 border-b border-r border-slate-100 bg-white px-3 py-3 text-xs sm:text-sm font-bold text-slate-700 whitespace-nowrap dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
                                             {displayHaircutSlotTime(slot)}
                                         </td>
                                         {HAIRCUT_STYLISTS.map((stylist) => {
@@ -846,24 +846,24 @@ export function HaircutsSection() {
                                             return (
                                                 <td
                                                     key={`${slot}-${stylist}`}
-                                                    className="border-b border-r border-gray-100 p-2 align-top last:border-r-0 dark:border-slate-800"
+                                                    className="border-b border-r border-slate-100 p-2 align-top last:border-r-0 dark:border-slate-800"
                                                 >
                                                     {cellRecord ? (
                                                         <div
                                                             className={cn(
                                                                 'rounded-xl border p-2.5 space-y-2 transition-all',
                                                                 isMovingSource
-                                                                    ? 'border-violet-500 bg-violet-50 ring-2 ring-violet-400/50 dark:border-violet-500 dark:bg-violet-950/60'
+                                                                    ? 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-400/50 dark:border-emerald-500 dark:bg-emerald-950/60'
                                                                     : status === 'done'
                                                                       ? 'border-emerald-200 bg-emerald-50/50 dark:border-emerald-800 dark:bg-emerald-950/20'
                                                                       : status === 'waiting'
                                                                         ? 'border-amber-200 bg-amber-50/60 dark:border-amber-800 dark:bg-amber-950/20'
-                                                                        : 'border-violet-200 bg-violet-50/60 dark:border-violet-800 dark:bg-violet-950/20',
+                                                                        : 'border-emerald-200 bg-emerald-50/60 dark:border-emerald-800 dark:bg-emerald-950/20',
                                                             )}
                                                         >
                                                             <div className="flex items-start justify-between gap-1.5">
                                                                 <div className="min-w-0">
-                                                                    <p className="truncate text-sm font-bold text-gray-900 dark:text-slate-100">
+                                                                    <p className="truncate text-sm font-bold text-slate-900 dark:text-slate-100">
                                                                         {guestName}
                                                                     </p>
                                                                     <div className="mt-1 flex flex-wrap items-center gap-1">
@@ -881,7 +881,7 @@ export function HaircutsSection() {
                                                             </div>
 
                                                             {cellRecord.notes && (
-                                                                <p className="truncate text-[11px] font-medium text-gray-600 dark:text-slate-400">
+                                                                <p className="truncate text-[11px] font-medium text-slate-600 dark:text-slate-400">
                                                                     {cellRecord.notes}
                                                                 </p>
                                                             )}
@@ -893,7 +893,7 @@ export function HaircutsSection() {
                                                                     onClick={() =>
                                                                         void handleMoveOrSwap(movingRecord.id, slot, stylist)
                                                                     }
-                                                                    className="w-full min-h-[36px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-violet-600 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-violet-700 disabled:opacity-50"
+                                                                    className="w-full min-h-[36px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
                                                                 >
                                                                     <ArrowLeftRight size={13} aria-hidden="true" />
                                                                     Swap with {guestName}
@@ -945,7 +945,7 @@ export function HaircutsSection() {
                                                                                     guestName,
                                                                                 )
                                                                             }
-                                                                            className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-gray-200 bg-white px-2 py-1 text-[11px] font-semibold text-gray-700 hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                                                            className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                                                         >
                                                                             Reopen
                                                                         </button>
@@ -964,8 +964,8 @@ export function HaircutsSection() {
                                                                         className={cn(
                                                                             'inline-flex min-h-[34px] min-w-[34px] items-center justify-center rounded-lg border p-1.5 transition-colors',
                                                                             isMovingSource
-                                                                                ? 'border-violet-600 bg-violet-600 text-white'
-                                                                                : 'border-gray-200 bg-white text-gray-600 hover:border-violet-300 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
+                                                                                ? 'border-emerald-600 bg-emerald-600 text-white'
+                                                                                : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
                                                                         )}
                                                                     >
                                                                         <ArrowLeftRight size={13} aria-hidden="true" />
@@ -980,7 +980,7 @@ export function HaircutsSection() {
                                                                             'inline-flex min-h-[34px] min-w-[34px] items-center justify-center rounded-lg border p-1.5 transition-colors',
                                                                             cellRecord.photoWaiverSignedAt
                                                                                 ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                                                                : 'border-gray-200 bg-white text-gray-600 hover:border-violet-300 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
+                                                                                : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
                                                                         )}
                                                                     >
                                                                         <Camera size={13} aria-hidden="true" />
@@ -998,7 +998,7 @@ export function HaircutsSection() {
                                                                         }
                                                                         aria-label={`Mark ${guestName} no-show`}
                                                                         title="Mark no-show (frees slot)"
-                                                                        className="inline-flex min-h-[34px] min-w-[34px] items-center justify-center rounded-lg border border-gray-200 bg-white p-1.5 text-gray-500 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
+                                                                        className="inline-flex min-h-[34px] min-w-[34px] items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
                                                                     >
                                                                         <UserX size={13} aria-hidden="true" />
                                                                     </button>
@@ -1015,7 +1015,7 @@ export function HaircutsSection() {
                                                                         }
                                                                         aria-label={`Cancel ${guestName} haircut`}
                                                                         title="Cancel slot (frees slot)"
-                                                                        className="inline-flex min-h-[34px] min-w-[34px] items-center justify-center rounded-lg border border-gray-200 bg-white p-1.5 text-gray-500 hover:border-red-300 hover:bg-red-50 hover:text-red-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
+                                                                        className="inline-flex min-h-[34px] min-w-[34px] items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 hover:border-red-300 hover:bg-red-50 hover:text-red-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
                                                                     >
                                                                         <XCircle size={13} aria-hidden="true" />
                                                                     </button>
@@ -1040,7 +1040,7 @@ export function HaircutsSection() {
                                                             onClick={() =>
                                                                 void handleMoveOrSwap(movingRecord.id, slot, stylist)
                                                             }
-                                                            className="w-full min-h-[54px] rounded-xl border-2 border-dashed border-violet-400 bg-violet-50/80 px-3 py-2 text-center text-xs font-black text-violet-700 hover:bg-violet-100 disabled:opacity-50 dark:border-violet-600 dark:bg-violet-950/50 dark:text-violet-200"
+                                                            className="w-full min-h-[54px] rounded-xl border-2 border-dashed border-emerald-400 bg-emerald-50/80 px-3 py-2 text-center text-xs font-extrabold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-200"
                                                         >
                                                             Drop Here
                                                         </button>
@@ -1055,12 +1055,12 @@ export function HaircutsSection() {
                                                                 })
                                                             }
                                                             aria-label={`Assign ${stylist} at ${displayHaircutSlotTime(slot)}`}
-                                                            className="w-full min-h-[54px] rounded-xl border border-dashed border-gray-200 px-3 py-2 text-left text-xs font-semibold text-gray-400 transition-colors hover:border-violet-300 hover:bg-violet-50/40 hover:text-violet-700 dark:border-slate-700 dark:hover:border-violet-700 dark:hover:text-violet-300"
+                                                            className="w-full min-h-[54px] rounded-xl border border-dashed border-slate-200 px-3 py-2 text-left text-xs font-semibold text-slate-400 transition-colors hover:border-emerald-300 hover:bg-emerald-50/40 hover:text-emerald-700 dark:border-slate-700 dark:hover:border-emerald-700 dark:hover:text-emerald-300"
                                                         >
                                                             + Open
                                                         </button>
                                                     ) : (
-                                                        <div className="min-h-[54px] rounded-xl border border-dashed border-gray-100 px-3 py-2 text-xs text-gray-300 dark:border-slate-800">
+                                                        <div className="min-h-[54px] rounded-xl border border-dashed border-slate-100 px-3 py-2 text-xs text-slate-300 dark:border-slate-800">
                                                             Open
                                                         </div>
                                                     )}
@@ -1075,11 +1075,11 @@ export function HaircutsSection() {
 
                     {/* Cancelled & No-Show Tray */}
                     {cancelledRecords.length > 0 && (
-                        <div className="rounded-2xl border border-gray-200 bg-white overflow-hidden dark:border-slate-700 dark:bg-slate-900">
+                        <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden dark:border-slate-700 dark:bg-slate-900">
                             <button
                                 type="button"
                                 onClick={() => setShowCancelledTray((prev) => !prev)}
-                                className="flex w-full min-h-[48px] items-center justify-between px-4 py-3 text-left text-sm font-bold text-gray-700 hover:bg-gray-50 dark:text-slate-200 dark:hover:bg-slate-800"
+                                className="flex w-full min-h-[48px] items-center justify-between px-4 py-3 text-left text-sm font-bold text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
                                 aria-expanded={showCancelledTray}
                             >
                                 <span>Cancelled & No-Show ({cancelledRecords.length})</span>
@@ -1089,7 +1089,7 @@ export function HaircutsSection() {
                                 />
                             </button>
                             {showCancelledTray && (
-                                <div className="divide-y divide-gray-100 border-t border-gray-100 dark:divide-slate-800 dark:border-slate-800">
+                                <div className="divide-y divide-slate-100 border-t border-slate-100 dark:divide-slate-800 dark:border-slate-800">
                                     {cancelledRecords.map((record) => {
                                         const guestName = guestNameById.get(record.guestId) || 'Guest';
                                         const meta = STATUS_BADGE[record.status] || STATUS_BADGE.cancelled;
@@ -1100,7 +1100,7 @@ export function HaircutsSection() {
                                                 className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
                                             >
                                                 <div className="flex flex-wrap items-center gap-2 min-w-0">
-                                                    <span className="text-sm font-bold text-gray-900 dark:text-slate-100">
+                                                    <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
                                                         {guestName}
                                                     </span>
                                                     <span
@@ -1112,7 +1112,7 @@ export function HaircutsSection() {
                                                         {meta.label}
                                                     </span>
                                                     {record.slotTime && (
-                                                        <span className="text-xs font-medium text-gray-500">
+                                                        <span className="text-xs font-medium text-slate-500">
                                                             was {displayHaircutSlotTime(record.slotTime)}
                                                             {record.stylistName ? ` · ${record.stylistName}` : ''}
                                                         </span>
@@ -1124,7 +1124,7 @@ export function HaircutsSection() {
                                                             type="button"
                                                             disabled={isBusy}
                                                             onClick={() => void handleRebookCancelled(record)}
-                                                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-3 py-1 text-xs font-bold text-violet-800 hover:bg-violet-100 disabled:opacity-50"
+                                                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
                                                         >
                                                             <RefreshCw size={12} aria-hidden="true" />
                                                             Re-book
@@ -1135,7 +1135,7 @@ export function HaircutsSection() {
                                                                 disabled={isBusy}
                                                                 onClick={() => void handleDelete(record.id)}
                                                                 aria-label={`Delete ${guestName} cancelled haircut`}
-                                                                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-gray-200 bg-white p-1.5 text-gray-400 hover:text-red-600 dark:border-slate-700 dark:bg-slate-800"
+                                                                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-400 hover:text-red-600 dark:border-slate-700 dark:bg-slate-800"
                                                             >
                                                                 <Trash2 size={14} aria-hidden="true" />
                                                             </button>
@@ -1171,8 +1171,8 @@ export function HaircutsSection() {
                                     className={cn(
                                         'min-h-[38px] rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors',
                                         listFilter === tab.id
-                                            ? 'border-violet-600 bg-violet-600 text-white'
-                                            : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200',
+                                            ? 'border-emerald-600 bg-emerald-600 text-white'
+                                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200',
                                     )}
                                 >
                                     {tab.label}
@@ -1183,7 +1183,7 @@ export function HaircutsSection() {
                         <div className="relative w-full md:w-72">
                             <Search
                                 size={15}
-                                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
                                 aria-hidden="true"
                             />
                             <input
@@ -1192,22 +1192,22 @@ export function HaircutsSection() {
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 placeholder="Filter by guest, stylist, notes…"
                                 aria-label="Filter haircut list"
-                                className="w-full rounded-xl border border-gray-200 bg-white py-2 pl-9 pr-3 text-sm dark:border-slate-700 dark:bg-slate-800"
+                                className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm dark:border-slate-700 dark:bg-slate-800"
                             />
                         </div>
                     </div>
 
                     {filteredListRecords.length === 0 ? (
-                        <div className="rounded-2xl border border-dashed border-gray-200 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-900">
-                            <Scissors size={28} className="mx-auto mb-2 text-gray-300" aria-hidden="true" />
-                            <p className="text-sm font-bold text-gray-700 dark:text-slate-200">
+                        <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-900">
+                            <Scissors size={28} className="mx-auto mb-2 text-slate-300" aria-hidden="true" />
+                            <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
                                 No haircuts match this filter
                             </p>
                             {!readOnly && (
                                 <button
                                     type="button"
                                     onClick={() => setQuickAddTarget({ open: true, slotTime: null, stylistName: null })}
-                                    className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-violet-600 px-4 py-2 text-xs font-bold text-white hover:bg-violet-700"
+                                    className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700"
                                 >
                                     <Plus size={14} aria-hidden="true" />
                                     Add Guest
@@ -1227,12 +1227,12 @@ export function HaircutsSection() {
                                 return (
                                     <div
                                         key={record.id}
-                                        className="rounded-2xl border border-gray-200 bg-white p-4 shadow-xs space-y-3 dark:border-slate-700 dark:bg-slate-900"
+                                        className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3 dark:border-slate-700 dark:bg-slate-900"
                                     >
                                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                             <div className="space-y-1 min-w-0">
                                                 <div className="flex flex-wrap items-center gap-2">
-                                                    <span className="text-base font-black text-gray-900 dark:text-slate-50">
+                                                    <span className="text-base font-extrabold text-slate-900 dark:text-slate-50">
                                                         {guestName}
                                                     </span>
                                                     <span
@@ -1245,7 +1245,7 @@ export function HaircutsSection() {
                                                     </span>
                                                     {renderMediaBadge(record)}
                                                 </div>
-                                                <p className="text-xs font-semibold text-gray-500 dark:text-slate-400">
+                                                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                                                     {record.slotTime && record.stylistName
                                                         ? `${displayHaircutSlotTime(record.slotTime)} · ${record.stylistName}`
                                                         : 'Waiting List (No Chair Assigned)'}
@@ -1295,7 +1295,7 @@ export function HaircutsSection() {
                                                                     setMovingRecordId(record.id);
                                                                     setViewMode('board');
                                                                 }}
-                                                                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold text-gray-700 hover:border-violet-300 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                                                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-emerald-300 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                                             >
                                                                 <ArrowLeftRight size={13} aria-hidden="true" />
                                                                 Move / Swap
@@ -1303,7 +1303,7 @@ export function HaircutsSection() {
                                                             <button
                                                                 type="button"
                                                                 onClick={() => setMediaTarget({ record })}
-                                                                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold text-gray-700 hover:border-violet-300 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                                                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-emerald-300 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                                             >
                                                                 <Camera size={13} aria-hidden="true" />
                                                                 {record.photoWaiverSignedAt ? 'Waiver & Photos' : 'Photo Waiver'}
@@ -1343,7 +1343,7 @@ export function HaircutsSection() {
                                                                 type="button"
                                                                 disabled={isBusy}
                                                                 onClick={() => void handleRebookCancelled(record)}
-                                                                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-800 hover:bg-violet-100 disabled:opacity-50"
+                                                                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
                                                             >
                                                                 <RefreshCw size={13} aria-hidden="true" />
                                                                 Re-book
@@ -1353,7 +1353,7 @@ export function HaircutsSection() {
                                                                     type="button"
                                                                     disabled={isBusy}
                                                                     onClick={() => void handleDelete(record.id)}
-                                                                    className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold text-gray-500 hover:text-red-600"
+                                                                    className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-500 hover:text-red-600"
                                                                 >
                                                                     <Trash2 size={13} aria-hidden="true" />
                                                                     Delete
@@ -1366,7 +1366,7 @@ export function HaircutsSection() {
                                         </div>
 
                                         {/* Notes Row */}
-                                        <div className="border-t border-gray-100 pt-2.5 dark:border-slate-800">
+                                        <div className="border-t border-slate-100 pt-2.5 dark:border-slate-800">
                                             {isEditingNotes && !readOnly ? (
                                                 <div className="flex flex-wrap items-center gap-2">
                                                     <input
@@ -1375,25 +1375,25 @@ export function HaircutsSection() {
                                                         onChange={(e) => setNotesDraft(e.target.value)}
                                                         placeholder="Add haircut notes…"
                                                         aria-label={`Notes for ${guestName}`}
-                                                        className="flex-1 min-w-[200px] rounded-lg border border-gray-200 px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                                                        className="flex-1 min-w-[200px] rounded-lg border border-slate-200 px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
                                                     />
                                                     <button
                                                         type="button"
                                                         onClick={() => void handleSaveNotes(record.id)}
-                                                        className="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-bold text-white"
+                                                        className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white"
                                                     >
                                                         Save
                                                     </button>
                                                     <button
                                                         type="button"
                                                         onClick={() => setEditingNotesId(null)}
-                                                        className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-bold text-gray-600"
+                                                        className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600"
                                                     >
                                                         Cancel
                                                     </button>
                                                 </div>
                                             ) : (
-                                                <div className="flex items-center justify-between gap-2 text-xs text-gray-500 dark:text-slate-400">
+                                                <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                                                     <span>{record.notes || 'No haircut notes'}</span>
                                                     {!readOnly && (
                                                         <button
@@ -1402,7 +1402,7 @@ export function HaircutsSection() {
                                                                 setEditingNotesId(record.id);
                                                                 setNotesDraft(record.notes || '');
                                                             }}
-                                                            className="font-bold text-violet-700 hover:underline dark:text-violet-300"
+                                                            className="font-bold text-emerald-700 hover:underline dark:text-emerald-300"
                                                         >
                                                             {record.notes ? 'Edit note' : '+ Add note'}
                                                         </button>
@@ -1457,27 +1457,27 @@ export function HaircutsSection() {
                         aria-modal="true"
                         aria-labelledby="end-haircut-title"
                         onClick={(e) => e.stopPropagation()}
-                        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4 dark:bg-slate-900"
+                        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl space-y-4 dark:bg-slate-900"
                     >
                         <div className="flex items-center gap-3">
                             <div className="rounded-full bg-red-100 p-3 text-red-600">
                                 <AlertTriangle size={22} aria-hidden="true" />
                             </div>
                             <div>
-                                <h3 id="end-haircut-title" className="text-lg font-bold text-gray-900 dark:text-slate-100">
+                                <h3 id="end-haircut-title" className="text-lg font-bold text-slate-900 dark:text-slate-100">
                                     End Haircut Day?
                                 </h3>
-                                <p className="text-xs text-gray-500">This cancels all remaining active slots.</p>
+                                <p className="text-xs text-slate-500">This cancels all remaining active slots.</p>
                             </div>
                         </div>
-                        <p className="text-sm text-gray-700 dark:text-slate-300">
+                        <p className="text-sm text-slate-700 dark:text-slate-300">
                             Cancel all <strong>{pendingEndOfDayIds.length}</strong> remaining assigned or waiting haircuts for today?
                         </p>
                         <div className="flex gap-3">
                             <button
                                 type="button"
                                 onClick={() => setShowEndDayDialog(false)}
-                                className="min-h-[44px] flex-1 rounded-xl bg-gray-100 px-4 py-2 text-sm font-bold text-gray-700 hover:bg-gray-200"
+                                className="min-h-[44px] flex-1 rounded-xl bg-slate-100 px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-200"
                             >
                                 Keep Open
                             </button>

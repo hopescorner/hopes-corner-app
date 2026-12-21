@@ -36,9 +36,9 @@ function KbdHint({ keys, label }: ShortcutHint) {
     return (
         <div className="flex items-center gap-1.5">
             {keys.map((key) => (
-                <kbd key={key} className="px-1.5 py-0.5 text-[10px] font-bold text-gray-500 bg-gray-100 rounded border border-gray-200">{key}</kbd>
+                <kbd key={key} className="px-1.5 py-0.5 text-[10px] font-bold text-slate-500 bg-slate-100 rounded border border-slate-200">{key}</kbd>
             ))}
-            <span className="font-medium text-gray-400">{label}</span>
+            <span className="font-medium text-slate-600">{label}</span>
         </div>
     );
 }
@@ -66,23 +66,23 @@ export function KeyboardShortcutsBar({ className = '' }: KeyboardShortcutsBarPro
         <div ref={containerRef} className={`${className} hidden sm:block`}>
             <div
                 id="all-keyboard-shortcuts"
-                className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-gray-500"
+                className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500"
             >
                 {hints.map((hint, index) => (
                     <Fragment key={hint.label}>
-                        {index > 0 && <span className="text-gray-200">·</span>}
+                        {index > 0 && <span className="text-slate-200">·</span>}
                         <KbdHint {...hint} />
                     </Fragment>
                 ))}
-                <span className="text-gray-200">·</span>
+                <span className="text-slate-200">·</span>
                 <button
                     type="button"
                     onClick={() => setExpanded((value) => !value)}
                     aria-expanded={expanded}
                     aria-controls="all-keyboard-shortcuts"
-                    className="flex items-center gap-1.5 rounded-md px-1 py-0.5 -my-0.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+                    className="flex items-center gap-1.5 rounded-md px-1 py-0.5 -my-0.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
                 >
-                    <kbd className="px-1.5 py-0.5 text-[10px] font-bold text-gray-500 bg-gray-100 rounded border border-gray-200">?</kbd>
+                    <kbd className="px-1.5 py-0.5 text-[10px] font-bold text-slate-500 bg-slate-100 rounded border border-slate-200">?</kbd>
                     <span className="font-medium">{expanded ? 'Fewer shortcuts' : 'All shortcuts'}</span>
                 </button>
             </div>

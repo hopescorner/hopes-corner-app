@@ -257,21 +257,18 @@ export function SlotBlockManager({ serviceType }: SlotBlockManagerProps) {
         : `Block ${rangeSlots.length} time${rangeSlots.length === 1 ? '' : 's'}`;
 
     return (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col h-full">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-full">
             {/* Header / Date Control */}
-            <div className="p-4 border-b border-gray-100 bg-gray-50 flex flex-wrap items-center justify-between gap-3">
+            <div className="p-4 border-b border-slate-100 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                    <div className={cn(
-                        "p-2 rounded-lg text-white",
-                        isShower ? "bg-cyan-500" : "bg-purple-500"
-                    )}>
+                    <div className="p-2 rounded-lg text-white bg-emerald-600">
                         <Shield size={20} />
                     </div>
                     <div>
-                        <h3 className="font-bold text-gray-900 leading-tight">
+                        <h3 className="font-bold text-slate-900 leading-tight">
                             Manage {isShower ? 'Shower' : 'Laundry'} Slots
                         </h3>
-                        <p className="text-xs text-gray-500 font-medium">
+                        <p className="text-xs text-slate-500 font-medium">
                             {isShower
                                 ? 'Block time slots when there is no staff on-site or a bathroom is down. Each time has 2 spots.'
                                 : 'Block time slots when the machines are unavailable. Each time has 1 spot.'}
@@ -279,21 +276,21 @@ export function SlotBlockManager({ serviceType }: SlotBlockManagerProps) {
                     </div>
                 </div>
 
-                <div className="flex items-center bg-white rounded-lg border border-gray-200 shadow-sm">
+                <div className="flex items-center bg-white rounded-lg border border-slate-200 shadow-sm">
                     <button
                         onClick={() => handleDateChange(-1)}
-                        className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-50 transition-colors border-r border-gray-100"
+                        className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-50 transition-colors border-r border-slate-100"
                         aria-label="Previous day"
                     >
                         <ChevronLeft size={16} />
                     </button>
-                    <div className="px-4 py-2 text-sm font-bold text-gray-700 min-w-[160px] text-center flex items-center justify-center gap-2">
-                        <Calendar size={14} className="text-gray-400" />
+                    <div className="px-4 py-2 text-sm font-bold text-slate-700 min-w-[160px] text-center flex items-center justify-center gap-2">
+                        <Calendar size={14} className="text-slate-400" />
                         {getDisplayDate(selectedDate)}
                     </div>
                     <button
                         onClick={() => handleDateChange(1)}
-                        className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-50 transition-colors border-l border-gray-100"
+                        className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-50 transition-colors border-l border-slate-100"
                         aria-label="Next day"
                     >
                         <ChevronRight size={16} />
@@ -302,8 +299,8 @@ export function SlotBlockManager({ serviceType }: SlotBlockManagerProps) {
             </div>
 
             {/* Legend */}
-            <div className="px-4 py-3 border-b border-gray-100 flex items-center gap-x-5 gap-y-2 text-xs font-semibold text-gray-500 bg-white flex-wrap">
-                <span className="text-gray-400 uppercase tracking-wider text-[10px] font-bold">Status:</span>
+            <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-x-5 gap-y-2 text-xs font-semibold text-slate-500 bg-white flex-wrap">
+                <span className="text-slate-600 uppercase tracking-wider text-[10px] font-bold">Status:</span>
                 <div className="flex items-center gap-2">
                     <div className="w-3 h-3 rounded bg-green-50 border-2 border-green-200"></div>
                     <span>{isShower ? '2 spots open' : 'Available'}</span>
@@ -319,26 +316,23 @@ export function SlotBlockManager({ serviceType }: SlotBlockManagerProps) {
                     <span>Blocked</span>
                 </div>
                 <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 rounded bg-gray-50 border-2 border-gray-200 opacity-60"></div>
+                    <div className="w-3 h-3 rounded bg-slate-50 border-2 border-slate-200 opacity-60"></div>
                     <span>Has bookings</span>
                 </div>
             </div>
 
             {/* Block a time period */}
-            <div className={cn(
-                'px-4 py-3 border-b border-gray-100',
-                isShower ? 'bg-cyan-50/50' : 'bg-purple-50/50'
-            )}>
+            <div className="px-4 py-3 border-b border-slate-100 bg-emerald-50/40">
                 <div className="flex items-center gap-2 mb-2.5">
-                    <Ban size={14} className={isShower ? 'text-cyan-700' : 'text-purple-700'} />
-                    <span className="text-xs font-bold uppercase tracking-wider text-gray-600">Block a time period</span>
+                    <Ban size={14} className="text-emerald-700" />
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-600">Block a time period</span>
                 </div>
 
                 <div className="flex flex-wrap items-end gap-3">
                     {isShower && (
                         <div>
-                            <label className="block text-[11px] font-semibold text-gray-500 mb-1">Spots to block</label>
-                            <div className="inline-flex rounded-lg border border-gray-300 bg-white overflow-hidden divide-x divide-gray-200">
+                            <label className="block text-[11px] font-semibold text-slate-500 mb-1">Spots to block</label>
+                            <div className="inline-flex rounded-lg border border-slate-300 bg-white overflow-hidden divide-x divide-slate-200">
                                 <button
                                     type="button"
                                     onClick={() => setSpotChoice(1)}
@@ -346,7 +340,7 @@ export function SlotBlockManager({ serviceType }: SlotBlockManagerProps) {
                                     aria-pressed={spotChoice === 1}
                                     className={cn(
                                         'min-h-[40px] px-3 text-xs font-bold transition-colors disabled:opacity-50',
-                                        spotChoice === 1 ? 'bg-amber-500 text-white' : 'text-gray-600 hover:bg-gray-50'
+                                        spotChoice === 1 ? 'bg-amber-500 text-white' : 'text-slate-600 hover:bg-slate-50'
                                     )}
                                 >
                                     1 spot
@@ -358,7 +352,7 @@ export function SlotBlockManager({ serviceType }: SlotBlockManagerProps) {
                                     aria-pressed={spotChoice === 2}
                                     className={cn(
                                         'min-h-[40px] px-3 text-xs font-bold transition-colors disabled:opacity-50',
-                                        spotChoice === 2 ? 'bg-red-600 text-white' : 'text-gray-600 hover:bg-gray-50'
+                                        spotChoice === 2 ? 'bg-red-600 text-white' : 'text-slate-600 hover:bg-slate-50'
                                     )}
                                 >
                                     Both spots
@@ -368,13 +362,13 @@ export function SlotBlockManager({ serviceType }: SlotBlockManagerProps) {
                     )}
 
                     <div>
-                        <label htmlFor="block-range-from" className="block text-[11px] font-semibold text-gray-500 mb-1">From</label>
+                        <label htmlFor="block-range-from" className="block text-[11px] font-semibold text-slate-500 mb-1">From</label>
                         <select
                             id="block-range-from"
                             value={rangeFrom}
                             onChange={(e) => setRangeFromOverride(e.target.value)}
                             disabled={bulkProcessing || !!processingSlot || !isTodayOrFuture}
-                            className="min-h-[40px] min-w-[110px] rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-xs font-semibold text-gray-700 disabled:opacity-50"
+                            className="min-h-[40px] min-w-[110px] rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 disabled:opacity-50"
                         >
                             {slotOptions.map((slot) => (
                                 <option key={slot} value={slot}>{formatSlotLabel(slot)}</option>
@@ -383,13 +377,13 @@ export function SlotBlockManager({ serviceType }: SlotBlockManagerProps) {
                     </div>
 
                     <div>
-                        <label htmlFor="block-range-to" className="block text-[11px] font-semibold text-gray-500 mb-1">To</label>
+                        <label htmlFor="block-range-to" className="block text-[11px] font-semibold text-slate-500 mb-1">To</label>
                         <select
                             id="block-range-to"
                             value={rangeTo}
                             onChange={(e) => setRangeToOverride(e.target.value)}
                             disabled={bulkProcessing || !!processingSlot || !isTodayOrFuture}
-                            className="min-h-[40px] min-w-[110px] rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-xs font-semibold text-gray-700 disabled:opacity-50"
+                            className="min-h-[40px] min-w-[110px] rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 disabled:opacity-50"
                         >
                             {slotOptions.map((slot) => (
                                 <option key={slot} value={slot}>{formatSlotLabel(slot)}</option>
@@ -405,9 +399,7 @@ export function SlotBlockManager({ serviceType }: SlotBlockManagerProps) {
                             'min-h-[40px] px-4 rounded-lg text-xs font-bold text-white shadow-sm disabled:opacity-50 disabled:cursor-not-allowed',
                             isShower && spotChoice === 2
                                 ? 'bg-red-600 hover:bg-red-700'
-                                : isShower
-                                    ? 'bg-cyan-600 hover:bg-cyan-700'
-                                    : 'bg-purple-600 hover:bg-purple-700'
+                                : 'bg-emerald-600 hover:bg-emerald-700'
                         )}
                     >
                         {bulkProcessing ? 'Updating…' : blockLabel}
@@ -417,14 +409,14 @@ export function SlotBlockManager({ serviceType }: SlotBlockManagerProps) {
                         type="button"
                         onClick={handleUnblockPeriod}
                         disabled={bulkProcessing || !!processingSlot || !isTodayOrFuture || rangeInvalid}
-                        className="min-h-[40px] px-3 rounded-lg text-xs font-bold bg-white border border-gray-300 text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="min-h-[40px] px-3 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         Unblock period
                     </button>
                 </div>
 
                 <div className="mt-2 space-y-1">
-                    <p className="flex items-start gap-1.5 text-[11px] leading-snug text-gray-500">
+                    <p className="flex items-start gap-1.5 text-[11px] leading-snug text-slate-500">
                         <Info size={12} className="mt-0.5 shrink-0" />
                         <span>
                             {!isTodayOrFuture
@@ -451,12 +443,12 @@ export function SlotBlockManager({ serviceType }: SlotBlockManagerProps) {
             </div>
 
             {/* Slots Grid */}
-            <div className="flex-1 overflow-y-auto p-4 bg-gray-50/50">
-                <p className="mb-3 text-xs font-semibold text-gray-500">
+            <div className="flex-1 overflow-y-auto p-4 bg-slate-50/50">
+                <p className="mb-3 text-xs font-semibold text-slate-500">
                     Or set each time on its own — tap a state to change how many spots are blocked.
                 </p>
                 {loading ? (
-                    <div className="h-40 flex items-center justify-center text-gray-400">
+                    <div className="h-40 flex items-center justify-center text-slate-400">
                         <Loader2 className="animate-spin" />
                     </div>
                 ) : (
@@ -483,7 +475,7 @@ export function SlotBlockManager({ serviceType }: SlotBlockManagerProps) {
                                         <span className="font-bold text-sm tracking-tight">{formatSlotLabel(slot)}</span>
                                         {hasBookings && (
                                             <span
-                                                className="shrink-0 rounded-full bg-white/80 px-1.5 py-0.5 text-[10px] font-bold text-gray-700 shadow-sm"
+                                                className="shrink-0 rounded-full bg-white/80 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 shadow-sm"
                                                 title={`${bookingCount} active bookings`}
                                             >
                                                 {bookingCount} booked
@@ -509,7 +501,7 @@ export function SlotBlockManager({ serviceType }: SlotBlockManagerProps) {
                                     <div
                                         role="group"
                                         aria-label={`Blocked spots at ${formatSlotLabel(slot)}`}
-                                        className="flex rounded-lg border border-gray-300 bg-white/60 overflow-hidden divide-x divide-gray-200"
+                                        className="flex rounded-lg border border-slate-300 bg-white/60 overflow-hidden divide-x divide-slate-200"
                                     >
                                         {countOptions.map((option) => {
                                             const active = blockedCount === option.count;
@@ -522,7 +514,7 @@ export function SlotBlockManager({ serviceType }: SlotBlockManagerProps) {
                                                     aria-pressed={active}
                                                     className={cn(
                                                         'flex-1 min-h-[44px] px-1 text-[11px] font-bold transition-colors disabled:opacity-50',
-                                                        active ? tone.active : 'text-gray-500 hover:bg-white'
+                                                        active ? tone.active : 'text-slate-500 hover:bg-white'
                                                     )}
                                                 >
                                                     {option.label}

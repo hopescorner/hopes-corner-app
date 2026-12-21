@@ -7,7 +7,7 @@
 
 :root {
   --font-body: var(--font-inter), "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  --font-heading: var(--font-outfit), "Work Sans", "Source Sans 3", var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading: var(--font-plus-jakarta-sans), "Work Sans", "Source Sans 3", var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-metric: var(--font-inter), "IBM Plex Sans", "PT Sans Caption", "Source Sans 3", system-ui, sans-serif;
   font-size: 17px;
   font-synthesis: none;
@@ -153,9 +153,9 @@ select,
 /* Enhanced focus glow for selected guest cards */
 .focus-glow {
   box-shadow:
-    0 0 0 4px rgba(59, 130, 246, 0.15),
-    0 0 20px rgba(59, 130, 246, 0.25),
-    0 10px 40px -10px rgba(59, 130, 246, 0.3);
+    0 0 0 4px rgba(16, 185, 129, 0.15),
+    0 0 20px rgba(16, 185, 129, 0.22),
+    0 10px 40px -10px rgba(16, 185, 129, 0.28);
 }
 
 /* Loading spinner utility */

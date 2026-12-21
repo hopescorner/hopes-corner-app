@@ -195,7 +195,7 @@ const HolidayChildFieldsCard = memo(function HolidayChildFieldsCard({
                         placeholder={t.childNamePlaceholder}
                         aria-invalid={errorField === nameId || undefined}
                         aria-describedby={errorField === nameId ? 'holiday-form-error' : undefined}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-500 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
                     />
                 </div>
 
@@ -248,7 +248,7 @@ const HolidayChildFieldsCard = memo(function HolidayChildFieldsCard({
                         placeholder={t.childSchoolPlaceholder}
                         aria-invalid={errorField === schoolId || undefined}
                         aria-describedby={errorField === schoolId ? 'holiday-form-error' : undefined}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-500 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
                     />
                     <label className="mt-1 flex items-center gap-2 text-xs text-slate-600">
                         <input
@@ -389,7 +389,7 @@ const HolidayTicketLookupModal = memo(function HolidayTicketLookupModal({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="holiday-lookup-title"
-                className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-2xl [contain:layout_style_paint]"
+                className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-xl [contain:layout_style_paint]"
             >
                 <div className="flex items-center justify-between border-b border-slate-200 p-5">
                     <div className="flex items-center gap-2">
@@ -1340,7 +1340,7 @@ export default function HolidayRegistrationClient() {
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3.5 space-y-1.5">
                             <div className="flex items-center gap-2">
-                                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white font-black text-xs">
+                                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white font-extrabold text-xs">
                                     1
                                 </span>
                                 <h3 className="font-bold text-xs sm:text-sm text-slate-900">{t.step1Title}</h3>
@@ -1352,7 +1352,7 @@ export default function HolidayRegistrationClient() {
 
                         <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3.5 space-y-1.5">
                             <div className="flex items-center gap-2">
-                                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white font-black text-xs">
+                                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white font-extrabold text-xs">
                                     2
                                 </span>
                                 <h3 className="font-bold text-xs sm:text-sm text-slate-900">{t.step2Title}</h3>
@@ -1364,7 +1364,7 @@ export default function HolidayRegistrationClient() {
 
                         <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3.5 space-y-1.5">
                             <div className="flex items-center gap-2">
-                                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white font-black text-xs">
+                                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white font-extrabold text-xs">
                                     3
                                 </span>
                                 <h3 className="font-bold text-xs sm:text-sm text-slate-900">{t.step3Title}</h3>
@@ -1428,7 +1428,7 @@ export default function HolidayRegistrationClient() {
                                     placeholder={t.parentNamePlaceholder}
                                     aria-invalid={errorField === parentNameId || undefined}
                                     aria-describedby={errorField === parentNameId ? 'holiday-form-error' : undefined}
-                                    className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder-slate-400 transition-colors focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder-slate-500 transition-colors focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
                                 />
                             </div>
 
@@ -1449,7 +1449,7 @@ export default function HolidayRegistrationClient() {
                                     placeholder={t.phonePlaceholder}
                                     aria-invalid={errorField === phoneId || undefined}
                                     aria-describedby={errorField === phoneId ? 'holiday-form-error' : undefined}
-                                    className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder-slate-400 transition-colors focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder-slate-500 transition-colors focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
                                 />
                                 {duplicateWarning && (
                                     <p role="status" className="flex items-start gap-1.5 text-xs leading-5 text-amber-800">
@@ -1491,7 +1491,7 @@ export default function HolidayRegistrationClient() {
                                     placeholder={t.otherCityPlaceholder}
                                     aria-invalid={errorField === otherCityId || undefined}
                                     aria-describedby={errorField === otherCityId ? 'holiday-form-error' : undefined}
-                                    className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                                    className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder-slate-500 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
                                 />
                             )}
                         </fieldset>

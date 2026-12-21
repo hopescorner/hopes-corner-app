@@ -17,8 +17,8 @@ const formatDate = (dateStr: string) => {
 const SERVICE_CONFIG: Record<DailyNoteServiceType, { icon: typeof Utensils; label: string; color: string; bgColor: string }> = {
     meals: { icon: Utensils, label: 'Meals', color: 'text-orange-600', bgColor: 'bg-orange-50' },
     showers: { icon: ShowerHead, label: 'Showers', color: 'text-sky-600', bgColor: 'bg-sky-50' },
-    laundry: { icon: Shirt, label: 'Laundry', color: 'text-violet-600', bgColor: 'bg-violet-50' },
-    general: { icon: FileText, label: 'General', color: 'text-gray-600', bgColor: 'bg-gray-100' },
+    laundry: { icon: Shirt, label: 'Laundry', color: 'text-emerald-600', bgColor: 'bg-emerald-50' },
+    general: { icon: FileText, label: 'General', color: 'text-slate-600', bgColor: 'bg-slate-100' },
 };
 
 interface NoteCardProps {
@@ -36,7 +36,7 @@ function NoteCard({ note, onEdit }: NoteCardProps) {
             className={cn(
                 "w-full p-3 rounded-xl border transition-all text-left group hover:shadow-md",
                 config.bgColor,
-                "border-transparent hover:border-gray-200"
+                "border-transparent hover:border-slate-200"
             )}
         >
             <div className="flex items-start gap-2">
@@ -47,13 +47,13 @@ function NoteCard({ note, onEdit }: NoteCardProps) {
                     <div className="flex items-center gap-2 mb-1">
                         <span className={cn("text-xs font-bold", config.color)}>{config.label}</span>
                         {note.noteEndDate && (
-                            <span className="text-[10px] font-semibold text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded-md">
+                            <span className="text-[10px] font-semibold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded-md">
                                 Through {formatDate(note.noteEndDate)}
                             </span>
                         )}
-                        <Edit2 size={10} className="text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+                        <Edit2 size={10} className="text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity" />
                     </div>
-                    <p className="text-sm text-gray-700 line-clamp-2">{note.noteText}</p>
+                    <p className="text-sm text-slate-700 line-clamp-2">{note.noteText}</p>
                 </div>
             </div>
         </button>
@@ -74,7 +74,7 @@ function AddNoteButton({ serviceType, onClick }: AddNoteButtonProps) {
             onClick={onClick}
             className={cn(
                 "flex items-center gap-2 px-3 py-2 rounded-xl border-2 border-dashed transition-all",
-                "border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-gray-500 hover:text-gray-700"
+                "border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-500 hover:text-slate-700"
             )}
         >
             <Icon size={14} />
@@ -112,21 +112,21 @@ export function DailyNotesSection() {
     const formattedDate = formatDate(today);
 
     return (
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
             {/* Header - Always visible (slim, single line) */}
             <button
                 onClick={() => setIsExpanded(!isExpanded)}
-                className="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-gray-50 transition-colors"
+                className="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-slate-50 transition-colors"
             >
                 <div className={cn(
                     "w-7 h-7 rounded-lg flex items-center justify-center shrink-0",
-                    hasNotes ? "bg-amber-100 text-amber-600" : "bg-gray-100 text-gray-400"
+                    hasNotes ? "bg-amber-100 text-amber-600" : "bg-slate-100 text-slate-400"
                 )}>
                     <StickyNote size={14} />
                 </div>
                 <div className="flex items-baseline gap-2 min-w-0 text-left">
-                    <h3 className="text-sm font-bold text-gray-900 shrink-0">Daily Notes</h3>
-                    <p className="text-xs text-gray-400 truncate">
+                    <h3 className="text-sm font-bold text-slate-900 shrink-0">Daily Notes</h3>
+                    <p className="text-xs text-slate-600 truncate">
                         {hasNotes ? (
                             <span>{todaysNotes.length} note{todaysNotes.length !== 1 ? 's' : ''} for {formattedDate}</span>
                         ) : (
@@ -155,20 +155,20 @@ export function DailyNotesSection() {
                         </div>
                     )}
                     {isExpanded ? (
-                        <ChevronUp size={18} className="text-gray-400" />
+                        <ChevronUp size={18} className="text-slate-400" />
                     ) : (
-                        <ChevronDown size={18} className="text-gray-400" />
+                        <ChevronDown size={18} className="text-slate-400" />
                     )}
                 </div>
             </button>
 
             {/* Expanded Content */}
             {isExpanded && (
-                <div className="px-4 pb-4 pt-2 border-t border-gray-100 space-y-4">
+                <div className="px-4 pb-4 pt-2 border-t border-slate-100 space-y-4">
                     {/* Existing Notes */}
                     {hasNotes && (
                         <div className="space-y-2">
-                            <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Today&apos;s Notes</h4>
+                            <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider">Today&apos;s Notes</h4>
                             <div className="grid gap-2">
                                 {todaysNotes.map((note) => (
                                     <NoteCard key={note.id} note={note} onEdit={() => handleEditNote(note)} />
@@ -180,7 +180,7 @@ export function DailyNotesSection() {
                     {/* Add Note Buttons */}
                     {servicesWithoutNotes.length > 0 && (
                         <div className="space-y-2">
-                            <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Add Note</h4>
+                            <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider">Add Note</h4>
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                                 {servicesWithoutNotes.map((serviceType) => (
                                     <AddNoteButton
@@ -195,7 +195,7 @@ export function DailyNotesSection() {
 
                     {/* All notes added - Add more link */}
                     {servicesWithoutNotes.length === 0 && (
-                        <p className="text-xs text-gray-400 text-center py-2">
+                        <p className="text-xs text-slate-600 text-center py-2">
                             Notes added for all services today
                         </p>
                     )}

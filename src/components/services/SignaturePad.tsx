@@ -124,22 +124,22 @@ export function SignaturePad({
     return (
         <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-gray-600 dark:text-slate-300">
-                    <PenTool size={13} className="text-violet-600 dark:text-violet-400" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300">
+                    <PenTool size={13} className="text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                     {label}
                 </span>
                 <button
                     type="button"
                     onClick={handleClear}
                     disabled={disabled || !hasSignature}
-                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 >
                     <Eraser size={13} aria-hidden="true" />
                     Clear
                 </button>
             </div>
 
-            <div className="relative overflow-hidden rounded-xl border-2 border-dashed border-gray-300 bg-white dark:border-slate-600">
+            <div className="relative overflow-hidden rounded-xl border-2 border-dashed border-slate-300 bg-white dark:border-slate-600">
                 <canvas
                     ref={canvasRef}
                     aria-label={label}
@@ -155,12 +155,12 @@ export function SignaturePad({
                 />
                 {!hasSignature && (
                     <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                        <span className="text-sm font-medium text-gray-400">
+                        <span className="text-sm font-medium text-slate-600">
                             Sign here with finger, stylus, or mouse
                         </span>
                     </div>
                 )}
-                <div className="pointer-events-none absolute inset-x-6 bottom-5 border-b border-gray-200" />
+                <div className="pointer-events-none absolute inset-x-6 bottom-5 border-b border-slate-200" />
             </div>
         </div>
     );

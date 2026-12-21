@@ -62,15 +62,15 @@ function exportToCSV(data: Record<string, unknown>[], filename: string): boolean
 }
 
 const EXPORT_OPTIONS = [
-    { id: 'guests', label: 'Guest Roster', icon: Users, color: 'text-blue-600', bg: 'bg-blue-50', description: 'Complete record of all registered guests including housing status and demographics.' },
-    { id: 'services', label: 'Service History', icon: ClipboardList, color: 'text-emerald-600', bg: 'bg-emerald-50', description: 'All meals, showers, laundry, bicycles, and haircuts in one CSV.' },
-    { id: 'meals', label: 'Meal Logs', icon: Utensils, color: 'text-orange-600', bg: 'bg-orange-50', description: 'Detailed meal distributions including guest meals, extras, RV meals, and family meals.' },
-    { id: 'family-meals', label: 'Family Meal Logs', icon: Users, color: 'text-teal-600', bg: 'bg-teal-50', description: 'Household-level family meal program distributions with per-member counts.' },
-    { id: 'showers', label: 'Shower History', icon: ShowerHead, color: 'text-sky-600', bg: 'bg-sky-50', description: 'Log of all shower reservations, completions, and waitlist activity.' },
-    { id: 'laundry', label: 'Laundry Records', icon: WashingMachine, color: 'text-purple-600', bg: 'bg-purple-50', description: 'Workflow history for all on-site and off-site laundry loads.' },
-    { id: 'bicycles', label: 'Bicycle Repairs', icon: Bike, color: 'text-amber-600', bg: 'bg-amber-50', description: 'Historical bicycle repair services and outcomes.' },
-    { id: 'donations', label: 'Donations Log', icon: FileText, color: 'text-rose-600', bg: 'bg-rose-50', description: 'All recorded donations including donor, item, weight, and estimated value.' },
-    { id: 'supplies', label: 'Shower Supplies', icon: Package, color: 'text-teal-600', bg: 'bg-teal-50', description: 'Items distributed during showers including t-shirts, jackets, sleeping bags, and more.' },
+    { id: 'guests', label: 'Guest Roster', icon: Users, color: 'text-emerald-700', bg: 'bg-emerald-50', description: 'Complete record of all registered guests including housing status and demographics.' },
+    { id: 'services', label: 'Service History', icon: ClipboardList, color: 'text-emerald-700', bg: 'bg-emerald-50', description: 'All meals, showers, laundry, bicycles, and haircuts in one CSV.' },
+    { id: 'meals', label: 'Meal Logs', icon: Utensils, color: 'text-emerald-700', bg: 'bg-emerald-50', description: 'Detailed meal distributions including guest meals, extras, RV meals, and family meals.' },
+    { id: 'family-meals', label: 'Family Meal Logs', icon: Users, color: 'text-emerald-700', bg: 'bg-emerald-50', description: 'Household-level family meal program distributions with per-member counts.' },
+    { id: 'showers', label: 'Shower History', icon: ShowerHead, color: 'text-emerald-700', bg: 'bg-emerald-50', description: 'Log of all shower reservations, completions, and waitlist activity.' },
+    { id: 'laundry', label: 'Laundry Records', icon: WashingMachine, color: 'text-emerald-700', bg: 'bg-emerald-50', description: 'Workflow history for all on-site and off-site laundry loads.' },
+    { id: 'bicycles', label: 'Bicycle Repairs', icon: Bike, color: 'text-emerald-700', bg: 'bg-emerald-50', description: 'Historical bicycle repair services and outcomes.' },
+    { id: 'donations', label: 'Donations Log', icon: FileText, color: 'text-emerald-700', bg: 'bg-emerald-50', description: 'All recorded donations including donor, item, weight, and estimated value.' },
+    { id: 'supplies', label: 'Shower Supplies', icon: Package, color: 'text-emerald-700', bg: 'bg-emerald-50', description: 'Items distributed during showers including t-shirts, jackets, sleeping bags, and more.' },
 ];
 
 export function DataExportSection() {
@@ -298,16 +298,16 @@ export function DataExportSection() {
     return (
         <div className="space-y-8">
             {/* Header */}
-            <div className="bg-gradient-to-br from-indigo-900 to-slate-900 rounded-3xl p-8 text-white shadow-xl relative overflow-hidden">
+            <div className="bg-gradient-to-br from-emerald-800 to-emerald-900 rounded-3xl p-8 text-white shadow-xl relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-full h-full opacity-10 pointer-events-none">
                     <Database className="absolute -right-16 -top-16 w-72 h-72" />
                 </div>
 
                 <div className="relative z-10">
-                    <h2 className="text-2xl font-black tracking-tight mb-2 flex items-center gap-3">
+                    <h2 className="text-2xl font-extrabold tracking-tight mb-2 flex items-center gap-3">
                         <Download /> Data Export Center
                     </h2>
-                    <p className="text-slate-400 font-medium max-w-lg">
+                    <p className="text-emerald-100/80 font-medium max-w-lg">
                         Generate CSV reports for audits, grants, or operational reviews. All exports are sanitized for compliance.
                     </p>
                 </div>
@@ -321,20 +321,20 @@ export function DataExportSection() {
                     return (
                         <div
                             key={opt.id}
-                            className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm hover:shadow-lg transition-all group flex flex-col"
+                            className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm hover:shadow-lg transition-all group flex flex-col"
                         >
                             <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center mb-4", opt.bg, opt.color)}>
                                 <Icon size={24} />
                             </div>
-                            <h3 className="text-lg font-black text-gray-900 mb-1">{opt.label}</h3>
-                            <p className="text-xs text-gray-500 font-medium leading-relaxed mb-6 flex-1">
+                            <h3 className="text-lg font-extrabold text-slate-900 mb-1">{opt.label}</h3>
+                            <p className="text-xs text-slate-500 font-medium leading-relaxed mb-6 flex-1">
                                 {opt.description}
                             </p>
 
                             <button
                                 onClick={() => handleExport(opt.id)}
                                 disabled={isExporting}
-                                className="w-full py-3 rounded-xl bg-gray-900 text-white text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-black transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="w-full py-3 rounded-xl bg-emerald-600 text-white text-[10px] font-extrabold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-emerald-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 {isExporting ? (
                                     <>
@@ -354,30 +354,30 @@ export function DataExportSection() {
             </div>
 
             {/* Stats Bar */}
-            <div className="bg-gray-50 rounded-2xl p-6 flex flex-wrap items-center justify-center gap-4 md:gap-8 text-center">
+            <div className="bg-slate-50 rounded-2xl p-6 flex flex-wrap items-center justify-center gap-4 md:gap-8 text-center">
                 <div>
-                    <div className="text-2xl font-black text-gray-900">{guests.length.toLocaleString()}</div>
-                    <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Guests</div>
+                    <div className="text-2xl font-extrabold text-slate-900">{guests.length.toLocaleString()}</div>
+                    <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Guests</div>
                 </div>
-                <div className="w-px h-8 bg-gray-200" />
+                <div className="w-px h-8 bg-slate-200" />
                 <div>
-                    <div className="text-2xl font-black text-gray-900">{(mealRecords.length + familyMealRecords.length).toLocaleString()}</div>
-                    <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Meal Records</div>
+                    <div className="text-2xl font-extrabold text-slate-900">{(mealRecords.length + familyMealRecords.length).toLocaleString()}</div>
+                    <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Meal Records</div>
                 </div>
-                <div className="w-px h-8 bg-gray-200" />
+                <div className="w-px h-8 bg-slate-200" />
                 <div>
-                    <div className="text-2xl font-black text-gray-900">{showerRecords.length.toLocaleString()}</div>
-                    <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Showers</div>
+                    <div className="text-2xl font-extrabold text-slate-900">{showerRecords.length.toLocaleString()}</div>
+                    <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Showers</div>
                 </div>
-                <div className="w-px h-8 bg-gray-200" />
+                <div className="w-px h-8 bg-slate-200" />
                 <div>
-                    <div className="text-2xl font-black text-gray-900">{laundryRecords.length.toLocaleString()}</div>
-                    <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Laundry</div>
+                    <div className="text-2xl font-extrabold text-slate-900">{laundryRecords.length.toLocaleString()}</div>
+                    <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Laundry</div>
                 </div>
-                <div className="w-px h-8 bg-gray-200" />
+                <div className="w-px h-8 bg-slate-200" />
                 <div>
-                    <div className="text-2xl font-black text-gray-900">{bicycleRecords.length.toLocaleString()}</div>
-                    <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Bicycles</div>
+                    <div className="text-2xl font-extrabold text-slate-900">{bicycleRecords.length.toLocaleString()}</div>
+                    <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Bicycles</div>
                 </div>
             </div>
         </div>

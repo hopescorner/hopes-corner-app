@@ -273,31 +273,31 @@ export function ShowersSection() {
             )}
 
             {isAdmin && (
-                <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
                     <button
                         type="button"
                         onClick={() => setShowAddForm(!showAddForm)}
-                        className="min-h-11 min-w-11 w-full flex items-center justify-between px-4 py-3 text-sm font-bold text-gray-700 hover:bg-gray-50 transition-colors"
+                        className="min-h-11 min-w-11 w-full flex items-center justify-between px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors"
                         aria-expanded={showAddForm}
                     >
                         <span className="flex items-center gap-2">
                             <ShowerHead size={16} className="text-sky-700" />
                             Add Shower Record
-                            <span className="text-sm font-normal text-gray-600">
+                            <span className="text-sm font-normal text-slate-600">
                                 (saves to {new Date(`${selectedDate}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })})
                             </span>
                         </span>
-                        <ChevronDown size={16} className={cn("text-gray-600 transition-transform", showAddForm && "rotate-180")} />
+                        <ChevronDown size={16} className={cn("text-slate-600 transition-transform", showAddForm && "rotate-180")} />
                     </button>
                     {showAddForm && (
-                        <div className="px-4 pb-4 border-t border-gray-100">
+                        <div className="px-4 pb-4 border-t border-slate-100">
                             <div className="flex flex-col lg:flex-row lg:items-end gap-3 pt-3">
                                 <div className="flex-1">
-                                    <p className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-1">Add Individual Shower Record</p>
+                                    <p className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1">Add Individual Shower Record</p>
                                     <select
                                         value={backfillGuestId}
                                         onChange={(event) => setBackfillGuestId(event.target.value)}
-                                        className="min-h-11 min-w-11 w-full p-2.5 rounded-lg border border-gray-200 bg-white text-base"
+                                        className="min-h-11 min-w-11 w-full p-2.5 rounded-lg border border-slate-200 bg-white text-base"
                                     >
                                         <option value="">Select guest</option>
                                         {selectableGuests.map((guest) => {
@@ -311,11 +311,11 @@ export function ShowersSection() {
                                     </select>
                                 </div>
                                 <div className="w-full lg:w-56">
-                                    <p className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-1">Slot (Optional)</p>
+                                    <p className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1">Slot (Optional)</p>
                                     <select
                                         value={backfillSlotTime}
                                         onChange={(event) => setBackfillSlotTime(event.target.value)}
-                                        className="min-h-11 min-w-11 w-full p-2.5 rounded-lg border border-gray-200 bg-white text-base"
+                                        className="min-h-11 min-w-11 w-full p-2.5 rounded-lg border border-slate-200 bg-white text-base"
                                     >
                                         <option value="">No slot time</option>
                                         {selectedDateSlots.map((slotTime) => {
@@ -342,7 +342,7 @@ export function ShowersSection() {
                                         className={cn(
                                             "px-4 py-2.5 rounded-lg text-sm font-bold transition-colors",
                                             !backfillGuestId || isAddingBackfill
-                                                ? 'bg-gray-100 text-gray-600 cursor-not-allowed'
+                                                ? 'bg-slate-100 text-slate-600 cursor-not-allowed'
                                                 : 'bg-sky-700 text-white hover:bg-sky-700'
                                         )}
                                     >
@@ -354,7 +354,7 @@ export function ShowersSection() {
                                         className={cn(
                                             "px-4 py-2.5 rounded-lg text-sm font-bold transition-colors",
                                             !backfillGuestId || isAddingBackfill
-                                                ? 'bg-gray-100 text-gray-600 cursor-not-allowed'
+                                                ? 'bg-slate-100 text-slate-600 cursor-not-allowed'
                                                 : 'bg-emerald-700 text-white hover:bg-emerald-800'
                                         )}
                                     >
@@ -366,7 +366,7 @@ export function ShowersSection() {
                                         className={cn(
                                             "px-4 py-2.5 rounded-lg text-sm font-bold transition-colors",
                                             !backfillGuestId || isAddingBackfill
-                                                ? 'bg-gray-100 text-gray-600 cursor-not-allowed'
+                                                ? 'bg-slate-100 text-slate-600 cursor-not-allowed'
                                                 : 'bg-amber-700 text-white hover:bg-amber-800'
                                         )}
                                     >
@@ -386,19 +386,19 @@ export function ShowersSection() {
                         {/* Manage Slots Button */}
                         <button
                             onClick={() => setShowSlotManager(true)}
-                            className="min-h-11 min-w-11 flex items-center gap-2 px-4 py-2 bg-white text-gray-700 rounded-lg border hover:bg-gray-50 transition-colors"
+                            className="min-h-11 min-w-11 flex items-center gap-2 px-4 py-2 bg-white text-slate-700 rounded-lg border hover:bg-slate-50 transition-colors"
                         >
                             <Settings className="w-4 h-4" />
                             Manage Slots
                         </button>
 
                         {/* View Toggle */}
-                        <div className="flex bg-gray-100 p-1 rounded-lg">
+                        <div className="flex bg-slate-100 p-1 rounded-lg">
                             <button
                                 onClick={() => setViewMode('grid')}
                                 className={cn(
                                     "min-h-11 min-w-11 flex items-center justify-center p-2 rounded-md transition-all",
-                                    viewMode === 'grid' ? "bg-white shadow text-sky-700" : "text-gray-500 hover:text-gray-700"
+                                    viewMode === 'grid' ? "bg-white shadow text-sky-700" : "text-slate-500 hover:text-slate-700"
                                 )}
                                 title="Grid View"
                             >
@@ -408,7 +408,7 @@ export function ShowersSection() {
                                 onClick={() => setViewMode('list')}
                                 className={cn(
                                     "min-h-11 min-w-11 flex items-center justify-center p-2 rounded-md transition-all",
-                                    viewMode === 'list' ? "bg-white shadow text-sky-700" : "text-gray-500 hover:text-gray-700"
+                                    viewMode === 'list' ? "bg-white shadow text-sky-700" : "text-slate-500 hover:text-slate-700"
                                 )}
                                 title="List View"
                             >
@@ -418,7 +418,7 @@ export function ShowersSection() {
 
                     </div>
                 </div>
-                <div className="flex gap-1 overflow-x-auto rounded-xl bg-gray-100 p-1">
+                <div className="flex gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1">
                     {(['active', 'completed', 'waitlist', 'cancelled'] as const).map((tab) => (
                         <button
                             key={tab}
@@ -427,7 +427,7 @@ export function ShowersSection() {
                                 'min-h-11 flex-1 shrink-0 whitespace-nowrap px-3 py-2 rounded-xl text-sm font-bold transition-all capitalize',
                                 activeTab === tab
                                     ? 'bg-white text-sky-700 shadow-sm'
-                                    : 'text-gray-500 hover:text-gray-700'
+                                    : 'text-slate-500 hover:text-slate-700'
                             )}
                         >
                             {tab}
@@ -438,9 +438,9 @@ export function ShowersSection() {
                     ))}
 
                 </div>
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-slate-700">
                     Find shower guest
-                    <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Guest name" className="min-h-11 mt-1 w-full rounded-lg border border-gray-300 px-3 text-base" />
+                    <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Guest name" className="min-h-11 mt-1 w-full rounded-lg border border-slate-300 px-3 text-base" />
                 </label>
             </div>
 
@@ -479,8 +479,8 @@ export function ShowersSection() {
                                 animate={{ opacity: 1 }}
                                 className="col-span-full py-20 text-center"
                             >
-                                <ShowerHead size={48} className="mx-auto text-gray-200 mb-4" />
-                                <p className="text-gray-600 font-bold">No {activeTab} showers found</p>
+                                <ShowerHead size={48} className="mx-auto text-slate-200 mb-4" />
+                                <p className="text-slate-600 font-bold">No {activeTab} showers found</p>
                             </motion.div>
                         )}
                     </AnimatePresence>
@@ -578,7 +578,7 @@ function ShowerListItem({ record, guest, onClick, readOnly = false, queuePositio
             animate={{ y: 0 }}
             exit={{ scale: 0.95 }}
             className={cn(
-                "bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition-all group relative content-auto",
+                "bg-white rounded-2xl border border-slate-100 p-5 shadow-sm hover:shadow-md transition-all group relative content-auto",
                 onClick ? "cursor-pointer hover:border-sky-100" : ""
             )}
             onClick={(e) => {
@@ -592,23 +592,23 @@ function ShowerListItem({ record, guest, onClick, readOnly = false, queuePositio
                     <div className={cn(
                         "w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-lg shadow-sky-100",
                         record.status === 'done' ? 'bg-emerald-700' :
-                        (record.status === 'cancelled' || record.status === 'no_show') ? 'bg-gray-400' :
+                        (record.status === 'cancelled' || record.status === 'no_show') ? 'bg-slate-400' :
                         record.status === 'waitlisted' ? 'bg-amber-700' : 'bg-sky-700'
                     )}>
                         {queuePosition != null ? (
-                            <span className="text-base font-black">#{queuePosition}</span>
+                            <span className="text-base font-extrabold">#{queuePosition}</span>
                         ) : (
                             <User size={20} />
                         )}
                     </div>
                     <div>
                         <h4 className={cn(
-                            "font-black tracking-tight",
-                            (record.status === 'cancelled' || record.status === 'no_show') ? 'text-gray-600' : 'text-gray-900'
+                            "font-extrabold tracking-tight",
+                            (record.status === 'cancelled' || record.status === 'no_show') ? 'text-slate-600' : 'text-slate-900'
                         )}>
                             {guest ? (guest.preferredName || guest.name) : 'Unknown Guest'}
                         </h4>
-                        <div className="flex items-center gap-1.5 text-sm font-bold text-gray-600 uppercase tracking-widest mt-0.5">
+                        <div className="flex items-center gap-1.5 text-sm font-bold text-slate-600 uppercase tracking-widest mt-0.5">
                             <Clock size={16} />
                             {timeCue && <span className="font-bold text-sky-700">{timeCue}</span>}
                             {record.time ? formatSlotLabel(record.time) : (record.status === 'waitlisted' ? (queuePosition != null ? `Queue #${queuePosition}` : 'Waitlisted') : 'No time')}
@@ -624,7 +624,7 @@ function ShowerListItem({ record, guest, onClick, readOnly = false, queuePositio
                         <CompactWaiverIndicator guestId={record.guestId} serviceType="shower" />
                     )}
                     <div className={cn(
-                        "px-2.5 py-1 rounded-full text-sm font-black uppercase tracking-widest",
+                        "px-2.5 py-1 rounded-full text-sm font-extrabold uppercase tracking-widest",
                         record.status === 'done' ? 'bg-emerald-50 text-emerald-700' :
                         (record.status === 'cancelled' || record.status === 'no_show') ? 'bg-red-50 text-red-500' : 'bg-sky-50 text-sky-700'
                     )}>
@@ -640,7 +640,7 @@ function ShowerListItem({ record, guest, onClick, readOnly = false, queuePositio
                         <button
                             disabled={isUpdating}
                             onClick={() => handleStatusUpdate('done')}
-                            className="min-h-11 min-w-11 flex-1 py-2 rounded-xl text-xs font-black transition-all active:scale-95 flex items-center justify-center gap-2 bg-emerald-700 text-white hover:bg-emerald-800 shadow-md shadow-emerald-200"
+                            className="min-h-11 min-w-11 flex-1 py-2 rounded-xl text-xs font-extrabold transition-all active:scale-95 flex items-center justify-center gap-2 bg-emerald-700 text-white hover:bg-emerald-800 shadow-md shadow-emerald-200"
                         >
                             {isUpdating ? <Loader2 className="animate-spin" size={14} /> : (
                                 <>
@@ -651,7 +651,7 @@ function ShowerListItem({ record, guest, onClick, readOnly = false, queuePositio
                         <button
                             disabled={isUpdating}
                             onClick={handleCancel}
-                            className="min-h-11 min-w-11 p-2 rounded-xl bg-gray-50 text-gray-600 hover:text-red-500 hover:bg-red-50 transition-all"
+                            className="min-h-11 min-w-11 p-2 rounded-xl bg-slate-50 text-slate-600 hover:text-red-500 hover:bg-red-50 transition-all"
                         >
                             <XCircle size={18} />
                         </button>
@@ -661,7 +661,7 @@ function ShowerListItem({ record, guest, onClick, readOnly = false, queuePositio
                     <button
                         disabled={isUpdating}
                         onClick={() => handleStatusUpdate('booked')}
-                        className="min-h-11 min-w-11 w-full py-2 rounded-xl bg-gray-50 text-gray-500 hover:bg-amber-50 hover:text-amber-800 text-xs font-black flex items-center justify-center gap-2 transition-all"
+                        className="min-h-11 min-w-11 w-full py-2 rounded-xl bg-slate-50 text-slate-500 hover:bg-amber-50 hover:text-amber-800 text-xs font-extrabold flex items-center justify-center gap-2 transition-all"
                     >
                         {isUpdating ? <Loader2 className="animate-spin" size={14} /> : (
                             <>
@@ -676,7 +676,7 @@ function ShowerListItem({ record, guest, onClick, readOnly = false, queuePositio
                             <button
                                 disabled={isUpdating}
                                 onClick={() => handleStatusUpdate('booked')}
-                                className="min-h-11 min-w-11 flex-1 py-2 rounded-xl bg-sky-50 text-sky-700 hover:bg-sky-100 text-xs font-black flex items-center justify-center gap-2 transition-all"
+                                className="min-h-11 min-w-11 flex-1 py-2 rounded-xl bg-sky-50 text-sky-700 hover:bg-sky-100 text-xs font-extrabold flex items-center justify-center gap-2 transition-all"
                                 aria-label="Undo cancellation"
                             >
                                 {isUpdating ? <Loader2 className="animate-spin" size={14} /> : (
@@ -689,7 +689,7 @@ function ShowerListItem({ record, guest, onClick, readOnly = false, queuePositio
                         <button
                             disabled={isUpdating}
                             onClick={() => handleStatusUpdate('done')}
-                            className="min-h-11 min-w-11 flex-1 py-2 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-black flex items-center justify-center gap-2 transition-all"
+                            className="min-h-11 min-w-11 flex-1 py-2 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-extrabold flex items-center justify-center gap-2 transition-all"
                         >
                             {isUpdating ? <Loader2 className="animate-spin" size={14} /> : (
                                 <>
@@ -721,7 +721,7 @@ function ShowerSlotDialog({ guestName, slots, onClose, onAssign }: {
     }, []);
     return createPortal(<dialog ref={dialog} role="dialog" aria-modal="true" aria-labelledby="assign-shower-title"
         onCancel={(event) => { event.preventDefault(); if (!saving.current) onClose(); }}
-        className="fixed inset-x-4 top-[10dvh] bottom-auto m-auto w-auto max-w-md max-h-[70dvh] overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl backdrop:bg-black/50 z-[120]">
+        className="fixed inset-x-4 top-[10dvh] bottom-auto m-auto w-auto max-w-md max-h-[70dvh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl backdrop:bg-black/50 z-[120]">
         <form className="space-y-4" onSubmit={async (event) => {
             event.preventDefault();
             if (saving.current || !time) return;

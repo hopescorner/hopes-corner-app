@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.67.33] - 2026-12-21
+
+### Changed
+
+- **Unified brand palette, typography, and readability.** Replaced rainbow dashboard/services accents and stray blue/sky modals with Hope's Corner's consistent emerald, slate, and white brand theme; switched headings to self-hosted `Plus Jakarta Sans` (`font-extrabold`, 27 KB variable font); standardized radii (`rounded-3xl` heroes) and shadows (`shadow-xl`); upgraded low-contrast light-mode labels, tabs, placeholders, pills, and semantic status text to meet WCAG AA contrast; and removed the duplicate mobile warning emoji in `WaiverBadge`.
+- **Custom LASD Quick Add icons.** Replaced the flat SVG fruit/food icons on the school donations Quick Add grid with 9 matching custom WebP illustrations (`44 KB` total) and removed unused `DonationIcons.tsx`.
+
 ## [0.67.32] - 2026-12-21
 
 ### Fixed

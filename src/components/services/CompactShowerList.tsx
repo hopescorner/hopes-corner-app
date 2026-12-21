@@ -89,22 +89,22 @@ const ShowerListRow = memo(({ record, guestId, guestName, housingStatus, onGuest
                     record.status === 'waitlisted' ? 'bg-amber-700' : 'bg-sky-700'
                 )}>
                     {queuePosition != null ? (
-                        <span className="text-xs font-black">#{queuePosition}</span>
+                        <span className="text-xs font-extrabold">#{queuePosition}</span>
                     ) : record.status === 'waitlisted' ? <Clock size={14} /> : (
                         <User size={20} />
                     )}
                 </div>
                 <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                        <h4 className="min-w-0 font-bold text-gray-900 text-base break-words group-hover:text-sky-700 transition-colors">
+                        <h4 className="min-w-0 font-bold text-slate-900 text-base break-words group-hover:text-sky-700 transition-colors">
                             {guestName}
                         </h4>
                         {guestId && <ShowerIneligibleSupplies guestId={guestId} className="basis-full sm:basis-auto" />}
                     </div>
-                    <div className="mt-1 flex items-center gap-2 flex-wrap text-xs text-gray-600">
+                    <div className="mt-1 flex items-center gap-2 flex-wrap text-xs text-slate-600">
                         <HousingStatusBadge housingStatus={housingStatus} />
                         {record.time && (
-                            <span className="flex items-center gap-1 bg-gray-100 px-1.5 py-0.5 rounded text-sm font-medium">
+                            <span className="flex items-center gap-1 bg-slate-100 px-1.5 py-0.5 rounded text-sm font-medium">
                                 <Clock size={16} />
                                 {timeCue && <span className="font-bold text-sky-700">{timeCue}</span>}
                                 {formatSlotLabel(record.time)}
@@ -138,7 +138,7 @@ const ShowerListRow = memo(({ record, guestId, guestName, housingStatus, onGuest
                         <button
                             disabled={isUpdating}
                             onClick={handleCancel}
-                            className="min-h-11 min-w-11 p-1 rounded-lg text-gray-600 hover:text-red-500 hover:bg-red-50 transition-colors"
+                            className="min-h-11 min-w-11 p-1 rounded-lg text-slate-600 hover:text-red-500 hover:bg-red-50 transition-colors"
                             aria-label="Cancel shower"
                         >
                             <XCircle size={16} />
@@ -150,7 +150,7 @@ const ShowerListRow = memo(({ record, guestId, guestName, housingStatus, onGuest
                     <button
                         disabled={isUpdating}
                         onClick={(e) => handleStatusUpdate(e, 'booked')}
-                        className="min-h-11 min-w-11 px-2 py-1 rounded-lg text-sm font-bold bg-gray-100 text-gray-600 hover:bg-amber-50 hover:text-amber-800 transition-colors flex items-center gap-1"
+                        className="min-h-11 min-w-11 px-2 py-1 rounded-lg text-sm font-bold bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-800 transition-colors flex items-center gap-1"
                         aria-label="Reopen shower"
                     >
                         {isUpdating ? <Loader2 size={10} className="animate-spin" /> : <RotateCcw size={10} />}
@@ -184,7 +184,7 @@ const ShowerListRow = memo(({ record, guestId, guestName, housingStatus, onGuest
                 )}
 
                 <span className={cn(
-                    "px-2 py-0.5 rounded-full text-sm font-black uppercase tracking-widest",
+                    "px-2 py-0.5 rounded-full text-sm font-extrabold uppercase tracking-widest",
                     record.status === 'done'
                         ? "bg-emerald-100 text-emerald-700"
                         : record.status === 'booked'
@@ -230,18 +230,18 @@ const CompactShowerList = memo(({ records, onGuestClick, readOnly = false, waitl
 
     if (records.length === 0) {
         return (
-            <div className="bg-white rounded-xl border border-gray-200 p-8 text-center">
+            <div className="bg-white rounded-xl border border-slate-200 p-8 text-center">
                 <div className="flex justify-center mb-2">
-                    <User size={24} className="text-gray-600" />
+                    <User size={24} className="text-slate-600" />
                 </div>
-                <p className="text-gray-600 font-medium">No showers in this list</p>
+                <p className="text-slate-600 font-medium">No showers in this list</p>
             </div>
         );
     }
 
     return (
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
-            <div className="divide-y divide-gray-100">
+        <div className="bg-white rounded-xl border border-slate-200 shadow-sm">
+            <div className="divide-y divide-slate-100">
                 {records.map((record) => {
                     const guest = guestMap.get(record.guestId);
                     const guestName = guest ? (guest.preferredName || guest.name) : 'Unknown Guest';

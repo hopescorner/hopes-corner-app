@@ -247,7 +247,7 @@ const HolidayDesktopRow = memo(function HolidayDesktopRow({
             {/* Col 1: Ticket #, Status & Time Slot */}
             <td className="py-3.5 px-4 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="font-mono font-black text-sm text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
+                    <span className="font-mono font-extrabold text-sm text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
                         #{reg.ticketNumber}
                     </span>
                     {isCheckedIn ? (
@@ -314,7 +314,7 @@ const HolidayDesktopRow = memo(function HolidayDesktopRow({
                                 className={`inline-flex flex-wrap items-center gap-1 px-2 py-0.5 rounded-md font-medium text-[11px] border ${
                                     child.isFlagged
                                         ? 'bg-amber-50 text-amber-950 border-amber-300'
-                                        : 'bg-purple-50 text-purple-900 border-purple-200'
+                                        : 'bg-emerald-50 text-emerald-950 border-emerald-200'
                                 }`}
                                 title={`${child.name} (Age ${child.age})${child.schoolLabel ? ` - ${child.schoolLabel}` : ''}`}
                             >
@@ -327,7 +327,7 @@ const HolidayDesktopRow = memo(function HolidayDesktopRow({
                                 <span>{child.name}</span>
                                 <span
                                     className={`font-bold ${
-                                        child.isFlagged ? 'text-amber-700' : 'text-purple-600'
+                                        child.isFlagged ? 'text-amber-700' : 'text-emerald-700'
                                     }`}
                                 >
                                     ({child.age}y)
@@ -337,7 +337,7 @@ const HolidayDesktopRow = memo(function HolidayDesktopRow({
                                         className={`text-[10px] pl-1 border-l ${
                                             child.isFlagged
                                                 ? 'text-amber-800/90 border-amber-300'
-                                                : 'text-purple-700/80 border-purple-200'
+                                                : 'text-emerald-800/80 border-emerald-200'
                                         }`}
                                     >
                                         {child.schoolLabel}
@@ -568,7 +568,7 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
                 {/* Card Header: Ticket #, Parent Name & Status */}
                 <div className="flex items-start justify-between gap-2">
                     <div className="flex items-start gap-2.5 min-w-0">
-                        <span className="font-mono font-black text-base text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200 shrink-0">
+                        <span className="font-mono font-extrabold text-base text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200 shrink-0">
                             #{reg.ticketNumber}
                         </span>
                         <div className="min-w-0">
@@ -671,7 +671,7 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
                                 className={`inline-flex flex-wrap items-center gap-1 px-2.5 py-1 rounded-lg font-medium text-xs border ${
                                     child.isFlagged
                                         ? 'bg-amber-50 text-amber-950 border-amber-300'
-                                        : 'bg-purple-50 text-purple-900 border-purple-200'
+                                        : 'bg-emerald-50 text-emerald-950 border-emerald-200'
                                 }`}
                                 title={`${child.name} (Age ${child.age})${child.schoolLabel ? ` - ${child.schoolLabel}` : ''}`}
                             >
@@ -684,7 +684,7 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
                                 <span>{child.name}</span>
                                 <span
                                     className={`font-bold ${
-                                        child.isFlagged ? 'text-amber-700' : 'text-purple-600'
+                                        child.isFlagged ? 'text-amber-700' : 'text-emerald-700'
                                     }`}
                                 >
                                     ({child.age}y)
@@ -694,7 +694,7 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
                                         className={`text-[11px] pl-1 border-l ${
                                             child.isFlagged
                                                 ? 'text-amber-800/90 border-amber-300'
-                                                : 'text-purple-700/80 border-purple-200'
+                                                : 'text-emerald-800/80 border-emerald-200'
                                         }`}
                                     >
                                         {child.schoolLabel}
@@ -1378,7 +1378,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
     return (
         <div ref={rootRef} className="flex flex-col gap-3 md:gap-5">
             {/* Top Hub Banner */}
-            <div className="order-1 relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+            <div className="order-1 relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div
                     className="h-1 w-full bg-gradient-to-r from-emerald-500 via-emerald-400 to-amber-400"
                     aria-hidden="true"
@@ -1390,7 +1390,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                                 <Gift className="h-4 w-4 md:h-6 md:w-6" />
                             </span>
                             <div className="min-w-0 md:space-y-1">
-                                <h1 className="truncate md:whitespace-normal text-lg md:text-2xl lg:text-3xl font-black tracking-tight text-slate-900">
+                                <h1 className="truncate md:whitespace-normal text-lg md:text-2xl lg:text-3xl font-extrabold tracking-tight text-slate-900">
                                     Holiday Toy &amp; Gift Distribution Program
                                 </h1>
                                 <h2 className="hidden md:block text-sm sm:text-base font-semibold text-emerald-700">
@@ -1489,7 +1489,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
                                 Registered Families
                             </span>
-                            <div className="text-2xl font-black text-slate-900 mt-1">
+                            <div className="text-2xl font-extrabold text-slate-900 mt-1">
                                 {metrics.totalRegistrations}
                             </div>
                             <span className="text-xs text-emerald-600 font-semibold">
@@ -1512,7 +1512,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                                 </span>
                             </div>
                             <div className="mt-1 flex items-baseline gap-1.5">
-                                <span className="text-2xl font-black text-emerald-950">
+                                <span className="text-2xl font-extrabold text-emerald-950">
                                     {metrics.giftsHandedOutCount}
                                 </span>
                                 <span className="text-xs font-semibold text-emerald-700/80">
@@ -1528,10 +1528,10 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
                                 Total Children
                             </span>
-                            <div className="text-2xl font-black text-purple-900 mt-1">
+                            <div className="text-2xl font-extrabold text-slate-900 mt-1">
                                 {metrics.totalChildrenCount}
                             </div>
-                            <span className="text-xs text-purple-600 font-semibold">
+                            <span className="text-xs text-slate-600 font-semibold">
                                 {metrics.teen13Count + metrics.teen14PlusCount} Teens (13–18)
                             </span>
                         </div>
@@ -1543,7 +1543,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
                                 Grocery Cards
                             </span>
-                            <div className="text-2xl font-black text-emerald-900 mt-1">
+                            <div className="text-2xl font-extrabold text-emerald-900 mt-1">
                                 {metrics.groceryCardsCount}
                             </div>
                             <span className="text-xs text-emerald-700 font-semibold">
@@ -1558,7 +1558,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
                                 Teen 13+ Gift Cards
                             </span>
-                            <div className="text-2xl font-black text-amber-900 mt-1">
+                            <div className="text-2xl font-extrabold text-amber-900 mt-1">
                                 {metrics.teenCardsCount}
                             </div>
                             <span className="text-xs text-amber-700 font-semibold">
@@ -1927,7 +1927,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
             ) : (
             <div className="order-3 md:order-6 holiday-panel-contain bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 {isLoading && !isLoaded ? (
-                    <div className="py-12 text-center text-slate-400 text-sm animate-pulse">
+                    <div className="py-12 text-center text-slate-600 text-sm animate-pulse">
                         Loading registrations...
                     </div>
                 ) : loadFailed && !isLoaded ? null : filteredViewModels.length === 0 ? (
@@ -1938,7 +1938,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                                 ? 'No waitlist families match your search / filter'
                                 : 'No registrations match your search / filter'}
                         </p>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs text-slate-600">
                             {activeRosterTab === 'waitlist'
                                 ? 'Try changing your search terms.'
                                 : 'Try changing the time slot, status, or search terms.'}

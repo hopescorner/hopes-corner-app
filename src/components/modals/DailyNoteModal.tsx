@@ -26,8 +26,8 @@ const formatDateTime = (isoStr: string) => {
 const SERVICE_TYPE_CONFIG: Record<DailyNoteServiceType, { label: string; color: string; bgColor: string; borderColor: string }> = {
     meals: { label: 'Meals', color: 'text-orange-600', bgColor: 'bg-orange-50', borderColor: 'border-orange-200' },
     showers: { label: 'Showers', color: 'text-sky-600', bgColor: 'bg-sky-50', borderColor: 'border-sky-200' },
-    laundry: { label: 'Laundry', color: 'text-violet-600', bgColor: 'bg-violet-50', borderColor: 'border-violet-200' },
-    general: { label: 'General', color: 'text-gray-600', bgColor: 'bg-gray-50', borderColor: 'border-gray-200' },
+    laundry: { label: 'Laundry', color: 'text-emerald-600', bgColor: 'bg-emerald-50', borderColor: 'border-emerald-200' },
+    general: { label: 'General', color: 'text-slate-600', bgColor: 'bg-slate-50', borderColor: 'border-slate-200' },
 };
 
 const MAX_NOTE_LENGTH = 2000;
@@ -143,24 +143,24 @@ export function DailyNoteModal() {
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.95, opacity: 0 }}
-                className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
+                className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
             >
                 {/* Header */}
                 <div className={cn("p-6 border-b flex items-center justify-between", config.bgColor, config.borderColor)}>
                     <div className="flex items-center gap-4">
                         <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-lg", 
                             selectedServiceType === 'meals' && 'bg-orange-500 shadow-orange-200',
-                            selectedServiceType === 'showers' && 'bg-sky-500 shadow-sky-200',
-                            selectedServiceType === 'laundry' && 'bg-violet-500 shadow-violet-200',
-                            selectedServiceType === 'general' && 'bg-gray-500 shadow-gray-200',
+                            selectedServiceType === 'showers' && 'bg-emerald-600 shadow-emerald-200',
+                            selectedServiceType === 'laundry' && 'bg-emerald-500 shadow-emerald-200',
+                            selectedServiceType === 'general' && 'bg-slate-500 shadow-slate-200',
                         )}>
                             <StickyNote size={28} />
                         </div>
                         <div>
-                            <h2 className="text-2xl font-black text-gray-900 tracking-tight">
+                            <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
                                 {isEditMode ? 'Edit Note' : 'Add Note'}
                             </h2>
-                            <p className="text-sm text-gray-500 font-medium">
+                            <p className="text-sm text-slate-500 font-medium">
                                 {isMultiDay && selectedEndDate
                                     ? `${formattedDate} — ${formatFullDate(selectedEndDate)}`
                                     : formattedDate}
@@ -169,7 +169,7 @@ export function DailyNoteModal() {
                     </div>
                     <button
                         onClick={handleClose}
-                        className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-all"
+                        className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-all"
                     >
                         <X size={24} />
                     </button>
@@ -179,7 +179,7 @@ export function DailyNoteModal() {
                 <div className="flex-1 overflow-y-auto p-6 space-y-6">
                     {/* Date Picker */}
                     <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-2">
+                        <label className="block text-sm font-bold text-slate-700 mb-2">
                             <CalendarDays size={14} className="inline mr-1.5" />
                             {isMultiDay ? 'Start Date' : 'Date'}
                         </label>
@@ -187,7 +187,7 @@ export function DailyNoteModal() {
                             type="date"
                             value={selectedDate}
                             onChange={(e) => setSelectedDate(e.target.value)}
-                            className="w-full px-4 py-3 border border-gray-200 rounded-xl text-gray-900 font-medium focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all"
+                            className="w-full px-4 py-3 border border-slate-200 rounded-xl text-slate-900 font-medium focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
                         />
                     </div>
 
@@ -204,7 +204,7 @@ export function DailyNoteModal() {
                             }}
                             className={cn(
                                 "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors",
-                                isMultiDay ? "bg-sky-500" : "bg-gray-200"
+                                isMultiDay ? "bg-emerald-600" : "bg-slate-200"
                             )}
                         >
                             <span
@@ -214,8 +214,8 @@ export function DailyNoteModal() {
                                 )}
                             />
                         </button>
-                        <div className="flex items-center gap-1.5 text-sm font-medium text-gray-700">
-                            <CalendarRange size={14} className="text-gray-400" />
+                        <div className="flex items-center gap-1.5 text-sm font-medium text-slate-700">
+                            <CalendarRange size={14} className="text-slate-400" />
                             Multi-day note
                         </div>
                     </div>
@@ -223,7 +223,7 @@ export function DailyNoteModal() {
                     {/* End Date Picker */}
                     {isMultiDay && (
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                            <label className="block text-sm font-bold text-slate-700 mb-2">
                                 <CalendarDays size={14} className="inline mr-1.5" />
                                 End Date
                             </label>
@@ -233,19 +233,19 @@ export function DailyNoteModal() {
                                 min={selectedDate}
                                 onChange={(e) => setSelectedEndDate(e.target.value || null)}
                                 className={cn(
-                                    "w-full px-4 py-3 border rounded-xl text-gray-900 font-medium focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all",
-                                    selectedEndDate && selectedEndDate < selectedDate ? "border-red-300" : "border-gray-200"
+                                    "w-full px-4 py-3 border rounded-xl text-slate-900 font-medium focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all",
+                                    selectedEndDate && selectedEndDate < selectedDate ? "border-red-300" : "border-slate-200"
                                 )}
                             />
                             {selectedEndDate && selectedEndDate < selectedDate && (
-                                <p className="mt-1 text-xs text-red-500 font-medium">End date must be on or after start date</p>
+                                <p className="mt-1 text-xs text-red-700 font-medium">End date must be on or after start date</p>
                             )}
                         </div>
                     )}
 
                     {/* Service Type Selector */}
                     <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-2">
+                        <label className="block text-sm font-bold text-slate-700 mb-2">
                             Service Type
                         </label>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
@@ -260,7 +260,7 @@ export function DailyNoteModal() {
                                             "px-4 py-3 rounded-xl font-bold text-sm transition-all border-2",
                                             isSelected
                                                 ? cn(typeConfig.bgColor, typeConfig.borderColor, typeConfig.color)
-                                                : "bg-gray-50 border-gray-100 text-gray-500 hover:bg-gray-100"
+                                                : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
                                         )}
                                     >
                                         {typeConfig.label}
@@ -272,7 +272,7 @@ export function DailyNoteModal() {
 
                     {/* Note Text */}
                     <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-2">
+                        <label className="block text-sm font-bold text-slate-700 mb-2">
                             Note
                         </label>
                         <textarea
@@ -281,13 +281,13 @@ export function DailyNoteModal() {
                             placeholder="Enter operational context for this day (e.g., weather conditions, staffing issues, events)..."
                             rows={6}
                             className={cn(
-                                "w-full px-4 py-3 border rounded-xl text-gray-900 font-medium resize-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all",
-                                isAtLimit ? "border-red-300" : "border-gray-200"
+                                "w-full px-4 py-3 border rounded-xl text-slate-900 font-medium resize-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all",
+                                isAtLimit ? "border-red-300" : "border-slate-200"
                             )}
                         />
                         <div className={cn(
                             "mt-1 text-xs font-medium text-right",
-                            isAtLimit ? "text-red-500" : isNearLimit ? "text-amber-500" : "text-gray-400"
+                            isAtLimit ? "text-red-500" : isNearLimit ? "text-amber-500" : "text-slate-400"
                         )}>
                             {charCount} / {MAX_NOTE_LENGTH}
                         </div>
@@ -295,24 +295,24 @@ export function DailyNoteModal() {
 
                     {/* Audit Trail (for existing notes) */}
                     {existingNote && (
-                        <div className="p-4 rounded-xl bg-gray-50 border border-gray-100 space-y-2">
-                            <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider">Audit Trail</h4>
-                            <div className="flex items-center gap-2 text-sm text-gray-600">
-                                <User size={14} className="text-gray-400" />
+                        <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-2">
+                            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider">Audit Trail</h4>
+                            <div className="flex items-center gap-2 text-sm text-slate-600">
+                                <User size={14} className="text-slate-400" />
                                 <span>Created by <strong>{existingNote.createdBy || 'Unknown'}</strong></span>
                             </div>
                             {existingNote.createdAt && (
-                                <div className="flex items-center gap-2 text-sm text-gray-600">
-                                    <Clock size={14} className="text-gray-400" />
+                                <div className="flex items-center gap-2 text-sm text-slate-600">
+                                    <Clock size={14} className="text-slate-400" />
                                     <span>on {formatDateTime(existingNote.createdAt)}</span>
                                 </div>
                             )}
                             {existingNote.updatedBy && existingNote.updatedBy !== existingNote.createdBy && (
-                                <div className="flex items-center gap-2 text-sm text-gray-600 pt-2 border-t border-gray-200">
-                                    <User size={14} className="text-gray-400" />
+                                <div className="flex items-center gap-2 text-sm text-slate-600 pt-2 border-t border-slate-200">
+                                    <User size={14} className="text-slate-400" />
                                     <span>Last updated by <strong>{existingNote.updatedBy}</strong></span>
                                     {existingNote.updatedAt && (
-                                        <span className="text-gray-400">
+                                        <span className="text-slate-600">
                                             on {formatDateTime(existingNote.updatedAt)}
                                         </span>
                                     )}
@@ -323,7 +323,7 @@ export function DailyNoteModal() {
                 </div>
 
                 {/* Footer */}
-                <div className="p-6 border-t border-gray-100 bg-gray-50 flex items-center justify-between">
+                <div className="p-6 border-t border-slate-100 bg-slate-50 flex items-center justify-between">
                     <div>
                         {isEditMode && (
                             <button
@@ -339,14 +339,14 @@ export function DailyNoteModal() {
                     <div className="flex items-center gap-3">
                         <button
                             onClick={handleClose}
-                            className="px-6 py-3 rounded-xl text-gray-600 font-bold hover:bg-gray-100 transition-all"
+                            className="px-6 py-3 rounded-xl text-slate-600 font-bold hover:bg-slate-100 transition-all"
                         >
                             Cancel
                         </button>
                         <button
                             onClick={handleSave}
                             disabled={isPending || isDeleting || !noteText.trim()}
-                            className="px-6 py-3 rounded-xl bg-sky-500 text-white font-bold hover:bg-sky-600 shadow-lg shadow-sky-200 transition-all active:scale-95 disabled:opacity-50 flex items-center gap-2"
+                            className="px-6 py-3 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 shadow-md transition-all active:scale-95 disabled:opacity-50 flex items-center gap-2"
                         >
                             {isPending ? <Loader2 size={16} className="animate-spin" /> : <StickyNote size={16} />}
                             {isEditMode ? 'Update Note' : 'Save Note'}

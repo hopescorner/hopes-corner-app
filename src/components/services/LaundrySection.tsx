@@ -41,15 +41,15 @@ import { useSession } from 'next-auth/react';
 const STATUS_COLUMNS = [
     { id: 'waiting', title: 'Waiting', icon: Clock, color: 'text-amber-800', bg: 'bg-amber-50', border: 'border-amber-200', badgeClass: 'bg-amber-100 text-amber-700' },
     { id: 'washer', title: 'In Washer', icon: WashingMachine, color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200', badgeClass: 'bg-blue-100 text-blue-700' },
-    { id: 'dryer', title: 'In Dryer', icon: Wind, color: 'text-purple-600', bg: 'bg-purple-50', border: 'border-purple-200', badgeClass: 'bg-purple-100 text-purple-700' },
+    { id: 'dryer', title: 'In Dryer', icon: Wind, color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200', badgeClass: 'bg-emerald-100 text-emerald-700' },
     { id: 'done', title: 'Ready', icon: Package, color: 'text-emerald-700', bg: 'bg-emerald-50', border: 'border-emerald-200', badgeClass: 'bg-emerald-100 text-emerald-700' },
-    { id: 'picked_up', title: 'Picked Up', icon: CheckCircle, color: 'text-gray-500', bg: 'bg-gray-50', border: 'border-gray-200', badgeClass: 'bg-gray-100 text-gray-700' },
+    { id: 'picked_up', title: 'Picked Up', icon: CheckCircle, color: 'text-slate-500', bg: 'bg-slate-50', border: 'border-slate-200', badgeClass: 'bg-slate-100 text-slate-700' },
 ];
 
 const OFFSITE_STATUS_COLUMNS = [
     { id: 'pending', title: 'Pending', icon: Clock, color: 'text-amber-800', bg: 'bg-amber-50', border: 'border-amber-200', badgeClass: 'bg-amber-100 text-amber-700' },
     { id: 'transported', title: 'Transported', icon: Package, color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200', badgeClass: 'bg-blue-100 text-blue-700' },
-    { id: 'returned', title: 'Returned', icon: CheckCircle, color: 'text-purple-600', bg: 'bg-purple-50', border: 'border-purple-200', badgeClass: 'bg-purple-100 text-purple-700' },
+    { id: 'returned', title: 'Returned', icon: CheckCircle, color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200', badgeClass: 'bg-emerald-100 text-emerald-700' },
     { id: 'offsite_picked_up', title: 'Picked Up', icon: CheckCircle, color: 'text-emerald-700', bg: 'bg-emerald-50', border: 'border-emerald-200', badgeClass: 'bg-emerald-100 text-emerald-700' },
 ];
 
@@ -360,17 +360,17 @@ export function LaundrySection() {
             )}
 
             <div>
-                <h2 className="text-xl font-black text-gray-900 flex items-center gap-3">
-                    <WashingMachine className="text-purple-600" />
+                <h2 className="text-xl font-extrabold text-slate-900 flex items-center gap-3">
+                    <WashingMachine className="text-emerald-600" />
                     {viewMode === 'list' ? 'Laundry Overview' : 'On-site Laundry - Kanban Board'}
                 </h2>
-                <p className="text-sm text-gray-600 font-medium">
+                <p className="text-sm text-slate-600 font-medium">
                     {isViewingPast ? 'Historical view - status updates disabled' : viewMode === 'list' ? 'Use the next-step buttons to update loads' : 'Drag and drop cards between columns to update status'}
                 </p>
             </div>
 
             <div data-testid="laundry-toolbar" className="sticky top-0 z-20 space-y-2 rounded-xl bg-white p-2 shadow-sm">
-                <div className="flex items-center justify-between flex-wrap gap-2 bg-white p-2 rounded-xl border border-gray-200">
+                <div className="flex items-center justify-between flex-wrap gap-2 bg-white p-2 rounded-xl border border-slate-200">
                     <div className="flex items-center gap-2 flex-wrap">
                         {/* Date Picker for time travel */}
                         <ServiceDatePicker
@@ -383,18 +383,18 @@ export function LaundrySection() {
                         {!isViewingPast && (
                             <button
                                 onClick={() => setShowSlotManager(true)}
-                                className="min-h-11 min-w-11 flex items-center gap-2 px-3 py-1.5 bg-white text-gray-700 rounded-lg border hover:bg-gray-50 transition-colors text-sm font-medium"
+                                className="min-h-11 min-w-11 flex items-center gap-2 px-3 py-1.5 bg-white text-slate-700 rounded-lg border hover:bg-slate-50 transition-colors text-sm font-medium"
                             >
                                 <Settings className="w-4 h-4" />
                                 Manage Slots
                             </button>
                         )}
-                        <div className="flex bg-gray-100 p-1 rounded-lg">
+                        <div className="flex bg-slate-100 p-1 rounded-lg">
                             <button
                                 onClick={() => setViewMode('kanban')}
                                 className={cn(
                                     "min-h-11 min-w-11 flex items-center justify-center p-2 rounded-md transition-all",
-                                    viewMode === 'kanban' ? "bg-white shadow text-purple-600" : "text-gray-500 hover:text-gray-700"
+                                    viewMode === 'kanban' ? "bg-white shadow text-emerald-600" : "text-slate-500 hover:text-slate-700"
                                 )}
                                 title="Kanban View"
                             >
@@ -404,26 +404,26 @@ export function LaundrySection() {
                                 onClick={() => setViewMode('list')}
                                 className={cn(
                                     "min-h-11 min-w-11 flex items-center justify-center p-2 rounded-md transition-all",
-                                    viewMode === 'list' ? "bg-white shadow text-purple-600" : "text-gray-500 hover:text-gray-700"
+                                    viewMode === 'list' ? "bg-white shadow text-emerald-600" : "text-slate-500 hover:text-slate-700"
                                 )}
                                 title="List View"
                             >
                                 <List size={16} />
                             </button>
                         </div>
-                        <span className="bg-gray-100 text-gray-700 font-bold px-3 py-1 rounded-full text-sm">
+                        <span className="bg-slate-100 text-slate-700 font-bold px-3 py-1 rounded-full text-sm">
                             {onsiteLaundry.length} total
                         </span>
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-white/95 p-3">
-                    <label className="flex-1 min-w-48 text-sm font-medium text-gray-700">
+                <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white/95 p-3">
+                    <label className="flex-1 min-w-48 text-sm font-medium text-slate-700">
                         Find laundry
-                        <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Guest name or bag number" className="min-h-11 min-w-11 mt-1 w-full rounded-lg border border-gray-300 px-3 text-base" />
+                        <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Guest name or bag number" className="min-h-11 min-w-11 mt-1 w-full rounded-lg border border-slate-300 px-3 text-base" />
                     </label>
                     <button type="button" aria-pressed={readyOnly} onClick={() => setReadyOnly(!readyOnly)} className={cn("min-h-11 rounded-lg border px-3 text-sm font-bold", readyOnly ? "bg-emerald-700 text-white border-emerald-700" : "bg-emerald-50 text-emerald-800 border-emerald-200")}>Ready for pickup ({readyCount})</button>
-                    {(search || readyOnly) && <button type="button" onClick={() => { setSearch(''); setReadyOnly(false); }} className="min-h-11 rounded-lg border border-gray-300 px-4 text-sm font-semibold text-gray-700">Clear filters</button>}
+                    {(search || readyOnly) && <button type="button" onClick={() => { setSearch(''); setReadyOnly(false); }} className="min-h-11 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700">Clear filters</button>}
                     {viewMode === 'kanban' && <button type="button" aria-pressed={showPickedUp} onClick={() => setShowPickedUp(!showPickedUp)} className="min-h-11 min-w-11 rounded-lg border px-4 text-base font-medium">{showPickedUp ? 'Hide picked up' : 'Show picked up'}</button>}
                     <button type="button" onClick={() => setViewMode('auto')} aria-pressed={viewPreference === 'auto'} className="min-h-11 min-w-11 rounded-lg border px-4 text-sm">Auto layout</button>
                 </div>
@@ -442,7 +442,7 @@ export function LaundrySection() {
                                     <span className="absolute -top-0.5 -right-0.5 block h-2.5 w-2.5 rounded-full bg-yellow-300 ring-2 ring-red-600 animate-pulse" />
                                 </div>
                                 <div>
-                                    <h3 className="text-base font-black text-white tracking-tight">
+                                    <h3 className="text-base font-extrabold text-white tracking-tight">
                                         Previous Day Laundry — Action Required ({visibleLegacyLaundry.length})
                                     </h3>
                                     <p className="text-sm text-white mt-0.5">
@@ -491,7 +491,7 @@ export function LaundrySection() {
                                             <div className="flex items-center gap-2 min-w-0">
                                                 <div className="min-w-0">
                                                     <span
-                                                        className="font-bold text-sm text-gray-900 break-words block"
+                                                        className="font-bold text-sm text-slate-900 break-words block"
                                                         title={hasPreferred ? `${primaryName} (${legalName})` : legalName}
                                                     >
                                                         {primaryName}
@@ -509,8 +509,8 @@ export function LaundrySection() {
 
                                         {/* Date + days-ago badge */}
                                         <div className="flex items-center gap-2">
-                                            <CalendarDays size={13} className="text-gray-600 flex-shrink-0" />
-                                            <span className="text-xs font-semibold text-gray-700">{recordDateStr}</span>
+                                            <CalendarDays size={13} className="text-slate-600 flex-shrink-0" />
+                                            <span className="text-xs font-semibold text-slate-700">{recordDateStr}</span>
                                             <span
                                                 className={cn(
                                                     "text-sm font-bold px-2 py-0.5 rounded-full",
@@ -525,9 +525,9 @@ export function LaundrySection() {
                                         </div>
 
                                         {/* Details */}
-                                        <div className="flex items-center gap-3 text-xs text-gray-500">
+                                        <div className="flex items-center gap-3 text-xs text-slate-500">
                                             {record.bagNumber && (
-                                                <span className="font-semibold text-purple-600">Bag #{record.bagNumber}</span>
+                                                <span className="font-semibold text-emerald-600">Bag #{record.bagNumber}</span>
                                             )}
                                             <span>{isOnsite ? 'On-site' : 'Off-site'}{record.time ? ` • ${record.time}` : ''}</span>
                                         </div>
@@ -607,9 +607,9 @@ export function LaundrySection() {
                                             ))}
                                             {columnRecords.length === 0 && (
                                                 <div className="py-12 text-center">
-                                                    <Icon size={32} className="mx-auto text-gray-200/50 mb-2" />
-                                                    <p className="text-sm font-bold text-gray-600 uppercase tracking-widest">No laundry</p>
-                                                    <p className="text-sm text-gray-600 mt-1">Drag cards here</p>
+                                                    <Icon size={32} className="mx-auto text-slate-200/50 mb-2" />
+                                                    <p className="text-sm font-bold text-slate-600 uppercase tracking-widest">No laundry</p>
+                                                    <p className="text-sm text-slate-600 mt-1">Drag cards here</p>
                                                 </div>
                                             )}
                                         </AnimatePresence>
@@ -621,12 +621,12 @@ export function LaundrySection() {
                     </div>
                     <DragOverlay>
                         {activeRecord ? (
-                            <div className="bg-white rounded-lg border-2 border-blue-400 shadow-2xl p-3 opacity-90 w-56 rotate-2">
-                                <div className="font-medium text-base text-gray-900">
+                            <div className="bg-white rounded-lg border-2 border-blue-400 shadow-xl p-3 opacity-90 w-56 rotate-2">
+                                <div className="font-medium text-base text-slate-900">
                                     {getGuestNameDetails(activeRecord.guestId).primaryName}
                                 </div>
                                 {activeRecord.bagNumber && (
-                                    <div className="text-sm text-purple-600 mt-1">Bag #{activeRecord.bagNumber}</div>
+                                    <div className="text-sm text-emerald-600 mt-1">Bag #{activeRecord.bagNumber}</div>
                                 )}
                             </div>
                         ) : null}
@@ -636,31 +636,31 @@ export function LaundrySection() {
             </div>
 
             {isAdmin && (
-                <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
                     <button
                         type="button"
                         onClick={() => setShowAddForm(!showAddForm)}
-                        className="min-h-11 min-w-11 w-full flex items-center justify-between px-4 py-3 text-sm font-bold text-gray-700 hover:bg-gray-50 transition-colors"
+                        className="min-h-11 min-w-11 w-full flex items-center justify-between px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors"
                         aria-expanded={showAddForm}
                     >
                         <span className="flex items-center gap-2">
-                            <WashingMachine size={16} className="text-purple-600" />
+                            <WashingMachine size={16} className="text-emerald-600" />
                             Add Laundry Record
-                            <span className="text-sm font-normal text-gray-600">
+                            <span className="text-sm font-normal text-slate-600">
                                 (saves to {new Date(`${selectedDate}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })})
                             </span>
                         </span>
-                        <ChevronDown size={16} className={cn("text-gray-600 transition-transform", showAddForm && "rotate-180")} />
+                        <ChevronDown size={16} className={cn("text-slate-600 transition-transform", showAddForm && "rotate-180")} />
                     </button>
                     {showAddForm && (
-                        <div className="px-4 pb-4 border-t border-gray-100">
+                        <div className="px-4 pb-4 border-t border-slate-100">
                             <div className="flex flex-col xl:flex-row xl:items-end gap-3 pt-3">
                                 <div className="flex-1">
-                                    <p className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-1">Add Individual Laundry Record</p>
+                                    <p className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1">Add Individual Laundry Record</p>
                                     <select
                                         value={backfillGuestId}
                                         onChange={(event) => setBackfillGuestId(event.target.value)}
-                                        className="min-h-11 min-w-11 w-full p-2.5 rounded-lg border border-gray-200 bg-white text-base"
+                                        className="min-h-11 min-w-11 w-full p-2.5 rounded-lg border border-slate-200 bg-white text-base"
                                     >
                                         <option value="">Select guest</option>
                                         {selectableGuests.map((guest) => {
@@ -674,7 +674,7 @@ export function LaundrySection() {
                                     </select>
                                 </div>
                                 <div className="w-full xl:w-40">
-                                    <p className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-1">Type</p>
+                                    <p className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1">Type</p>
                                     <select
                                         value={backfillLaundryType}
                                         onChange={(event) => {
@@ -682,7 +682,7 @@ export function LaundrySection() {
                                             setBackfillLaundryType(laundryType);
                                             if (laundryType === 'offsite') setBackfillSlotLabel('');
                                         }}
-                                        className="min-h-11 min-w-11 w-full p-2.5 rounded-lg border border-gray-200 bg-white text-base"
+                                        className="min-h-11 min-w-11 w-full p-2.5 rounded-lg border border-slate-200 bg-white text-base"
                                     >
                                         <option value="onsite">On-site</option>
                                         <option value="offsite">Off-site</option>
@@ -690,11 +690,11 @@ export function LaundrySection() {
                                 </div>
                                 {backfillLaundryType === 'onsite' && (
                                     <div className="w-full xl:w-52">
-                                        <p className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-1">Slot</p>
+                                        <p className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1">Slot</p>
                                         <select
                                             value={backfillSlotLabel}
                                             onChange={(event) => setBackfillSlotLabel(event.target.value)}
-                                            className="min-h-11 min-w-11 w-full p-2.5 rounded-lg border border-gray-200 bg-white text-base"
+                                            className="min-h-11 min-w-11 w-full p-2.5 rounded-lg border border-slate-200 bg-white text-base"
                                         >
                                             <option value="">Select slot</option>
                                             {selectedDateLaundrySlots.map((slotLabel) => (
@@ -704,12 +704,12 @@ export function LaundrySection() {
                                     </div>
                                 )}
                                 <div className="w-full xl:w-44">
-                                    <p className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-1">Bag # (Optional)</p>
+                                    <p className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1">Bag # (Optional)</p>
                                     <input
                                         value={backfillBagNumber}
                                         onChange={(event) => setBackfillBagNumber(event.target.value)}
                                         placeholder="Bag number"
-                                        className="min-h-11 min-w-11 w-full p-2.5 rounded-lg border border-gray-200 bg-white text-base"
+                                        className="min-h-11 min-w-11 w-full p-2.5 rounded-lg border border-slate-200 bg-white text-base"
                                     />
                                 </div>
                                 <div className="flex gap-2">
@@ -719,8 +719,8 @@ export function LaundrySection() {
                                         className={cn(
                                             "px-4 py-2.5 rounded-lg text-sm font-bold transition-colors",
                                             !backfillGuestId || isAddingBackfill || backfillWeeklyLimitReached || (backfillLaundryType === 'onsite' && !backfillSlotLabel)
-                                                ? 'bg-gray-100 text-gray-600 cursor-not-allowed'
-                                                : 'bg-indigo-600 text-white hover:bg-indigo-700'
+                                                ? 'bg-slate-100 text-slate-600 cursor-not-allowed'
+                                                : 'bg-emerald-600 text-white hover:bg-emerald-700'
                                         )}
                                     >
                                         {isAddingBackfill ? 'Saving...' : 'Add Laundry'}
@@ -731,7 +731,7 @@ export function LaundrySection() {
                                         className={cn(
                                             "px-4 py-2.5 rounded-lg text-sm font-bold transition-colors",
                                             !backfillGuestId || isAddingBackfill || backfillWeeklyLimitReached || (backfillLaundryType === 'onsite' && !backfillSlotLabel)
-                                                ? 'bg-gray-100 text-gray-600 cursor-not-allowed'
+                                                ? 'bg-slate-100 text-slate-600 cursor-not-allowed'
                                                 : 'bg-emerald-700 text-white hover:bg-emerald-800'
                                         )}
                                     >
@@ -744,11 +744,11 @@ export function LaundrySection() {
                                     'mt-3 flex items-start gap-3 p-3 rounded-xl border text-xs',
                                     backfillWeeklyUsage.limitReached
                                         ? 'bg-red-50 border-red-200 text-red-700'
-                                        : 'bg-indigo-50 border-indigo-100 text-indigo-700'
+                                        : 'bg-emerald-50 border-emerald-100 text-emerald-700'
                                 )}>
-                                    <AlertTriangle size={16} className={cn('shrink-0 mt-0.5', backfillWeeklyUsage.limitReached ? 'text-red-500' : 'text-indigo-500')} />
+                                    <AlertTriangle size={16} className={cn('shrink-0 mt-0.5', backfillWeeklyUsage.limitReached ? 'text-red-500' : 'text-emerald-500')} />
                                     <p className="font-medium leading-relaxed">
-                                        Weekly laundry for this guest: <span className="font-black">{backfillWeeklyUsage.count}/{backfillWeeklyUsage.max} loads</span>.
+                                        Weekly laundry for this guest: <span className="font-extrabold">{backfillWeeklyUsage.count}/{backfillWeeklyUsage.max} loads</span>.
                                         {backfillWeeklyUsage.limitReached
                                             ? <> Limit reached — cannot assign more laundry until Monday, {formatDateForDisplay(backfillWeeklyUsage.nextWeekStart, { month: 'short', day: 'numeric' })}.</>
                                             : <> {backfillWeeklyUsage.remaining} remaining in this week.</>}
@@ -764,12 +764,12 @@ export function LaundrySection() {
             {viewMode === 'kanban' && <div className="space-y-4">
                     <div className="flex items-center justify-between">
                         <div>
-                            <h2 className="text-xl font-black text-gray-900 flex items-center gap-3">
+                            <h2 className="text-xl font-extrabold text-slate-900 flex items-center gap-3">
                                 <Package className="text-blue-600" /> Off-site Laundry - Kanban Board
                             </h2>
-                            <p className="text-sm text-gray-500 font-medium">Track laundry sent to external facility</p>
+                            <p className="text-sm text-slate-500 font-medium">Track laundry sent to external facility</p>
                         </div>
-                        <span className="bg-gray-100 text-gray-700 font-bold px-3 py-1 rounded-full text-sm">
+                        <span className="bg-slate-100 text-slate-700 font-bold px-3 py-1 rounded-full text-sm">
                             {offsiteLaundry.length} total
                         </span>
                     </div>
@@ -825,9 +825,9 @@ export function LaundrySection() {
                                             ))}
                                             {columnRecords.length === 0 && (
                                                 <div className="py-12 text-center">
-                                                    <Icon size={32} className="mx-auto text-gray-200/50 mb-2" />
-                                                    <p className="text-sm font-bold text-gray-600 uppercase tracking-widest">No laundry</p>
-                                                    <p className="text-sm text-gray-600 mt-1">Drag cards here</p>
+                                                    <Icon size={32} className="mx-auto text-slate-200/50 mb-2" />
+                                                    <p className="text-sm font-bold text-slate-600 uppercase tracking-widest">No laundry</p>
+                                                    <p className="text-sm text-slate-600 mt-1">Drag cards here</p>
                                                 </div>
                                             )}
                                         </AnimatePresence>
@@ -838,12 +838,12 @@ export function LaundrySection() {
                     </div>
                     <DragOverlay>
                         {activeRecord ? (
-                            <div className="bg-white rounded-lg border-2 border-blue-400 shadow-2xl p-3 opacity-90 w-56 rotate-2">
-                                <div className="font-medium text-base text-gray-900">
+                            <div className="bg-white rounded-lg border-2 border-blue-400 shadow-xl p-3 opacity-90 w-56 rotate-2">
+                                <div className="font-medium text-base text-slate-900">
                                     {getGuestNameDetails(activeRecord.guestId).primaryName}
                                 </div>
                                 {activeRecord.bagNumber && (
-                                    <div className="text-sm text-purple-600 mt-1">Bag #{activeRecord.bagNumber}</div>
+                                    <div className="text-sm text-emerald-600 mt-1">Bag #{activeRecord.bagNumber}</div>
                                 )}
                             </div>
                         ) : null}
@@ -977,21 +977,21 @@ function LaundryCard({ record, guestDetails, isDragging, dragListeners, onStatus
             className={cn(
                 "bg-white rounded-lg border-2 shadow-sm p-3 transition-all hover:shadow-md",
                 "cursor-default",
-                isDragging && "ring-2 ring-purple-600 scale-105",
-                isCompleted ? "border-emerald-200 hover:border-emerald-300" : "border-gray-200 hover:border-gray-300"
+                isDragging && "ring-2 ring-emerald-600 scale-105",
+                isCompleted ? "border-emerald-200 hover:border-emerald-300" : "border-slate-200 hover:border-slate-300"
             )}
         >
             <div>
                 {/* Name gets the full card width so it stays on one readable line
                     instead of wrapping into 2–3 uneven lines on narrow boards. */}
-                <div className="font-semibold text-base text-gray-900 leading-tight truncate" title={guestDetails.hasPreferred ? `${guestDetails.preferredName} (${guestDetails.legalName})` : guestDetails.legalName}>
+                <div className="font-semibold text-base text-slate-900 leading-tight truncate" title={guestDetails.hasPreferred ? `${guestDetails.preferredName} (${guestDetails.legalName})` : guestDetails.legalName}>
                     {guestDetails.primaryName}
                 </div>
 
                 <div className="flex items-center justify-between gap-1.5 mt-1.5 mb-2 min-h-[44px]">
                     {!readOnly && (
                         <button type="button" {...dragListeners}
-                            className="min-h-11 min-w-11 flex-shrink-0 touch-none cursor-grab text-gray-500"
+                            className="min-h-11 min-w-11 flex-shrink-0 touch-none cursor-grab text-slate-500"
                             aria-label="Drag to reorder"
                         >
                             <GripVertical size={20} />
@@ -1008,7 +1008,7 @@ function LaundryCard({ record, guestDetails, isDragging, dragListeners, onStatus
                         <button
                             type="button"
                             onClick={() => setIsExpanded(!isExpanded)}
-                            className="min-h-11 min-w-11 flex items-center justify-center text-gray-500 transition-colors flex-shrink-0"
+                            className="min-h-11 min-w-11 flex items-center justify-center text-slate-500 transition-colors flex-shrink-0"
                             aria-label={`${isExpanded ? 'Collapse' : 'Expand'} laundry details`}
                         >
                             {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
@@ -1019,7 +1019,7 @@ function LaundryCard({ record, guestDetails, isDragging, dragListeners, onStatus
                 {/* Secondary info line — kept to one line so every card has the same height */}
                 {(guestDetails.hasPreferred || (!isOffsite && record.time)) && (
                     <div
-                        className="text-sm text-gray-600 mb-2 truncate"
+                        className="text-sm text-slate-600 mb-2 truncate"
                         title={[guestDetails.hasPreferred ? guestDetails.legalName : null, !isOffsite ? record.time : null].filter(Boolean).join(' • ')}
                     >
                         {guestDetails.hasPreferred && guestDetails.legalName}
@@ -1030,8 +1030,8 @@ function LaundryCard({ record, guestDetails, isDragging, dragListeners, onStatus
 
                 <div className="space-y-2">
                     {record.bagNumber && (
-                        <div className="flex items-start gap-1.5 text-sm text-gray-700 bg-purple-50 border border-purple-100 rounded px-2 py-1.5">
-                            <Package size={12} className="text-purple-600 flex-shrink-0 mt-0.5" />
+                        <div className="flex items-start gap-1.5 text-sm text-slate-700 bg-emerald-50 border border-emerald-100 rounded px-2 py-1.5">
+                            <Package size={12} className="text-emerald-600 flex-shrink-0 mt-0.5" />
                             <span>Bag #{record.bagNumber}</span>
                         </div>
                     )}
@@ -1045,16 +1045,16 @@ function LaundryCard({ record, guestDetails, isDragging, dragListeners, onStatus
                     {/* Time tracking indicator */}
                     {!isCompleted && (record.createdAt || record.lastUpdated) && (
                         <div
-                            className="flex items-center gap-1.5 text-sm text-gray-500 bg-gray-50 rounded px-2 py-1 cursor-help"
+                            className="flex items-center gap-1.5 text-sm text-slate-500 bg-slate-50 rounded px-2 py-1 cursor-help"
                             title={`Dropoff: ${record.createdAt ? formatTimeElapsed(record.createdAt, now) + ' ago' : 'N/A'}\nIn current status: ${record.lastUpdated ? formatTimeElapsed(record.lastUpdated, now) + ' ago' : 'N/A'}`}
                         >
-                            <Timer size={10} className="text-gray-600 flex-shrink-0" />
+                            <Timer size={10} className="text-slate-600 flex-shrink-0" />
                             <span>
                                 {record.lastUpdated && record.lastUpdated !== record.createdAt ? (
                                     <>
-                                        <span className="font-bold text-gray-700">{formatTimeElapsed(record.lastUpdated, now)}</span> in status
-                                        <span className="text-gray-600 mx-1">•</span>
-                                        <span className="text-gray-600">Total: {formatTimeElapsed(record.createdAt, now) || '—'}</span>
+                                        <span className="font-bold text-slate-700">{formatTimeElapsed(record.lastUpdated, now)}</span> in status
+                                        <span className="text-slate-600 mx-1">•</span>
+                                        <span className="text-slate-600">Total: {formatTimeElapsed(record.createdAt, now) || '—'}</span>
                                     </>
                                 ) : (
                                     <span>{formatTimeElapsed(record.createdAt, now) || '—'}</span>
@@ -1063,11 +1063,11 @@ function LaundryCard({ record, guestDetails, isDragging, dragListeners, onStatus
                         </div>
                     )}
 
-                    {!readOnly && nextAction && <button type="button" disabled={isUpdating} onClick={() => onStatusChange(nextAction.status)} className="min-h-11 min-w-11 w-full rounded-lg bg-purple-600 px-3 py-2 text-sm font-bold text-white disabled:cursor-not-allowed">{isUpdating ? 'Saving…' : nextAction.label}</button>}
+                    {!readOnly && nextAction && <button type="button" disabled={isUpdating} onClick={() => onStatusChange(nextAction.status)} className="min-h-11 min-w-11 w-full rounded-lg bg-emerald-600 px-3 py-2 text-sm font-bold text-white disabled:cursor-not-allowed">{isUpdating ? 'Saving…' : nextAction.label}</button>}
                     {isExpanded && (
-                        <div className="pt-2 mt-2 border-t border-gray-100 space-y-2">
+                        <div className="pt-2 mt-2 border-t border-slate-100 space-y-2">
                             <div>
-                                <label className="block text-sm font-semibold text-gray-500 mb-1 uppercase tracking-wide">
+                                <label className="block text-sm font-semibold text-slate-500 mb-1 uppercase tracking-wide">
                                     Bag Number
                                 </label>
                                 {isEditingBag && !readOnly ? (
@@ -1077,16 +1077,16 @@ function LaundryCard({ record, guestDetails, isDragging, dragListeners, onStatus
                                             value={bagValue}
                                             onChange={(e) => setBagValue(e.target.value)}
                                             placeholder="Enter bag number"
-                                            className="min-h-11 min-w-11 flex-1 border border-gray-200 rounded px-2 py-1.5 text-base focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-purple-400"
+                                            className="min-h-11 min-w-11 flex-1 border border-slate-200 rounded px-2 py-1.5 text-base focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400"
                                             autoFocus
                                         />
-                                        <button onClick={handleSaveBag} className="min-h-11 min-w-11 px-2 py-1 bg-purple-600 text-white rounded text-sm font-bold">
+                                        <button onClick={handleSaveBag} className="min-h-11 min-w-11 px-2 py-1 bg-emerald-600 text-white rounded text-sm font-bold">
                                             <Save size={12} />
                                         </button>
                                     </div>
                                 ) : (
                                     <div className="flex items-center justify-between">
-                                        <span className={cn("text-xs font-medium", record.bagNumber ? "text-gray-900" : "text-gray-600 italic")}>
+                                        <span className={cn("text-xs font-medium", record.bagNumber ? "text-slate-900" : "text-slate-600 italic")}>
                                             {record.bagNumber || 'No Bag #'}
                                         </span>
                                         {!readOnly && (
@@ -1108,14 +1108,14 @@ function LaundryCard({ record, guestDetails, isDragging, dragListeners, onStatus
 
                             {!readOnly && (
                                 <div>
-                                    <label className="block text-sm font-semibold text-gray-500 mb-1 uppercase tracking-wide">
+                                    <label className="block text-sm font-semibold text-slate-500 mb-1 uppercase tracking-wide">
                                         Status
                                     </label>
                                     <select
                                         value={record.status}
                                         disabled={isUpdating}
                                         onChange={(e) => onStatusChange(e.target.value)}
-                                        className="min-h-11 min-w-11 w-full border border-gray-200 rounded px-2 py-1.5 text-base focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-purple-400"
+                                        className="min-h-11 min-w-11 w-full border border-slate-200 rounded px-2 py-1.5 text-base focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400"
                                     >
                                         {columns.map((col) => (
                                             <option key={col.id} value={col.id}>{col.title}</option>

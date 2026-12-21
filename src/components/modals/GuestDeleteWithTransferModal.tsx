@@ -181,7 +181,7 @@ export function GuestDeleteWithTransferModal({
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.95, opacity: 0 }}
-                className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden"
+                className="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
@@ -190,15 +190,15 @@ export function GuestDeleteWithTransferModal({
                         <AlertTriangle size={24} className="text-red-500" />
                     </div>
                     <div className="flex-1">
-                        <h2 className="text-xl font-black text-gray-900">Delete Guest</h2>
-                        <p className="text-sm text-gray-600 mt-1">
+                        <h2 className="text-xl font-extrabold text-slate-900">Delete Guest</h2>
+                        <p className="text-sm text-slate-600 mt-1">
                             Delete <span className="font-bold text-red-600">{guest.preferredName || guest.name}</span>
                         </p>
                     </div>
                     <button
                         onClick={onClose}
                         disabled={isPending}
-                        className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition-all disabled:opacity-50"
+                        className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-all disabled:opacity-50"
                     >
                         <X size={20} />
                     </button>
@@ -228,7 +228,7 @@ export function GuestDeleteWithTransferModal({
                     )}
                     {isLoading ? (
                         <div className="flex items-center justify-center py-8">
-                            <Loader2 size={32} className="animate-spin text-gray-400" />
+                            <Loader2 size={32} className="animate-spin text-slate-400" />
                         </div>
                     ) : (
                         <>
@@ -261,10 +261,10 @@ export function GuestDeleteWithTransferModal({
                                                     <User size={20} />
                                                 </div>
                                                 <div>
-                                                    <p className="font-bold text-gray-900">
+                                                    <p className="font-bold text-slate-900">
                                                         {selectedTransferGuest.preferredName || selectedTransferGuest.name}
                                                     </p>
-                                                    <p className="text-xs text-gray-500">
+                                                    <p className="text-xs text-slate-500">
                                                         ID: {selectedTransferGuest.guestId}
                                                     </p>
                                                 </div>
@@ -275,7 +275,7 @@ export function GuestDeleteWithTransferModal({
                                             </span>
                                             <button
                                                 onClick={() => setSelectedTransferGuest(null)}
-                                                className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
+                                                className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
                                             >
                                                 <X size={16} />
                                             </button>
@@ -284,20 +284,20 @@ export function GuestDeleteWithTransferModal({
                                         <>
                                             {/* Search Input */}
                                             <div className="relative">
-                                                <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                                                <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                                                 <input
                                                     type="text"
                                                     value={searchQuery}
                                                     onChange={(e) => setSearchQuery(e.target.value)}
                                                     placeholder="Search for transfer target guest..."
-                                                    className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all font-medium outline-none"
+                                                    className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all font-medium outline-none"
                                                     autoFocus
                                                 />
                                             </div>
 
                                             {/* Search Results */}
                                             {deferredSearchQuery.trim() && (
-                                                <div className="max-h-48 overflow-y-auto border border-gray-200 rounded-xl divide-y divide-gray-100">
+                                                <div className="max-h-48 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100">
                                                     {filteredGuests.length > 0 ? (
                                                         filteredGuests.map((g: Guest) => (
                                                             <button
@@ -307,21 +307,21 @@ export function GuestDeleteWithTransferModal({
                                                                     "w-full flex items-center gap-3 p-3 text-left hover:bg-blue-50 transition-all",
                                                                 )}
                                                             >
-                                                                <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 font-bold text-sm">
+                                                                <div className="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 font-bold text-sm">
                                                                     {(g.firstName?.[0] || '?').toUpperCase()}
                                                                 </div>
                                                                 <div className="flex-1 min-w-0">
-                                                                    <p className="font-bold text-gray-900 truncate">
+                                                                    <p className="font-bold text-slate-900 truncate">
                                                                         {g.preferredName || g.name}
                                                                     </p>
-                                                                    <p className="text-xs text-gray-500">
+                                                                    <p className="text-xs text-slate-500">
                                                                         {g.guestId} • {g.location || 'No location'}
                                                                     </p>
                                                                 </div>
                                                             </button>
                                                         ))
                                                     ) : (
-                                                        <div className="p-4 text-center text-gray-500 text-sm">
+                                                        <div className="p-4 text-center text-slate-500 text-sm">
                                                             No guests found matching &quot;{deferredSearchQuery}&quot;
                                                         </div>
                                                     )}
@@ -334,8 +334,8 @@ export function GuestDeleteWithTransferModal({
 
                             {/* No Records - Simple Delete */}
                             {!hasRecords && !isPrimaryWithDependents && (
-                                <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
-                                    <p className="text-sm text-gray-600">
+                                <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                                    <p className="text-sm text-slate-600">
                                         This guest has no historical records. You can delete them directly.
                                     </p>
                                 </div>
@@ -343,14 +343,14 @@ export function GuestDeleteWithTransferModal({
 
                             {/* Confirmation Checkbox for guests with records */}
                             {hasRecords && selectedTransferGuest && (
-                                <label className="flex items-start gap-3 mt-4 p-4 bg-gray-50 rounded-xl cursor-pointer hover:bg-gray-100 transition-all">
+                                <label className="flex items-start gap-3 mt-4 p-4 bg-slate-50 rounded-xl cursor-pointer hover:bg-slate-100 transition-all">
                                     <input
                                         type="checkbox"
                                         checked={showConfirmation}
                                         onChange={(e) => setShowConfirmation(e.target.checked)}
-                                        className="mt-0.5 w-5 h-5 rounded border-gray-300 text-red-600 focus:ring-red-500"
+                                        className="mt-0.5 w-5 h-5 rounded border-slate-300 text-red-600 focus:ring-red-500"
                                     />
-                                    <span className="text-sm text-gray-700">
+                                    <span className="text-sm text-slate-700">
                                         I understand that all records from <strong>{guest.preferredName || guest.name}</strong> will be transferred to <strong>{selectedTransferGuest.preferredName || selectedTransferGuest.name}</strong> and this action cannot be undone.
                                     </span>
                                 </label>
@@ -360,11 +360,11 @@ export function GuestDeleteWithTransferModal({
                 </div>
 
                 {/* Footer */}
-                <div className="p-6 bg-gray-50 border-t border-gray-100 flex items-center justify-end gap-3">
+                <div className="p-6 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-3">
                     <button
                         onClick={onClose}
                         disabled={isPending}
-                        className="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-600 hover:bg-gray-200 transition-all disabled:opacity-50"
+                        className="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-200 transition-all disabled:opacity-50"
                     >
                         Cancel
                     </button>

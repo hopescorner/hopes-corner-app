@@ -224,8 +224,8 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
     if (!family) {
         return (
             <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-                <div className="w-full max-w-md rounded-2xl bg-white p-6 text-center shadow-2xl">
-                    <p className="text-sm font-semibold text-gray-700">This household could not be found.</p>
+                <div className="w-full max-w-md rounded-2xl bg-white p-6 text-center shadow-xl">
+                    <p className="text-sm font-semibold text-slate-700">This household could not be found.</p>
                     <button
                         type="button"
                         onClick={onClose}
@@ -243,7 +243,7 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
             <motion.div
                 initial={{ scale: 0.97, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+                className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl"
             >
                 <header className="flex items-start justify-between gap-3 border-b border-teal-100 bg-teal-50/70 p-5">
                     <div className="flex items-start gap-3">
@@ -251,8 +251,8 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
                             <Users size={22} />
                         </div>
                         <div>
-                            <h2 className="text-lg font-black tracking-tight text-gray-900">Add family members</h2>
-                            <p className="mt-0.5 text-sm font-medium text-gray-600">
+                            <h2 className="text-lg font-extrabold tracking-tight text-slate-900">Add family members</h2>
+                            <p className="mt-0.5 text-sm font-medium text-slate-600">
                                 {primaryName}&apos;s household · {memberCount} member{memberCount === 1 ? '' : 's'}
                             </p>
                         </div>
@@ -260,7 +260,7 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
                     <button
                         type="button"
                         onClick={onClose}
-                        className="rounded-full p-2 text-gray-400 transition-colors hover:bg-white hover:text-gray-600"
+                        className="rounded-full p-2 text-slate-400 transition-colors hover:bg-white hover:text-slate-600"
                         aria-label="Close add family members"
                     >
                         <X size={20} />
@@ -277,10 +277,10 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
                     {addedCount > 0 ? (
                         <div className="flex flex-col items-center justify-center py-10 text-center">
                             <CheckCircle2 size={44} className="text-emerald-600" />
-                            <h3 className="mt-3 text-lg font-black text-gray-900">
+                            <h3 className="mt-3 text-lg font-extrabold text-slate-900">
                                 Added {addedCount} family member{addedCount === 1 ? '' : 's'}
                             </h3>
-                            <p className="mt-1 text-sm text-gray-500">
+                            <p className="mt-1 text-sm text-slate-500">
                                 {primaryName}&apos;s household now has {memberCount} member{memberCount === 1 ? '' : 's'}.
                             </p>
                             <div className="mt-5 flex gap-2">
@@ -290,7 +290,7 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
                                         setAddedCount(0);
                                         setRows([makeRow(primary)]);
                                     }}
-                                    className="rounded-xl border border-gray-200 px-4 py-2 text-sm font-bold text-gray-700 hover:bg-gray-50"
+                                    className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
                                 >
                                     Add more
                                 </button>
@@ -305,18 +305,18 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
                         </div>
                     ) : (
                         <>
-                            <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl bg-gray-100 p-1">
+                            <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
                                 <button
                                     type="button"
                                     onClick={() => setMode('new')}
-                                    className={`rounded-lg px-3 py-2 text-xs font-black uppercase tracking-wider transition-all ${mode === 'new' ? 'bg-white text-teal-700 shadow-sm' : 'text-gray-500'}`}
+                                    className={`rounded-lg px-3 py-2 text-xs font-extrabold uppercase tracking-wider transition-all ${mode === 'new' ? 'bg-white text-teal-700 shadow-sm' : 'text-slate-500'}`}
                                 >
                                     New person
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setMode('existing')}
-                                    className={`rounded-lg px-3 py-2 text-xs font-black uppercase tracking-wider transition-all ${mode === 'existing' ? 'bg-white text-teal-700 shadow-sm' : 'text-gray-500'}`}
+                                    className={`rounded-lg px-3 py-2 text-xs font-extrabold uppercase tracking-wider transition-all ${mode === 'existing' ? 'bg-white text-teal-700 shadow-sm' : 'text-slate-500'}`}
                                 >
                                     Existing guest
                                 </button>
@@ -327,13 +327,13 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
                                     {rows.map((row, index) => (
                                         <div key={row.id} className="rounded-2xl border border-teal-100 bg-teal-50/30 p-3">
                                             <div className="mb-2 flex items-center justify-between">
-                                                <span className="text-[10px] font-black uppercase tracking-wider text-teal-700">
+                                                <span className="text-[10px] font-extrabold uppercase tracking-wider text-teal-700">
                                                     Person {index + 1}
                                                 </span>
                                                 <button
                                                     type="button"
                                                     onClick={() => removeRow(row.id)}
-                                                    className="rounded-lg p-1 text-gray-400 hover:bg-white hover:text-rose-600"
+                                                    className="rounded-lg p-1 text-slate-400 hover:bg-white hover:text-rose-600"
                                                     aria-label={`Remove person ${index + 1}`}
                                                 >
                                                     <Trash2 size={15} />
@@ -346,27 +346,27 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
                                                     onChange={(event) => updateRow(row.id, 'firstName', titleCase(event.target.value))}
                                                     placeholder="First name"
                                                     aria-label={`First name ${index + 1}`}
-                                                    className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
                                                 />
                                                 <input
                                                     value={row.lastName}
                                                     onChange={(event) => updateRow(row.id, 'lastName', titleCase(event.target.value))}
                                                     placeholder="Last name"
                                                     aria-label={`Last name ${index + 1}`}
-                                                    className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
                                                 />
                                                 <input
                                                     value={row.preferredName}
                                                     onChange={(event) => updateRow(row.id, 'preferredName', titleCase(event.target.value))}
                                                     placeholder="Preferred name (optional)"
                                                     aria-label={`Preferred name ${index + 1}`}
-                                                    className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
                                                 />
                                                 <select
                                                     value={row.age}
                                                     onChange={(event) => updateRow(row.id, 'age', event.target.value)}
                                                     aria-label={`Age group ${index + 1}`}
-                                                    className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
                                                 >
                                                     {AGE_GROUPS.map((group) => (
                                                         <option key={group} value={group}>{group}</option>
@@ -389,7 +389,7 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
                                                         value={row.gender}
                                                         onChange={(event) => updateRow(row.id, 'gender', event.target.value)}
                                                         aria-label={`Gender ${index + 1}`}
-                                                        className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                                                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
                                                     >
                                                         {GENDERS.map((gender) => (
                                                             <option key={gender} value={gender}>{gender}</option>
@@ -399,7 +399,7 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
                                                         value={row.housingStatus}
                                                         onChange={(event) => updateRow(row.id, 'housingStatus', event.target.value)}
                                                         aria-label={`Housing status ${index + 1}`}
-                                                        className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                                                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
                                                     >
                                                         {HOUSING_STATUSES.map((status) => (
                                                             <option key={status} value={status}>{status}</option>
@@ -410,7 +410,7 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
                                                         onChange={(event) => updateRow(row.id, 'location', event.target.value)}
                                                         placeholder="Location"
                                                         aria-label={`Location ${index + 1}`}
-                                                        className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 sm:col-span-2"
+                                                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 sm:col-span-2"
                                                     />
                                                     <textarea
                                                         value={row.notes}
@@ -418,14 +418,14 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
                                                         placeholder="Notes (optional)"
                                                         aria-label={`Notes ${index + 1}`}
                                                         rows={2}
-                                                        className="w-full resize-none rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 sm:col-span-2"
+                                                        className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 sm:col-span-2"
                                                     />
                                                 </div>
                                             )}
 
                                             {duplicatesByRow[row.id]?.length > 0 && (
                                                 <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-2.5">
-                                                    <p className="flex items-center gap-1 text-[11px] font-black uppercase tracking-wider text-amber-900">
+                                                    <p className="flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-amber-900">
                                                         <AlertCircle size={13} /> Possible existing guest
                                                     </p>
                                                     {duplicatesByRow[row.id].map((match) => (
@@ -451,7 +451,7 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
                                     <button
                                         type="button"
                                         onClick={addRow}
-                                        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-teal-300 bg-white py-2.5 text-xs font-black uppercase tracking-wider text-teal-700 hover:bg-teal-50"
+                                        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-teal-300 bg-white py-2.5 text-xs font-extrabold uppercase tracking-wider text-teal-700 hover:bg-teal-50"
                                     >
                                         <Plus size={14} /> Add another person
                                     </button>
@@ -465,13 +465,13 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
                             ) : (
                                 <div className="space-y-3">
                                     <div className="relative">
-                                        <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                                        <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                                         <input
                                             value={searchQuery}
                                             onChange={(event) => setSearchQuery(event.target.value)}
                                             placeholder="Search by name to add an existing guest"
                                             aria-label="Search existing guests"
-                                            className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-9 pr-3 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                                            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
                                         />
                                     </div>
 
@@ -482,11 +482,11 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
                                     )}
 
                                     {searchQuery.trim().length < 2 ? (
-                                        <p className="py-8 text-center text-xs font-semibold text-gray-400">
+                                        <p className="py-8 text-center text-xs font-semibold text-slate-600">
                                             Type at least two characters to find someone already in the system.
                                         </p>
                                     ) : searchResults.length === 0 ? (
-                                        <p className="py-8 text-center text-xs font-semibold text-gray-400">
+                                        <p className="py-8 text-center text-xs font-semibold text-slate-600">
                                             No guests found outside this household.
                                         </p>
                                     ) : (
@@ -502,11 +502,11 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
                                                 return (
                                                     <div
                                                         key={guest.id}
-                                                        className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white p-3"
+                                                        className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3"
                                                     >
                                                         <div className="min-w-0">
-                                                            <p className="truncate text-sm font-bold text-gray-900">{displayGuest(guest)}</p>
-                                                            <p className="mt-0.5 truncate text-xs text-gray-500">
+                                                            <p className="truncate text-sm font-bold text-slate-900">{displayGuest(guest)}</p>
+                                                            <p className="mt-0.5 truncate text-xs text-slate-500">
                                                                 {guest.age || 'Unknown age'} · {guest.housingStatus || 'Unknown housing'} · {guest.location || 'Unknown location'}
                                                             </p>
                                                             {otherFamily && (
@@ -539,11 +539,11 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
                 </div>
 
                 {addedCount === 0 && mode === 'new' && (
-                    <footer className="flex items-center justify-end gap-2 border-t border-gray-100 bg-gray-50 p-4">
+                    <footer className="flex items-center justify-end gap-2 border-t border-slate-100 bg-slate-50 p-4">
                         <button
                             type="button"
                             onClick={onClose}
-                            className="rounded-xl px-4 py-2 text-sm font-bold text-gray-600 hover:bg-gray-100"
+                            className="rounded-xl px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100"
                         >
                             Cancel
                         </button>

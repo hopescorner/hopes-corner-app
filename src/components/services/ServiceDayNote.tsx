@@ -32,10 +32,10 @@ const SERVICE_NOTE_CONFIG = {
     laundry: {
         label: 'Laundry',
         ariaLabel: 'laundry',
-        accent: 'text-violet-700',
-        background: 'bg-violet-50',
-        border: 'border-violet-200',
-        button: 'text-violet-700 hover:bg-violet-100',
+        accent: 'text-emerald-800',
+        background: 'bg-emerald-50',
+        border: 'border-emerald-200',
+        button: 'text-emerald-800 hover:bg-emerald-100',
     },
 } as const;
 
@@ -68,7 +68,7 @@ export function ServiceDayNote({ date, serviceType }: ServiceDayNoteProps) {
                     <StickyNote size={18} className={config.accent} />
                     <div>
                         <p className={cn('text-sm font-bold', config.accent)}>No {config.label.toLowerCase()} note</p>
-                        <p className="text-xs text-gray-500">Add context for {formatNoteDate(date)}.</p>
+                        <p className="text-xs text-slate-500">Add context for {formatNoteDate(date)}.</p>
                     </div>
                 </div>
                 <button
@@ -93,12 +93,12 @@ export function ServiceDayNote({ date, serviceType }: ServiceDayNoteProps) {
                         <div className="flex flex-wrap items-center gap-2">
                             <p className={cn('text-sm font-bold', config.accent)}>{config.label} note</p>
                             {note.noteEndDate && (
-                                <span className="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-semibold text-gray-500">
+                                <span className="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-semibold text-slate-500">
                                     {formatNoteDate(note.noteDate)} – {formatNoteDate(note.noteEndDate)}
                                 </span>
                             )}
                         </div>
-                        <p className="mt-1 whitespace-pre-wrap text-sm text-gray-700">{note.noteText}</p>
+                        <p className="mt-1 whitespace-pre-wrap text-sm text-slate-700">{note.noteText}</p>
                     </div>
                 </div>
                 <button

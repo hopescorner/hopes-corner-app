@@ -44,15 +44,15 @@ export function GuestLinkedSection({
     if (totalLinkedCount <= 0) return null;
 
     return (
-        <section aria-label={`Linked guest meals for ${displayName}`} className="border-t border-gray-100 bg-slate-50/70 px-4 py-3 sm:px-5 dark:border-slate-800 dark:bg-slate-800/40">
+        <section aria-label={`Linked guest meals for ${displayName}`} className="border-t border-slate-100 bg-slate-50/70 px-4 py-3 sm:px-5 dark:border-slate-800 dark:bg-slate-800/40">
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                    <h4 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold text-gray-800 dark:text-slate-100">
+                    <h4 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold text-slate-800 dark:text-slate-100">
                         <Users size={16} className="text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                         Linked guests
-                        <span className="text-xs font-medium text-gray-600 dark:text-slate-300">{linkedServedCount} of {totalLinkedCount} served</span>
+                        <span className="text-xs font-medium text-slate-600 dark:text-slate-300">{linkedServedCount} of {totalLinkedCount} served</span>
                     </h4>
-                    <p className="mt-1 break-words text-sm text-gray-600 dark:text-slate-300">{linkedNames.join(', ') || 'View guests to see who is linked'}</p>
+                    <p className="mt-1 break-words text-sm text-slate-600 dark:text-slate-300">{linkedNames.join(', ') || 'View guests to see who is linked'}</p>
                 </div>
                 <button
                     type="button"
@@ -81,7 +81,7 @@ export function GuestLinkedSection({
                 <p role="status" className="mt-3 flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300"><Check size={16} />All linked guests served</p>
             ) : (
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                    <p className="text-sm font-semibold text-gray-700 dark:text-slate-200">
+                    <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                         {todayMeal
                             ? `${totalLinkedCount - linkedServedCount} linked guest${totalLinkedCount - linkedServedCount === 1 ? '' : 's'} still need meals`
                             : `${displayName} + ${totalLinkedCount - linkedServedCount} linked guest${totalLinkedCount - linkedServedCount === 1 ? '' : 's'}`}
@@ -104,7 +104,7 @@ export function GuestLinkedSection({
             )}
             {showLinkedGuests && (
                 <div id={`linked-guests-${guestId}`}>
-                    {loadingLinkedGuests ? <p role="status" className="py-3 text-sm text-gray-600 dark:text-slate-300">Loading linked guests…</p> : (
+                    {loadingLinkedGuests ? <p role="status" className="py-3 text-sm text-slate-600 dark:text-slate-300">Loading linked guests…</p> : (
                         <LinkedGuestsList guestId={guestId} mealStatusMap={mealStatusMap} addMealRecord={addMealRecord} disabled={isPending} />
                     )}
                 </div>

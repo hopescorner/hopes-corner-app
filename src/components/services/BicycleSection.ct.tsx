@@ -161,7 +161,7 @@ test.describe('BicycleSection', () => {
     // Click list view toggle (second button in the view mode toggle group)
     const listButton = component.locator('button').filter({ has: component.locator('svg') });
     // The list view button is the second icon button in the toggle group
-    await component.locator('.bg-gray-100.rounded-xl button').nth(1).click();
+    await component.locator('.bg-slate-100.rounded-xl button').nth(1).click();
     // In list view, guest names should still be visible
     await expect(component.getByText('Mikey')).toBeVisible();
     await expect(component.getByText('Sarah Lee')).toBeVisible();
@@ -170,7 +170,7 @@ test.describe('BicycleSection', () => {
   test('shows empty list state when no records', async ({ mount }) => {
     const component = await mount(<BicycleSectionStory />);
     // Switch to list view
-    await component.locator('.bg-gray-100.rounded-xl button').nth(1).click();
+    await component.locator('.bg-slate-100.rounded-xl button').nth(1).click();
     await expect(component.getByText('No repairs logged today')).toBeVisible();
   });
 

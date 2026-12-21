@@ -793,7 +793,7 @@ function PureGuestCard({
                     e.stopPropagation();
                     onClearSearch();
                 }}
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-gray-700 shadow-xs transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-700 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-200"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 shadow-xs transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-700 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-200"
                 title="Clear selection and return to search"
                 aria-label="Clear selection"
             >
@@ -812,7 +812,7 @@ function PureGuestCard({
                     ? 'border-red-200 bg-red-50/40 dark:border-red-800 dark:bg-red-950/30'
                     : hasAnyActivityToday
                         ? 'border-emerald-200 bg-emerald-50/30 dark:border-emerald-700 dark:bg-emerald-950/30'
-                        : 'border-gray-200 bg-white dark:border-slate-700 dark:bg-slate-900',
+                        : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900',
                 isSelected ? 'ring-2 ring-emerald-500/60 border-emerald-400 shadow-lg dark:border-emerald-500' : 'shadow-sm hover:border-emerald-200 hover:shadow-md dark:hover:border-emerald-700'
             )}
         >
@@ -866,7 +866,7 @@ function PureGuestCard({
                 />
 
                 {compact && (
-                    <div className="flex h-9 min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-gray-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                    <div className="flex h-9 min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                         {isExpanded ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
                     </div>
                 )}
@@ -876,7 +876,7 @@ function PureGuestCard({
                 <div
                     role="group"
                     aria-label={`Quick check-in actions for ${displayName}`}
-                    className="flex flex-wrap items-center gap-2 border-t border-gray-100 bg-gray-50/60 px-4 py-3 sm:px-5 dark:border-slate-800 dark:bg-slate-800/40"
+                    className="flex flex-wrap items-center gap-2 border-t border-slate-100 bg-slate-50/60 px-4 py-3 sm:px-5 dark:border-slate-800 dark:bg-slate-800/40"
                 >
                     <GuestMealActions
                         guest={guest}
@@ -937,7 +937,7 @@ function PureGuestCard({
                         onClick={toggleExpand}
                         aria-expanded={isExpanded}
                         aria-controls={`guest-details-${guest.id}`}
-                        className="ml-auto inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-gray-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-700 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-200"
+                        className="ml-auto inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-700 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-200"
                     >
                         <span>Details</span>
                         {isExpanded ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
@@ -983,7 +983,7 @@ function PureGuestCard({
             {isExpanded && !compact && (
                 <div
                     id={`guest-details-${guest.id}`}
-                    className="border-t border-gray-200 bg-gray-50/50 motion-safe:animate-[fadeIn_160ms_ease-out] dark:border-slate-800 dark:bg-slate-900/60"
+                    className="border-t border-slate-200 bg-slate-50/50 motion-safe:animate-[fadeIn_160ms_ease-out] dark:border-slate-800 dark:bg-slate-900/60"
                 >
                     <div className="p-4 sm:px-5 space-y-4">
                         {isBanned && (
@@ -1006,7 +1006,7 @@ function PureGuestCard({
                         )}
 
                         <div className="space-y-2">
-                            <h4 className="text-[11px] font-bold uppercase tracking-wider text-gray-600 dark:text-slate-400">
+                            <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                                 More Services
                             </h4>
                             <div className="flex flex-wrap items-center gap-2">
@@ -1053,8 +1053,8 @@ function PureGuestCard({
                             </div>
                         </div>
 
-                        <div className="space-y-2 pt-3 border-t border-gray-200 dark:border-slate-800">
-                            <h4 className="text-[11px] font-bold uppercase tracking-wider text-gray-600 dark:text-slate-400">
+                        <div className="space-y-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+                            <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                                 Guest Information
                             </h4>
                             <div className="flex flex-wrap items-center gap-2">
@@ -1062,9 +1062,9 @@ function PureGuestCard({
                                     type="button"
                                     onClick={(e) => { e.stopPropagation(); setShowHistoryModal(true); }}
                                     title="View guest history"
-                                    className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-gray-800 shadow-xs transition-all hover:bg-gray-100 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                                    className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-800 shadow-xs transition-all hover:bg-slate-100 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
                                 >
-                                    <History size={15} className="text-gray-600 dark:text-slate-300" aria-hidden="true" />
+                                    <History size={15} className="text-slate-600 dark:text-slate-300" aria-hidden="true" />
                                     <span>History</span>
                                 </button>
                                 <button
@@ -1074,17 +1074,17 @@ function PureGuestCard({
                                         'inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border px-3.5 py-2 text-xs sm:text-sm font-semibold shadow-xs transition-all active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation',
                                         reminderBadgeCount > 0
                                             ? 'border-blue-200 bg-blue-50 text-blue-900 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-200 dark:hover:bg-blue-900/60'
-                                            : 'border-gray-200 bg-white text-gray-800 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700'
+                                            : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700'
                                     )}
                                 >
                                     {reminderBadgeCount > 0 ? (
                                         <VibratingBellIcon size={18} />
                                     ) : (
-                                        <Bell size={15} className="text-gray-600 dark:text-slate-300" aria-hidden="true" />
+                                        <Bell size={15} className="text-slate-600 dark:text-slate-300" aria-hidden="true" />
                                     )}
                                     <span>Reminders</span>
                                     {reminderBadgeCount > 0 && (
-                                        <span className="px-1.5 py-0.5 bg-blue-200 text-blue-900 rounded-full text-[11px] font-black dark:bg-blue-900 dark:text-blue-100">
+                                        <span className="px-1.5 py-0.5 bg-blue-200 text-blue-900 rounded-full text-[11px] font-extrabold dark:bg-blue-900 dark:text-blue-100">
                                             {reminderBadgeCount}
                                         </span>
                                     )}
@@ -1096,13 +1096,13 @@ function PureGuestCard({
                                         'inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border px-3.5 py-2 text-xs sm:text-sm font-semibold shadow-xs transition-all active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation',
                                         warningBadgeCount > 0
                                             ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-200 dark:hover:bg-amber-900/60'
-                                            : 'border-gray-200 bg-white text-gray-800 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700'
+                                            : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700'
                                     )}
                                 >
-                                    <AlertTriangle size={15} className={warningBadgeCount > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-gray-600 dark:text-slate-300'} aria-hidden="true" />
+                                    <AlertTriangle size={15} className={warningBadgeCount > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-slate-600 dark:text-slate-300'} aria-hidden="true" />
                                     <span>Warnings</span>
                                     {warningBadgeCount > 0 && (
-                                        <span className="px-1.5 py-0.5 bg-amber-200 text-amber-900 rounded-full text-[11px] font-black dark:bg-amber-900 dark:text-amber-100">
+                                        <span className="px-1.5 py-0.5 bg-amber-200 text-amber-900 rounded-full text-[11px] font-extrabold dark:bg-amber-900 dark:text-amber-100">
                                             {warningBadgeCount}
                                         </span>
                                     )}
@@ -1120,10 +1120,10 @@ function PureGuestCard({
                                         'inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border px-3.5 py-2 text-xs sm:text-sm font-semibold shadow-xs transition-all active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation',
                                         showLinkGuestPanel
                                             ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200'
-                                            : 'border-gray-200 bg-white text-gray-800 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700'
+                                            : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700'
                                     )}
                                 >
-                                    <Link2 size={15} className="text-gray-600 dark:text-slate-300" aria-hidden="true" />
+                                    <Link2 size={15} className="text-slate-600 dark:text-slate-300" aria-hidden="true" />
                                     <span>Link Guest</span>
                                 </button>
 

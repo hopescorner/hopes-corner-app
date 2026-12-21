@@ -67,7 +67,7 @@ export function ShowerIneligibleSupplies({ guestId, className }: Props) {
                         <Icon
                             size={item.size ? 22 : 20}
                             strokeWidth={item.strokeWidth ?? 2}
-                            className="text-gray-900"
+                            className="text-slate-900"
                             aria-hidden="true"
                         />
                         <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">

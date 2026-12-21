@@ -75,13 +75,13 @@ const TIME_PRESETS = [
 
 // Program definitions
 const PROGRAMS = [
-    { id: 'meals', label: 'Meals', icon: Utensils, color: 'blue', bgColor: 'bg-blue-50', textColor: 'text-blue-600', borderColor: 'border-blue-200' },
-    { id: 'showers', label: 'Showers', icon: ShowerHead, color: 'sky', bgColor: 'bg-sky-50', textColor: 'text-sky-600', borderColor: 'border-sky-200' },
-    { id: 'laundry', label: 'Laundry', icon: WashingMachine, color: 'purple', bgColor: 'bg-purple-50', textColor: 'text-purple-600', borderColor: 'border-purple-200' },
-    { id: 'bicycles', label: 'Bicycles', icon: Bike, color: 'emerald', bgColor: 'bg-emerald-50', textColor: 'text-emerald-600', borderColor: 'border-emerald-200' },
-    { id: 'haircuts', label: 'Haircuts', icon: Scissors, color: 'amber', bgColor: 'bg-amber-50', textColor: 'text-amber-600', borderColor: 'border-amber-200' },
-    { id: 'holidays', label: 'Holidays', icon: Gift, color: 'pink', bgColor: 'bg-pink-50', textColor: 'text-pink-600', borderColor: 'border-pink-200' },
-    { id: 'donations', label: 'Donations', icon: DollarSign, color: 'rose', bgColor: 'bg-rose-50', textColor: 'text-rose-600', borderColor: 'border-rose-200' },
+    { id: 'meals', label: 'Meals', icon: Utensils, color: 'emerald', bgColor: 'bg-emerald-50', textColor: 'text-emerald-800', borderColor: 'border-emerald-200' },
+    { id: 'showers', label: 'Showers', icon: ShowerHead, color: 'emerald', bgColor: 'bg-emerald-50', textColor: 'text-emerald-800', borderColor: 'border-emerald-200' },
+    { id: 'laundry', label: 'Laundry', icon: WashingMachine, color: 'emerald', bgColor: 'bg-emerald-50', textColor: 'text-emerald-800', borderColor: 'border-emerald-200' },
+    { id: 'bicycles', label: 'Bicycles', icon: Bike, color: 'emerald', bgColor: 'bg-emerald-50', textColor: 'text-emerald-800', borderColor: 'border-emerald-200' },
+    { id: 'haircuts', label: 'Haircuts', icon: Scissors, color: 'emerald', bgColor: 'bg-emerald-50', textColor: 'text-emerald-800', borderColor: 'border-emerald-200' },
+    { id: 'holidays', label: 'Holidays', icon: Gift, color: 'emerald', bgColor: 'bg-emerald-50', textColor: 'text-emerald-800', borderColor: 'border-emerald-200' },
+    { id: 'donations', label: 'Donations', icon: DollarSign, color: 'emerald', bgColor: 'bg-emerald-50', textColor: 'text-emerald-800', borderColor: 'border-emerald-200' },
 ];
 
 // Views
@@ -93,14 +93,14 @@ const VIEWS = [
 
 // Meal type options for demographics filtering
 const DEMO_MEAL_TYPE_OPTIONS = [
-    { key: 'guest', label: 'Guest Meals', color: '#3B82F6' },
-    { key: 'extras', label: 'Extra Meals', color: '#F97316' },
-    { key: 'rv', label: 'RV Meals', color: '#A855F7' },
-    { key: 'dayWorker', label: 'Day Worker', color: '#22C55E' },
-    { key: 'shelter', label: 'Shelter', color: '#EC4899' },
-    { key: 'unitedEffort', label: 'United Effort', color: '#6366F1' },
-    { key: 'lunchBags', label: 'Lunch Bags', color: '#EAB308' },
-    { key: 'familyMeals', label: 'Family Meals', color: '#14B8A6' },
+    { key: 'guest', label: 'Guest Meals', color: '#059669' },
+    { key: 'extras', label: 'Extra Meals', color: '#d97706' },
+    { key: 'rv', label: 'RV Meals', color: '#0f766e' },
+    { key: 'dayWorker', label: 'Day Worker', color: '#334155' },
+    { key: 'shelter', label: 'Shelter', color: '#64748b' },
+    { key: 'unitedEffort', label: 'United Effort', color: '#047857' },
+    { key: 'lunchBags', label: 'Lunch Bags', color: '#b45309' },
+    { key: 'familyMeals', label: 'Family Meals', color: '#115e59' },
 ] as const;
 
 type DemoMealTypeKey = typeof DEMO_MEAL_TYPE_OPTIONS[number]['key'];
@@ -762,22 +762,22 @@ export function AnalyticsSection() {
     const hasActiveDemoFilters = filterLocation.length > 0 || filterAgeGroup.length > 0 || filterGender.length > 0 || filterHousing.length > 0;
     const hasActiveMealTypeFilters = Object.values(demoMealTypeFilters).some(v => !v);
 
-    const COLORS = ['#3b82f6', '#10b981', '#8b5cf6', '#f59e0b', '#ef4444', '#ec4899'];
+    const COLORS = ['#059669', '#0f766e', '#334155', '#d97706', '#64748b', '#047857'];
 
     // Render Overview
     const renderOverview = () => (
         <div className="space-y-6">
             {/* Summary Cards */}
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-4">
                 {selectedPrograms.includes('meals') && (
-                    <div className="bg-blue-50 rounded-2xl p-4 border border-blue-100">
-                        <div className="flex items-center gap-2 text-blue-600 mb-2">
-                            <Utensils size={18} />
+                    <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+                        <div className="flex items-center gap-2 text-slate-600 mb-2">
+                            <Utensils size={16} className="text-emerald-700" />
                             <span className="font-bold text-xs uppercase tracking-wider">Meals</span>
                         </div>
-                        <p className="text-3xl font-black text-blue-900">{metrics.meals.toLocaleString()}</p>
+                        <p className="text-3xl font-extrabold text-slate-900 font-metric">{metrics.meals.toLocaleString()}</p>
                         {comparison && (
-                            <div className={cn("flex items-center gap-1 mt-2 text-xs font-bold", comparison.meals >= 0 ? "text-emerald-600" : "text-red-600")}>
+                            <div className={cn("flex items-center gap-1 mt-2 text-xs font-bold", comparison.meals >= 0 ? "text-emerald-700" : "text-rose-700")}>
                                 {comparison.meals >= 0 ? <ArrowUp size={12} /> : <ArrowDown size={12} />}
                                 {Math.abs(comparison.meals)} vs prev
                             </div>
@@ -786,14 +786,14 @@ export function AnalyticsSection() {
                 )}
 
                 {selectedPrograms.includes('showers') && (
-                    <div className="bg-sky-50 rounded-2xl p-4 border border-sky-100">
-                        <div className="flex items-center gap-2 text-sky-600 mb-2">
-                            <ShowerHead size={18} />
+                    <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+                        <div className="flex items-center gap-2 text-slate-600 mb-2">
+                            <ShowerHead size={16} className="text-emerald-700" />
                             <span className="font-bold text-xs uppercase tracking-wider">Showers</span>
                         </div>
-                        <p className="text-3xl font-black text-sky-900">{metrics.showers.toLocaleString()}</p>
+                        <p className="text-3xl font-extrabold text-slate-900 font-metric">{metrics.showers.toLocaleString()}</p>
                         {comparison && (
-                            <div className={cn("flex items-center gap-1 mt-2 text-xs font-bold", comparison.showers >= 0 ? "text-emerald-600" : "text-red-600")}>
+                            <div className={cn("flex items-center gap-1 mt-2 text-xs font-bold", comparison.showers >= 0 ? "text-emerald-700" : "text-rose-700")}>
                                 {comparison.showers >= 0 ? <ArrowUp size={12} /> : <ArrowDown size={12} />}
                                 {Math.abs(comparison.showers)} vs prev
                             </div>
@@ -802,14 +802,14 @@ export function AnalyticsSection() {
                 )}
 
                 {selectedPrograms.includes('laundry') && (
-                    <div className="bg-purple-50 rounded-2xl p-4 border border-purple-100">
-                        <div className="flex items-center gap-2 text-purple-600 mb-2">
-                            <WashingMachine size={18} />
+                    <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+                        <div className="flex items-center gap-2 text-slate-600 mb-2">
+                            <WashingMachine size={16} className="text-emerald-700" />
                             <span className="font-bold text-xs uppercase tracking-wider">Laundry</span>
                         </div>
-                        <p className="text-3xl font-black text-purple-900">{metrics.laundry.toLocaleString()}</p>
+                        <p className="text-3xl font-extrabold text-slate-900 font-metric">{metrics.laundry.toLocaleString()}</p>
                         {comparison && (
-                            <div className={cn("flex items-center gap-1 mt-2 text-xs font-bold", comparison.laundry >= 0 ? "text-emerald-600" : "text-red-600")}>
+                            <div className={cn("flex items-center gap-1 mt-2 text-xs font-bold", comparison.laundry >= 0 ? "text-emerald-700" : "text-rose-700")}>
                                 {comparison.laundry >= 0 ? <ArrowUp size={12} /> : <ArrowDown size={12} />}
                                 {Math.abs(comparison.laundry)} vs prev
                             </div>
@@ -818,18 +818,18 @@ export function AnalyticsSection() {
                 )}
 
                 {selectedPrograms.includes('bicycles') && (
-                    <div className="bg-emerald-50 rounded-2xl p-4 border border-emerald-100">
-                        <div className="flex items-center gap-2 text-emerald-600 mb-2">
-                            <Bike size={18} />
+                    <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+                        <div className="flex items-center gap-2 text-slate-600 mb-2">
+                            <Bike size={16} className="text-emerald-700" />
                             <span className="font-bold text-xs uppercase tracking-wider">Bicycles</span>
                         </div>
                         <div className="flex items-baseline gap-1.5">
-                            <p className="text-3xl font-black text-emerald-900">{metrics.bicycleServices.toLocaleString()}</p>
-                            <span className="text-xs font-bold text-emerald-600/70">services</span>
+                            <p className="text-3xl font-extrabold text-slate-900 font-metric">{metrics.bicycleServices.toLocaleString()}</p>
+                            <span className="text-xs font-bold text-slate-500">services</span>
                         </div>
-                        <p className="text-xs text-emerald-700/60 font-medium mt-0.5">{metrics.bicycles.toLocaleString()} {metrics.bicycles === 1 ? 'visit' : 'visits'}</p>
+                        <p className="text-xs text-slate-500 font-medium mt-0.5">{metrics.bicycles.toLocaleString()} {metrics.bicycles === 1 ? 'visit' : 'visits'}</p>
                         {comparison && (
-                            <div className={cn("flex items-center gap-1 mt-2 text-xs font-bold", comparison.bicycleServices >= 0 ? "text-emerald-600" : "text-red-600")}>
+                            <div className={cn("flex items-center gap-1 mt-2 text-xs font-bold", comparison.bicycleServices >= 0 ? "text-emerald-700" : "text-rose-700")}>
                                 {comparison.bicycleServices >= 0 ? <ArrowUp size={12} /> : <ArrowDown size={12} />}
                                 {Math.abs(comparison.bicycleServices)} vs prev
                             </div>
@@ -838,29 +838,29 @@ export function AnalyticsSection() {
                 )}
 
                 {selectedPrograms.includes('haircuts') && (
-                    <div className="bg-amber-50 rounded-2xl p-4 border border-amber-100">
-                        <div className="flex items-center gap-2 text-amber-600 mb-2">
-                            <Scissors size={18} />
+                    <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+                        <div className="flex items-center gap-2 text-slate-600 mb-2">
+                            <Scissors size={16} className="text-emerald-700" />
                             <span className="font-bold text-xs uppercase tracking-wider">Haircuts</span>
                         </div>
-                        <p className="text-3xl font-black text-amber-900">{metrics.haircuts.toLocaleString()}</p>
+                        <p className="text-3xl font-extrabold text-slate-900 font-metric">{metrics.haircuts.toLocaleString()}</p>
                     </div>
                 )}
 
                 {selectedPrograms.includes('holidays') && (
-                    <div className="bg-pink-50 rounded-2xl p-4 border border-pink-100">
-                        <div className="flex items-center gap-2 text-pink-600 mb-2">
-                            <Gift size={18} />
+                    <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+                        <div className="flex items-center gap-2 text-slate-600 mb-2">
+                            <Gift size={16} className="text-emerald-700" />
                             <span className="font-bold text-xs uppercase tracking-wider">Holidays</span>
                         </div>
-                        <p className="text-3xl font-black text-pink-900">{metrics.holidays.toLocaleString()}</p>
+                        <p className="text-3xl font-extrabold text-slate-900 font-metric">{metrics.holidays.toLocaleString()}</p>
                         {metrics.holidayFamilies > 0 && (
-                            <p className="text-xs text-pink-700/70 font-medium mt-0.5">
+                            <p className="text-xs text-slate-500 font-medium mt-0.5">
                                 {metrics.holidayFamilies.toLocaleString()} {metrics.holidayFamilies === 1 ? 'family' : 'families'} · {metrics.holidayChildren.toLocaleString()} {metrics.holidayChildren === 1 ? 'child' : 'children'}
                             </p>
                         )}
                         {comparison && (metrics.holidays > 0 || comparison.holidays !== 0) && (
-                            <div className={cn("flex items-center gap-1 mt-2 text-xs font-bold", comparison.holidays >= 0 ? "text-emerald-600" : "text-red-600")}>
+                            <div className={cn("flex items-center gap-1 mt-2 text-xs font-bold", comparison.holidays >= 0 ? "text-emerald-700" : "text-rose-700")}>
                                 {comparison.holidays >= 0 ? <ArrowUp size={12} /> : <ArrowDown size={12} />}
                                 {Math.abs(comparison.holidays)} vs prev
                             </div>
@@ -869,14 +869,14 @@ export function AnalyticsSection() {
                 )}
 
                 {selectedPrograms.includes('donations') && (
-                    <div className="bg-rose-50 rounded-2xl p-4 border border-rose-100">
-                        <div className="flex items-center gap-2 text-rose-600 mb-2">
-                            <DollarSign size={18} />
+                    <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+                        <div className="flex items-center gap-2 text-slate-600 mb-2">
+                            <DollarSign size={16} className="text-emerald-700" />
                             <span className="font-bold text-xs uppercase tracking-wider">Donations</span>
                         </div>
-                        <p className="text-3xl font-black text-rose-900">{formatDonationCurrency(metrics.donationValue)}</p>
+                        <p className="text-2xl xl:text-3xl font-extrabold text-slate-900 font-metric">{formatDonationCurrency(metrics.donationValue)}</p>
                         {comparison && (
-                            <div className={cn("flex items-center gap-1 mt-2 text-xs font-bold", comparison.donationValue >= 0 ? "text-emerald-600" : "text-red-600")}>
+                            <div className={cn("flex items-center gap-1 mt-2 text-xs font-bold", comparison.donationValue >= 0 ? "text-emerald-700" : "text-rose-700")}>
                                 {comparison.donationValue >= 0 ? <ArrowUp size={12} /> : <ArrowDown size={12} />}
                                 {formatDonationCurrency(Math.abs(comparison.donationValue))} vs prev
                             </div>
@@ -886,15 +886,15 @@ export function AnalyticsSection() {
             </div>
 
             {/* Unique Guests Card */}
-            <div className="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl p-6 text-white">
+            <div className="bg-gradient-to-br from-emerald-800 to-emerald-900 rounded-2xl p-6 text-white shadow-sm">
                 <div className="flex items-center gap-3">
-                    <Users size={24} />
+                    <Users size={24} className="text-emerald-200" />
                     <div>
-                        <p className="text-indigo-100 text-sm font-bold uppercase tracking-wider">Unique Guests Served</p>
-                        <p className="text-4xl font-black">{metrics.uniqueGuests.toLocaleString()}</p>
+                        <p className="text-emerald-200 text-sm font-bold uppercase tracking-wider">Unique Guests Served</p>
+                        <p className="text-4xl font-extrabold font-metric">{metrics.uniqueGuests.toLocaleString()}</p>
                     </div>
                 </div>
-                <p className="text-indigo-200 text-sm mt-2">
+                <p className="text-emerald-100/80 text-sm mt-2">
                     {dateRange.days} day{dateRange.days !== 1 ? 's' : ''} from {new Date(dateRange.start + 'T12:00:00').toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles' })} to {new Date(dateRange.end + 'T12:00:00').toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles' })}
                 </p>
             </div>
@@ -910,7 +910,7 @@ export function AnalyticsSection() {
                 <div className="bg-amber-50 rounded-2xl p-6 border border-amber-200">
                     <div className="flex items-center gap-3 mb-4">
                         <StickyNote size={20} className="text-amber-600" />
-                        <h3 className="text-sm font-black text-amber-800 uppercase tracking-wider">
+                        <h3 className="text-sm font-extrabold text-amber-800 uppercase tracking-wider">
                             Operational Notes ({notesInRange.length})
                         </h3>
                     </div>
@@ -927,15 +927,15 @@ export function AnalyticsSection() {
                                     </span>
                                     <span className={cn(
                                         "text-[10px] font-bold px-2 py-0.5 rounded-full uppercase",
-                                        note.serviceType === 'meals' && "bg-orange-100 text-orange-700",
-                                        note.serviceType === 'showers' && "bg-sky-100 text-sky-700",
-                                        note.serviceType === 'laundry' && "bg-violet-100 text-violet-700",
-                                        note.serviceType === 'general' && "bg-gray-100 text-gray-700"
+                                        note.serviceType === 'meals' && "bg-emerald-100 text-emerald-800",
+                                        note.serviceType === 'showers' && "bg-slate-100 text-slate-700",
+                                        note.serviceType === 'laundry' && "bg-amber-100 text-amber-800",
+                                        note.serviceType === 'general' && "bg-slate-100 text-slate-700"
                                     )}>
                                         {note.serviceType}
                                     </span>
                                 </div>
-                                <p className="text-sm text-gray-700 line-clamp-2">{note.noteText}</p>
+                                <p className="text-sm text-slate-700 line-clamp-2">{note.noteText}</p>
                             </button>
                         ))}
                     </div>
@@ -960,8 +960,8 @@ export function AnalyticsSection() {
         const dayHeadlines = fullDate ? getHeadlinesForDate(fullDate) : [];
 
         return (
-            <div className="bg-white p-4 border border-gray-200 shadow-xl rounded-xl z-50 text-sm min-w-[180px]">
-                <p className="font-bold text-gray-800 mb-2 flex items-center gap-2">
+            <div className="bg-white p-4 border border-slate-200 shadow-xl rounded-xl z-50 text-sm min-w-[180px]">
+                <p className="font-bold text-slate-800 mb-2 flex items-center gap-2">
                     {label}
                     {dataPoint?.hasNote && <StickyNote size={12} className="text-amber-500" />}
                 </p>
@@ -984,8 +984,8 @@ export function AnalyticsSection() {
                     </div>
                 )}
                 {dayHeadlines.length > 0 && (
-                    <div className="flex items-start gap-1.5 text-xs text-gray-700 bg-gray-50 border border-gray-200 px-2.5 py-1.5 rounded-lg mb-2">
-                        <Newspaper size={13} className="text-gray-500 flex-shrink-0 mt-0.5" />
+                    <div className="flex items-start gap-1.5 text-xs text-slate-700 bg-slate-50 border border-slate-200 px-2.5 py-1.5 rounded-lg mb-2">
+                        <Newspaper size={13} className="text-slate-500 flex-shrink-0 mt-0.5" />
                         <ol className="flex flex-col gap-0.5">
                             {dayHeadlines
                                 .filter(
@@ -994,9 +994,9 @@ export function AnalyticsSection() {
                                 )
                                 .map((item) => (
                                     <li key={item.id ?? item.rank} className="line-clamp-2">
-                                    <span className="font-bold text-gray-400">{item.rank}. </span>
+                                    <span className="font-bold text-slate-600">{item.rank}. </span>
                                     <span className="font-semibold">{item.headline}</span>
-                                    <span className="text-gray-400"> — {item.source}</span>
+                                    <span className="text-slate-600"> — {item.source}</span>
                                 </li>
                             ))}
                         </ol>
@@ -1005,16 +1005,16 @@ export function AnalyticsSection() {
                 {payload.map((entry) => (
                     <div key={entry.name} className="flex items-center gap-2 mb-1">
                         <div className="w-3 h-3 rounded-full" style={{ backgroundColor: entry.color }} />
-                        <span className="text-gray-600 capitalize">{entry.name}:</span>
+                        <span className="text-slate-600 capitalize">{entry.name}:</span>
                         <span className="font-semibold">{entry.value}</span>
                     </div>
                 ))}
                 {dayNotes.length > 0 && (
-                    <div className="mt-3 pt-3 border-t border-gray-200">
+                    <div className="mt-3 pt-3 border-t border-slate-200">
                         <p className="text-xs font-bold text-amber-600 uppercase tracking-wider mb-2">📝 Notes</p>
                         {dayNotes.map((note: DailyNote) => (
-                            <div key={note.id} className="text-xs text-gray-600 mb-1">
-                                <span className="font-medium text-gray-700 capitalize">{note.serviceType}:</span>{' '}
+                            <div key={note.id} className="text-xs text-slate-600 mb-1">
+                                <span className="font-medium text-slate-700 capitalize">{note.serviceType}:</span>{' '}
                                 <span className="line-clamp-2">{note.noteText}</span>
                             </div>
                         ))}
@@ -1078,11 +1078,11 @@ export function AnalyticsSection() {
     // Render Trends
     const renderTrends = () => (
         <div className="space-y-6">
-            <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
-                <h3 className="text-sm font-black text-gray-400 uppercase tracking-widest mb-6 flex items-center gap-2">
+            <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
+                <h3 className="text-sm font-extrabold text-slate-600 uppercase tracking-widest mb-6 flex items-center gap-2">
                     <TrendingUp size={16} /> Service Trends
                     {dailyData.some(d => d.hasNote) && (
-                        <span className="text-amber-500 flex items-center gap-1 text-[10px] font-bold bg-amber-50 px-2 py-0.5 rounded-full">
+                        <span className="text-amber-700 flex items-center gap-1 text-[10px] font-bold bg-amber-50 px-2 py-0.5 rounded-full">
                             <StickyNote size={10} />
                             {dailyData.filter(d => d.hasNote).length} days with notes
                         </span>
@@ -1137,19 +1137,19 @@ export function AnalyticsSection() {
                             </AreaChart>
                         </ResponsiveContainer>
                     ) : (
-                        <div className="h-full flex items-center justify-center bg-gray-50 rounded-xl animate-pulse">
-                            <span className="text-gray-400">Loading chart...</span>
+                        <div className="h-full flex items-center justify-center bg-slate-50 rounded-xl animate-pulse">
+                            <span className="text-slate-600">Loading chart...</span>
                         </div>
                     )}
                 </div>
             </div>
 
             {weatherImpact.hasAnyWeatherData && (
-                <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
-                    <h3 className="text-sm font-black text-gray-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
+                    <h3 className="text-sm font-extrabold text-slate-600 uppercase tracking-widest mb-4 flex items-center gap-2">
                         <CloudRain size={16} className="text-sky-500" /> Weather &amp; Guest Attendance Impact
                     </h3>
-                    <p className="text-xs text-gray-500 mb-4">
+                    <p className="text-xs text-slate-500 mb-4">
                         Average meal attendance in Mountain View, CA by weather condition during this period:
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -1159,7 +1159,7 @@ export function AnalyticsSection() {
                                 <span className="font-bold text-sm">Sunny / Clear Days</span>
                             </div>
                             <div>
-                                <div className="text-2xl font-black text-amber-900">
+                                <div className="text-2xl font-extrabold text-amber-900">
                                     {weatherImpact.sunnyAvg !== null ? `${weatherImpact.sunnyAvg} meals` : '—'}
                                 </div>
                                 <div className="text-xs text-amber-600 mt-1">
@@ -1174,7 +1174,7 @@ export function AnalyticsSection() {
                                 <span className="font-bold text-sm">Cloudy Days</span>
                             </div>
                             <div>
-                                <div className="text-2xl font-black text-slate-900">
+                                <div className="text-2xl font-extrabold text-slate-900">
                                     {weatherImpact.cloudyAvg !== null ? `${weatherImpact.cloudyAvg} meals` : '—'}
                                 </div>
                                 <div className="text-xs text-slate-600 mt-1">
@@ -1189,7 +1189,7 @@ export function AnalyticsSection() {
                                 <span className="font-bold text-sm">Rainy Days</span>
                             </div>
                             <div>
-                                <div className="text-2xl font-black text-blue-900">
+                                <div className="text-2xl font-extrabold text-blue-900">
                                     {weatherImpact.rainAvg !== null ? `${weatherImpact.rainAvg} meals` : '—'}
                                 </div>
                                 <div className="text-xs text-blue-600 mt-1">
@@ -1213,26 +1213,26 @@ export function AnalyticsSection() {
     const renderDemographics = () => (
         <div className="space-y-6">
             {/* Demographics Results */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-6 shadow-sm">
+            <div className="bg-white rounded-2xl border border-slate-100 p-4 sm:p-6 shadow-sm">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
                     <div className="flex items-center gap-2">
-                        <Users size={20} className="text-indigo-600" />
-                        <h3 className="text-base sm:text-lg font-black text-gray-900">Guest Demographics</h3>
+                        <Users size={20} className="text-emerald-700" />
+                        <h3 className="text-base sm:text-lg font-extrabold text-slate-900">Guest Demographics</h3>
                     </div>
-                    <span className="self-start px-3 py-1 text-sm font-bold bg-indigo-100 text-indigo-700 rounded-full">
+                    <span className="self-start px-3 py-1 text-sm font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-full">
                         {demographics.total} active guests
                     </span>
                 </div>
 
                 {demographics.total === 0 ? (
-                    <div className="text-center py-12 text-gray-500">
-                        <Users size={48} className="mx-auto mb-4 text-gray-300" />
+                    <div className="text-center py-12 text-slate-500">
+                        <Users size={48} className="mx-auto mb-4 text-slate-300" />
                         <p className="font-medium">No guests found for the selected filters.</p>
                         <p className="text-sm mt-1">Try expanding the date range or adjusting filters.</p>
                         {hasActiveDemoFilters && (
                             <button
                                 onClick={clearDemographicFilters}
-                                className="mt-4 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
+                                className="mt-4 px-4 py-2 text-sm font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors"
                             >
                                 Clear Demographic Filters
                             </button>
@@ -1250,22 +1250,22 @@ export function AnalyticsSection() {
                             const total = entries.reduce((sum, [, count]) => sum + count, 0);
                             const maxCount = entries.length > 0 ? entries[0][1] : 1;
                             return (
-                                <div key={title} className="bg-gray-50 rounded-xl p-3 sm:p-4 border border-gray-100">
-                                    <h4 className="font-black text-gray-900 mb-3 sm:mb-4 text-xs sm:text-sm uppercase tracking-wider">{title}</h4>
+                                <div key={title} className="bg-slate-50 rounded-xl p-3 sm:p-4 border border-slate-100">
+                                    <h4 className="font-extrabold text-slate-900 mb-3 sm:mb-4 text-xs sm:text-sm uppercase tracking-wider">{title}</h4>
                                     <div className="space-y-2.5">
                                         {entries.slice(0, 5).map(([label, count], idx) => (
                                             <div key={label}>
                                                 <div className="flex items-center justify-between mb-1">
                                                     <div className="flex items-center gap-2 min-w-0">
                                                         <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: COLORS[idx % COLORS.length] }} />
-                                                        <span className="text-sm text-gray-700 truncate">{label}</span>
+                                                        <span className="text-sm text-slate-700 truncate">{label}</span>
                                                     </div>
                                                     <div className="flex items-center gap-1.5 flex-shrink-0 ml-2">
-                                                        <span className="text-sm font-bold text-gray-900">{count}</span>
-                                                        <span className="text-xs text-gray-500">({total > 0 ? ((count / total) * 100).toFixed(0) : 0}%)</span>
+                                                        <span className="text-sm font-bold text-slate-900">{count}</span>
+                                                        <span className="text-xs text-slate-500">({total > 0 ? ((count / total) * 100).toFixed(0) : 0}%)</span>
                                                     </div>
                                                 </div>
-                                                <div className="h-1.5 rounded-full bg-gray-200 overflow-hidden">
+                                                <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden">
                                                     <div
                                                         className="h-full rounded-full transition-all"
                                                         style={{ width: `${maxCount > 0 ? (count / maxCount) * 100 : 0}%`, backgroundColor: COLORS[idx % COLORS.length] }}
@@ -1274,7 +1274,7 @@ export function AnalyticsSection() {
                                             </div>
                                         ))}
                                         {entries.length > 5 && (
-                                            <p className="text-xs text-gray-400 pt-1">+{entries.length - 5} more</p>
+                                            <p className="text-xs text-slate-600 pt-1">+{entries.length - 5} more</p>
                                         )}
                                     </div>
                                 </div>
@@ -1291,17 +1291,17 @@ export function AnalyticsSection() {
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-2xl font-black text-gray-900 flex items-center gap-3">
-                        <Activity className="text-blue-600" /> Analytics & Reports
+                    <h2 className="text-2xl font-extrabold text-slate-900 flex items-center gap-3">
+                        <Activity className="text-emerald-700" /> Analytics & Reports
                     </h2>
-                    <p className="text-sm text-gray-500 font-medium mt-1">Comprehensive insights and time-based visualizations</p>
+                    <p className="text-sm text-slate-500 font-medium mt-1">Comprehensive insights and time-based visualizations</p>
                 </div>
             </div>
 
             {/* Time Range Selector */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm">
+            <div className="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm">
                 <div className="flex flex-wrap items-center gap-2">
-                    <Calendar size={16} className="text-gray-400" />
+                    <Calendar size={16} className="text-slate-400" />
                     {TIME_PRESETS.map(preset => (
                         <button
                             key={preset.id}
@@ -1309,8 +1309,8 @@ export function AnalyticsSection() {
                             className={cn(
                                 "px-4 py-2 rounded-xl text-sm font-bold transition-all",
                                 selectedPreset === preset.id
-                                    ? "bg-blue-600 text-white"
-                                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                                    ? "bg-emerald-600 text-white"
+                                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                             )}
                         >
                             {preset.label}
@@ -1320,37 +1320,37 @@ export function AnalyticsSection() {
 
                 {/* Custom Date Range Inputs */}
                 {selectedPreset === 'custom' && (
-                    <div className="flex flex-wrap items-center gap-4 mt-4 pt-4 border-t border-gray-100">
+                    <div className="flex flex-wrap items-center gap-4 mt-4 pt-4 border-t border-slate-100">
                         <div className="flex items-center gap-2">
-                            <label className="text-sm font-medium text-gray-600">From:</label>
+                            <label className="text-sm font-medium text-slate-600">From:</label>
                             <input
                                 type="date"
                                 value={customStartDate}
                                 onChange={(e) => setCustomStartDate(e.target.value)}
                                 max={customEndDate}
-                                className="px-3 py-2 rounded-lg border border-gray-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="px-3 py-2 rounded-lg border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
                             />
                         </div>
                         <div className="flex items-center gap-2">
-                            <label className="text-sm font-medium text-gray-600">To:</label>
+                            <label className="text-sm font-medium text-slate-600">To:</label>
                             <input
                                 type="date"
                                 value={customEndDate}
                                 onChange={(e) => setCustomEndDate(e.target.value)}
                                 min={customStartDate}
                                 max={todayPacificDateString()}
-                                className="px-3 py-2 rounded-lg border border-gray-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="px-3 py-2 rounded-lg border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
                             />
                         </div>
-                        <span className="text-sm text-gray-500">
+                        <span className="text-sm text-slate-500">
                             ({dateRange.days} day{dateRange.days !== 1 ? 's' : ''} selected)
                         </span>
                     </div>
                 )}
 
                 {/* Compare to previous period toggle */}
-                <div className="flex items-center gap-4 mt-4 pt-4 border-t border-gray-100">
-                    <label className="flex items-center gap-2 text-sm text-gray-600">
+                <div className="flex items-center gap-4 mt-4 pt-4 border-t border-slate-100">
+                    <label className="flex items-center gap-2 text-sm text-slate-600">
                         <input
                             type="checkbox"
                             checked={showComparison}
@@ -1360,7 +1360,7 @@ export function AnalyticsSection() {
                         Compare to previous period
                     </label>
                     {showComparison && (
-                        <span className="text-xs text-gray-400">
+                        <span className="text-xs text-slate-600">
                             {new Date(prevPeriod.start + 'T12:00:00').toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles' })} — {new Date(prevPeriod.end + 'T12:00:00').toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles' })}
                         </span>
                     )}
@@ -1368,8 +1368,8 @@ export function AnalyticsSection() {
             </div>
 
             {/* Program Selector */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm">
-                <p className="text-xs font-black text-gray-400 uppercase tracking-widest mb-3">Select Programs</p>
+            <div className="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm">
+                <p className="text-xs font-extrabold text-slate-600 uppercase tracking-widest mb-3">Select Programs</p>
                 <div className="flex flex-wrap gap-2">
                     {PROGRAMS.map(program => {
                         const Icon = program.icon;
@@ -1382,7 +1382,7 @@ export function AnalyticsSection() {
                                     "flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all border-2",
                                     isSelected
                                         ? `${program.bgColor} ${program.textColor} ${program.borderColor}`
-                                        : "bg-gray-50 text-gray-500 border-gray-200 hover:border-gray-300"
+                                        : "bg-slate-50 text-slate-500 border-slate-200 hover:border-slate-300"
                                 )}
                             >
                                 <Icon size={16} />
@@ -1394,17 +1394,17 @@ export function AnalyticsSection() {
             </div>
 
             {/* Meal Type Filters — visible when Meals program is selected */}
-            {selectedPrograms.includes('meals') && <div className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-5 shadow-sm">
+            {selectedPrograms.includes('meals') && <div className="bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 shadow-sm">
                 <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
-                        <Utensils size={16} className="text-gray-400" />
-                        <p className="text-xs font-black text-gray-400 uppercase tracking-widest">Meal Types</p>
+                        <Utensils size={16} className="text-slate-400" />
+                        <p className="text-xs font-extrabold text-slate-600 uppercase tracking-widest">Meal Types</p>
                     </div>
                     <div className="flex gap-3">
-                        <button onClick={selectAllDemoMealTypes} className="text-xs text-blue-600 hover:underline flex items-center gap-1 font-medium">
+                        <button onClick={selectAllDemoMealTypes} className="text-xs text-emerald-700 hover:underline flex items-center gap-1 font-medium">
                             <Check size={12} /> All
                         </button>
-                        <button onClick={clearDemoMealTypes} className="text-xs text-gray-400 hover:underline flex items-center gap-1 font-medium">
+                        <button onClick={clearDemoMealTypes} className="text-xs text-slate-600 hover:underline flex items-center gap-1 font-medium">
                             <X size={12} /> Clear
                         </button>
                     </div>
@@ -1420,7 +1420,7 @@ export function AnalyticsSection() {
                                     "px-3 py-1.5 rounded-lg text-xs font-bold border transition-all",
                                     isSelected
                                         ? "text-white border-transparent"
-                                        : "bg-white text-gray-400 border-gray-200"
+                                        : "bg-white text-slate-400 border-slate-200"
                                 )}
                                 style={isSelected ? { backgroundColor: type.color } : {}}
                             >
@@ -1432,11 +1432,11 @@ export function AnalyticsSection() {
             </div>}
 
             {/* Demographic Filters */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-5 shadow-sm">
+            <div className="bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 shadow-sm">
                 <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2">
-                        <Filter size={16} className="text-gray-400" />
-                        <p className="text-xs font-black text-gray-400 uppercase tracking-widest">Demographic Filters</p>
+                        <Filter size={16} className="text-slate-400" />
+                        <p className="text-xs font-extrabold text-slate-600 uppercase tracking-widest">Demographic Filters</p>
                     </div>
                     {hasActiveDemoFilters && (
                         <button
@@ -1450,17 +1450,17 @@ export function AnalyticsSection() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     {/* Location Filter */}
                     <div>
-                        <label className="flex items-center gap-1.5 text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
+                        <label className="flex items-center gap-1.5 text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
                             <MapPin size={12} /> Location
                         </label>
                         <select
                             value={filterLocation[0] || 'all'}
                             onChange={e => setFilterLocation(prev => nextSelectedFilter(prev, e.target.value))}
                             className={cn(
-                                "w-full px-3 py-2 rounded-lg border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors",
+                                "w-full px-3 py-2 rounded-lg border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors",
                                 filterLocation.length > 0
-                                    ? "border-blue-300 bg-blue-50 text-blue-700"
-                                    : "border-gray-200 bg-white text-gray-700"
+                                    ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                                    : "border-slate-200 bg-white text-slate-700"
                             )}
                         >
                             <option value="all">All Locations</option>
@@ -1473,17 +1473,17 @@ export function AnalyticsSection() {
 
                     {/* Age Group Filter */}
                     <div>
-                        <label className="flex items-center gap-1.5 text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
+                        <label className="flex items-center gap-1.5 text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
                             <Users size={12} /> Age Group
                         </label>
                         <select
                             value={filterAgeGroup[0] || 'all'}
                             onChange={e => setFilterAgeGroup(prev => nextSelectedFilter(prev, e.target.value))}
                             className={cn(
-                                "w-full px-3 py-2 rounded-lg border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors",
+                                "w-full px-3 py-2 rounded-lg border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors",
                                 filterAgeGroup.length > 0
-                                    ? "border-blue-300 bg-blue-50 text-blue-700"
-                                    : "border-gray-200 bg-white text-gray-700"
+                                    ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                                    : "border-slate-200 bg-white text-slate-700"
                             )}
                         >
                             <option value="all">All Age Groups</option>
@@ -1496,17 +1496,17 @@ export function AnalyticsSection() {
 
                     {/* Gender Filter */}
                     <div>
-                        <label className="flex items-center gap-1.5 text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
+                        <label className="flex items-center gap-1.5 text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
                             <UserCheck size={12} /> Gender
                         </label>
                         <select
                             value={filterGender[0] || 'all'}
                             onChange={e => setFilterGender(prev => nextSelectedFilter(prev, e.target.value))}
                             className={cn(
-                                "w-full px-3 py-2 rounded-lg border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors",
+                                "w-full px-3 py-2 rounded-lg border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors",
                                 filterGender.length > 0
-                                    ? "border-blue-300 bg-blue-50 text-blue-700"
-                                    : "border-gray-200 bg-white text-gray-700"
+                                    ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                                    : "border-slate-200 bg-white text-slate-700"
                             )}
                         >
                             <option value="all">All Genders</option>
@@ -1518,17 +1518,17 @@ export function AnalyticsSection() {
 
                     {/* Housing Status Filter */}
                     <div>
-                        <label className="flex items-center gap-1.5 text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
+                        <label className="flex items-center gap-1.5 text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
                             <Home size={12} /> Housing Status
                         </label>
                         <select
                             value={filterHousing[0] || 'all'}
                             onChange={e => setFilterHousing(prev => nextSelectedFilter(prev, e.target.value))}
                             className={cn(
-                                "w-full px-3 py-2 rounded-lg border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors",
+                                "w-full px-3 py-2 rounded-lg border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors",
                                 filterHousing.length > 0
-                                    ? "border-blue-300 bg-blue-50 text-blue-700"
-                                    : "border-gray-200 bg-white text-gray-700"
+                                    ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                                    : "border-slate-200 bg-white text-slate-700"
                             )}
                         >
                             <option value="all">All Statuses</option>
@@ -1542,27 +1542,27 @@ export function AnalyticsSection() {
                 {(hasActiveDemoFilters || hasActiveMealTypeFilters) && (
                     <div className="mt-3 flex flex-wrap gap-2">
                         {filterLocation.map(location => (
-                            <span key={`location-${location}`} className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700">
+                            <span key={`location-${location}`} className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
                                 <MapPin size={10} /> {location}
-                                <button onClick={() => setFilterLocation(prev => prev.filter(v => v !== location))} className="ml-0.5 hover:text-blue-900"><X size={10} /></button>
+                                <button onClick={() => setFilterLocation(prev => prev.filter(v => v !== location))} className="ml-0.5 hover:text-emerald-950"><X size={10} /></button>
                             </span>
                         ))}
                         {filterAgeGroup.map(ageGroup => (
-                            <span key={`age-${ageGroup}`} className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700">
+                            <span key={`age-${ageGroup}`} className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
                                 <Users size={10} /> {ageGroup}
-                                <button onClick={() => setFilterAgeGroup(prev => prev.filter(v => v !== ageGroup))} className="ml-0.5 hover:text-blue-900"><X size={10} /></button>
+                                <button onClick={() => setFilterAgeGroup(prev => prev.filter(v => v !== ageGroup))} className="ml-0.5 hover:text-emerald-950"><X size={10} /></button>
                             </span>
                         ))}
                         {filterGender.map(gender => (
-                            <span key={`gender-${gender}`} className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700">
+                            <span key={`gender-${gender}`} className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
                                 <UserCheck size={10} /> {gender}
-                                <button onClick={() => setFilterGender(prev => prev.filter(v => v !== gender))} className="ml-0.5 hover:text-blue-900"><X size={10} /></button>
+                                <button onClick={() => setFilterGender(prev => prev.filter(v => v !== gender))} className="ml-0.5 hover:text-emerald-950"><X size={10} /></button>
                             </span>
                         ))}
                         {filterHousing.map(housing => (
-                            <span key={`housing-${housing}`} className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700">
+                            <span key={`housing-${housing}`} className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
                                 <Home size={10} /> {housing}
-                                <button onClick={() => setFilterHousing(prev => prev.filter(v => v !== housing))} className="ml-0.5 hover:text-blue-900"><X size={10} /></button>
+                                <button onClick={() => setFilterHousing(prev => prev.filter(v => v !== housing))} className="ml-0.5 hover:text-emerald-950"><X size={10} /></button>
                             </span>
                         ))}
                     </div>
@@ -1570,7 +1570,7 @@ export function AnalyticsSection() {
             </div>
 
             {/* View Tabs */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-1.5 sm:p-2 shadow-sm">
+            <div className="bg-white rounded-2xl border border-slate-100 p-1.5 sm:p-2 shadow-sm">
                 <nav className="grid grid-cols-3 gap-1">
                     {VIEWS.map(view => {
                         const Icon = view.icon;
@@ -1581,8 +1581,8 @@ export function AnalyticsSection() {
                                 className={cn(
                                     "flex min-w-0 items-center justify-center gap-1 sm:gap-2 px-2 sm:px-6 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold transition-all",
                                     activeView === view.id
-                                        ? "bg-blue-100 text-blue-700"
-                                        : "text-gray-500 hover:bg-gray-100"
+                                        ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                                        : "text-slate-500 hover:bg-slate-100"
                                 )}
                             >
                                 <Icon size={16} />

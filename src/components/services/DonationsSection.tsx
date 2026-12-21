@@ -21,17 +21,6 @@ import toast from 'react-hot-toast';
 import { useDonationsStore, DonationRecord } from '@/stores/useDonationsStore';
 import { DonationTypeEnum } from '@/types/database';
 import {
-    AppleIcon,
-    BananaIcon,
-    PeachIcon,
-    PearIcon,
-    OrangeIcon,
-    CarrotIcon,
-    MixedVeggiesIcon,
-    MilkIcon,
-    SchoolLunchIcon,
-} from '@/components/icons/DonationIcons';
-import {
     calculateServings,
     calculateDonationValue,
     deriveDonationDateKey,
@@ -75,9 +64,9 @@ const TYPE_BADGE_STYLES: Record<string, string> = {
     Vegetables: 'bg-emerald-50 text-emerald-700',
     Fruit: 'bg-orange-50 text-orange-700',
     'Veggie Protein': 'bg-lime-50 text-lime-700',
-    'Deli Foods': 'bg-sky-50 text-sky-700',
-    Pastries: 'bg-purple-50 text-purple-700',
-    'School Lunch': 'bg-blue-50 text-blue-700',
+    'Deli Foods': 'bg-slate-100 text-slate-700',
+    Pastries: 'bg-amber-50 text-amber-800',
+    'School Lunch': 'bg-emerald-50 text-emerald-700',
 };
 
 const typeBadgeClass = (type: string) =>
@@ -88,22 +77,22 @@ const LASD_DONOR = 'LASD';
 export interface LasdQuickAddItem {
     itemName: string;
     type: DonationTypeEnum;
-    Icon: React.ComponentType<{ size?: number; className?: string }>;
+    imageSrc: string;
     tileClassName: string;
 }
 
-// One-tap prefill for the recurring LASD deliveries: item, donor, and type are
-// filled in; staff still enter weight/trays so reports stay accurate.
+const LASD_TILE_CLASS = 'border-slate-200 bg-white hover:border-emerald-300 hover:bg-emerald-50/40';
+
 export const LASD_QUICK_ADD_ITEMS: LasdQuickAddItem[] = [
-    { itemName: 'Apples', type: 'Fruit', Icon: AppleIcon, tileClassName: 'border-rose-200 bg-rose-50 hover:bg-rose-100' },
-    { itemName: 'Bananas', type: 'Fruit', Icon: BananaIcon, tileClassName: 'border-amber-200 bg-amber-50 hover:bg-amber-100' },
-    { itemName: 'Peaches', type: 'Fruit', Icon: PeachIcon, tileClassName: 'border-pink-200 bg-pink-50 hover:bg-pink-100' },
-    { itemName: 'Pears', type: 'Fruit', Icon: PearIcon, tileClassName: 'border-lime-200 bg-lime-50 hover:bg-lime-100' },
-    { itemName: 'Oranges', type: 'Fruit', Icon: OrangeIcon, tileClassName: 'border-orange-200 bg-orange-50 hover:bg-orange-100' },
-    { itemName: 'Carrots', type: 'Fruit', Icon: CarrotIcon, tileClassName: 'border-orange-300 bg-[#FFF3E2] hover:bg-orange-100' },
-    { itemName: 'Mixed Veggies', type: 'Vegetables', Icon: MixedVeggiesIcon, tileClassName: 'border-green-200 bg-green-50 hover:bg-green-100' },
-    { itemName: 'Milk', type: 'Protein', Icon: MilkIcon, tileClassName: 'border-blue-200 bg-blue-50 hover:bg-blue-100' },
-    { itemName: 'School Lunches', type: 'School Lunch', Icon: SchoolLunchIcon, tileClassName: 'border-sky-200 bg-sky-50 hover:bg-sky-100' },
+    { itemName: 'Apples', type: 'Fruit', imageSrc: '/images/donations/apples.webp', tileClassName: LASD_TILE_CLASS },
+    { itemName: 'Bananas', type: 'Fruit', imageSrc: '/images/donations/bananas.webp', tileClassName: LASD_TILE_CLASS },
+    { itemName: 'Peaches', type: 'Fruit', imageSrc: '/images/donations/peaches.webp', tileClassName: LASD_TILE_CLASS },
+    { itemName: 'Pears', type: 'Fruit', imageSrc: '/images/donations/pears.webp', tileClassName: LASD_TILE_CLASS },
+    { itemName: 'Oranges', type: 'Fruit', imageSrc: '/images/donations/oranges.webp', tileClassName: LASD_TILE_CLASS },
+    { itemName: 'Carrots', type: 'Fruit', imageSrc: '/images/donations/carrots.webp', tileClassName: LASD_TILE_CLASS },
+    { itemName: 'Mixed Veggies', type: 'Vegetables', imageSrc: '/images/donations/mixed-veggies.webp', tileClassName: LASD_TILE_CLASS },
+    { itemName: 'Milk', type: 'Protein', imageSrc: '/images/donations/milk.webp', tileClassName: LASD_TILE_CLASS },
+    { itemName: 'School Lunches', type: 'School Lunch', imageSrc: '/images/donations/school-lunches.webp', tileClassName: LASD_TILE_CLASS },
 ];
 
 // Interface for grouped donation items
@@ -268,7 +257,7 @@ const GroupedDonationCard = memo(function GroupedDonationCard({
     const expandId = `donation-entries-${group.key.replace(/[^a-zA-Z0-9]/g, '-')}`;
 
     return (
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             {/* Group Header - always visible */}
             <div className="p-4 flex justify-between items-start gap-3">
                 <div className="flex-1 min-w-0">
@@ -277,13 +266,13 @@ const GroupedDonationCard = memo(function GroupedDonationCard({
                             {group.type}
                         </span>
                         {hasMultipleEntries && (
-                            <span className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 text-[10px] font-bold">
+                            <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">
                                 {group.entries.length} entries
                             </span>
                         )}
                     </div>
-                    <h4 className="font-bold text-gray-900 mt-1 text-lg">{group.itemName}</h4>
-                    <div className="text-sm text-gray-600 mt-1 flex gap-4 flex-wrap">
+                    <h4 className="font-bold text-slate-900 mt-1 text-lg">{group.itemName}</h4>
+                    <div className="text-sm text-slate-600 mt-1 flex gap-4 flex-wrap">
                         <span className="font-semibold">{group.totalWeight.toFixed(1)} lbs total</span>
                         {group.totalTrays > 0 && (
                             <span className="font-semibold">{group.totalTrays} trays total</span>
@@ -301,7 +290,7 @@ const GroupedDonationCard = memo(function GroupedDonationCard({
                             aria-expanded={isExpanded}
                             aria-controls={expandId}
                             aria-label={isExpanded ? 'Collapse entries' : 'Expand entries'}
-                            className="min-h-[48px] min-w-[48px] flex items-center justify-center hover:bg-gray-100 rounded-lg transition-colors text-gray-500 focus-visible:outline-2 focus-visible:outline-emerald-600"
+                            className="min-h-[48px] min-w-[48px] flex items-center justify-center hover:bg-slate-100 rounded-lg transition-colors text-slate-500 focus-visible:outline-2 focus-visible:outline-emerald-600"
                         >
                             {isExpanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
                         </button>
@@ -321,7 +310,7 @@ const GroupedDonationCard = memo(function GroupedDonationCard({
                             <button
                                 type="button"
                                 onClick={() => onEdit(group.entries[0])}
-                                className="min-h-[48px] min-w-[48px] flex items-center justify-center hover:bg-blue-50 text-blue-600 rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-blue-600"
+                                className="min-h-[48px] min-w-[48px] flex items-center justify-center hover:bg-emerald-50 text-emerald-700 rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600"
                                 aria-label="Edit entry"
                             >
                                 <Pencil size={18} />
@@ -341,31 +330,31 @@ const GroupedDonationCard = memo(function GroupedDonationCard({
 
             {/* Expanded Individual Entries */}
             {isExpanded && hasMultipleEntries && (
-                <div id={expandId} className="border-t border-gray-100 bg-gray-50/50">
+                <div id={expandId} className="border-t border-slate-100 bg-slate-50/50">
                     {group.entries.map((entry, idx) => (
                         <div
                             key={entry.id}
                             className={cn(
                                 'px-4 py-3 flex justify-between items-center gap-3 hover:bg-white transition-colors',
-                                idx !== group.entries.length - 1 && 'border-b border-gray-100'
+                                idx !== group.entries.length - 1 && 'border-b border-slate-100'
                             )}
                         >
                             <div className="flex items-center gap-4 flex-wrap min-w-0">
-                                <div className="flex items-center gap-1 text-xs text-gray-400">
+                                <div className="flex items-center gap-1 text-xs text-slate-600">
                                     <Clock size={12} />
                                     {formatRecordTime(entry)}
                                 </div>
-                                <div className="text-sm text-gray-700">
+                                <div className="text-sm text-slate-700">
                                     <span className="font-medium">{Number(entry.weightLbs || 0).toFixed(1)} lbs</span>
                                     {Number(entry.trays) > 0 && (
                                         <span className="ml-3">{entry.trays} {entry.trays === 1 ? 'tray' : 'trays'}</span>
                                     )}
                                 </div>
                                 {entry.donor && (
-                                    <span className="text-xs text-gray-400">• {entry.donor}</span>
+                                    <span className="text-xs text-slate-600">• {entry.donor}</span>
                                 )}
                                 {entry.temperature && (
-                                    <span className="text-xs text-gray-400">• {entry.temperature}</span>
+                                    <span className="text-xs text-slate-600">• {entry.temperature}</span>
                                 )}
                             </div>
                             <div className="flex gap-1 shrink-0">
@@ -382,7 +371,7 @@ const GroupedDonationCard = memo(function GroupedDonationCard({
                                 <button
                                     type="button"
                                     onClick={() => onEdit(entry)}
-                                    className="min-h-[48px] min-w-[48px] flex items-center justify-center hover:bg-blue-50 text-blue-600 rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-blue-600"
+                                    className="min-h-[48px] min-w-[48px] flex items-center justify-center hover:bg-emerald-50 text-emerald-700 rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600"
                                     aria-label="Edit entry"
                                 >
                                     <Pencil size={18} />
@@ -426,7 +415,7 @@ const DonorGroupCard = memo(function DonorGroupCard({
     const regionId = `donor-items-${(donorGroup.donor || 'unknown').replace(/[^a-zA-Z0-9]/g, '-').toLowerCase()}`;
 
     return (
-        <div className="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             {/* Donor Header */}
             <button
                 type="button"
@@ -434,15 +423,15 @@ const DonorGroupCard = memo(function DonorGroupCard({
                 aria-expanded={expanded}
                 aria-controls={regionId}
                 aria-label={expanded ? 'Collapse donor group' : 'Expand donor group'}
-                className="w-full px-5 py-4 flex justify-between items-center gap-3 hover:bg-gray-50 transition-colors border-b border-gray-100 text-left focus-visible:outline-2 focus-visible:outline-emerald-600"
+                className="w-full px-5 py-4 flex justify-between items-center gap-3 hover:bg-slate-50 transition-colors border-b border-slate-100 text-left focus-visible:outline-2 focus-visible:outline-emerald-600"
             >
                 <span className="flex items-center gap-3 min-w-0">
-                    <span aria-hidden="true" className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-black text-sm uppercase shrink-0">
+                    <span aria-hidden="true" className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-extrabold text-sm uppercase shrink-0">
                         {donorLabel.charAt(0)}
                     </span>
                     <span className="min-w-0">
-                        <span className="block font-bold text-gray-900 text-base truncate">{donorLabel}</span>
-                        <span className="flex items-center gap-3 text-xs text-gray-500 mt-0.5 flex-wrap">
+                        <span className="block font-bold text-slate-900 text-base truncate">{donorLabel}</span>
+                        <span className="flex items-center gap-3 text-xs text-slate-500 mt-0.5 flex-wrap">
                             <span>{donorGroup.entries.length} item{donorGroup.entries.length !== 1 ? 's' : ''}</span>
                             <span className="font-semibold">{donorGroup.totalWeight.toFixed(1)} lbs</span>
                             {donorGroup.totalTrays > 0 && <span>{donorGroup.totalTrays} trays</span>}
@@ -452,14 +441,14 @@ const DonorGroupCard = memo(function DonorGroupCard({
                         </span>
                     </span>
                 </span>
-                <span aria-hidden="true" className="text-gray-400 shrink-0">
+                <span aria-hidden="true" className="text-slate-600 shrink-0">
                     {expanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
                 </span>
             </button>
 
             {/* Donor Items */}
             {expanded && (
-                <div id={regionId} className="p-3 space-y-2 bg-gray-50/30">
+                <div id={regionId} className="p-3 space-y-2 bg-slate-50/30">
                     {donorGroup.itemGroups.map((group) => (
                         <GroupedDonationCard
                             key={group.key}
@@ -485,35 +474,39 @@ const LasdQuickAdd = memo(function LasdQuickAdd({
     return (
         <div>
             <div className="flex items-baseline justify-between gap-2 mb-1.5">
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">LASD Quick Add</p>
-                <span className="px-2 py-0.5 rounded-md bg-gray-100 text-[10px] font-bold text-gray-500">
+                <p className="text-[10px] font-bold text-slate-600 uppercase tracking-wider">LASD Quick Add</p>
+                <span className="px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-bold text-slate-500">
                     {LASD_DONOR}
                 </span>
             </div>
-            <p className="text-xs text-gray-500 mb-2">
+            <p className="text-xs text-slate-500 mb-2">
                 Tap an item to fill the form, then add weight or trays.
             </p>
             <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                {LASD_QUICK_ADD_ITEMS.map((item) => {
-                    const Icon = item.Icon;
-                    return (
-                        <button
-                            key={item.itemName}
-                            type="button"
-                            onClick={() => onSelect(item)}
-                            aria-label={`Quick add ${item.itemName} from ${LASD_DONOR}`}
-                            className={cn(
-                                'min-h-[76px] flex flex-col items-center justify-center gap-1 rounded-xl border px-1.5 py-2 transition-all active:scale-95 focus-visible:outline-2 focus-visible:outline-emerald-600',
-                                item.tileClassName
-                            )}
-                        >
-                            <Icon size={30} />
-                            <span className="text-[11px] sm:text-xs font-bold text-gray-800 leading-tight text-center">
-                                {item.itemName}
-                            </span>
-                        </button>
-                    );
-                })}
+                {LASD_QUICK_ADD_ITEMS.map((item) => (
+                    <button
+                        key={item.itemName}
+                        type="button"
+                        onClick={() => onSelect(item)}
+                        aria-label={`Quick add ${item.itemName} from ${LASD_DONOR}`}
+                        className={cn(
+                            'min-h-[86px] flex flex-col items-center justify-center gap-1 rounded-xl border px-1.5 py-2 transition-all active:scale-95 focus-visible:outline-2 focus-visible:outline-emerald-600 shadow-2xs',
+                            item.tileClassName
+                        )}
+                    >
+                        <img
+                            src={item.imageSrc}
+                            alt=""
+                            width={44}
+                            height={44}
+                            decoding="async"
+                            className="w-11 h-11 object-contain mix-blend-multiply pointer-events-none select-none"
+                        />
+                        <span className="text-[11px] sm:text-xs font-bold text-slate-800 leading-tight text-center">
+                            {item.itemName}
+                        </span>
+                    </button>
+                ))}
             </div>
         </div>
     );
@@ -533,7 +526,7 @@ const QuickSelectItems = memo(function QuickSelectItems({
 
     return (
         <div className="mt-2">
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Quick Select</p>
+            <p className="text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Quick Select</p>
             <div className="flex flex-wrap gap-2">
                 {recentItems.map((item) => (
                     <button
@@ -545,7 +538,7 @@ const QuickSelectItems = memo(function QuickSelectItems({
                             'min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-medium transition-all border',
                             normalizeDonationKey(currentValue) === normalizeDonationKey(item.itemName)
                                 ? 'bg-emerald-100 text-emerald-700 border-emerald-200'
-                                : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200'
+                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200'
                         )}
                     >
                         {item.itemName}
@@ -715,9 +708,9 @@ const DonationForm = memo(function DonationForm({
     }, [form, isEditing, onSubmit]);
 
     return (
-        <form onSubmit={handleSubmit} noValidate className="bg-white p-4 lg:p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="bg-white p-4 lg:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
             <div className="flex justify-between items-center">
-                <h3 className="font-bold text-gray-900">
+                <h3 className="font-bold text-slate-900">
                     {isEditing ? 'Edit Record' : 'Log New Item'}
                 </h3>
                 <div className="flex items-center gap-2">
@@ -726,7 +719,7 @@ const DonationForm = memo(function DonationForm({
                         onClick={() => setShowDetails((v) => !v)}
                         aria-expanded={showDetails}
                         aria-controls="donation-details"
-                        className="lg:hidden min-h-[48px] px-3 text-xs font-bold text-gray-600 bg-gray-100 rounded-xl hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-emerald-600"
+                        className="lg:hidden min-h-[48px] px-3 text-xs font-bold text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-emerald-600"
                     >
                         {showDetails ? 'Hide details' : 'Details'}
                     </button>
@@ -751,7 +744,7 @@ const DonationForm = memo(function DonationForm({
             {!isEditing && <LasdQuickAdd onSelect={handleLasdQuickAdd} />}
 
             <div>
-                <label htmlFor="donation-item" className="block text-xs font-bold text-gray-500 uppercase mb-1">Item Name</label>
+                <label htmlFor="donation-item" className="block text-xs font-bold text-slate-500 uppercase mb-1">Item Name</label>
                 <input
                     id="donation-item"
                     ref={itemRef}
@@ -759,7 +752,7 @@ const DonationForm = memo(function DonationForm({
                     required
                     list="donation-item-list"
                     onKeyDown={handleItemKeyDown}
-                    className="w-full min-h-[48px] p-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-emerald-500 outline-none text-base"
+                    className="w-full min-h-[48px] p-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none text-base"
                     value={form.itemName}
                     onChange={e => setForm({ ...form, itemName: e.target.value })}
                     placeholder="e.g. Chicken breast"
@@ -778,13 +771,13 @@ const DonationForm = memo(function DonationForm({
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label htmlFor="donation-trays" className="block text-xs font-bold text-gray-500 uppercase mb-1">Trays</label>
+                    <label htmlFor="donation-trays" className="block text-xs font-bold text-slate-500 uppercase mb-1">Trays</label>
                     <div className="flex gap-1.5">
                         <button
                             type="button"
                             onClick={() => adjustTrays(-1)}
                             aria-label="Decrease trays"
-                            className="min-h-[48px] min-w-[48px] px-2 bg-gray-100 hover:bg-gray-200 rounded-xl text-base font-bold text-gray-700 transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600"
+                            className="min-h-[48px] min-w-[48px] px-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-base font-bold text-slate-700 transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600"
                         >
                             −
                         </button>
@@ -796,7 +789,7 @@ const DonationForm = memo(function DonationForm({
                             step="1"
                             inputMode="decimal"
                             onKeyDown={handleTraysKeyDown}
-                            className="flex-1 min-w-0 min-h-[48px] p-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-emerald-500 outline-none text-base appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                            className="flex-1 min-w-0 min-h-[48px] p-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none text-base appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                             value={form.trays}
                             onChange={e => setForm({ ...form, trays: e.target.value })}
                             placeholder="0"
@@ -805,20 +798,20 @@ const DonationForm = memo(function DonationForm({
                             type="button"
                             onClick={() => adjustTrays(1)}
                             aria-label="Increase trays"
-                            className="min-h-[48px] min-w-[48px] px-2 bg-gray-100 hover:bg-gray-200 rounded-xl text-base font-bold text-gray-700 transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600"
+                            className="min-h-[48px] min-w-[48px] px-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-base font-bold text-slate-700 transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600"
                         >
                             +
                         </button>
                     </div>
                 </div>
                 <div>
-                    <label htmlFor="donation-weight" className="block text-xs font-bold text-gray-500 uppercase mb-1">Weight (lbs)</label>
+                    <label htmlFor="donation-weight" className="block text-xs font-bold text-slate-500 uppercase mb-1">Weight (lbs)</label>
                     <div className="flex gap-1.5">
                         <button
                             type="button"
                             onClick={() => adjustWeight(-0.5)}
                             aria-label="Decrease weight"
-                            className="min-h-[48px] min-w-[48px] px-2 bg-gray-100 hover:bg-gray-200 rounded-xl text-base font-bold text-gray-700 transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600"
+                            className="min-h-[48px] min-w-[48px] px-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-base font-bold text-slate-700 transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600"
                         >
                             −
                         </button>
@@ -829,7 +822,7 @@ const DonationForm = memo(function DonationForm({
                             min="0"
                             step="0.1"
                             inputMode="decimal"
-                            className="flex-1 min-w-0 min-h-[48px] p-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-emerald-500 outline-none text-base appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                            className="flex-1 min-w-0 min-h-[48px] p-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none text-base appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                             value={form.weightLbs}
                             onChange={e => setForm({ ...form, weightLbs: e.target.value })}
                             placeholder="0.0"
@@ -838,7 +831,7 @@ const DonationForm = memo(function DonationForm({
                             type="button"
                             onClick={() => adjustWeight(0.5)}
                             aria-label="Increase weight"
-                            className="min-h-[48px] min-w-[48px] px-2 bg-gray-100 hover:bg-gray-200 rounded-xl text-base font-bold text-gray-700 transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600"
+                            className="min-h-[48px] min-w-[48px] px-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-base font-bold text-slate-700 transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600"
                         >
                             +
                         </button>
@@ -846,12 +839,12 @@ const DonationForm = memo(function DonationForm({
                 </div>
             </div>
             <div>
-                <label htmlFor="donation-donor" className="block text-xs font-bold text-gray-500 uppercase mb-1">Donor / Source</label>
+                <label htmlFor="donation-donor" className="block text-xs font-bold text-slate-500 uppercase mb-1">Donor / Source</label>
                 <input
                     id="donation-donor"
                     type="text"
                     list="donation-donor-list"
-                    className="w-full min-h-[48px] p-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-emerald-500 outline-none text-base"
+                    className="w-full min-h-[48px] p-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none text-base"
                     value={form.donor}
                     onChange={e => setForm({ ...form, donor: e.target.value })}
                     placeholder="e.g., Waymo, LinkedIn, Anonymous"
@@ -865,10 +858,10 @@ const DonationForm = memo(function DonationForm({
             <div id="donation-details" className={cn('space-y-4', !showDetails && 'hidden lg:block')}>
                 <div className="grid sm:grid-cols-2 gap-3">
                 <div>
-                    <label htmlFor="donation-type" className="block text-xs font-bold text-gray-500 uppercase mb-1">Type</label>
+                    <label htmlFor="donation-type" className="block text-xs font-bold text-slate-500 uppercase mb-1">Type</label>
                     <select
                         id="donation-type"
-                        className="w-full min-h-[48px] p-3 rounded-xl border border-gray-200 bg-gray-50 font-medium focus-visible:outline-2 focus-visible:outline-emerald-600"
+                        className="w-full min-h-[48px] p-3 rounded-xl border border-slate-200 bg-slate-50 font-medium focus-visible:outline-2 focus-visible:outline-emerald-600"
                         value={form.type}
                         onChange={e => setForm({ ...form, type: e.target.value as DonationTypeEnum })}
                     >
@@ -876,10 +869,10 @@ const DonationForm = memo(function DonationForm({
                     </select>
                 </div>
                 <div>
-                    <label htmlFor="donation-density" className="block text-xs font-bold text-gray-500 uppercase mb-1">Density</label>
+                    <label htmlFor="donation-density" className="block text-xs font-bold text-slate-500 uppercase mb-1">Density</label>
                     <select
                         id="donation-density"
-                        className="w-full min-h-[48px] p-3 rounded-xl border border-gray-200 bg-gray-50 font-medium focus-visible:outline-2 focus-visible:outline-emerald-600"
+                        className="w-full min-h-[48px] p-3 rounded-xl border border-slate-200 bg-slate-50 font-medium focus-visible:outline-2 focus-visible:outline-emerald-600"
                         value={form.density}
                         onChange={e => setForm({ ...form, density: e.target.value as 'light' | 'medium' | 'high' })}
                     >
@@ -890,12 +883,12 @@ const DonationForm = memo(function DonationForm({
                 </div>
                 </div>
                 <div>
-                    <label htmlFor="donation-temperature" className="block text-xs font-bold text-gray-500 uppercase mb-1">Temperature (Optional)</label>
+                    <label htmlFor="donation-temperature" className="block text-xs font-bold text-slate-500 uppercase mb-1">Temperature (Optional)</label>
                     <div className="flex gap-2">
                         <input
                             id="donation-temperature"
                             type="text"
-                            className="flex-1 min-h-[48px] p-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-emerald-500 outline-none text-base"
+                            className="flex-1 min-h-[48px] p-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none text-base"
                             value={form.temperature}
                             onChange={e => setForm({ ...form, temperature: e.target.value })}
                             placeholder="e.g., 165°F, Hot, Cold"
@@ -903,7 +896,7 @@ const DonationForm = memo(function DonationForm({
                         <button
                             type="button"
                             onClick={() => setForm((prev) => ({ ...prev, temperature: appendFahrenheit(prev.temperature) }))}
-                            className="min-h-[48px] px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-xl text-sm font-bold text-gray-600 transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600"
+                            className="min-h-[48px] px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-sm font-bold text-slate-600 transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600"
                             title="Add °F symbol"
                         >
                             °F
@@ -949,13 +942,13 @@ const DeleteDonationDialog = memo(function DeleteDonationDialog({
                 type="button"
                 aria-label="Close dialog"
                 onClick={onCancel}
-                className="absolute inset-0 bg-gray-900/50"
+                className="absolute inset-0 bg-slate-900/50"
             />
             <div role="dialog" aria-modal="true" aria-labelledby="delete-donation-title" className="relative bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
-                <h3 id="delete-donation-title" className="font-bold text-gray-900 text-lg">Delete donation?</h3>
-                <p className="text-sm text-gray-600">
-                    Delete <span className="font-semibold text-gray-900">{record.itemName || 'this record'}</span>
-                    {record.donor ? <> from <span className="font-semibold text-gray-900">{record.donor}</span></> : null}
+                <h3 id="delete-donation-title" className="font-bold text-slate-900 text-lg">Delete donation?</h3>
+                <p className="text-sm text-slate-600">
+                    Delete <span className="font-semibold text-slate-900">{record.itemName || 'this record'}</span>
+                    {record.donor ? <> from <span className="font-semibold text-slate-900">{record.donor}</span></> : null}
                     {Number(record.weightLbs) > 0 ? <> ({Number(record.weightLbs).toFixed(1)} lbs)</> : null}?
                     This cannot be undone.
                 </p>
@@ -964,7 +957,7 @@ const DeleteDonationDialog = memo(function DeleteDonationDialog({
                         type="button"
                         onClick={onCancel}
                         disabled={deleting}
-                        className="flex-1 min-h-[44px] py-2.5 rounded-xl font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-gray-500"
+                        className="flex-1 min-h-[44px] py-2.5 rounded-xl font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-slate-500"
                     >
                         Cancel
                     </button>
@@ -1095,7 +1088,7 @@ export const DonationsSection = () => {
         if (newId && typeof t.custom === 'function') {
             t.custom(
                 (tt: any) => (
-                    <div className="flex items-center gap-3 bg-gray-900 text-white px-4 py-3 rounded-xl shadow-lg">
+                    <div className="flex items-center gap-3 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg">
                         <span className="text-sm font-medium">{msg}</span>
                         <button
                             type="button"
@@ -1331,22 +1324,22 @@ export const DonationsSection = () => {
     return (
         <div className="space-y-6 max-w-7xl mx-auto">
             {/* Header / Date Nav */}
-            <div className="bg-white rounded-2xl border border-gray-200 p-4 lg:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 lg:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                 <div className="flex items-center gap-4 min-w-0">
                     <div className="p-3 rounded-xl bg-emerald-100 text-emerald-600 shrink-0">
                         <Utensils size={24} />
                     </div>
                     <div className="min-w-0">
-                        <h2 className="text-2xl font-bold text-gray-900">
+                        <h2 className="text-2xl font-bold text-slate-900">
                             Donations
                         </h2>
-                        <p className="text-gray-500 text-sm">
+                        <p className="text-slate-500 text-sm">
                             Track trays and prepared food
                         </p>
                     </div>
                 </div>
                 <div
-                    className="flex items-center justify-between gap-1.5 bg-gray-50 p-2 rounded-2xl border border-gray-200 touch-pan-y lg:justify-end"
+                    className="flex items-center justify-between gap-1.5 bg-slate-50 p-2 rounded-2xl border border-slate-200 touch-pan-y lg:justify-end"
                     onTouchStart={(e) => { touchStartX.current = e.touches[0]?.clientX ?? null; }}
                     onTouchEnd={(e) => {
                         const startX = touchStartX.current;
@@ -1361,7 +1354,7 @@ export const DonationsSection = () => {
                     <button type="button" onClick={() => shiftDate(-1)} className="min-h-[48px] min-w-[48px] flex items-center justify-center hover:bg-white rounded-xl transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600" title="Previous day" aria-label="Previous day"><ChevronLeft size={24} /></button>
                     <div className="flex flex-col items-center gap-0.5 min-w-0 px-1">
                         <div className="flex items-center gap-2">
-                            <span className="font-bold text-gray-900 text-center text-sm sm:text-base">{formatDisplayDate(selectedDate)}</span>
+                            <span className="font-bold text-slate-900 text-center text-sm sm:text-base">{formatDisplayDate(selectedDate)}</span>
                             {!isToday && (
                                 <button
                                     type="button"
@@ -1373,7 +1366,7 @@ export const DonationsSection = () => {
                             )}
                         </div>
                         {yesterdayWeight > 0 && (
-                            <span className="text-xs font-medium text-gray-500">Yesterday: {yesterdayWeight.toFixed(1)} lbs</span>
+                            <span className="text-xs font-medium text-slate-500">Yesterday: {yesterdayWeight.toFixed(1)} lbs</span>
                         )}
                     </div>
                     <button type="button" onClick={() => shiftDate(1)} className="min-h-[48px] min-w-[48px] flex items-center justify-center hover:bg-white rounded-xl transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600" title="Next day" aria-label="Next day"><ChevronRight size={24} /></button>
@@ -1381,23 +1374,23 @@ export const DonationsSection = () => {
             </div>
 
             {/* Search + type filter */}
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 space-y-3">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
                 <div className="relative">
-                    <Search size={18} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <Search size={18} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                         type="search"
                         aria-label="Search donations"
                         value={donorQuery}
                         onChange={(e) => setDonorQuery(e.target.value)}
                         placeholder="Search donors or items..."
-                        className="w-full pl-10 pr-10 py-3 min-h-[48px] rounded-xl border border-gray-200 focus:ring-2 focus:ring-emerald-500 outline-none text-base"
+                        className="w-full pl-10 pr-10 py-3 min-h-[48px] rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none text-base"
                     />
                     {donorQuery && (
                         <button
                             type="button"
                             onClick={() => setDonorQuery('')}
                             aria-label="Clear search"
-                            className="absolute right-2 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg"
+                            className="absolute right-2 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg"
                         >
                             <X size={18} />
                         </button>
@@ -1413,8 +1406,8 @@ export const DonationsSection = () => {
                             className={cn(
                                 'shrink-0 px-4 py-2 min-h-[44px] rounded-full text-xs font-bold border transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600',
                                 typeFilter === t
-                                    ? 'bg-gray-900 text-white border-gray-900'
-                                    : 'bg-white text-gray-500 border-gray-200 hover:border-gray-300 hover:text-gray-700'
+                                    ? 'bg-slate-900 text-white border-slate-900'
+                                    : 'bg-white text-slate-500 border-slate-200 hover:border-slate-300 hover:text-slate-700'
                             )}
                         >
                             {t}
@@ -1423,7 +1416,7 @@ export const DonationsSection = () => {
                 </div>
                 {isFiltering && (
                     <div className="flex items-center justify-between gap-3 text-xs">
-                        <p className="text-gray-500 font-medium" aria-live="polite">
+                        <p className="text-slate-500 font-medium" aria-live="polite">
                             Showing {filtered.length} of {displayed.length} records
                         </p>
                         <button
@@ -1442,32 +1435,32 @@ export const DonationsSection = () => {
                 <div className="rounded-xl p-3 lg:p-4 bg-emerald-50 border border-emerald-200 sticky top-2 z-20 shadow-sm">
                     <div className="flex flex-wrap gap-3 lg:gap-6 items-center justify-center">
                         <div className="text-center">
-                            <p className="text-lg lg:text-2xl font-bold text-gray-900">{totals.totalWeight.toFixed(1)}</p>
-                            <p className="text-[10px] lg:text-xs font-medium text-gray-500 uppercase">lbs total</p>
+                            <p className="text-lg lg:text-2xl font-bold text-slate-900">{totals.totalWeight.toFixed(1)}</p>
+                            <p className="text-[10px] lg:text-xs font-medium text-slate-500 uppercase">lbs total</p>
                         </div>
                         <div className="text-center">
                             <p className="text-lg lg:text-2xl font-bold text-emerald-700">{formatDonationCurrency(totals.donationValue)}</p>
-                            <p className="text-[10px] lg:text-xs font-medium text-gray-500 uppercase">donation value</p>
+                            <p className="text-[10px] lg:text-xs font-medium text-slate-500 uppercase">donation value</p>
                         </div>
                         {totals.totalTrays > 0 && (
                             <div className="text-center">
-                                <p className="text-lg lg:text-2xl font-bold text-gray-900">{totals.totalTrays}</p>
-                                <p className="text-[10px] lg:text-xs font-medium text-gray-500 uppercase">trays</p>
+                                <p className="text-lg lg:text-2xl font-bold text-slate-900">{totals.totalTrays}</p>
+                                <p className="text-[10px] lg:text-xs font-medium text-slate-500 uppercase">trays</p>
                             </div>
                         )}
                         {totals.totalServings > 0 && (
                             <div className="text-center">
                                 <p className="text-lg lg:text-2xl font-bold text-emerald-600">~{totals.totalServings}</p>
-                                <p className="text-[10px] lg:text-xs font-medium text-gray-500 uppercase">servings</p>
+                                <p className="text-[10px] lg:text-xs font-medium text-slate-500 uppercase">servings</p>
                             </div>
                         )}
                         <div className="text-center">
-                            <p className="text-lg lg:text-2xl font-bold text-gray-900">{totals.uniqueItems}</p>
-                            <p className="text-[10px] lg:text-xs font-medium text-gray-500 uppercase">unique items</p>
+                            <p className="text-lg lg:text-2xl font-bold text-slate-900">{totals.uniqueItems}</p>
+                            <p className="text-[10px] lg:text-xs font-medium text-slate-500 uppercase">unique items</p>
                         </div>
                         <div className="text-center">
-                            <p className="text-lg lg:text-2xl font-bold text-gray-900">{totals.uniqueDonors}</p>
-                            <p className="text-[10px] lg:text-xs font-medium text-gray-500 uppercase">donors</p>
+                            <p className="text-lg lg:text-2xl font-bold text-slate-900">{totals.uniqueDonors}</p>
+                            <p className="text-[10px] lg:text-xs font-medium text-slate-500 uppercase">donors</p>
                         </div>
                     </div>
                 </div>
@@ -1496,11 +1489,11 @@ export const DonationsSection = () => {
                         <div className="flex justify-between items-center gap-2 flex-wrap">
                             {donorGroups.length > 1 ? (
                                 <div className="flex gap-1 text-xs">
-                                    <button type="button" onClick={expandAllDonors} className="font-bold text-gray-500 hover:text-gray-800 px-2 py-1 min-h-[32px] rounded-md focus-visible:outline-2 focus-visible:outline-emerald-600">
+                                    <button type="button" onClick={expandAllDonors} className="font-bold text-slate-500 hover:text-slate-800 px-2 py-1 min-h-[32px] rounded-md focus-visible:outline-2 focus-visible:outline-emerald-600">
                                         Expand all
                                     </button>
-                                    <span aria-hidden="true" className="text-gray-200 self-center">|</span>
-                                    <button type="button" onClick={collapseAllDonors} className="font-bold text-gray-500 hover:text-gray-800 px-2 py-1 min-h-[32px] rounded-md focus-visible:outline-2 focus-visible:outline-emerald-600">
+                                    <span aria-hidden="true" className="text-slate-200 self-center">|</span>
+                                    <button type="button" onClick={collapseAllDonors} className="font-bold text-slate-500 hover:text-slate-800 px-2 py-1 min-h-[32px] rounded-md focus-visible:outline-2 focus-visible:outline-emerald-600">
                                         Collapse all
                                     </button>
                                 </div>
@@ -1515,23 +1508,23 @@ export const DonationsSection = () => {
                         {isLoadingList ? (
                             <div aria-label="Loading donations" className="space-y-4">
                                 {[0, 1, 2].map((i) => (
-                                    <div key={i} className="h-24 w-full animate-pulse rounded-2xl bg-gray-100" />
+                                    <div key={i} className="h-24 w-full animate-pulse rounded-2xl bg-slate-100" />
                                 ))}
                             </div>
                         ) : displayed.length === 0 ? (
-                            <div className="flex min-h-[320px] lg:min-h-[480px] h-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50/60 px-6 py-12 text-center">
-                                <div className="mb-4 rounded-2xl border border-gray-100 bg-white p-4 text-emerald-500 shadow-sm">
+                            <div className="flex min-h-[320px] lg:min-h-[480px] h-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/60 px-6 py-12 text-center">
+                                <div className="mb-4 rounded-2xl border border-slate-100 bg-white p-4 text-emerald-700 shadow-sm">
                                     <Heart size={28} strokeWidth={1.75} aria-hidden="true" />
                                 </div>
-                                <p className="text-base font-bold text-gray-500">No records for this date</p>
-                                <p className="mt-1 text-sm text-gray-400">Add donations using the form on the left</p>
+                                <p className="text-base font-bold text-slate-500">No records for this date</p>
+                                <p className="mt-1 text-sm text-slate-600">Add donations using the form on the left</p>
                             </div>
                         ) : filtered.length === 0 ? (
-                            <div className="flex min-h-[320px] lg:min-h-[480px] h-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50/60 px-6 py-12 text-center">
-                                <div className="mb-4 rounded-2xl border border-gray-100 bg-white p-4 text-gray-400 shadow-sm">
+                            <div className="flex min-h-[320px] lg:min-h-[480px] h-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/60 px-6 py-12 text-center">
+                                <div className="mb-4 rounded-2xl border border-slate-100 bg-white p-4 text-slate-400 shadow-sm">
                                     <Search size={28} strokeWidth={1.75} aria-hidden="true" />
                                 </div>
-                                <p className="text-base font-bold text-gray-500">No donations match these filters</p>
+                                <p className="text-base font-bold text-slate-500">No donations match these filters</p>
                                 <button
                                     type="button"
                                     onClick={clearFilters}

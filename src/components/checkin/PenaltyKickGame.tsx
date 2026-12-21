@@ -2406,7 +2406,7 @@ export function PenaltyKickGame({ onClose, graceMs = 500 }: PenaltyKickGameProps
       />
 
       <motion.div
-        className="relative z-30 w-full max-w-[360px] my-auto rounded-2xl shadow-2xl overflow-hidden bg-slate-950 border border-slate-700"
+        className="relative z-30 w-full max-w-[360px] my-auto rounded-2xl shadow-xl overflow-hidden bg-slate-950 border border-slate-700"
         onContextMenu={(e) => e.preventDefault()}
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -2414,7 +2414,7 @@ export function PenaltyKickGame({ onClose, graceMs = 500 }: PenaltyKickGameProps
         transition={{ duration: 0.2 }}
       >
         <div className="flex items-center justify-between px-3 py-2 bg-slate-900/90 border-b border-slate-800">
-          <span className="text-xs font-black tracking-widest text-emerald-400 uppercase">Penalty Kick</span>
+          <span className="text-xs font-extrabold tracking-widest text-emerald-400 uppercase">Penalty Kick</span>
           <button
             onClick={onClose}
             className="flex items-center gap-1.5 px-4 min-h-[44px] rounded-lg bg-red-600/80 hover:bg-red-500 active:bg-red-400 text-white text-xs font-semibold transition-colors touch-manipulation"
@@ -2444,7 +2444,7 @@ export function PenaltyKickGame({ onClose, graceMs = 500 }: PenaltyKickGameProps
           <button
             type="button"
             onClick={quickShot}
-            className="w-full py-2.5 min-h-[48px] rounded-xl text-white text-sm font-black tracking-widest uppercase transition-all touch-manipulation bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-400"
+            className="w-full py-2.5 min-h-[48px] rounded-xl text-white text-sm font-extrabold tracking-widest uppercase transition-all touch-manipulation bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-400"
             data-testid="penalty-kick"
           >
             Kick

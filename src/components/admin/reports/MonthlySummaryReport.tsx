@@ -44,11 +44,11 @@ const MEAL_COLUMN_DEFINITIONS: MealColumnDefinition[] = [
         label: 'Month',
         description: null,
         align: 'left',
-        headerBg: 'bg-gray-50',
+        headerBg: 'bg-slate-50',
         cellBg: 'bg-white',
-        totalCellBg: 'bg-gray-100',
-        bodyClass: 'font-medium text-gray-900',
-        totalBodyClass: 'font-bold text-gray-900',
+        totalCellBg: 'bg-slate-100',
+        bodyClass: 'font-medium text-slate-900',
+        totalBodyClass: 'font-bold text-slate-900',
         isNumeric: false,
     },
     {
@@ -56,9 +56,9 @@ const MEAL_COLUMN_DEFINITIONS: MealColumnDefinition[] = [
         label: 'Monday',
         description: 'Hot guest meals served during the Monday dining service.',
         align: 'right',
-        headerBg: 'bg-gray-100',
-        cellBg: 'bg-gray-50',
-        totalCellBg: 'bg-gray-100',
+        headerBg: 'bg-slate-100',
+        cellBg: 'bg-slate-50',
+        totalCellBg: 'bg-slate-100',
         isNumeric: true,
     },
     {
@@ -66,9 +66,9 @@ const MEAL_COLUMN_DEFINITIONS: MealColumnDefinition[] = [
         label: 'Wednesday',
         description: 'Hot guest meals served during the Wednesday meal service.',
         align: 'right',
-        headerBg: 'bg-gray-100',
-        cellBg: 'bg-gray-50',
-        totalCellBg: 'bg-gray-100',
+        headerBg: 'bg-slate-100',
+        cellBg: 'bg-slate-50',
+        totalCellBg: 'bg-slate-100',
         isNumeric: true,
     },
     {
@@ -76,9 +76,9 @@ const MEAL_COLUMN_DEFINITIONS: MealColumnDefinition[] = [
         label: 'Saturday',
         description: 'Saturday hot meals for in-person buffet service.',
         align: 'right',
-        headerBg: 'bg-gray-100',
-        cellBg: 'bg-gray-50',
-        totalCellBg: 'bg-gray-100',
+        headerBg: 'bg-slate-100',
+        cellBg: 'bg-slate-50',
+        totalCellBg: 'bg-slate-100',
         isNumeric: true,
     },
     {
@@ -128,8 +128,8 @@ const MEAL_COLUMN_DEFINITIONS: MealColumnDefinition[] = [
         align: 'right',
         headerBg: 'bg-white',
         cellBg: 'bg-white',
-        totalCellBg: 'bg-gray-50',
-        totalBodyClass: 'font-bold text-gray-900',
+        totalCellBg: 'bg-slate-50',
+        totalBodyClass: 'font-bold text-slate-900',
         isNumeric: true,
     },
     {
@@ -187,9 +187,9 @@ const MEAL_COLUMN_DEFINITIONS: MealColumnDefinition[] = [
         label: 'Extra Meals',
         description: 'Additional hot meals plated beyond scheduled count (volunteers, seconds).',
         align: 'right',
-        headerBg: 'bg-purple-50',
-        cellBg: 'bg-purple-50/30',
-        totalCellBg: 'bg-purple-50',
+        headerBg: 'bg-slate-100',
+        cellBg: 'bg-slate-50/40',
+        totalCellBg: 'bg-slate-100',
         isNumeric: true,
     },
     {
@@ -197,9 +197,9 @@ const MEAL_COLUMN_DEFINITIONS: MealColumnDefinition[] = [
         label: 'Lunch Bags',
         description: 'Take-away lunch bags distributed.',
         align: 'right',
-        headerBg: 'bg-purple-50',
-        cellBg: 'bg-purple-50/30',
-        totalCellBg: 'bg-purple-50',
+        headerBg: 'bg-slate-100',
+        cellBg: 'bg-slate-50/40',
+        totalCellBg: 'bg-slate-100',
         isNumeric: true,
     },
     {
@@ -207,9 +207,9 @@ const MEAL_COLUMN_DEFINITIONS: MealColumnDefinition[] = [
         label: 'Family Meals',
         description: 'Meals distributed through the family meal program.',
         align: 'right',
-        headerBg: 'bg-purple-50',
-        cellBg: 'bg-purple-50/30',
-        totalCellBg: 'bg-purple-50',
+        headerBg: 'bg-slate-100',
+        cellBg: 'bg-slate-50/40',
+        totalCellBg: 'bg-slate-100',
         isNumeric: true,
     },
     {
@@ -217,11 +217,11 @@ const MEAL_COLUMN_DEFINITIONS: MealColumnDefinition[] = [
         label: 'TOTAL HOT MEALS',
         description: 'All hot meals served across all programs.',
         align: 'right',
-        headerBg: 'bg-gray-100',
+        headerBg: 'bg-slate-100',
         cellBg: 'bg-white',
-        totalCellBg: 'bg-gray-200',
-        bodyClass: 'font-bold text-gray-900',
-        totalBodyClass: 'font-black text-gray-900',
+        totalCellBg: 'bg-slate-200',
+        bodyClass: 'font-bold text-slate-900',
+        totalBodyClass: 'font-extrabold text-slate-900',
         isNumeric: true,
     },
     {
@@ -229,11 +229,11 @@ const MEAL_COLUMN_DEFINITIONS: MealColumnDefinition[] = [
         label: 'Total w/ Lunch Bags',
         description: 'TOTAL HOT MEALS plus lunch bags.',
         align: 'right',
-        headerBg: 'bg-gray-100',
+        headerBg: 'bg-slate-100',
         cellBg: 'bg-white',
-        totalCellBg: 'bg-gray-200',
-        bodyClass: 'font-bold text-gray-900',
-        totalBodyClass: 'font-black text-gray-900',
+        totalCellBg: 'bg-slate-200',
+        bodyClass: 'font-bold text-slate-900',
+        totalBodyClass: 'font-extrabold text-slate-900',
         isNumeric: true,
     },
     {
@@ -244,8 +244,8 @@ const MEAL_COLUMN_DEFINITIONS: MealColumnDefinition[] = [
         headerBg: 'bg-emerald-50',
         cellBg: 'bg-emerald-50/30',
         totalCellBg: 'bg-emerald-50',
-        bodyClass: 'font-bold text-gray-900',
-        totalBodyClass: 'font-black text-gray-900',
+        bodyClass: 'font-bold text-slate-900',
+        totalBodyClass: 'font-extrabold text-slate-900',
         isNumeric: true,
         isCurrency: true,
     },
@@ -255,7 +255,7 @@ const MEAL_TABLE_GROUPS = [
     {
         key: 'onsite',
         title: 'Onsite Operations',
-        headerClass: 'bg-blue-50 text-blue-900',
+        headerClass: 'bg-slate-100 text-slate-900',
         columns: ['mondayMeals', 'wednesdayMeals', 'fridayMeals', 'saturdayMeals', 'uniqueGuests', 'newGuests', 'proxyPickups', 'onsiteHotMeals']
     },
     {
@@ -267,13 +267,13 @@ const MEAL_TABLE_GROUPS = [
     {
         key: 'production',
         title: 'Production Extras',
-        headerClass: 'bg-purple-50 text-purple-900',
+        headerClass: 'bg-slate-100 text-slate-900',
         columns: ['extraMeals', 'familyMeals', 'lunchBags']
     },
     {
         key: 'totals',
         title: 'Grand Totals',
-        headerClass: 'bg-gray-100 text-gray-900',
+        headerClass: 'bg-slate-100 text-slate-900',
         columns: ['totalHotMeals', 'totalWithLunchBags']
     },
     {
@@ -324,17 +324,17 @@ export const getMealSummaryTotalValue = (
 };
 
 const ColumnTooltip = ({ label, description }: { label: string, description: string }) => (
-    <div className="group relative inline-flex items-center text-gray-400 hover:text-gray-600 cursor-help">
+    <div className="group relative inline-flex items-center text-slate-400 hover:text-slate-600 cursor-help">
         <Info size={14} />
         <div className="invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-opacity duration-200
-            absolute z-[99999] w-64 p-3 bg-gray-900 text-white text-xs rounded-lg 
+            absolute z-[99999] w-64 p-3 bg-slate-900 text-white text-xs rounded-lg 
             top-full left-1/2 -translate-x-1/2 mt-2"
             style={{
                 filter: 'drop-shadow(0 4px 12px rgba(0, 0, 0, 0.4))',
             }}>
-            <div className="absolute bottom-full left-1/2 -translate-x-1/2 border-4 border-transparent border-b-gray-900" />
+            <div className="absolute bottom-full left-1/2 -translate-x-1/2 border-4 border-transparent border-b-slate-900" />
             <p className="font-bold mb-1">{label}</p>
-            <p className="font-normal text-gray-300 leading-relaxed">{description}</p>
+            <p className="font-normal text-slate-300 leading-relaxed">{description}</p>
         </div>
     </div>
 );
@@ -551,11 +551,11 @@ export default function MonthlySummaryReport() {
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                    <h2 className="text-xl font-bold text-gray-900">Monthly Summary Report</h2>
+                    <h2 className="text-xl font-bold text-slate-900">Monthly Summary Report</h2>
                     <select
                         value={selectedYear}
                         onChange={(e) => setSelectedYear(Number(e.target.value))}
-                        className="text-sm font-medium bg-gray-50 border-gray-200 rounded-md py-1 px-2"
+                        className="text-sm font-medium bg-slate-50 border-slate-200 rounded-md py-1 px-2"
                     >
                         {availableYears.map(year => (
                             <option key={year} value={year}>{year}</option>
@@ -563,7 +563,7 @@ export default function MonthlySummaryReport() {
                     </select>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
-                    <Filter size={14} className="text-gray-500" />
+                    <Filter size={14} className="text-slate-500" />
                     <select
                         value={rangeStart ?? ''}
                         onChange={(e) => {
@@ -571,7 +571,7 @@ export default function MonthlySummaryReport() {
                             setRangeStart(v);
                             if (v !== null && rangeEnd !== null && v > rangeEnd) setRangeEnd(v);
                         }}
-                        className="text-xs font-medium bg-gray-50 border-gray-200 rounded-md py-1 px-2"
+                        className="text-xs font-medium bg-slate-50 border-slate-200 rounded-md py-1 px-2"
                         aria-label="Start month"
                     >
                         <option value="">Start month</option>
@@ -579,7 +579,7 @@ export default function MonthlySummaryReport() {
                             <option key={idx} value={idx}>{name}</option>
                         ))}
                     </select>
-                    <span className="text-xs text-gray-400">to</span>
+                    <span className="text-xs text-slate-600">to</span>
                     <select
                         value={rangeEnd ?? ''}
                         onChange={(e) => {
@@ -587,7 +587,7 @@ export default function MonthlySummaryReport() {
                             setRangeEnd(v);
                             if (v !== null && rangeStart !== null && v < rangeStart) setRangeStart(v);
                         }}
-                        className="text-xs font-medium bg-gray-50 border-gray-200 rounded-md py-1 px-2"
+                        className="text-xs font-medium bg-slate-50 border-slate-200 rounded-md py-1 px-2"
                         aria-label="End month"
                     >
                         <option value="">End month</option>
@@ -598,43 +598,43 @@ export default function MonthlySummaryReport() {
                     {isRangeActive && (
                         <button
                             onClick={clearRange}
-                            className="text-xs text-blue-600 hover:text-blue-800 font-medium"
+                            className="text-xs text-emerald-700 hover:text-emerald-900 font-medium"
                         >
                             Clear
                         </button>
                     )}
-                    <span className="text-xs text-gray-500 ml-1">{rangeLabel}</span>
+                    <span className="text-xs text-slate-500 ml-1">{rangeLabel}</span>
                 </div>
             </div>
 
             {/* Insights Cards (Simplified) */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
                     <div className="flex items-center gap-2 mb-1">
                         <Lightbulb size={16} className="text-amber-500" />
-                        <span className="text-xs font-bold uppercase tracking-wider text-gray-500">YTD Hot Meals</span>
+                        <span className="text-xs font-bold uppercase tracking-wider text-slate-500">YTD Hot Meals</span>
                     </div>
-                    <p className="text-2xl font-bold text-gray-900">{formatNumber(monthlyData.totals.totalHotMeals)}</p>
-                    <p className="text-xs text-gray-500 mt-1">Total meals served this year</p>
+                    <p className="text-2xl font-bold text-slate-900">{formatNumber(monthlyData.totals.totalHotMeals)}</p>
+                    <p className="text-xs text-slate-500 mt-1">Total meals served this year</p>
                 </div>
-                <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
                     <div className="flex items-center gap-2 mb-1">
                         <Lightbulb size={16} className="text-emerald-500" />
-                        <span className="text-xs font-bold uppercase tracking-wider text-gray-500">YTD Donation Value</span>
+                        <span className="text-xs font-bold uppercase tracking-wider text-slate-500">YTD Donation Value</span>
                     </div>
-                    <p className="text-2xl font-bold text-gray-900">{formatDonationCurrency(monthlyData.totals.donationValue)}</p>
-                    <p className="text-xs text-gray-500 mt-1">Food value from weighed donations</p>
+                    <p className="text-2xl font-bold text-slate-900">{formatDonationCurrency(monthlyData.totals.donationValue)}</p>
+                    <p className="text-xs text-slate-500 mt-1">Food value from weighed donations</p>
                 </div>
             </div>
 
             {/* Main Table */}
-            <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-x-auto overflow-y-visible">
+            <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto overflow-y-visible">
                 <div className="flex items-center justify-between px-4 pt-4 pb-2">
-                    <h3 className="text-base font-bold text-gray-800">Meals Summary</h3>
+                    <h3 className="text-base font-bold text-slate-800">Meals Summary</h3>
                     <button
                         onClick={handleExportMealsSummary}
                         disabled={isRangeActive && filteredMealMonths.length === 0}
-                        className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-xs font-bold rounded-lg transition-colors"
+                        className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs font-bold rounded-lg transition-colors"
                     >
                         <Download size={14} />
                         Export CSV
@@ -644,12 +644,12 @@ export default function MonthlySummaryReport() {
                     <thead>
                         {/* Group Headers */}
                         <tr>
-                            <th className="bg-white p-2 border-b border-gray-200 sticky left-0 z-10" />
+                            <th className="bg-white p-2 border-b border-slate-200 sticky left-0 z-10" />
                             {MEAL_TABLE_GROUPS.map(group => (
                                 <th
                                     key={group.key}
                                     colSpan={group.columns.length}
-                                    className={`p-2 text-center text-xs font-bold uppercase tracking-wider border-b border-l border-gray-200 ${group.headerClass}`}
+                                    className={`p-2 text-center text-xs font-bold uppercase tracking-wider border-b border-l border-slate-200 ${group.headerClass}`}
                                 >
                                     <div className="flex flex-col">
                                         <span>{group.title}</span>
@@ -662,7 +662,7 @@ export default function MonthlySummaryReport() {
                             {MEAL_COLUMN_DEFINITIONS.map((col, idx) => (
                                 <th
                                     key={col.key}
-                                    className={`p-3 text-xs font-bold uppercase tracking-wider border-b border-gray-200 
+                                    className={`p-3 text-xs font-bold uppercase tracking-wider border-b border-slate-200 
                                         ${col.headerBg} ${col.align === 'right' ? 'text-right' : 'text-left'}
                                         ${idx === 0 ? 'sticky left-0 z-10 border-r shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]' : 'border-l'}
                                     `}
@@ -675,15 +675,15 @@ export default function MonthlySummaryReport() {
                             ))}
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-slate-100">
                         {filteredMealMonths.map((row, idx) => (
-                            <tr key={idx} className="hover:bg-gray-50/50">
+                            <tr key={idx} className="hover:bg-slate-50/50">
                                 {MEAL_COLUMN_DEFINITIONS.map((col, colIdx) => {
                                     const cellValue = getMealSummaryCellValue(row, col.key);
                                     return (
                                         <td
                                             key={col.key}
-                                            className={`p-3 whitespace-nowrap border-gray-100
+                                            className={`p-3 whitespace-nowrap border-slate-100
                                                 ${col.cellBg} ${col.align === 'right' ? 'text-right' : 'text-left'}
                                                 ${col.bodyClass || ''}
                                                 ${colIdx === 0 ? 'sticky left-0 z-10 border-r shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]' : 'border-l'}
@@ -701,7 +701,7 @@ export default function MonthlySummaryReport() {
                         ))}
 
                         {/* Totals Row */}
-                        <tr className="bg-gray-100 border-t-2 border-gray-200">
+                        <tr className="bg-slate-100 border-t-2 border-slate-200">
                             {MEAL_COLUMN_DEFINITIONS.map((col, colIdx) => {
                                 const displayTotal = getMealSummaryTotalValue(
                                     filteredMealMonths,
@@ -712,7 +712,7 @@ export default function MonthlySummaryReport() {
                                 return (
                                     <td
                                         key={col.key}
-                                        className={`p-3 whitespace-nowrap font-bold border-gray-200
+                                        className={`p-3 whitespace-nowrap font-bold border-slate-200
                                             ${col.totalCellBg} ${col.align === 'right' ? 'text-right' : 'text-left'}
                                             ${col.totalBodyClass || col.bodyClass || ''}
                                             ${colIdx === 0 ? 'sticky left-0 z-10 border-r shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]' : 'border-l'}
@@ -732,9 +732,9 @@ export default function MonthlySummaryReport() {
             </div>
 
             {/* ============== BICYCLE SERVICES SECTION ============== */}
-            <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+            <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
                 <div className="flex items-center justify-between mb-6">
-                    <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+                    <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                         <Bike size={20} className="text-amber-600" />
                         <span>Bicycle Services Summary</span>
                     </h3>
@@ -751,26 +751,26 @@ export default function MonthlySummaryReport() {
                     <table className="min-w-full text-sm">
                         <thead>
                             <tr className="bg-amber-50">
-                                <th className="p-3 text-left text-xs font-bold uppercase tracking-wider text-gray-700">Month</th>
-                                <th className="p-3 text-right text-xs font-bold uppercase tracking-wider text-gray-700">New Bicycles</th>
-                                <th className="p-3 text-right text-xs font-bold uppercase tracking-wider text-gray-700">Services</th>
-                                <th className="p-3 text-right text-xs font-bold uppercase tracking-wider text-gray-700 bg-amber-100">Total</th>
+                                <th className="p-3 text-left text-xs font-bold uppercase tracking-wider text-slate-700">Month</th>
+                                <th className="p-3 text-right text-xs font-bold uppercase tracking-wider text-slate-700">New Bicycles</th>
+                                <th className="p-3 text-right text-xs font-bold uppercase tracking-wider text-slate-700">Services</th>
+                                <th className="p-3 text-right text-xs font-bold uppercase tracking-wider text-slate-700 bg-amber-100">Total</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-100">
+                        <tbody className="divide-y divide-slate-100">
                             {filteredBicycleMonths.map((row, idx) => (
-                                <tr key={idx} className="hover:bg-gray-50/50">
-                                    <td className="p-3 font-medium text-gray-900">{row.month}</td>
+                                <tr key={idx} className="hover:bg-slate-50/50">
+                                    <td className="p-3 font-medium text-slate-900">{row.month}</td>
                                     <td className="p-3 text-right">{formatNumber(row.newBikes)}</td>
                                     <td className="p-3 text-right">{formatNumber(row.services)}</td>
                                     <td className="p-3 text-right font-bold bg-amber-50">{formatNumber(row.total)}</td>
                                 </tr>
                             ))}
-                            <tr className="bg-gray-100 border-t-2 border-gray-200">
-                                <td className="p-3 font-bold text-gray-900">{totalsLabel}</td>
+                            <tr className="bg-slate-100 border-t-2 border-slate-200">
+                                <td className="p-3 font-bold text-slate-900">{totalsLabel}</td>
                                 <td className="p-3 text-right font-bold">{formatNumber(filteredBicycleTotals.newBikes)}</td>
                                 <td className="p-3 text-right font-bold">{formatNumber(filteredBicycleTotals.services)}</td>
-                                <td className="p-3 text-right font-black bg-amber-100">{formatNumber(filteredBicycleTotals.total)}</td>
+                                <td className="p-3 text-right font-extrabold bg-amber-100">{formatNumber(filteredBicycleTotals.total)}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -778,14 +778,14 @@ export default function MonthlySummaryReport() {
             </div>
 
             {/* ============== SHOWER & LAUNDRY SECTION ============== */}
-            <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+            <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
                 <div className="flex items-start justify-between mb-4">
                     <div>
-                        <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+                        <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                             <ShowerHead size={20} className="text-sky-600" />
                             <span>Shower & Laundry Services Summary</span>
                         </h3>
-                        <p className="text-sm text-gray-500 mt-1">Participant trends and laundry loads from January through YTD {selectedYear}</p>
+                        <p className="text-sm text-slate-500 mt-1">Participant trends and laundry loads from January through YTD {selectedYear}</p>
                     </div>
                     <button
                         onClick={handleExportShowerLaundry}
@@ -800,33 +800,33 @@ export default function MonthlySummaryReport() {
                     <table className="min-w-full text-sm">
                         <thead style={{ overflow: 'visible' }}>
                             {/* Group Headers */}
-                            <tr className="bg-gray-50">
-                                <th className="p-2 border-b border-gray-200 sticky left-0 z-10 bg-gray-50" />
-                                <th colSpan={5} className="p-2 text-center text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-50 border-b border-gray-200">Shower Program</th>
-                                <th colSpan={6} className="p-2 text-center text-xs font-bold uppercase tracking-wider text-red-700 bg-red-50 border-b border-gray-200">Laundry Services</th>
+                            <tr className="bg-slate-50">
+                                <th className="p-2 border-b border-slate-200 sticky left-0 z-10 bg-slate-50" />
+                                <th colSpan={5} className="p-2 text-center text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-50 border-b border-slate-200">Shower Program</th>
+                                <th colSpan={6} className="p-2 text-center text-xs font-bold uppercase tracking-wider text-red-700 bg-red-50 border-b border-slate-200">Laundry Services</th>
                             </tr>
                             {/* Column Headers */}
                             <tr className="bg-sky-50/50">
-                                <th className="p-3 text-left text-xs font-bold uppercase tracking-wider text-gray-700 sticky left-0 z-10 bg-white border-r shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">Month</th>
+                                <th className="p-3 text-left text-xs font-bold uppercase tracking-wider text-slate-700 sticky left-0 z-10 bg-white border-r shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">Month</th>
                                 {/* Shower Program columns */}
-                                <th className="p-2 text-right text-[10px] font-bold uppercase tracking-wider text-gray-600 bg-sky-50">Program Days</th>
-                                <th className="p-2 text-right text-[10px] font-bold uppercase tracking-wider text-gray-600 bg-sky-50">Showers</th>
-                                <th className="p-2 text-right text-[10px] font-bold uppercase tracking-wider text-gray-600 bg-sky-50">Avg / Day</th>
-                                <th className="p-2 text-right text-[10px] font-bold uppercase tracking-wider text-gray-600 bg-sky-50">New Guests</th>
-                                <th className="p-2 text-center text-[10px] font-bold uppercase tracking-wider text-gray-600 bg-emerald-50">Participants</th>
+                                <th className="p-2 text-right text-[10px] font-bold uppercase tracking-wider text-slate-600 bg-sky-50">Program Days</th>
+                                <th className="p-2 text-right text-[10px] font-bold uppercase tracking-wider text-slate-600 bg-sky-50">Showers</th>
+                                <th className="p-2 text-right text-[10px] font-bold uppercase tracking-wider text-slate-600 bg-sky-50">Avg / Day</th>
+                                <th className="p-2 text-right text-[10px] font-bold uppercase tracking-wider text-slate-600 bg-sky-50">New Guests</th>
+                                <th className="p-2 text-center text-[10px] font-bold uppercase tracking-wider text-slate-600 bg-emerald-50">Participants</th>
                                 {/* Laundry Services columns */}
-                                <th className="p-2 text-right text-[10px] font-bold uppercase tracking-wider text-gray-600 bg-red-50">Loads</th>
-                                <th className="p-2 text-right text-[10px] font-bold uppercase tracking-wider text-gray-600 bg-red-50">On-site</th>
-                                <th className="p-2 text-right text-[10px] font-bold uppercase tracking-wider text-gray-600 bg-red-50">Off-site</th>
-                                <th className="p-2 text-right text-[10px] font-bold uppercase tracking-wider text-gray-600 bg-red-50">Avg / Day</th>
-                                <th className="p-2 text-center text-[10px] font-bold uppercase tracking-wider text-gray-600 bg-purple-50">Unique Users</th>
-                                <th className="p-2 text-right text-[10px] font-bold uppercase tracking-wider text-gray-600 bg-red-50">New Laundry Guests</th>
+                                <th className="p-2 text-right text-[10px] font-bold uppercase tracking-wider text-slate-600 bg-red-50">Loads</th>
+                                <th className="p-2 text-right text-[10px] font-bold uppercase tracking-wider text-slate-600 bg-red-50">On-site</th>
+                                <th className="p-2 text-right text-[10px] font-bold uppercase tracking-wider text-slate-600 bg-red-50">Off-site</th>
+                                <th className="p-2 text-right text-[10px] font-bold uppercase tracking-wider text-slate-600 bg-red-50">Avg / Day</th>
+                                <th className="p-2 text-center text-[10px] font-bold uppercase tracking-wider text-slate-600 bg-slate-100">Unique Users</th>
+                                <th className="p-2 text-right text-[10px] font-bold uppercase tracking-wider text-slate-600 bg-red-50">New Laundry Guests</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-100">
+                        <tbody className="divide-y divide-slate-100">
                             {filteredShowerLaundryMonths.map((row, idx) => (
-                                <tr key={idx} className="hover:bg-gray-50/50">
-                                    <td className="p-3 font-medium text-gray-900 sticky left-0 z-10 bg-white border-r shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">{row.month}</td>
+                                <tr key={idx} className="hover:bg-slate-50/50">
+                                    <td className="p-3 font-medium text-slate-900 sticky left-0 z-10 bg-white border-r shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">{row.month}</td>
                                     {/* Shower Program columns */}
                                     <td className="p-2 text-right text-xs bg-sky-50/30">{formatNumber(row.programDays)}</td>
                                     <td className="p-2 text-right text-xs font-medium bg-sky-50/50">{formatNumber(row.showers)}</td>
@@ -834,8 +834,8 @@ export default function MonthlySummaryReport() {
                                     <td className="p-2 text-right text-xs bg-sky-50/30">{formatNumber(row.newGuests)}</td>
                                     {/* Participants cell with breakdown */}
                                     <td className="p-2 text-center bg-emerald-50/30">
-                                        <div className="font-bold text-sm text-gray-900">{formatNumber(row.totalParticipants)}</div>
-                                        <div className="text-[10px] text-gray-500 leading-tight mt-0.5">
+                                        <div className="font-bold text-sm text-slate-900">{formatNumber(row.totalParticipants)}</div>
+                                        <div className="text-[10px] text-slate-500 leading-tight mt-0.5">
                                             <div>Adult · {formatNumber(row.participantsAdult)}</div>
                                             <div>Senior · {formatNumber(row.participantsSenior)}</div>
                                             <div>Child · {formatNumber(row.participantsChild)}</div>
@@ -847,9 +847,9 @@ export default function MonthlySummaryReport() {
                                     <td className="p-2 text-right text-xs bg-red-50/30">{formatNumber(row.offsiteLoads)}</td>
                                     <td className="p-2 text-right text-xs bg-red-50/30">{row.avgLaundryLoadsPerDay.toFixed(1)}</td>
                                     {/* Unique Users cell with breakdown */}
-                                    <td className="p-2 text-center bg-purple-50/30">
-                                        <div className="font-bold text-sm text-gray-900">{formatNumber(row.uniqueLaundryGuests)}</div>
-                                        <div className="text-[10px] text-gray-500 leading-tight mt-0.5">
+                                    <td className="p-2 text-center bg-slate-50/40">
+                                        <div className="font-bold text-sm text-slate-900">{formatNumber(row.uniqueLaundryGuests)}</div>
+                                        <div className="text-[10px] text-slate-500 leading-tight mt-0.5">
                                             <div>Adult · {formatNumber(row.laundryAdult)}</div>
                                             <div>Senior · {formatNumber(row.laundrySenior)}</div>
                                             <div>Child · {formatNumber(row.laundryChild)}</div>
@@ -858,27 +858,27 @@ export default function MonthlySummaryReport() {
                                     <td className="p-2 text-right text-xs bg-red-50/30">{formatNumber(row.newLaundryGuests)}</td>
                                 </tr>
                             ))}
-                            <tr className="bg-gray-100 border-t-2 border-gray-200 font-bold">
-                                <td className="p-3 text-gray-900 sticky left-0 z-10 bg-gray-100 border-r shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">{totalsLabel}</td>
+                            <tr className="bg-slate-100 border-t-2 border-slate-200 font-bold">
+                                <td className="p-3 text-slate-900 sticky left-0 z-10 bg-slate-100 border-r shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">{totalsLabel}</td>
                                 <td className="p-2 text-right text-xs bg-sky-100">{formatNumber(filteredShowerLaundryTotals.programDays)}</td>
-                                <td className="p-2 text-right text-xs font-black bg-sky-100">{formatNumber(filteredShowerLaundryTotals.showers)}</td>
+                                <td className="p-2 text-right text-xs font-extrabold bg-sky-100">{formatNumber(filteredShowerLaundryTotals.showers)}</td>
                                 <td className="p-2 text-right text-xs bg-sky-100">{filteredShowerLaundryTotals.avgShowersPerDay.toFixed(1)}</td>
                                 <td className="p-2 text-right text-xs bg-sky-100">{formatNumber(filteredShowerLaundryTotals.newGuests)}</td>
                                 <td className="p-2 text-center bg-emerald-100">
-                                    <div className="font-black text-sm text-gray-900">{formatNumber(filteredShowerLaundryTotals.totalParticipants)}</div>
-                                    <div className="text-[10px] text-gray-600 leading-tight mt-0.5">
+                                    <div className="font-extrabold text-sm text-slate-900">{formatNumber(filteredShowerLaundryTotals.totalParticipants)}</div>
+                                    <div className="text-[10px] text-slate-600 leading-tight mt-0.5">
                                         <div>Adult · {formatNumber(filteredShowerLaundryTotals.participantsAdult)}</div>
                                         <div>Senior · {formatNumber(filteredShowerLaundryTotals.participantsSenior)}</div>
                                         <div>Child · {formatNumber(filteredShowerLaundryTotals.participantsChild)}</div>
                                     </div>
                                 </td>
-                                <td className="p-2 text-right text-xs font-black bg-red-100">{formatNumber(filteredShowerLaundryTotals.laundryLoads)}</td>
+                                <td className="p-2 text-right text-xs font-extrabold bg-red-100">{formatNumber(filteredShowerLaundryTotals.laundryLoads)}</td>
                                 <td className="p-2 text-right text-xs bg-red-100">{formatNumber(filteredShowerLaundryTotals.onsiteLoads)}</td>
                                 <td className="p-2 text-right text-xs bg-red-100">{formatNumber(filteredShowerLaundryTotals.offsiteLoads)}</td>
                                 <td className="p-2 text-right text-xs bg-red-100">{filteredShowerLaundryTotals.avgLaundryLoadsPerDay.toFixed(1)}</td>
-                                <td className="p-2 text-center bg-purple-100">
-                                    <div className="font-black text-sm text-gray-900">{formatNumber(filteredShowerLaundryTotals.uniqueLaundryGuests)}</div>
-                                    <div className="text-[10px] text-gray-600 leading-tight mt-0.5">
+                                <td className="p-2 text-center bg-slate-100">
+                                    <div className="font-extrabold text-sm text-slate-900">{formatNumber(filteredShowerLaundryTotals.uniqueLaundryGuests)}</div>
+                                    <div className="text-[10px] text-slate-600 leading-tight mt-0.5">
                                         <div>Adult · {formatNumber(filteredShowerLaundryTotals.laundryAdult)}</div>
                                         <div>Senior · {formatNumber(filteredShowerLaundryTotals.laundrySenior)}</div>
                                         <div>Child · {formatNumber(filteredShowerLaundryTotals.laundryChild)}</div>
@@ -890,7 +890,7 @@ export default function MonthlySummaryReport() {
                     </table>
                 </div>
                 {upcomingMonthsLabel && (
-                    <p className="text-xs text-gray-400 mt-4 text-center italic">
+                    <p className="text-xs text-slate-600 mt-4 text-center italic">
                         Upcoming months ({upcomingMonthsLabel}) will populate as data is recorded.
                     </p>
                 )}
@@ -898,21 +898,21 @@ export default function MonthlySummaryReport() {
 
             {/* Summary Cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
-                    <div className="text-2xl font-black text-emerald-900">{formatNumber(monthlyData.totals.totalHotMeals)}</div>
-                    <div className="text-xs font-bold text-emerald-600 uppercase tracking-wider">YTD Hot Meals</div>
+                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+                    <div className="text-2xl font-extrabold text-slate-900 font-metric">{formatNumber(monthlyData.totals.totalHotMeals)}</div>
+                    <div className="text-xs font-bold text-emerald-700 uppercase tracking-wider">YTD Hot Meals</div>
                 </div>
-                <div className="bg-amber-50 p-4 rounded-xl border border-amber-100">
-                    <div className="text-2xl font-black text-amber-900">{formatNumber(bicycleSummary.totals.total)}</div>
-                    <div className="text-xs font-bold text-amber-600 uppercase tracking-wider">YTD Bicycle Services</div>
+                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+                    <div className="text-2xl font-extrabold text-slate-900 font-metric">{formatNumber(bicycleSummary.totals.total)}</div>
+                    <div className="text-xs font-bold text-emerald-700 uppercase tracking-wider">YTD Bicycle Services</div>
                 </div>
-                <div className="bg-sky-50 p-4 rounded-xl border border-sky-100">
-                    <div className="text-2xl font-black text-sky-900">{formatNumber(showerLaundrySummary.totals.showers)}</div>
-                    <div className="text-xs font-bold text-sky-600 uppercase tracking-wider">YTD Showers</div>
+                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+                    <div className="text-2xl font-extrabold text-slate-900 font-metric">{formatNumber(showerLaundrySummary.totals.showers)}</div>
+                    <div className="text-xs font-bold text-emerald-700 uppercase tracking-wider">YTD Showers</div>
                 </div>
-                <div className="bg-purple-50 p-4 rounded-xl border border-purple-100">
-                    <div className="text-2xl font-black text-purple-900">{formatNumber(showerLaundrySummary.totals.laundryLoads)}</div>
-                    <div className="text-xs font-bold text-purple-600 uppercase tracking-wider">YTD Laundry Loads</div>
+                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+                    <div className="text-2xl font-extrabold text-slate-900 font-metric">{formatNumber(showerLaundrySummary.totals.laundryLoads)}</div>
+                    <div className="text-xs font-bold text-emerald-700 uppercase tracking-wider">YTD Laundry Loads</div>
                 </div>
             </div>
         </div>

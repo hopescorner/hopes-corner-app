@@ -694,7 +694,7 @@ describe('HolidayProgramSection', () => {
     it('keeps the chosen ticket sort after the roster is reloaded', () => {
         saveHolidayStatusFilter('all');
         const ticketNumbers = (container: HTMLElement) =>
-            Array.from(container.querySelectorAll('tbody tr td:first-child span.font-black')).map(el => el.textContent);
+            Array.from(container.querySelectorAll('tbody tr td:first-child span.font-extrabold')).map(el => el.textContent);
         const first = render(<HolidayProgramSection />);
         fireEvent.click(screen.getByTestId('holiday-ticket-sort-toggle'));
         const ascending = ticketNumbers(first.container);

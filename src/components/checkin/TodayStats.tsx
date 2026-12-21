@@ -49,21 +49,21 @@ export function TodayStats() {
 
 
     return (
-        <div className="flex items-center gap-3 text-xs font-medium text-gray-500 bg-white/50 px-3 py-1.5 rounded-full border border-gray-100 shadow-sm">
+        <div className="flex items-center gap-3 text-xs font-medium text-slate-500 bg-white/50 px-3 py-1.5 rounded-full border border-slate-100 shadow-sm">
             <div className="flex items-center gap-1.5" title="Total meals served today">
-                <Utensils size={13} className="text-gray-400" />
-                <span className="text-gray-700">{stats.totalMeals}</span>
+                <Utensils size={13} className="text-slate-400" />
+                <span className="text-slate-700">{stats.totalMeals}</span>
                 <span className="hidden sm:inline">meals</span>
             </div>
-            <div className="w-px h-3 bg-gray-200" />
+            <div className="w-px h-3 bg-slate-200" />
             <div className={cn('flex items-center gap-1.5', bagsMismatch && 'text-amber-700')} title="Unique guests served today">
-                <Users size={13} className={bagsMismatch ? 'text-amber-500' : 'text-gray-400'} />
-                <span className={cn('text-gray-700', bagsMismatch && 'text-amber-800 font-bold')}>{stats.uniqueGuests}</span>
+                <Users size={13} className={bagsMismatch ? 'text-amber-500' : 'text-slate-400'} />
+                <span className={cn('text-slate-700', bagsMismatch && 'text-amber-800 font-bold')}>{stats.uniqueGuests}</span>
                 <span className="hidden sm:inline">guests</span>
             </div>
             {showBags && (
                 <>
-                    <div className={cn('w-px h-3', bagsMismatch ? 'bg-amber-200' : 'bg-gray-200')} />
+                    <div className={cn('w-px h-3', bagsMismatch ? 'bg-amber-200' : 'bg-slate-200')} />
                     <div
                         className={cn('flex items-center gap-1.5', bagsMismatch && 'text-amber-700')}
                         title={
@@ -72,8 +72,8 @@ export function TodayStats() {
                                 : 'Lunch bags handed out today'
                         }
                     >
-                        <ShoppingBag size={13} className={bagsMismatch ? 'text-amber-500' : 'text-gray-400'} />
-                        <span className={cn('text-gray-700', bagsMismatch && 'text-amber-800 font-bold')}>{stats.lunchBags}</span>
+                        <ShoppingBag size={13} className={bagsMismatch ? 'text-amber-500' : 'text-slate-400'} />
+                        <span className={cn('text-slate-700', bagsMismatch && 'text-amber-800 font-bold')}>{stats.lunchBags}</span>
                         <span className="hidden sm:inline">bags</span>
                     </div>
                 </>

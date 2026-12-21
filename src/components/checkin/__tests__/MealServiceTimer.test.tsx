@@ -376,7 +376,7 @@ describe('MealServiceTimer Component', () => {
             });
 
             const element = container.firstChild as HTMLElement;
-            expect(element.className).toContain('text-gray-500');
+            expect(element.className).toContain('text-slate-500');
         });
     });
 

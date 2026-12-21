@@ -61,7 +61,7 @@ export function DeleteConfirmationModal({
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.95, opacity: 0 }}
-                className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"
+                className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
@@ -70,24 +70,24 @@ export function DeleteConfirmationModal({
                         <AlertTriangle size={24} className={colors.icon} />
                     </div>
                     <div className="flex-1">
-                        <h2 className="text-xl font-black text-gray-900">{title}</h2>
-                        <p className="text-sm text-gray-600 mt-1">{description}</p>
+                        <h2 className="text-xl font-extrabold text-slate-900">{title}</h2>
+                        <p className="text-sm text-slate-600 mt-1">{description}</p>
                     </div>
                     <button
                         onClick={onClose}
                         disabled={isPending}
-                        className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition-all disabled:opacity-50"
+                        className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-all disabled:opacity-50"
                     >
                         <X size={20} />
                     </button>
                 </div>
 
                 {/* Actions */}
-                <div className="p-6 bg-gray-50 flex items-center justify-end gap-3">
+                <div className="p-6 bg-slate-50 flex items-center justify-end gap-3">
                     <button
                         onClick={onClose}
                         disabled={isPending}
-                        className="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-600 hover:bg-gray-200 transition-all disabled:opacity-50"
+                        className="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-200 transition-all disabled:opacity-50"
                     >
                         {cancelText}
                     </button>

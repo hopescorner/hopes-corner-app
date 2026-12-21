@@ -323,10 +323,10 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
                                 aria-current={isActive ? 'page' : undefined}
                                 className={`flex flex-col items-center justify-center rounded-lg border py-2 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 ${isActive
                                     ? 'border-emerald-200 bg-emerald-50 text-emerald-700 shadow'
-                                    : 'border-transparent text-gray-700 hover:border-emerald-200 hover:bg-emerald-50/70'
+                                    : 'border-transparent text-slate-700 hover:border-emerald-200 hover:bg-emerald-50/70'
                                     }`}
                             >
-                                <div className={`mb-1 rounded-lg p-2 ${isActive ? 'bg-emerald-100' : 'bg-gray-100'}`}>
+                                <div className={`mb-1 rounded-lg p-2 ${isActive ? 'bg-emerald-100' : 'bg-slate-100'}`}>
                                     <Icon size={18} aria-hidden="true" />
                                 </div>
                                 <span className="text-[11px] leading-none">{item.label.replace(' Dashboard', '')}</span>

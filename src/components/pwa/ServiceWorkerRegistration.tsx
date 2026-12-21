@@ -144,7 +144,7 @@ export function ServiceWorkerRegistration() {
                 </div>
                 <button
                     onClick={handleRefresh}
-                    className="shrink-0 px-4 py-1.5 bg-white text-emerald-700 text-xs font-black uppercase tracking-wider rounded-lg hover:bg-emerald-50 transition-colors"
+                    className="shrink-0 px-4 py-1.5 bg-white text-emerald-700 text-xs font-extrabold uppercase tracking-wider rounded-lg hover:bg-emerald-50 transition-colors"
                 >
                     Refresh Now
                 </button>

@@ -66,7 +66,7 @@ function LoginForm() {
 
     return (
         <div className="bg-white rounded-2xl shadow-xl border border-emerald-100 p-6 sm:p-8">
-            <h2 className="text-xl font-semibold text-gray-900 mb-6 text-center">
+            <h2 className="text-xl font-semibold text-slate-900 mb-6 text-center">
                 Sign In
             </h2>
 
@@ -81,7 +81,7 @@ function LoginForm() {
                 <div>
                     <label
                         htmlFor="email"
-                        className="block text-sm font-medium text-gray-700 mb-1.5"
+                        className="block text-sm font-medium text-slate-700 mb-1.5"
                     >
                         Email
                     </label>
@@ -96,14 +96,14 @@ function LoginForm() {
                         autoCapitalize="none"
                         spellCheck={false}
                         placeholder="email@hopes-corner.org"
-                        className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors"
+                        className="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors"
                     />
                 </div>
 
                 <div>
                     <label
                         htmlFor="password"
-                        className="block text-sm font-medium text-gray-700 mb-1.5"
+                        className="block text-sm font-medium text-slate-700 mb-1.5"
                     >
                         Password
                     </label>
@@ -122,12 +122,12 @@ function LoginForm() {
                             onKeyUp={handlePasswordKey}
                             onBlur={() => setCapsLockOn(false)}
                             placeholder="••••••••"
-                            className="w-full px-4 py-3 pr-12 rounded-lg border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors"
+                            className="w-full px-4 py-3 pr-12 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors"
                         />
                         <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600 transition-colors"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 transition-colors"
                             aria-label={showPassword ? 'Hide password' : 'Show password'}
                         >
                             {showPassword ? (
@@ -169,12 +169,12 @@ function LoginForm() {
 function LoginFormFallback() {
     return (
         <div className="bg-white rounded-2xl shadow-xl border border-emerald-100 p-6 sm:p-8">
-            <h2 className="text-xl font-semibold text-gray-900 mb-6 text-center">
+            <h2 className="text-xl font-semibold text-slate-900 mb-6 text-center">
                 Sign In
             </h2>
             <div className="space-y-5">
-                <div className="h-12 bg-gray-100 rounded-lg animate-pulse" />
-                <div className="h-12 bg-gray-100 rounded-lg animate-pulse" />
+                <div className="h-12 bg-slate-100 rounded-lg animate-pulse" />
+                <div className="h-12 bg-slate-100 rounded-lg animate-pulse" />
                 <div className="h-12 bg-emerald-100 rounded-lg animate-pulse" />
             </div>
         </div>
@@ -211,7 +211,7 @@ export default function LoginPage() {
                             <AnimatedGuest />
                         </div>
                     </div>
-                    <h1 className="text-2xl font-bold text-gray-900 font-heading">
+                    <h1 className="text-2xl font-bold text-slate-900 font-heading">
                         Hope&apos;s Corner
                     </h1>
                     <p className="text-emerald-700 text-sm mt-1">
@@ -225,7 +225,7 @@ export default function LoginPage() {
                 </Suspense>
 
                 {/* Footer */}
-                <p className="text-center text-sm text-gray-500 mt-6 font-medium">
+                <p className="text-center text-sm text-slate-500 mt-6 font-medium">
                     Building community one meal and shower at a time
                 </p>
             </div>

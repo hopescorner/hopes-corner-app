@@ -64,7 +64,7 @@ export function WarningManagementModal({ guest, onClose }: WarningManagementModa
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.95, opacity: 0 }}
-                className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col"
+                className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
@@ -74,15 +74,15 @@ export function WarningManagementModal({ guest, onClose }: WarningManagementModa
                             <AlertTriangle size={28} />
                         </div>
                         <div>
-                            <h2 className="text-2xl font-black text-gray-900 tracking-tight">Manage Warnings</h2>
-                            <p className="text-sm text-gray-500 font-medium">
+                            <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Manage Warnings</h2>
+                            <p className="text-sm text-slate-500 font-medium">
                                 {guest.preferredName || guest.name}
                             </p>
                         </div>
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition-all"
+                        className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-all"
                     >
                         <X size={24} />
                     </button>
@@ -91,18 +91,18 @@ export function WarningManagementModal({ guest, onClose }: WarningManagementModa
                 {/* Content */}
                 <div className="flex-1 overflow-y-auto p-6 space-y-6">
                     {/* Add New Warning */}
-                    <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-4">
-                        <h3 className="text-xs font-black text-gray-500 uppercase tracking-wider">Add New Warning</h3>
+                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+                        <h3 className="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Add New Warning</h3>
                         <textarea
                             value={newMessage}
                             onChange={(e) => setNewMessage(e.target.value)}
                             rows={2}
                             placeholder="Describe the warning..."
-                            className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 transition-all font-medium outline-none resize-none"
+                            className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 transition-all font-medium outline-none resize-none"
                         />
                         <div className="flex items-center justify-between gap-4">
                             <div className="flex items-center gap-2">
-                                <span className="text-xs font-bold text-gray-500">Severity:</span>
+                                <span className="text-xs font-bold text-slate-500">Severity:</span>
                                 <div className="flex items-center gap-1">
                                     {[1, 2, 3].map((level) => (
                                         <button
@@ -112,7 +112,7 @@ export function WarningManagementModal({ guest, onClose }: WarningManagementModa
                                                 "px-3 py-1.5 rounded-lg text-xs font-bold transition-all",
                                                 newSeverity === level
                                                     ? SEVERITY_LABELS[level].bgColor + ' border'
-                                                    : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                                                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                                             )}
                                         >
                                             {SEVERITY_LABELS[level].label}
@@ -133,13 +133,13 @@ export function WarningManagementModal({ guest, onClose }: WarningManagementModa
 
                     {/* Existing Warnings */}
                     <div>
-                        <h3 className="text-xs font-black text-gray-500 uppercase tracking-wider mb-3">
+                        <h3 className="text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-3">
                             Active Warnings ({warnings.length})
                         </h3>
                         {warnings.length === 0 ? (
-                            <div className="p-6 rounded-xl border border-dashed border-gray-200 bg-gray-50 text-center">
-                                <AlertTriangle size={24} className="text-gray-300 mx-auto mb-2" />
-                                <p className="text-sm text-gray-500">No active warnings for this guest</p>
+                            <div className="p-6 rounded-xl border border-dashed border-slate-200 bg-slate-50 text-center">
+                                <AlertTriangle size={24} className="text-slate-300 mx-auto mb-2" />
+                                <p className="text-sm text-slate-500">No active warnings for this guest</p>
                             </div>
                         ) : (
                             <ul className="space-y-3">
@@ -164,17 +164,17 @@ export function WarningManagementModal({ guest, onClose }: WarningManagementModa
                                                         {SEVERITY_LABELS[warning.severity || 1].label}
                                                     </span>
                                                     {warning.createdAt && (
-                                                        <span className="text-xs text-gray-400">
+                                                        <span className="text-xs text-slate-600">
                                                             {new Date(warning.createdAt).toLocaleDateString()}
                                                         </span>
                                                     )}
                                                 </div>
-                                                <p className="text-sm text-gray-700">{warning.message}</p>
+                                                <p className="text-sm text-slate-700">{warning.message}</p>
                                             </div>
                                             <button
                                                 onClick={() => handleRemoveWarning(warning.id)}
                                                 disabled={deletingId === warning.id}
-                                                className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all disabled:opacity-50"
+                                                className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all disabled:opacity-50"
                                             >
                                                 {deletingId === warning.id ? (
                                                     <Loader2 size={16} className="animate-spin" />
@@ -191,10 +191,10 @@ export function WarningManagementModal({ guest, onClose }: WarningManagementModa
                 </div>
 
                 {/* Footer */}
-                <div className="p-6 border-t border-gray-100 bg-gray-50 flex items-center justify-end">
+                <div className="p-6 border-t border-slate-100 bg-slate-50 flex items-center justify-end">
                     <button
                         onClick={onClose}
-                        className="px-6 py-2.5 rounded-xl text-sm font-bold bg-gray-200 hover:bg-gray-300 text-gray-700 transition-all"
+                        className="px-6 py-2.5 rounded-xl text-sm font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 transition-all"
                     >
                         Done
                     </button>

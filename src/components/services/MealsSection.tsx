@@ -471,7 +471,7 @@ const proxyPickerIds = new Set<string>();
         const items: { label: string; value: number; icon: IconComponentType; iconClass: string; barClass: string }[] = [
             { label: 'Guest', value: dayMetrics.guestCount, icon: Users, iconClass: 'bg-blue-50 text-blue-600', barClass: 'bg-blue-500' },
             { label: 'Extra', value: dayMetrics.extraCount, icon: Plus, iconClass: 'bg-orange-50 text-orange-600', barClass: 'bg-orange-500' },
-            { label: 'RV', value: dayMetrics.rvCount, icon: Truck, iconClass: 'bg-purple-50 text-purple-600', barClass: 'bg-purple-500' },
+            { label: 'RV', value: dayMetrics.rvCount, icon: Truck, iconClass: 'bg-slate-100 text-slate-700', barClass: 'bg-slate-600' },
             { label: 'Day Worker', value: dayMetrics.dayWorkerCount, icon: Building2, iconClass: 'bg-sky-50 text-sky-600', barClass: 'bg-sky-500' },
             { label: 'Shelter', value: dayMetrics.shelterCount, icon: Home, iconClass: 'bg-amber-50 text-amber-600', barClass: 'bg-amber-500' },
             { label: 'United Effort', value: dayMetrics.ueCount, icon: HandHeart, iconClass: 'bg-rose-50 text-rose-600', barClass: 'bg-rose-500' },
@@ -831,14 +831,14 @@ const proxyPickerIds = new Set<string>();
 
     const getRecordColor = (type: string) => {
         const colorMap: Record<string, string> = {
-            rv: 'bg-purple-100 text-purple-600',
+            rv: 'bg-slate-100 text-slate-700',
             day_worker: 'bg-blue-100 text-blue-600',
             shelter: 'bg-amber-100 text-amber-600',
             lunch_bag: 'bg-emerald-100 text-emerald-600',
             united_effort: 'bg-rose-100 text-rose-600',
             family: 'bg-teal-100 text-teal-700',
             extra: 'bg-orange-100 text-orange-600',
-            guest: 'bg-gray-100 text-gray-400 group-hover:bg-emerald-100 group-hover:text-emerald-600',
+            guest: 'bg-slate-100 text-slate-400 group-hover:bg-emerald-100 group-hover:text-emerald-600',
         };
         return colorMap[type] || colorMap.guest;
     };
@@ -847,33 +847,33 @@ const proxyPickerIds = new Set<string>();
     return (
         <div className="space-y-6">
             {/* Toolbar: title, date navigation, service timer, add button */}
-            <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                 <div className="flex items-center gap-3 min-w-0">
                     <div className="p-2.5 bg-emerald-50 rounded-xl text-emerald-600 shrink-0">
                         <Utensils size={22} />
                     </div>
                     <div className="min-w-0">
-                        <h2 className="text-lg font-bold text-gray-900 tracking-tight truncate">Daily Meal Logs</h2>
-                        <p className="text-xs text-gray-500 font-medium">Service Distribution Tracker</p>
+                        <h2 className="text-lg font-bold text-slate-900 tracking-tight truncate">Daily Meal Logs</h2>
+                        <p className="text-xs text-slate-500 font-medium">Service Distribution Tracker</p>
                     </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                     {/* Date navigation */}
                     <div className="flex items-center gap-2">
-                        <div className="flex items-center gap-1 rounded-xl border border-gray-200 bg-gray-50 p-1">
+                        <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
                             <button
                                 onClick={() => shiftDate(-1)}
                                 aria-label="Previous day"
-                                className="p-2 rounded-lg hover:bg-white transition-all text-gray-500 hover:text-gray-900"
+                                className="p-2 rounded-lg hover:bg-white transition-all text-slate-500 hover:text-slate-900"
                             >
                                 <ChevronLeft size={18} />
                             </button>
                             <div className="text-center px-2 sm:px-3 min-w-[8rem]">
-                                <p className="text-sm font-bold text-gray-900 leading-tight">{new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</p>
+                                <p className="text-sm font-bold text-slate-900 leading-tight">{new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</p>
                                 <p className={cn(
                                     "text-[11px] font-bold mt-0.5",
-                                    isToday ? 'text-emerald-600' : 'text-gray-400'
+                                    isToday ? 'text-emerald-600' : 'text-slate-400'
                                 )}>
                                     {isToday ? 'Active Service Day' : 'Archived Records'}
                                 </p>
@@ -881,7 +881,7 @@ const proxyPickerIds = new Set<string>();
                             <button
                                 onClick={() => shiftDate(1)}
                                 aria-label="Next day"
-                                className="p-2 rounded-lg hover:bg-white transition-all text-gray-500 hover:text-gray-900"
+                                className="p-2 rounded-lg hover:bg-white transition-all text-slate-500 hover:text-slate-900"
                             >
                                 <ChevronRight size={18} />
                             </button>
@@ -891,7 +891,7 @@ const proxyPickerIds = new Set<string>();
                     {!isToday && (
                         <button
                             onClick={() => setSelectedDate(todayPacificDateString())}
-                            className="px-3 py-2 text-xs font-bold bg-white border border-gray-200 text-gray-600 rounded-lg hover:border-emerald-300 hover:text-emerald-700 transition-colors"
+                            className="px-3 py-2 text-xs font-bold bg-white border border-slate-200 text-slate-600 rounded-lg hover:border-emerald-300 hover:text-emerald-700 transition-colors"
                         >
                             Today
                         </button>
@@ -905,7 +905,7 @@ const proxyPickerIds = new Set<string>();
                         className={cn(
                             "px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5",
                             showAddPanel
-                                ? "bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200"
+                                ? "bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200"
                                 : "bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 shadow-sm"
                         )}
                     >
@@ -917,7 +917,7 @@ const proxyPickerIds = new Set<string>();
             <ServiceDayNote date={selectedDate} serviceType="meals" />
 
             {/* Meal Automation - slim one-line control */}
-            <div className="bg-white rounded-2xl border border-gray-200 px-4 py-3 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                     <div className={cn(
                         "p-2 rounded-lg shrink-0",
@@ -926,8 +926,8 @@ const proxyPickerIds = new Set<string>();
                         <Zap size={16} />
                     </div>
                     <div className="min-w-0">
-                        <p className="text-sm font-bold text-gray-900">Meal Automation</p>
-                        <p className="text-xs text-gray-500">Automatic RV, lunch bag, and day worker additions. Turn off to pause auto-added lunch bags on guest meal entry.</p>
+                        <p className="text-sm font-bold text-slate-900">Meal Automation</p>
+                        <p className="text-xs text-slate-500">Automatic RV, lunch bag, and day worker additions. Turn off to pause auto-added lunch bags on guest meal entry.</p>
                     </div>
                 </div>
                 <div className="flex items-center gap-3 sm:shrink-0">
@@ -969,35 +969,35 @@ const proxyPickerIds = new Set<string>();
                         exit={{ opacity: 0, height: 0 }}
                         className="overflow-hidden"
                     >
-                        <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6 shadow-sm space-y-5">
+                        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-5">
                             <div className="flex items-center justify-between gap-3">
-                                <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
+                                <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                                     <Plus size={16} className="text-emerald-600" /> Quick Add Bulk Meals
                                 </h3>
                             </div>
-                            <p className="text-xs text-gray-500 -mt-3" title="All entries in this panel save to the date selected above.">
+                            <p className="text-xs text-slate-500 -mt-3" title="All entries in this panel save to the date selected above.">
                                 Entries save to selected date: {new Date(`${selectedDate}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                             </p>
 
                             <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
                                 <div className="space-y-5 min-w-0">
                                     {/* Individual Meal Entry */}
-                                    <section className="p-4 rounded-2xl border border-gray-200 bg-gray-50/60">
-                                        <p className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-1 flex items-center gap-1.5">
+                                    <section className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60">
+                                        <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1 flex items-center gap-1.5">
                                             <User size={13} /> Individual Meal Entry
                                         </p>
-                                        <p className="text-[11px] text-gray-400 mb-3">Log meals for one or more guests. Max 2 base meals per guest per day.</p>
+                                        <p className="text-[11px] text-slate-600 mb-3">Log meals for one or more guests. Max 2 base meals per guest per day.</p>
                                         
                                         {/* Search input */}
                                         <div className="mb-3">
                                             <div className="relative">
-                                                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                                                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                                                 <input
                                                     type="text"
                                                     placeholder="Search guests…"
                                                     value={individualGuestSearch}
                                                     onChange={(e) => setIndividualGuestSearch(e.target.value)}
-                                                    className="w-full pl-8 pr-3 py-2 rounded-xl border border-gray-200 bg-white text-sm font-medium placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
+                                                    className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
                                                     aria-label="Search guests for individual meal add"
                                                 />
                                             </div>
@@ -1005,7 +1005,7 @@ const proxyPickerIds = new Set<string>();
 
                                         {/* Select all / deselect all */}
                                         <div className="flex items-center justify-between mb-2">
-                                            <span className="text-[11px] text-gray-600 font-bold uppercase tracking-wide">
+                                            <span className="text-[11px] text-slate-600 font-bold uppercase tracking-wide">
                                                 {filteredIndividualGuests.length} guest{filteredIndividualGuests.length !== 1 ? 's' : ''} shown
                                                 {selectedIndividualGuestIds.size > 0 && ` · ${selectedIndividualGuestIds.size} selected`}
                                             </span>
@@ -1014,7 +1014,7 @@ const proxyPickerIds = new Set<string>();
                                                     type="button"
                                                     onClick={() => setSelectedIndividualGuestIds(new Set(filteredIndividualGuests.map((g) => g.id)))}
                                                     disabled={filteredIndividualGuests.length === 0}
-                                                    className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 hover:text-emerald-700 disabled:text-gray-400 disabled:cursor-not-allowed transition-colors"
+                                                    className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 hover:text-emerald-700 disabled:text-slate-400 disabled:cursor-not-allowed transition-colors"
                                                     aria-label="Select all visible guests"
                                                 >
                                                     Select All
@@ -1023,7 +1023,7 @@ const proxyPickerIds = new Set<string>();
                                                     <button
                                                         type="button"
                                                         onClick={() => setSelectedIndividualGuestIds(new Set())}
-                                                        className="text-[11px] font-black uppercase tracking-wider text-gray-500 hover:text-gray-700 transition-colors"
+                                                        className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 hover:text-slate-700 transition-colors"
                                                         aria-label="Deselect all guests"
                                                     >
                                                         Clear
@@ -1033,9 +1033,9 @@ const proxyPickerIds = new Set<string>();
                                         </div>
 
                                         {/* Guest list */}
-                                        <div data-testid="individual-guest-list" className="max-h-48 overflow-y-auto rounded-xl border border-gray-200 bg-white divide-y divide-gray-50 mb-3">
+                                        <div data-testid="individual-guest-list" className="max-h-48 overflow-y-auto rounded-xl border border-slate-200 bg-white divide-y divide-slate-50 mb-3">
                                             {filteredIndividualGuests.length === 0 ? (
-                                                <p className="py-6 text-center text-xs font-bold text-gray-400 uppercase tracking-widest">No guests found</p>
+                                                <p className="py-6 text-center text-xs font-bold text-slate-600 uppercase tracking-widest">No guests found</p>
                                             ) : (
                                                 filteredIndividualGuests.map((guest) => {
                                                     const displayName = guest.preferredName || guest.name || `${guest.firstName || ''} ${guest.lastName || ''}`.trim() || 'Guest';
@@ -1056,18 +1056,18 @@ const proxyPickerIds = new Set<string>();
                                                             }}
                                                             className={cn(
                                                                 "w-full flex items-center gap-3 px-3 py-2 text-left transition-colors",
-                                                                checked ? "bg-emerald-50" : "hover:bg-gray-50"
+                                                                checked ? "bg-emerald-50" : "hover:bg-slate-50"
                                                             )}
                                                             aria-pressed={checked}
                                                         >
                                                             {checked
                                                                 ? <CheckSquare size={16} className="shrink-0 text-emerald-600" />
-                                                                : <Square size={16} className="shrink-0 text-gray-300" />
+                                                                : <Square size={16} className="shrink-0 text-slate-300" />
                                                             }
-                                                            <span className="flex-1 text-sm font-medium text-gray-900 truncate">{displayName}</span>
+                                                            <span className="flex-1 text-sm font-medium text-slate-900 truncate">{displayName}</span>
                                                             {mealCount > 0 && (
                                                                 <span className={cn(
-                                                                    "shrink-0 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full",
+                                                                    "shrink-0 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full",
                                                                     atLimit
                                                                         ? "text-amber-600 bg-amber-50"
                                                                         : "text-emerald-600 bg-emerald-50"
@@ -1084,13 +1084,13 @@ const proxyPickerIds = new Set<string>();
                                         {/* Quantity + submit row */}
                                         <div className="flex flex-col gap-2">
                                             <div className="flex items-center gap-3">
-                                                <label className="text-xs font-black uppercase tracking-wider text-gray-500 shrink-0">Add meals</label>
+                                                <label className="text-xs font-extrabold uppercase tracking-wider text-slate-500 shrink-0">Add meals</label>
                                                 <input
                                                     type="number"
                                                     min={1}
                                                     value={individualMealCount}
                                                     onChange={(e) => setIndividualMealCount(Math.max(1, parseInt(e.target.value) || 1))}
-                                                    className="w-20 p-2 rounded-xl border border-gray-200 bg-white text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
+                                                    className="w-20 p-2 rounded-xl border border-slate-200 bg-white text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
                                                     aria-label="Meals per guest"
                                                 />
                                                 <button
@@ -1100,7 +1100,7 @@ const proxyPickerIds = new Set<string>();
                                                         "flex-1 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2",
                                                         (selectedIndividualGuestIds.size > 0 || individualGuestId) && !isAddingIndividualMultiple && !isPendingIndividual
                                                             ? "bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95"
-                                                            : "bg-gray-100 text-gray-400 cursor-not-allowed border border-gray-200"
+                                                            : "bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200"
                                                     )}
                                                 >
                                                     {isAddingIndividualMultiple || isPendingIndividual
@@ -1110,28 +1110,28 @@ const proxyPickerIds = new Set<string>();
                                                             : 'Select Guests Above'}
                                                 </button>
                                             </div>
-                                            <p className="text-[10px] text-gray-400 italic">
+                                            <p className="text-[10px] text-slate-600 italic">
                                                 Adds {individualMealCount} additional meal{individualMealCount !== 1 ? 's' : ''} per guest (e.g. guest with 1 meal → {1 + individualMealCount} meals). Max 2 base meals per guest per day.
                                             </p>
                                         </div>
                                     </section>
 
                                     {/* Multi-Guest Meal Entry */}
-                                    <section className="p-4 rounded-2xl border border-gray-200 bg-gray-50/60">
-                                <p className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3 flex items-center gap-1.5">
+                                    <section className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60">
+                                <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-1.5">
                                     <Users size={13} /> Multi-Guest Meal Entry
                                 </p>
 
                                 {/* Filter row */}
                                 <div className="flex flex-col sm:flex-row gap-2 mb-3">
                                     <div className="relative flex-1">
-                                        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                                        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                                         <input
                                             type="text"
                                             placeholder="Search guests…"
                                             value={bulkGuestSearch}
                                             onChange={(e) => setBulkGuestSearch(e.target.value)}
-                                            className="w-full pl-8 pr-3 py-2 rounded-xl border border-gray-200 bg-white text-sm font-medium placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
+                                            className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
                                             aria-label="Search guests for bulk meal add"
                                         />
                                     </div>
@@ -1143,7 +1143,7 @@ const proxyPickerIds = new Set<string>();
                                                 setBulkGuestMealFilter(value);
                                             }
                                         }}
-                                        className="px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs font-bold text-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
+                                        className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
                                         aria-label="Filter by meal status"
                                     >
                                         <option value="all">All from This Date</option>
@@ -1154,7 +1154,7 @@ const proxyPickerIds = new Set<string>();
 
                                 {/* Select all / deselect all */}
                                 <div className="flex items-center justify-between mb-2">
-                                    <span className="text-[11px] text-gray-600 font-bold uppercase tracking-wide">
+                                    <span className="text-[11px] text-slate-600 font-bold uppercase tracking-wide">
                                         {filteredBulkGuests.length} guest{filteredBulkGuests.length !== 1 ? 's' : ''} shown
                                         {selectedGuestIds.size > 0 && ` · ${selectedGuestIds.size} selected`}
                                     </span>
@@ -1163,7 +1163,7 @@ const proxyPickerIds = new Set<string>();
                                             type="button"
                                             onClick={() => setSelectedGuestIds(new Set(filteredBulkGuests.map((g) => g.id)))}
                                             disabled={filteredBulkGuests.length === 0}
-                                            className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 hover:text-emerald-700 disabled:text-gray-400 disabled:cursor-not-allowed transition-colors"
+                                            className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 hover:text-emerald-700 disabled:text-slate-400 disabled:cursor-not-allowed transition-colors"
                                             aria-label="Select all visible guests"
                                         >
                                             Select All
@@ -1172,7 +1172,7 @@ const proxyPickerIds = new Set<string>();
                                             <button
                                                 type="button"
                                                 onClick={() => setSelectedGuestIds(new Set())}
-                                                className="text-[11px] font-black uppercase tracking-wider text-gray-500 hover:text-gray-700 transition-colors"
+                                                className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 hover:text-slate-700 transition-colors"
                                                 aria-label="Deselect all guests"
                                             >
                                                 Clear
@@ -1182,9 +1182,9 @@ const proxyPickerIds = new Set<string>();
                                 </div>
 
                                 {/* Guest list */}
-                                <div data-testid="multi-guest-list" className="max-h-52 overflow-y-auto rounded-xl border border-gray-200 bg-white divide-y divide-gray-50 mb-3">
+                                <div data-testid="multi-guest-list" className="max-h-52 overflow-y-auto rounded-xl border border-slate-200 bg-white divide-y divide-slate-50 mb-3">
                                     {filteredBulkGuests.length === 0 ? (
-                                        <p className="py-6 text-center text-xs font-bold text-gray-400 uppercase tracking-widest">No guests served on this date</p>
+                                        <p className="py-6 text-center text-xs font-bold text-slate-600 uppercase tracking-widest">No guests served on this date</p>
                                     ) : (
                                         filteredBulkGuests.map((guest) => {
                                             const displayName = guest.preferredName || guest.name || `${guest.firstName || ''} ${guest.lastName || ''}`.trim() || 'Guest';
@@ -1205,18 +1205,18 @@ const proxyPickerIds = new Set<string>();
                                                     }}
                                                     className={cn(
                                                         "w-full flex items-center gap-3 px-3 py-2 text-left transition-colors",
-                                                        checked ? "bg-emerald-50" : "hover:bg-gray-50"
+                                                        checked ? "bg-emerald-50" : "hover:bg-slate-50"
                                                     )}
                                                     aria-pressed={checked}
                                                 >
                                                     {checked
                                                         ? <CheckSquare size={16} className="shrink-0 text-emerald-600" />
-                                                        : <Square size={16} className="shrink-0 text-gray-300" />
+                                                        : <Square size={16} className="shrink-0 text-slate-300" />
                                                     }
-                                                    <span className="flex-1 text-sm font-medium text-gray-900 truncate">{displayName}</span>
+                                                    <span className="flex-1 text-sm font-medium text-slate-900 truncate">{displayName}</span>
                                                     {mealCount > 0 && (
                                                         <span className={cn(
-                                                            "shrink-0 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full",
+                                                            "shrink-0 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full",
                                                             atLimit
                                                                 ? "text-amber-600 bg-amber-50"
                                                                 : "text-emerald-600 bg-emerald-50"
@@ -1233,13 +1233,13 @@ const proxyPickerIds = new Set<string>();
                                 {/* Quantity + submit row */}
                                 <div className="flex flex-col gap-2">
                                     <div className="flex items-center gap-3">
-                                        <label className="text-xs font-black uppercase tracking-wider text-gray-500 shrink-0">Add meals</label>
+                                        <label className="text-xs font-extrabold uppercase tracking-wider text-slate-500 shrink-0">Add meals</label>
                                         <input
                                             type="number"
                                             min={1}
                                             value={bulkGuestMealCount}
                                             onChange={(e) => setBulkGuestMealCount(Math.max(1, parseInt(e.target.value) || 1))}
-                                            className="w-20 p-2 rounded-xl border border-gray-200 bg-white text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
+                                            className="w-20 p-2 rounded-xl border border-slate-200 bg-white text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
                                             aria-label="Meals per guest"
                                         />
                                         <button
@@ -1249,7 +1249,7 @@ const proxyPickerIds = new Set<string>();
                                                 "flex-1 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2",
                                                 selectedGuestIds.size > 0 && !isBulkAddingGuests
                                                     ? "bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95"
-                                                    : "bg-gray-100 text-gray-400 cursor-not-allowed border border-gray-200"
+                                                    : "bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200"
                                             )}
                                         >
                                             {isBulkAddingGuests
@@ -1259,7 +1259,7 @@ const proxyPickerIds = new Set<string>();
                                                     : 'Select Guests Above'}
                                         </button>
                                     </div>
-                                    <p className="text-[10px] text-gray-400 italic">
+                                    <p className="text-[10px] text-slate-600 italic">
                                         Adds {bulkGuestMealCount} additional meal{bulkGuestMealCount !== 1 ? 's' : ''} per guest (e.g. guest with 1 meal → {1 + bulkGuestMealCount} meals). Max 2 base meals per guest per day.
                                     </p>
                                 </div>
@@ -1267,36 +1267,36 @@ const proxyPickerIds = new Set<string>();
                             </div>
 
                                 {/* Family Meal Program */}
-                                <section className="p-4 rounded-2xl border border-gray-200 bg-gray-50/60 min-w-0">
+                                <section className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 min-w-0">
                                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-3">
-                                        <p className="text-xs font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
+                                        <p className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                                             <Users size={13} /> Family Meal Program
                                         </p>
-                                        <label className="inline-flex items-center gap-2 text-[11px] font-bold text-gray-600">
+                                        <label className="inline-flex items-center gap-2 text-[11px] font-bold text-slate-600">
                                             <input
                                                 type="checkbox"
                                                 checked={showUnenrolledFamilies}
                                                 onChange={(event) => setShowUnenrolledFamilies(event.target.checked)}
-                                                className="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                                                className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
                                             />
                                             Show unenrolled
                                         </label>
                                     </div>
 
                                     <div className="relative mb-3">
-                                        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                                        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                                         <input
                                             type="text"
                                             placeholder="Search enrolled families..."
                                             value={familySearch}
                                             onChange={(event) => setFamilySearch(event.target.value)}
-                                            className="w-full pl-8 pr-3 py-2 rounded-xl border border-gray-200 bg-white text-sm font-medium placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
+                                            className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
                                             aria-label="Search family meal program households"
                                         />
                                     </div>
 
                                     <div className="mb-2 flex flex-wrap items-center gap-3">
-                                        <label className="inline-flex items-center gap-2 text-[11px] font-bold text-gray-700">
+                                        <label className="inline-flex items-center gap-2 text-[11px] font-bold text-slate-700">
                                             <input
                                                 type="checkbox"
                                                 checked={allVisibleFamiliesSelected}
@@ -1307,7 +1307,7 @@ const proxyPickerIds = new Set<string>();
                                                 }}
                                                 onChange={toggleAllVisibleFamilies}
                                                 disabled={visibleFamilyIds.length === 0}
-                                                className="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+                                                className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
                                                 aria-label="Select all visible households"
                                             />
                                             Select all ({visibleFamilyIds.length})
@@ -1316,7 +1316,7 @@ const proxyPickerIds = new Set<string>();
                                             <button
                                                 type="button"
                                                 onClick={clearFamilySelection}
-                                                className="text-[11px] font-black uppercase tracking-wider text-gray-500 transition-colors hover:text-gray-700"
+                                                className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 transition-colors hover:text-slate-700"
                                             >
                                                 Clear
                                             </button>
@@ -1327,7 +1327,7 @@ const proxyPickerIds = new Set<string>();
                                     </div>
 
                                     <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50/60 p-2.5">
-                                        <label htmlFor="bulk-family-meals" className="text-[10px] font-black uppercase tracking-wider text-emerald-800">
+                                        <label htmlFor="bulk-family-meals" className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">
                                             Meals per member
                                         </label>
                                         <input
@@ -1336,7 +1336,7 @@ const proxyPickerIds = new Set<string>();
                                             min={1}
                                             value={bulkFamilyMealCount}
                                             onChange={(event) => setBulkFamilyMealCount(event.target.value.replace(/[^\d]/g, ''))}
-                                            className="w-16 rounded-lg border border-emerald-200 bg-white p-2 text-center text-sm font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
+                                            className="w-16 rounded-lg border border-emerald-200 bg-white p-2 text-center text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
                                             aria-label="Bulk meals per member for selected households"
                                         />
                                         <button
@@ -1344,10 +1344,10 @@ const proxyPickerIds = new Set<string>();
                                             onClick={applyBulkFamilyMealCount}
                                             disabled={selectedFamilyIds.size === 0}
                                             className={cn(
-                                                "rounded-lg px-3 py-2 text-[11px] font-black uppercase tracking-wider transition-colors",
+                                                "rounded-lg px-3 py-2 text-[11px] font-extrabold uppercase tracking-wider transition-colors",
                                                 selectedFamilyIds.size > 0
                                                     ? "bg-emerald-600 text-white hover:bg-emerald-700"
-                                                    : "cursor-not-allowed border border-gray-200 bg-gray-100 text-gray-400",
+                                                    : "cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-400",
                                             )}
                                         >
                                             Apply to selected
@@ -1359,17 +1359,17 @@ const proxyPickerIds = new Set<string>();
                                         </span>
                                     </div>
 
-                                    <div className="mb-3 overflow-hidden rounded-xl border border-gray-200 bg-white">
-                                        <div className="hidden grid-cols-[1.25rem_minmax(0,1fr)_5.75rem_3.5rem_4.75rem] items-center gap-x-3 border-b border-gray-100 bg-gray-50/80 px-3 py-2 sm:grid">
+                                    <div className="mb-3 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                                        <div className="hidden grid-cols-[1.25rem_minmax(0,1fr)_5.75rem_3.5rem_4.75rem] items-center gap-x-3 border-b border-slate-100 bg-slate-50/80 px-3 py-2 sm:grid">
                                             <span aria-hidden="true" />
-                                            <span className="text-[10px] font-black uppercase tracking-wider text-gray-400">Household</span>
-                                            <span className="text-center text-[10px] font-black uppercase tracking-wider text-gray-400">Per person</span>
-                                            <span className="text-right text-[10px] font-black uppercase tracking-wider text-gray-400">Total</span>
-                                            <span className="text-right text-[10px] font-black uppercase tracking-wider text-gray-400">Actions</span>
+                                            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">Household</span>
+                                            <span className="text-center text-[10px] font-extrabold uppercase tracking-wider text-slate-600">Per person</span>
+                                            <span className="text-right text-[10px] font-extrabold uppercase tracking-wider text-slate-600">Total</span>
+                                            <span className="text-right text-[10px] font-extrabold uppercase tracking-wider text-slate-600">Actions</span>
                                         </div>
-                                        <div className="max-h-80 divide-y divide-gray-100 overflow-y-auto">
+                                        <div className="max-h-80 divide-y divide-slate-100 overflow-y-auto">
                                             {familyRows.length === 0 ? (
-                                                <p className="py-8 text-center text-xs font-bold uppercase tracking-widest text-gray-400">
+                                                <p className="py-8 text-center text-xs font-bold uppercase tracking-widest text-slate-600">
                                                     {showUnenrolledFamilies ? 'No families found' : 'No enrolled families found'}
                                                 </p>
                                             ) : (
@@ -1384,7 +1384,7 @@ const proxyPickerIds = new Set<string>();
                                                             key={row.family.id}
                                                             className={cn(
                                                                 "grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 px-3 py-3 transition-colors sm:min-h-[64px] sm:grid-cols-[1.25rem_minmax(0,1fr)_5.75rem_3.5rem_4.75rem] sm:items-center sm:gap-x-3",
-                                                                checked ? "bg-emerald-50/70" : "hover:bg-gray-50/80",
+                                                                checked ? "bg-emerald-50/70" : "hover:bg-slate-50/80",
                                                             )}
                                                         >
                                                             <input
@@ -1399,15 +1399,15 @@ const proxyPickerIds = new Set<string>();
                                                                         return next;
                                                                     });
                                                                 }}
-                                                                className="col-start-1 row-start-1 mt-0.5 h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 sm:mt-0"
+                                                                className="col-start-1 row-start-1 mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 sm:mt-0"
                                                                 aria-label={`Select ${displayName} household`}
                                                             />
 
                                                             <div className="col-start-2 row-start-1 min-w-0">
-                                                                <p className="line-clamp-2 break-words text-sm font-black text-gray-900" title={`${displayName} Household`}>
+                                                                <p className="line-clamp-2 break-words text-sm font-extrabold text-slate-900" title={`${displayName} Household`}>
                                                                     {displayName} Household
                                                                 </p>
-                                                                <p className="mt-0.5 truncate text-xs font-medium text-gray-500" title={row.memberNames.join(', ') || undefined}>
+                                                                <p className="mt-0.5 truncate text-xs font-medium text-slate-500" title={row.memberNames.join(', ') || undefined}>
                                                                     {row.memberCount} member{row.memberCount !== 1 ? 's' : ''}{memberPreview ? ` · ${memberPreview}` : ''}
                                                                 </p>
                                                                 {(row.existingRecord || !row.family.enrolledInFamilyMeal) && (
@@ -1427,7 +1427,7 @@ const proxyPickerIds = new Set<string>();
                                                             </div>
 
                                                             <div className="col-start-2 row-start-2 flex items-center gap-2 sm:col-start-3 sm:row-start-1 sm:justify-center">
-                                                                <label htmlFor={`family-meals-${row.family.id}`} className="text-[10px] font-black uppercase tracking-wider text-gray-400 sm:hidden">
+                                                                <label htmlFor={`family-meals-${row.family.id}`} className="text-[10px] font-extrabold uppercase tracking-wider text-slate-600 sm:hidden">
                                                                     Per person
                                                                 </label>
                                                                 <input
@@ -1439,21 +1439,21 @@ const proxyPickerIds = new Set<string>();
                                                                         const next = Math.max(1, parseInt(event.target.value) || 1);
                                                                         setFamilyMealCounts((prev) => ({ ...prev, [row.family.id]: next }));
                                                                     }}
-                                                                    className="w-16 rounded-lg border border-gray-200 bg-white p-2 text-center text-sm font-bold tabular-nums text-gray-900 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                                                    className="w-16 rounded-lg border border-slate-200 bg-white p-2 text-center text-sm font-bold tabular-nums text-slate-900 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                                                                     aria-label={`Meals per member for ${displayName} household`}
                                                                 />
                                                             </div>
 
                                                             <div className="col-start-3 row-start-2 flex items-center justify-end gap-2 sm:col-start-4 sm:row-start-1">
-                                                                <span className="text-[10px] font-black uppercase tracking-wider text-gray-400 sm:hidden">Total</span>
-                                                                <span className="text-sm font-black tabular-nums text-emerald-700">{totalMeals}</span>
+                                                                <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-600 sm:hidden">Total</span>
+                                                                <span className="text-sm font-extrabold tabular-nums text-emerald-700">{totalMeals}</span>
                                                             </div>
 
                                                             <div className="col-start-3 row-start-1 flex justify-end sm:col-start-5 sm:row-start-1">
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => setAddMembersFamilyId(row.family.id)}
-                                                                    className="inline-flex items-center gap-1 rounded-lg border border-teal-200 bg-white px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wider text-teal-700 transition-colors hover:bg-teal-50"
+                                                                    className="inline-flex items-center gap-1 rounded-lg border border-teal-200 bg-white px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-teal-700 transition-colors hover:bg-teal-50"
                                                                     aria-label={`Add family members to ${displayName} household`}
                                                                     title="Add family members"
                                                                 >
@@ -1481,7 +1481,7 @@ const proxyPickerIds = new Set<string>();
                                             "w-full py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2",
                                             selectedFamilyIds.size > 0 && !isAddingFamilyMeals
                                                 ? "bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95"
-                                                : "bg-gray-100 text-gray-400 cursor-not-allowed border border-gray-200"
+                                                : "bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200"
                                         )}
                                     >
                                         {isAddingFamilyMeals
@@ -1494,11 +1494,11 @@ const proxyPickerIds = new Set<string>();
                             </div>
 
                             {/* Bulk Meal Entry - compact rows, scannable list */}
-                            <section className="rounded-2xl border border-gray-200 bg-gray-50/60 p-4">
-                                <p className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-1 flex items-center gap-1.5">
+                            <section className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+                                <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1 flex items-center gap-1.5">
                                     <Package size={13} /> Bulk Meal Entry
                                 </p>
-                                <p className="text-[11px] text-gray-400 mb-3">Count-based entries not tied to a specific guest. RV is hidden on Wednesdays.</p>
+                                <p className="text-[11px] text-slate-600 mb-3">Count-based entries not tied to a specific guest. RV is hidden on Wednesdays.</p>
                                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                                 {MEAL_CATEGORIES.filter((category) => !(category.id === 'rv' && isWednesdayDate)).map((category) => {
                                     const Icon = category.icon;
@@ -1508,13 +1508,13 @@ const proxyPickerIds = new Set<string>();
                                     return (
                                         <div
                                             key={category.id}
-                                            className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3 sm:flex-row sm:items-center"
+                                            className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:flex-row sm:items-center"
                                         >
                                             <div className="flex items-center gap-3 min-w-0 flex-1">
                                                 <div className={cn(
                                                     "p-2.5 rounded-xl shrink-0",
                                                     category.color === 'orange' && "bg-orange-100 text-orange-600",
-                                                    category.color === 'purple' && "bg-purple-100 text-purple-600",
+                                                    category.color === 'purple' && "bg-slate-100 text-slate-700",
                                                     category.color === 'blue' && "bg-blue-100 text-blue-600",
                                                     category.color === 'amber' && "bg-amber-100 text-amber-600",
                                                     category.color === 'emerald' && "bg-emerald-100 text-emerald-600",
@@ -1523,17 +1523,17 @@ const proxyPickerIds = new Set<string>();
                                                     <Icon size={18} />
                                                 </div>
                                                 <div className="min-w-0">
-                                                    <p className="font-bold text-gray-900 text-sm truncate">{category.label}</p>
-                                                    <p className="text-[11px] text-gray-500 truncate">{category.description}</p>
+                                                    <p className="font-bold text-slate-900 text-sm truncate">{category.label}</p>
+                                                    <p className="text-[11px] text-slate-500 truncate">{category.description}</p>
                                                 </div>
                                             </div>
 
                                             <div className="flex items-center gap-2 sm:shrink-0">
-                                                <div className="flex items-center gap-1 rounded-xl border border-gray-200 bg-gray-50 p-0.5">
+                                                <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-0.5">
                                                     <button
                                                         onClick={() => setQuantities(prev => ({ ...prev, [category.id]: Math.max(0, qty - 10) }))}
                                                         aria-label={`Decrease ${category.label} quantity by 10`}
-                                                        className="p-2 rounded-lg hover:bg-white text-gray-400 hover:text-gray-900 transition-colors shrink-0"
+                                                        className="p-2 rounded-lg hover:bg-white text-slate-400 hover:text-slate-900 transition-colors shrink-0"
                                                     >
                                                         <Minus size={14} />
                                                     </button>
@@ -1541,7 +1541,7 @@ const proxyPickerIds = new Set<string>();
                                                         type="number"
                                                         value={qty || ''}
                                                         onChange={(e) => setQuantities(prev => ({ ...prev, [category.id]: parseInt(e.target.value) || 0 }))}
-                                                        className="w-16 text-center font-bold text-base text-gray-900 bg-transparent focus:outline-none placeholder-gray-200"
+                                                        className="w-16 text-center font-bold text-base text-slate-900 bg-transparent focus:outline-none placeholder-slate-200"
                                                         placeholder="0"
                                                         min={0}
                                                         aria-label={`${category.label} quantity`}
@@ -1549,7 +1549,7 @@ const proxyPickerIds = new Set<string>();
                                                     <button
                                                         onClick={() => setQuantities(prev => ({ ...prev, [category.id]: qty + 10 }))}
                                                         aria-label={`Increase ${category.label} quantity by 10`}
-                                                        className="p-2 rounded-lg hover:bg-white text-gray-400 hover:text-gray-900 transition-colors shrink-0"
+                                                        className="p-2 rounded-lg hover:bg-white text-slate-400 hover:text-slate-900 transition-colors shrink-0"
                                                     >
                                                         <Plus size={14} />
                                                     </button>
@@ -1561,8 +1561,8 @@ const proxyPickerIds = new Set<string>();
                                                     className={cn(
                                                         "w-24 py-2.5 rounded-xl font-bold text-xs transition-all shrink-0",
                                                         qty > 0
-                                                            ? "bg-gray-900 text-white hover:bg-gray-800 active:scale-95"
-                                                            : "bg-gray-100 text-gray-400 cursor-not-allowed border border-gray-200"
+                                                            ? "bg-slate-900 text-white hover:bg-slate-800 active:scale-95"
+                                                            : "bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200"
                                                     )}
                                                 >
                                                     {isAdding ? 'Adding...' : 'Add'}
@@ -1579,7 +1579,7 @@ const proxyPickerIds = new Set<string>();
             </AnimatePresence>
 
             {/* Service Summary */}
-            <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-sm space-y-5">
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-5">
                 <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
                     <StatCard label="Total Meals" value={dayMetrics.total} color="emerald" icon={Utensils} />
                     <StatCard label="Guests Served" value={dayMetrics.uniqueGuests} color="purple" icon={User} />
@@ -1591,52 +1591,52 @@ const proxyPickerIds = new Set<string>();
 
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
                     {/* Proxy pickups: headline metrics plus who picked up for whom */}
-                    <div className="rounded-2xl border border-gray-200 bg-white p-4">
+                    <div className="rounded-2xl border border-slate-200 bg-white p-4">
                         <div className="flex flex-col gap-3">
                             <div>
-                                <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500">
-                                    <span className="w-2 h-2 rounded-full bg-indigo-500" aria-hidden />
+                                <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+                                    <span className="w-2 h-2 rounded-full bg-emerald-600" aria-hidden />
                                     Proxy Pickup Activity
                                 </p>
                                 {dayMetrics.proxyPickups > 0 ? (
                                     <>
-                                        <p className="mt-1 text-xl font-bold tracking-tight text-indigo-700">
+                                        <p className="mt-1 text-xl font-bold tracking-tight text-emerald-800">
                                             {dayMetrics.proxyPickerCount.toLocaleString()} {dayMetrics.proxyPickerCount === 1 ? 'person' : 'people'} picked up {dayMetrics.proxyPickups.toLocaleString()} meal{dayMetrics.proxyPickups === 1 ? '' : 's'} for others
                                         </p>
-                                        <p className="mt-1 text-xs font-medium text-gray-500">
+                                        <p className="mt-1 text-xs font-medium text-slate-500">
                                             {dayMetrics.proxyPickerSelfMeals.toLocaleString()} meal{dayMetrics.proxyPickerSelfMeals === 1 ? '' : 's'} also collected for themselves · {dayMetrics.proxyPickupPercent}% of guest meals.
                                         </p>
                                     </>
                                 ) : mealsDataIsLoaded ? (
-                                    <p className="mt-1 text-xl font-bold tracking-tight text-indigo-700">
+                                    <p className="mt-1 text-xl font-bold tracking-tight text-slate-800">
                                         No proxy pickups logged for this date.
                                     </p>
                                 ) : (
-                                    <p className="mt-1 text-xl font-bold tracking-tight text-gray-400 animate-pulse">
+                                    <p className="mt-1 text-xl font-bold tracking-tight text-slate-600 animate-pulse">
                                         Loading pickup activity…
                                     </p>
                                 )}
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center">
-                                <CompactStat label="Proxy Pickers" value={dayMetrics.proxyPickerCount} color="indigo" icon={Users} />
-                                <CompactStat label="Self Meals" value={dayMetrics.proxyPickerSelfMeals} color="blue" icon={User} />
+                                <CompactStat label="Proxy Pickers" value={dayMetrics.proxyPickerCount} color="emerald" icon={Users} />
+                                <CompactStat label="Self Meals" value={dayMetrics.proxyPickerSelfMeals} color="teal" icon={User} />
                                 <CompactStat label="Collective Pickups" value={dayMetrics.proxyPickups} color="emerald" icon={HandshakeIcon} />
                             </div>
                             {proxyPickupDetail.length > 0 && (
-                                <div className="rounded-xl border border-gray-200 bg-gray-50/60 divide-y divide-gray-100 max-h-56 overflow-y-auto">
+                                <div className="rounded-xl border border-slate-200 bg-slate-50/60 divide-y divide-slate-100 max-h-56 overflow-y-auto">
                                     {proxyPickupDetail.map((pickup) => (
                                         <div key={pickup.id} className="flex items-center gap-3 px-3 py-2">
-                                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
                                                 <Handshake size={14} aria-hidden />
                                             </span>
-                                            <p className="min-w-0 flex-1 text-xs font-bold text-gray-700 truncate">
-                                                <span className="text-indigo-700">{pickup.picker}</span>
+                                            <p className="min-w-0 flex-1 text-xs font-bold text-slate-700 truncate">
+                                                <span className="text-emerald-800">{pickup.picker}</span>
                                                 {' picked up '}
                                                 {pickup.count} meal{pickup.count !== 1 ? 's' : ''}
                                                 {' for '}
-                                                <span className="text-indigo-700">{pickup.recipient}</span>
+                                                <span className="text-emerald-800">{pickup.recipient}</span>
                                             </p>
-                                            <span className="shrink-0 text-[10px] font-black uppercase tracking-wider text-gray-400">
+                                            <span className="shrink-0 text-[10px] font-extrabold uppercase tracking-wider text-slate-600">
                                                 {pickup.pickedUpAt ? formatTimeInPacific(pickup.pickedUpAt, { hour: '2-digit', minute: '2-digit' }) : '—'}
                                             </span>
                                         </div>
@@ -1647,10 +1647,10 @@ const proxyPickerIds = new Set<string>();
                     </div>
 
                     {/* Lunch bags: per-guest assignment with times */}
-                    <div className="rounded-2xl border border-gray-200 bg-white p-4">
+                    <div className="rounded-2xl border border-slate-200 bg-white p-4">
                         <div className="flex flex-col gap-3">
                             <div>
-                                <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500">
+                                <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
                                     <span className="w-2 h-2 rounded-full bg-emerald-500" aria-hidden />
                                     Lunch Bag Assignments
                                 </p>
@@ -1659,7 +1659,7 @@ const proxyPickerIds = new Set<string>();
                                         <p className="mt-1 text-xl font-bold tracking-tight text-emerald-700">
                                             {dayMetrics.lunchBagCount.toLocaleString()} lunch bag{dayMetrics.lunchBagCount === 1 ? '' : 's'} handed out
                                         </p>
-                                        <p className="mt-1 text-xs font-medium text-gray-500">
+                                        <p className="mt-1 text-xs font-medium text-slate-500">
                                             {lunchBagDetail.assignedCount.toLocaleString()} assigned to guests · {lunchBagDetail.bulkCount.toLocaleString()} from bulk entries.
                                         </p>
                                     </>
@@ -1668,25 +1668,25 @@ const proxyPickerIds = new Set<string>();
                                         No lunch bags logged for this date.
                                     </p>
                                 ) : (
-                                    <p className="mt-1 text-xl font-bold tracking-tight text-gray-400 animate-pulse">
+                                    <p className="mt-1 text-xl font-bold tracking-tight text-slate-600 animate-pulse">
                                         Loading lunch bag activity…
                                     </p>
                                 )}
                             </div>
                             {lunchBagDetail.bags.length > 0 && (
-                                <div className="rounded-xl border border-gray-200 bg-gray-50/60 divide-y divide-gray-100 max-h-72 overflow-y-auto">
+                                <div className="rounded-xl border border-slate-200 bg-slate-50/60 divide-y divide-slate-100 max-h-72 overflow-y-auto">
                                     {lunchBagDetail.bags.map((bag) => (
                                         <div key={bag.id} className="flex items-center gap-3 px-3 py-2">
                                             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
                                                 <Package size={14} aria-hidden />
                                             </span>
-                                            <p className="min-w-0 flex-1 text-xs font-bold text-gray-700 truncate">
+                                            <p className="min-w-0 flex-1 text-xs font-bold text-slate-700 truncate">
                                                 {bag.guestName
                                                     ? <span className="text-emerald-700">{bag.guestName}</span>
-                                                    : <span className="text-gray-500">Bulk entry</span>}
-                                                {bag.count > 1 && <span className="text-gray-400"> · {bag.count} bags</span>}
+                                                    : <span className="text-slate-500">Bulk entry</span>}
+                                                {bag.count > 1 && <span className="text-slate-600"> · {bag.count} bags</span>}
                                             </p>
-                                            <span className="shrink-0 text-[10px] font-black uppercase tracking-wider text-gray-400">
+                                            <span className="shrink-0 text-[10px] font-extrabold uppercase tracking-wider text-slate-600">
                                                 {bag.assignedAt ? formatTimeInPacific(bag.assignedAt, { hour: '2-digit', minute: '2-digit' }) : '—'}
                                             </span>
                                         </div>
@@ -1697,10 +1697,10 @@ const proxyPickerIds = new Set<string>();
                     </div>
                 </div>
 
-                <div className="border-t border-gray-100 pt-4">
+                <div className="border-t border-slate-100 pt-4">
                     <div className="flex items-baseline justify-between gap-3 mb-3">
-                        <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">Service Mix</p>
-                        <p className="text-[11px] font-medium text-gray-400 uppercase tracking-wider">{dayMetrics.total.toLocaleString()} meals served</p>
+                        <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Service Mix</p>
+                        <p className="text-[11px] font-medium text-slate-600 uppercase tracking-wider">{dayMetrics.total.toLocaleString()} meals served</p>
                     </div>
                     <div className="space-y-2">
                         {serviceMix.items.map(({ label, value, icon: Icon, iconClass, barClass }) => (
@@ -1712,14 +1712,14 @@ const proxyPickerIds = new Set<string>();
                                 >
                                     <Icon size={14} strokeWidth={2.25} aria-hidden />
                                 </span>
-                                <span className="w-20 sm:w-28 shrink-0 text-[10px] font-bold text-gray-500 uppercase tracking-wider truncate">{label}</span>
-                                <div className="flex-1 h-2.5 rounded-full bg-gray-100 overflow-hidden">
+                                <span className="w-20 sm:w-28 shrink-0 text-[10px] font-bold text-slate-500 uppercase tracking-wider truncate">{label}</span>
+                                <div className="flex-1 h-2.5 rounded-full bg-slate-100 overflow-hidden">
                                     <div
                                         className={cn("h-full rounded-full transition-[width] duration-300", barClass)}
                                         style={{ width: `${Math.round((value / serviceMix.max) * 100)}%` }}
                                     />
                                 </div>
-                                <span className="w-12 shrink-0 text-right text-sm font-black text-gray-700">{value.toLocaleString()}</span>
+                                <span className="w-12 shrink-0 text-right text-sm font-extrabold text-slate-700">{value.toLocaleString()}</span>
                             </div>
                         ))}
                     </div>
@@ -1727,18 +1727,18 @@ const proxyPickerIds = new Set<string>();
             </div>
 
             {/* History List */}
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-                <div className="px-4 sm:px-5 py-3.5 border-b border-gray-100 flex items-center justify-between flex-wrap gap-3">
-                    <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-                        <History size={15} className="text-gray-400" /> Activity Log ({filteredHistory.length}{activityFilter !== 'all' ? ` of ${history.length}` : ''})
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div className="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex items-center justify-between flex-wrap gap-3">
+                    <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                        <History size={15} className="text-slate-400" /> Activity Log ({filteredHistory.length}{activityFilter !== 'all' ? ` of ${history.length}` : ''})
                     </h3>
                     <div className="flex items-center gap-2">
-                        <div className="flex items-center gap-2 bg-gray-50 rounded-xl border border-gray-200 px-2 py-1.5">
-                            <Filter size={12} className="text-gray-400" />
+                        <div className="flex items-center gap-2 bg-slate-50 rounded-xl border border-slate-200 px-2 py-1.5">
+                            <Filter size={12} className="text-slate-400" />
                             <select
                                 value={activityFilter}
                                 onChange={(e) => setActivityFilter(e.target.value)}
-                                className="text-xs font-bold text-gray-700 bg-transparent border-none outline-none cursor-pointer pr-1"
+                                className="text-xs font-bold text-slate-700 bg-transparent border-none outline-none cursor-pointer pr-1"
                                 aria-label="Filter activity log"
                             >
                                 <option value="all">All Types</option>
@@ -1759,7 +1759,7 @@ const proxyPickerIds = new Set<string>();
                                 className={cn(
                                     "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all",
                                     isBatchDeleting
-                                        ? "bg-gray-100 text-gray-400 cursor-not-allowed border border-gray-200"
+                                        ? "bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200"
                                         : "bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200"
                                 )}
                             >
@@ -1770,7 +1770,7 @@ const proxyPickerIds = new Set<string>();
                     </div>
                 </div>
 
-                <div className="divide-y divide-gray-100 max-h-[600px] overflow-y-auto">
+                <div className="divide-y divide-slate-100 max-h-[600px] overflow-y-auto">
                     <AnimatePresence mode="popLayout">
                         {filteredHistory.map((record) => {
                             const Icon = getRecordIcon(record.type);
@@ -1781,7 +1781,7 @@ const proxyPickerIds = new Set<string>();
                                     initial={{ opacity: 0, x: -10 }}
                                     animate={{ opacity: 1, x: 0 }}
                                     key={record.id}
-                                    className="px-4 sm:px-5 py-3 flex items-center gap-3 hover:bg-gray-50 transition-all group"
+                                    className="px-4 sm:px-5 py-3 flex items-center gap-3 hover:bg-slate-50 transition-all group"
                                 >
                                     <div className={cn(
                                         "w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all",
@@ -1792,17 +1792,17 @@ const proxyPickerIds = new Set<string>();
 
                                     <div className="min-w-0 flex-1">
                                         <div className="flex items-center gap-2 flex-wrap">
-                                            <h4 className="font-bold text-gray-900 text-sm truncate">{getDisplayName(record)}</h4>
+                                            <h4 className="font-bold text-slate-900 text-sm truncate">{getDisplayName(record)}</h4>
                                             <span className={cn(
                                                 "px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider",
-                                                record.type === 'rv' && "bg-purple-100 text-purple-700",
+                                                record.type === 'rv' && "bg-slate-100 text-slate-700",
                                                 record.type === 'day_worker' && "bg-blue-100 text-blue-700",
                                                 record.type === 'shelter' && "bg-amber-100 text-amber-700",
                                                 record.type === 'lunch_bag' && "bg-emerald-100 text-emerald-700",
                                                 record.type === 'united_effort' && "bg-rose-100 text-rose-700",
                                                 record.type === 'family' && "bg-teal-100 text-teal-700",
                                                 record.type === 'extra' && "bg-orange-100 text-orange-700",
-                                                record.type === 'guest' && !record?.isProxyPickup && "bg-gray-100 text-gray-700",
+                                                record.type === 'guest' && !record?.isProxyPickup && "bg-slate-100 text-slate-700",
                                                 record.type === 'guest' && record?.isProxyPickup && "bg-emerald-100 text-emerald-700",
                                             )}>
                                                 {record.type === 'guest' && record?.isProxyPickup
@@ -1829,14 +1829,14 @@ const proxyPickerIds = new Set<string>();
                                                     type="number"
                                                     value={editValue}
                                                     onChange={(e) => setEditValue(parseInt(e.target.value) || 0)}
-                                                    className="w-16 px-2 py-1 text-xs font-bold border border-gray-300 rounded focus:border-emerald-500 outline-none"
+                                                    className="w-16 px-2 py-1 text-xs font-bold border border-slate-300 rounded focus:border-emerald-500 outline-none"
                                                     autoFocus
                                                 />
                                                 <button onClick={() => handleSaveEdit(record)} className="text-emerald-600 hover:text-emerald-700 font-bold text-xs">Save</button>
-                                                <button onClick={() => setEditingId(null)} className="text-gray-400 hover:text-gray-600 font-bold text-xs">Cancel</button>
+                                                <button onClick={() => setEditingId(null)} className="text-slate-600 hover:text-slate-600 font-bold text-xs">Cancel</button>
                                             </div>
                                         ) : (
-                                            <p className="text-xs text-gray-500 font-medium tabular-nums cursor-pointer hover:text-gray-800 transition-colors w-fit" onClick={() => handleEdit(record)} title="Click to edit count">
+                                            <p className="text-xs text-slate-500 font-medium tabular-nums cursor-pointer hover:text-slate-800 transition-colors w-fit" onClick={() => handleEdit(record)} title="Click to edit count">
                                                 {record.type === 'family'
                                                     ? `${(record as any).mealsPerMember || 0} per member · ${record.count} total`
                                                     : `${record.count} Meal${record.count > 1 ? 's' : ''}`
@@ -1856,7 +1856,7 @@ const proxyPickerIds = new Set<string>();
                                         <div className="flex items-center gap-1 opacity-40 group-hover:opacity-100 focus-within:opacity-100 transition-opacity shrink-0">
                                             <button
                                                 onClick={() => handleEdit(record)}
-                                                className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
+                                                className="p-2 text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-all"
                                                 title="Edit Record"
                                                 aria-label="Edit Record"
                                             >
@@ -1864,7 +1864,7 @@ const proxyPickerIds = new Set<string>();
                                             </button>
                                             <button
                                                 onClick={() => handleDelete(record)}
-                                                className="p-2 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
+                                                className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
                                                 title="Delete Record"
                                                 aria-label="Delete Record"
                                             >
@@ -1879,10 +1879,10 @@ const proxyPickerIds = new Set<string>();
 
                     {filteredHistory.length === 0 && (
                         <div className="py-16 text-center">
-                            <div className="w-14 h-14 rounded-full bg-gray-50 flex items-center justify-center mx-auto mb-3">
-                                <Utensils size={24} className="text-gray-300" />
+                            <div className="w-14 h-14 rounded-full bg-slate-50 flex items-center justify-center mx-auto mb-3">
+                                <Utensils size={24} className="text-slate-300" />
                             </div>
-                            <p className="font-bold text-sm text-gray-400">
+                            <p className="font-bold text-sm text-slate-600">
                                 {activityFilter !== 'all' ? `No ${activityFilter.replace('_', ' ')} records for this date` : 'No meals logged for this date'}
                             </p>
                         </div>
@@ -1912,8 +1912,8 @@ type IconComponentType = LucideIcon | React.ComponentType<{
 const STAT_COLOR_STYLES: Record<StatColor, { text: string; chip: string }> = {
     emerald: { text: 'text-emerald-600', chip: 'bg-emerald-50 text-emerald-600' },
     blue: { text: 'text-blue-600', chip: 'bg-blue-50 text-blue-600' },
-    indigo: { text: 'text-indigo-600', chip: 'bg-indigo-50 text-indigo-600' },
-    purple: { text: 'text-purple-600', chip: 'bg-purple-50 text-purple-600' },
+    indigo: { text: 'text-emerald-700', chip: 'bg-emerald-50 text-emerald-700' },
+    purple: { text: 'text-slate-700', chip: 'bg-slate-100 text-slate-700' },
     sky: { text: 'text-sky-600', chip: 'bg-sky-50 text-sky-600' },
     amber: { text: 'text-amber-600', chip: 'bg-amber-50 text-amber-600' },
     rose: { text: 'text-rose-600', chip: 'bg-rose-50 text-rose-600' },
@@ -1924,7 +1924,7 @@ function StatCard({ label, value, color, icon: Icon }: { label: string, value: n
     const styles = STAT_COLOR_STYLES[color];
 
     return (
-        <div className="rounded-xl border border-gray-200 bg-white p-3 flex items-center gap-3 min-w-0">
+        <div className="rounded-xl border border-slate-200 bg-white p-3 flex items-center gap-3 min-w-0">
             <span
                 aria-label={`${label} icon`}
                 role="img"
@@ -1933,7 +1933,7 @@ function StatCard({ label, value, color, icon: Icon }: { label: string, value: n
                 <Icon size={17} strokeWidth={2.25} aria-hidden />
             </span>
             <div className="min-w-0">
-                <p className="text-[11px] font-semibold text-gray-500 leading-tight truncate">{label}</p>
+                <p className="text-[11px] font-semibold text-slate-500 leading-tight truncate">{label}</p>
                 <p className={cn("text-xl font-bold tracking-tight tabular-nums leading-tight", styles.text)}>{value.toLocaleString()}</p>
             </div>
         </div>
@@ -1944,7 +1944,7 @@ function CompactStat({ label, value, color, icon: Icon }: { label: string, value
     const styles = STAT_COLOR_STYLES[color];
 
     return (
-        <div className="rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2 flex items-center justify-between gap-3">
+        <div className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 flex items-center justify-between gap-3">
             <span className="min-w-0 flex items-center gap-2">
                 <span
                     aria-label={`${label} icon`}
@@ -1953,7 +1953,7 @@ function CompactStat({ label, value, color, icon: Icon }: { label: string, value
                 >
                     <Icon size={13} strokeWidth={2.25} aria-hidden />
                 </span>
-                <span className="truncate text-[11px] font-semibold text-gray-500">{label}</span>
+                <span className="truncate text-[11px] font-semibold text-slate-500">{label}</span>
             </span>
             <span className={cn('text-sm font-bold tabular-nums', styles.text)}>{value.toLocaleString()}</span>
         </div>

@@ -78,11 +78,11 @@ export function BanManagementModal({ guest, onClose }: BanManagementModalProps) 
                 initial={{ opacity: 0, scale: 0.95, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                className="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-gray-100"
+                className="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-xl border border-slate-100"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
-                <div className="p-6 border-b border-gray-100 flex items-center justify-between">
+                <div className="p-6 border-b border-slate-100 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <div className={cn(
                             "w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-lg",
@@ -91,10 +91,10 @@ export function BanManagementModal({ guest, onClose }: BanManagementModalProps) 
                             <Ban size={28} />
                         </div>
                         <div>
-                            <h2 className="text-2xl font-black text-gray-900 tracking-tight">
+                            <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
                                 {isBanned ? 'Manage Ban' : 'Ban Guest'}
                             </h2>
-                            <p className="text-sm text-gray-500 font-medium">
+                            <p className="text-sm text-slate-500 font-medium">
                                 {guest.preferredName || guest.name}
                             </p>
                         </div>
@@ -102,7 +102,7 @@ export function BanManagementModal({ guest, onClose }: BanManagementModalProps) 
                     <button
                         onClick={onClose}
                         disabled={isPending}
-                        className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition-all"
+                        className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-all"
                     >
                         <X size={24} />
                     </button>
@@ -116,7 +116,7 @@ export function BanManagementModal({ guest, onClose }: BanManagementModalProps) 
 
                     {/* Ban Until Date */}
                     <div>
-                        <label className="block text-xs font-black text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-2">
+                        <label className="block text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-2">
                             <Calendar size={14} />
                             Ban Until
                         </label>
@@ -125,13 +125,13 @@ export function BanManagementModal({ guest, onClose }: BanManagementModalProps) 
                             value={banUntil}
                             onChange={(e) => setBanUntil(e.target.value)}
                             min={new Date().toISOString().split('T')[0]}
-                            className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-red-500 focus:ring-4 focus:ring-red-500/10 transition-all font-bold outline-none"
+                            className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-red-500 focus:ring-4 focus:ring-red-500/10 transition-all font-bold outline-none"
                         />
                     </div>
 
                     {/* Ban Reason */}
                     <div>
-                        <label className="block text-xs font-black text-gray-500 uppercase tracking-wider mb-2">
+                        <label className="block text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2">
                             Reason for Ban *
                         </label>
                         <textarea
@@ -139,20 +139,20 @@ export function BanManagementModal({ guest, onClose }: BanManagementModalProps) 
                             onChange={(e) => setBanReason(e.target.value)}
                             rows={3}
                             placeholder="Describe the reason for the ban..."
-                            className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-red-500 focus:ring-4 focus:ring-red-500/10 transition-all font-medium outline-none resize-none"
+                            className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-red-500 focus:ring-4 focus:ring-red-500/10 transition-all font-medium outline-none resize-none"
                         />
                     </div>
 
                     {/* Program-Specific Bans */}
                     <div>
-                        <label className="block text-xs font-black text-gray-500 uppercase tracking-wider mb-3">
+                        <label className="block text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-3">
                             Ban From Specific Programs (optional)
                         </label>
-                        <p className="text-xs text-gray-400 mb-3">Leave all unchecked for a blanket ban from all services.</p>
+                        <p className="text-xs text-slate-600 mb-3">Leave all unchecked for a blanket ban from all services.</p>
                         <div className="grid grid-cols-2 gap-3">
                             <label className={cn(
                                 "flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all",
-                                bannedFromMeals ? "border-red-400 bg-red-50" : "border-gray-200 hover:border-gray-300"
+                                bannedFromMeals ? "border-red-400 bg-red-50" : "border-slate-200 hover:border-slate-300"
                             )}>
                                 <input
                                     type="checkbox"
@@ -160,12 +160,12 @@ export function BanManagementModal({ guest, onClose }: BanManagementModalProps) 
                                     onChange={(e) => setBannedFromMeals(e.target.checked)}
                                     className="sr-only"
                                 />
-                                <Utensils size={20} className={bannedFromMeals ? "text-red-500" : "text-gray-400"} />
-                                <span className={cn("font-bold text-sm", bannedFromMeals ? "text-red-700" : "text-gray-600")}>Meals</span>
+                                <Utensils size={20} className={bannedFromMeals ? "text-red-500" : "text-slate-400"} />
+                                <span className={cn("font-bold text-sm", bannedFromMeals ? "text-red-700" : "text-slate-600")}>Meals</span>
                             </label>
                             <label className={cn(
                                 "flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all",
-                                bannedFromShower ? "border-red-400 bg-red-50" : "border-gray-200 hover:border-gray-300"
+                                bannedFromShower ? "border-red-400 bg-red-50" : "border-slate-200 hover:border-slate-300"
                             )}>
                                 <input
                                     type="checkbox"
@@ -173,12 +173,12 @@ export function BanManagementModal({ guest, onClose }: BanManagementModalProps) 
                                     onChange={(e) => setBannedFromShower(e.target.checked)}
                                     className="sr-only"
                                 />
-                                <ShowerHead size={20} className={bannedFromShower ? "text-red-500" : "text-gray-400"} />
-                                <span className={cn("font-bold text-sm", bannedFromShower ? "text-red-700" : "text-gray-600")}>Showers</span>
+                                <ShowerHead size={20} className={bannedFromShower ? "text-red-500" : "text-slate-400"} />
+                                <span className={cn("font-bold text-sm", bannedFromShower ? "text-red-700" : "text-slate-600")}>Showers</span>
                             </label>
                             <label className={cn(
                                 "flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all",
-                                bannedFromLaundry ? "border-red-400 bg-red-50" : "border-gray-200 hover:border-gray-300"
+                                bannedFromLaundry ? "border-red-400 bg-red-50" : "border-slate-200 hover:border-slate-300"
                             )}>
                                 <input
                                     type="checkbox"
@@ -186,12 +186,12 @@ export function BanManagementModal({ guest, onClose }: BanManagementModalProps) 
                                     onChange={(e) => setBannedFromLaundry(e.target.checked)}
                                     className="sr-only"
                                 />
-                                <WashingMachine size={20} className={bannedFromLaundry ? "text-red-500" : "text-gray-400"} />
-                                <span className={cn("font-bold text-sm", bannedFromLaundry ? "text-red-700" : "text-gray-600")}>Laundry</span>
+                                <WashingMachine size={20} className={bannedFromLaundry ? "text-red-500" : "text-slate-400"} />
+                                <span className={cn("font-bold text-sm", bannedFromLaundry ? "text-red-700" : "text-slate-600")}>Laundry</span>
                             </label>
                             <label className={cn(
                                 "flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all",
-                                bannedFromBicycle ? "border-red-400 bg-red-50" : "border-gray-200 hover:border-gray-300"
+                                bannedFromBicycle ? "border-red-400 bg-red-50" : "border-slate-200 hover:border-slate-300"
                             )}>
                                 <input
                                     type="checkbox"
@@ -199,15 +199,15 @@ export function BanManagementModal({ guest, onClose }: BanManagementModalProps) 
                                     onChange={(e) => setBannedFromBicycle(e.target.checked)}
                                     className="sr-only"
                                 />
-                                <Bike size={20} className={bannedFromBicycle ? "text-red-500" : "text-gray-400"} />
-                                <span className={cn("font-bold text-sm", bannedFromBicycle ? "text-red-700" : "text-gray-600")}>Bicycle</span>
+                                <Bike size={20} className={bannedFromBicycle ? "text-red-500" : "text-slate-400"} />
+                                <span className={cn("font-bold text-sm", bannedFromBicycle ? "text-red-700" : "text-slate-600")}>Bicycle</span>
                             </label>
                         </div>
                     </div>
                 </div>
 
                 {/* Footer */}
-                <div className="p-6 border-t border-gray-100 bg-gray-50 flex items-center justify-between gap-3">
+                <div className="p-6 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-3">
                     {isBanned && (
                         <button
                             onClick={handleLiftBan}
@@ -221,7 +221,7 @@ export function BanManagementModal({ guest, onClose }: BanManagementModalProps) 
                         <button
                             onClick={onClose}
                             disabled={isPending}
-                            className="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-600 hover:bg-gray-200 transition-all disabled:opacity-50"
+                            className="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-200 transition-all disabled:opacity-50"
                         >
                             Cancel
                         </button>

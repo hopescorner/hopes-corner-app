@@ -390,14 +390,14 @@ export function HolidayReport() {
                 Refresh failed. These totals may be out of date.
             </p>}
             {/* Header Hub */}
-            <div className="bg-gradient-to-r from-pink-900 via-purple-900 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="bg-gradient-to-br from-emerald-800 to-emerald-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div className="space-y-2">
-                    <div className="inline-flex items-center gap-2 bg-pink-500/20 text-pink-300 border border-pink-400/30 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+                    <div className="inline-flex items-center gap-2 bg-white/10 text-emerald-100 border border-white/20 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
                         <Gift className="w-3.5 h-3.5" />
                         <span>Annual Holiday Toy &amp; Gift Distribution</span>
                     </div>
-                    <h2 className="text-2xl sm:text-3xl font-black tracking-tight">Holiday Program Executive Report</h2>
-                    <p className="text-pink-200 text-xs sm:text-sm max-w-2xl leading-relaxed">
+                    <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Holiday Program Executive Report</h2>
+                    <p className="text-emerald-100/85 text-xs sm:text-sm max-w-2xl leading-relaxed">
                         Comprehensive community distribution metrics, child age demographics, geographical breakdown, and family check-in attendance.
                     </p>
                 </div>
@@ -406,9 +406,9 @@ export function HolidayReport() {
                     <button
                         type="button"
                         onClick={handleExportCSV}
-                        className="inline-flex items-center gap-2 bg-white text-slate-900 hover:bg-slate-100 text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-md transition-all active:scale-95"
+                        className="inline-flex items-center gap-2 bg-white text-emerald-900 hover:bg-emerald-50 text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-md transition-all active:scale-95"
                     >
-                        <Download className="w-4 h-4 text-pink-600" />
+                        <Download className="w-4 h-4 text-emerald-700" />
                         <span>Export CSV Report</span>
                     </button>
                     <button
@@ -445,7 +445,7 @@ export function HolidayReport() {
                                     <Gift className="w-5 h-5" aria-hidden="true" />
                                 </div>
                                 <div>
-                                    <h3 className="text-sm font-black uppercase tracking-wider text-emerald-950">
+                                    <h3 className="text-sm font-extrabold uppercase tracking-wider text-emerald-950">
                                         Event-Day Gifts Handed Out
                                     </h3>
                                     <p className="text-xs text-emerald-800/90">
@@ -454,7 +454,7 @@ export function HolidayReport() {
                                 </div>
                             </div>
                             <div className="text-left sm:text-right">
-                                <span className="text-2xl font-black text-emerald-950">
+                                <span className="text-2xl font-extrabold text-emerald-950">
                                     {giftsOut}
                                 </span>
                                 <span className="text-sm font-bold text-emerald-700">
@@ -475,7 +475,7 @@ export function HolidayReport() {
                                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
                                     Total Gifts Handed Out
                                 </span>
-                                <span className="text-xl font-black text-emerald-950 mt-0.5 block">
+                                <span className="text-xl font-extrabold text-emerald-950 mt-0.5 block">
                                     {giftsOut}
                                 </span>
                                 <span className="text-[11px] font-semibold text-emerald-700">
@@ -486,10 +486,10 @@ export function HolidayReport() {
                                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
                                     Toys Handed Out (All Ages)
                                 </span>
-                                <span className="text-xl font-black text-purple-900 mt-0.5 block">
+                                <span className="text-xl font-extrabold text-slate-900 mt-0.5 block">
                                     {toysOut}
                                 </span>
-                                <span className="text-[11px] font-semibold text-purple-700">
+                                <span className="text-[11px] font-semibold text-emerald-700">
                                     Based on shopper lists
                                 </span>
                             </div>
@@ -497,10 +497,10 @@ export function HolidayReport() {
                                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
                                     Teen Gift Cards Handed Out
                                 </span>
-                                <span className="text-xl font-black text-amber-900 mt-0.5 block">
+                                <span className="text-xl font-extrabold text-slate-900 mt-0.5 block">
                                     {teenCardsOut}
                                 </span>
-                                <span className="text-[11px] font-semibold text-amber-700">
+                                <span className="text-[11px] font-semibold text-emerald-700">
                                     Of {metrics.teenCardsCount} allocated (ages 13–18)
                                 </span>
                             </div>
@@ -508,7 +508,7 @@ export function HolidayReport() {
                                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
                                     Grocery Cards Handed Out
                                 </span>
-                                <span className="text-xl font-black text-emerald-900 mt-0.5 block">
+                                <span className="text-xl font-extrabold text-slate-900 mt-0.5 block">
                                     {groceryCardsOut}
                                 </span>
                                 <span className="text-[11px] font-semibold text-emerald-700">
@@ -523,10 +523,10 @@ export function HolidayReport() {
             {/* Core Metric Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
                 <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 block">
                         Registered Families
                     </span>
-                    <div className="text-2xl font-black text-slate-900 mt-1">
+                    <div className="text-2xl font-extrabold text-slate-900 mt-1">
                         {metrics.totalRegistrations}
                     </div>
                     <span className="text-xs text-emerald-600 font-semibold">
@@ -535,22 +535,22 @@ export function HolidayReport() {
                 </div>
 
                 <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 block">
                         Total Children (0-18)
                     </span>
-                    <div className="text-2xl font-black text-purple-900 mt-1">
+                    <div className="text-2xl font-extrabold text-slate-900 mt-1">
                         {metrics.totalChildrenCount}
                     </div>
-                    <span className="text-xs text-purple-600 font-semibold">
+                    <span className="text-xs text-slate-600 font-semibold">
                         {metrics.teen13Count + metrics.teen14PlusCount} Teens (13–18)
                     </span>
                 </div>
 
                 <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 block">
                         Grocery Cards
                     </span>
-                    <div className="text-2xl font-black text-emerald-900 mt-1">
+                    <div className="text-2xl font-extrabold text-slate-900 mt-1">
                         {metrics.groceryCardsCount}
                     </div>
                     <span className="text-xs text-emerald-700 font-semibold">
@@ -559,35 +559,35 @@ export function HolidayReport() {
                 </div>
 
                 <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 block">
                         Teen Gift Cards
                     </span>
-                    <div className="text-2xl font-black text-amber-900 mt-1">
+                    <div className="text-2xl font-extrabold text-slate-900 mt-1">
                         {metrics.teenCardsCount}
                     </div>
-                    <span className="text-xs text-amber-700 font-semibold">
+                    <span className="text-xs text-emerald-700 font-semibold">
                         {metrics.checkedInTeenCardsCount ?? 0} Handed Out
                     </span>
                 </div>
 
                 <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 block">
                         Attendance Rate
                     </span>
-                    <div className="text-2xl font-black text-blue-900 mt-1">
+                    <div className="text-2xl font-extrabold text-slate-900 mt-1">
                         {checkInRate}%
                     </div>
-                    <span className="text-xs text-blue-700 font-semibold">Check-in Fulfillment</span>
+                    <span className="text-xs text-slate-600 font-semibold">Check-in Fulfillment</span>
                 </div>
 
                 <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 block">
                         Slot Capacity
                     </span>
-                    <div className="text-2xl font-black text-indigo-900 mt-1">
+                    <div className="text-2xl font-extrabold text-slate-900 mt-1">
                         {scheduledFamilies} / {HOLIDAY_TIME_SLOTS.length * MAX_PARENTS_PER_HOLIDAY_SLOT}
                     </div>
-                    <span className="text-xs text-indigo-700 font-semibold">Across 15 Time Windows</span>
+                    <span className="text-xs text-slate-600 font-semibold">Across 15 Time Windows</span>
                 </div>
             </div>
 
@@ -604,7 +604,7 @@ export function HolidayReport() {
                         </p>
                     </div>
                     <div className="text-left sm:text-right">
-                        <span className="text-lg font-black text-emerald-900">
+                        <span className="text-lg font-extrabold text-emerald-900">
                             ${giftCardSummary.totalDollars.toLocaleString()}
                         </span>
                         <span className="block text-[11px] font-semibold text-slate-500">
@@ -614,7 +614,7 @@ export function HolidayReport() {
                 </div>
 
                 {giftCardSummary.storeTotals.length === 0 ? (
-                    <p className="py-8 text-center text-xs text-slate-400">No gift cards handed out yet.</p>
+                    <p className="py-8 text-center text-xs text-slate-600">No gift cards handed out yet.</p>
                 ) : (
                     <div className="flex flex-wrap gap-2">
                         {giftCardSummary.storeTotals.map((store) => (
@@ -688,7 +688,7 @@ export function HolidayReport() {
                     </div>
 
                     {cityData.length === 0 ? (
-                        <div className="h-64 flex items-center justify-center text-slate-400 text-sm">
+                        <div className="h-64 flex items-center justify-center text-slate-600 text-sm">
                             No geographic data available
                         </div>
                     ) : (
@@ -797,7 +797,7 @@ export function HolidayReport() {
                                     </div>
                                     <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
                                         <div
-                                            className="h-full bg-purple-600 rounded-full transition-all duration-500"
+                                            className="h-full bg-emerald-600 rounded-full transition-all duration-500"
                                             style={{ width: `${pct}%` }}
                                         />
                                     </div>

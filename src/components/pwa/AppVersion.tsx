@@ -27,14 +27,14 @@ export function AppVersion() {
 
     return (
         <>
-            <div className="flex items-center justify-center gap-2 text-xs text-gray-500">
+            <div className="flex items-center justify-center gap-2 text-xs text-slate-500">
                 <span>v{APP_VERSION}</span>
-                <span className="text-gray-300">•</span>
+                <span className="text-slate-300">•</span>
                 <button
                     onClick={handleOpenModal}
                     className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full transition-colors ${hasUpdates
                         ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
-                        : 'text-gray-500 hover:text-emerald-600 hover:bg-gray-100'
+                        : 'text-slate-500 hover:text-emerald-600 hover:bg-slate-100'
                         }`}
                 >
                     <Sparkles size={12} className={hasUpdates ? 'text-emerald-500' : ''} />

@@ -98,19 +98,19 @@ export function ShowerDetailModal({ isOpen, onClose, record, guest, readOnly = f
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.95, opacity: 0 }}
-                className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col"
+                className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col"
             >
                 {/* Header */}
-                <div className="p-6 border-b border-gray-100 bg-gradient-to-r from-purple-50 to-white flex items-center justify-between">
+                <div className="p-6 border-b border-emerald-100 bg-emerald-50/50 flex items-center justify-between">
                     <div>
-                        <h2 className="text-xl font-black text-gray-900 tracking-tight">
+                        <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
                             {guest.preferredName || guest.name || 'Guest'}
                         </h2>
-                        <p className="text-sm text-gray-500 font-medium">Shower Details & Amenities</p>
+                        <p className="text-sm text-slate-500 font-medium">Shower Details & Amenities</p>
                     </div>
                     <button
                         onClick={onClose}
-                        className="min-h-11 min-w-11 p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-all"
+                        className="min-h-11 min-w-11 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-all"
                     >
                         <X size={24} />
                     </button>
@@ -122,19 +122,19 @@ export function ShowerDetailModal({ isOpen, onClose, record, guest, readOnly = f
                     <ServiceCardReminder guestId={guest.id} serviceType="shower" />
 
                     {/* Status & Waiver Section */}
-                    <div className="bg-gray-50 rounded-xl p-4 space-y-3 border border-gray-100">
+                    <div className="bg-slate-50 rounded-xl p-4 space-y-3 border border-slate-100">
                         <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">Shower Status</span>
+                            <span className="text-xs font-bold text-slate-600 uppercase tracking-widest">Shower Status</span>
                             <span className={cn(
-                                "px-2.5 py-1 rounded-full text-xs font-black uppercase tracking-widest",
+                                "px-2.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest",
                                 record.status === 'done' ? "bg-emerald-100 text-emerald-700" : "bg-sky-100 text-sky-700"
                             )}>
                                 {record.status}
                             </span>
                         </div>
                         <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">Time Slot</span>
-                            <span className="font-bold text-gray-900">{record.time || 'N/A'}</span>
+                            <span className="text-xs font-bold text-slate-600 uppercase tracking-widest">Time Slot</span>
+                            <span className="font-bold text-slate-900">{record.time || 'N/A'}</span>
                         </div>
                         
                         {/* Mark as Done Button - only show if not already done */}
@@ -162,7 +162,7 @@ export function ShowerDetailModal({ isOpen, onClose, record, guest, readOnly = f
                             </div>
                         )}
                         
-                        <div className="pt-3 border-t border-gray-200">
+                        <div className="pt-3 border-t border-slate-200">
                             <WaiverBadge 
                                 guestId={guest.id} 
                                 serviceType="shower" 
@@ -174,8 +174,8 @@ export function ShowerDetailModal({ isOpen, onClose, record, guest, readOnly = f
 
                     {/* Amenities Section */}
                     <div>
-                        <h3 className="text-lg font-black text-gray-900 mb-4 flex items-center gap-2">
-                            <Package className="text-purple-600" size={20} />
+                        <h3 className="text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+                            <Package className="text-emerald-700" size={20} />
                             Amenities & Supplies
                         </h3>
 
@@ -194,21 +194,21 @@ export function ShowerDetailModal({ isOpen, onClose, record, guest, readOnly = f
                                         className={cn(
                                             "flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all relative overflow-hidden",
                                             isAvailable
-                                                ? "bg-white border-gray-100 hover:border-purple-200 hover:bg-purple-50 hover:shadow-sm cursor-pointer active:scale-95"
-                                                : "bg-gray-100 border-gray-200 opacity-70 cursor-not-allowed"
+                                                ? "bg-white border-slate-100 hover:border-emerald-200 hover:bg-emerald-50 hover:shadow-sm cursor-pointer active:scale-95"
+                                                : "bg-slate-100 border-slate-200 opacity-70 cursor-not-allowed"
                                         )}
                                     >
                                         {isProcessing ? (
-                                            <Loader2 className="animate-spin text-purple-600 mb-1" size={item.size || 24} />
+                                            <Loader2 className="animate-spin text-emerald-700 mb-1" size={item.size || 24} />
                                         ) : (
                                             <Icon 
                                                 size={item.size || 24} 
                                                 strokeWidth={item.strokeWidth}
-                                                className={cn("mb-1", isAvailable ? "text-purple-600" : "text-gray-400")} 
+                                                className={cn("mb-1", isAvailable ? "text-emerald-700" : "text-slate-400")} 
                                             />
                                         )}
 
-                                        <span className={cn("font-bold text-sm", isAvailable ? "text-gray-900" : "text-gray-400")}>{item.label}</span>
+                                        <span className={cn("font-bold text-sm", isAvailable ? "text-slate-900" : "text-slate-600")}>{item.label}</span>
 
                                         {!isAvailable && availability.daysRemaining !== undefined && (
                                             <span className="text-sm font-bold text-amber-600 mt-1 flex items-center gap-1">
@@ -216,13 +216,13 @@ export function ShowerDetailModal({ isOpen, onClose, record, guest, readOnly = f
                                             </span>
                                         )}
                                         {!isAvailable && availability.daysRemaining === undefined && (
-                                            <span className="text-sm text-gray-400 mt-1 font-medium">
+                                            <span className="text-sm text-slate-600 mt-1 font-medium">
                                                 Limit reached
                                             </span>
                                         )}
 
                                         {isAvailable && (
-                                            <span className="text-sm text-gray-400 mt-1 font-medium">
+                                            <span className="text-sm text-slate-600 mt-1 font-medium">
                                                 {item.limit}
                                             </span>
                                         )}
@@ -235,8 +235,8 @@ export function ShowerDetailModal({ isOpen, onClose, record, guest, readOnly = f
                     {/* History Section (Recent items) */}
                     {guestItems.length > 0 && (
                         <div>
-                            <h4 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Recent Items Given</h4>
-                            <div className="bg-white border border-gray-100 rounded-xl overflow-hidden divide-y divide-gray-50">
+                            <h4 className="text-xs font-bold text-slate-600 uppercase tracking-widest mb-3">Recent Items Given</h4>
+                            <div className="bg-white border border-slate-100 rounded-xl overflow-hidden divide-y divide-slate-50">
                                 {guestItems.slice(0, 5).map((item) => {
                                     const isUndoing = undoLoading === item.id;
                                     
@@ -244,12 +244,12 @@ export function ShowerDetailModal({ isOpen, onClose, record, guest, readOnly = f
                                         <div key={item.id} className="px-4 py-2.5 flex items-center justify-between">
                                             <div className="flex items-center gap-2">
                                                 <CheckCircle size={14} className="text-emerald-500" />
-                                                <span className="capitalize font-bold text-gray-700 text-sm">
+                                                <span className="capitalize font-bold text-slate-700 text-sm">
                                                     {item.itemKey.replace('_', ' ')}
                                                 </span>
                                             </div>
                                             <div className="flex items-center gap-2">
-                                                <span className="text-xs text-gray-400 font-medium">
+                                                <span className="text-xs text-slate-600 font-medium">
                                                     {new Date(item.distributedAt).toLocaleDateString()}
                                                 </span>
                                                 <button

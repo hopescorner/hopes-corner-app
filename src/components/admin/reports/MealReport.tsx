@@ -73,18 +73,18 @@ const AGE_GROUP_COLORS = {
 const CustomTooltip = ({ active, payload, label }: { active?: boolean; payload?: Array<{ name: string; value: number; color: string; dataKey: string }>; label?: string }) => {
     if (active && payload && payload.length) {
         return (
-            <div className="bg-white p-4 border border-gray-200 shadow-xl rounded-xl z-50 text-sm">
-                <p className="font-bold text-gray-800 mb-2">{label}</p>
+            <div className="bg-white p-4 border border-slate-200 shadow-xl rounded-xl z-50 text-sm">
+                <p className="font-bold text-slate-800 mb-2">{label}</p>
                 {payload.map((entry) => (
                     <div key={entry.name} className="flex items-center gap-2 mb-1">
                         <div className="w-3 h-3 rounded-full" style={{ backgroundColor: entry.color }} />
-                        <span className="text-gray-600">{entry.name}:</span>
+                        <span className="text-slate-600">{entry.name}:</span>
                         <span className="font-semibold">{entry.value}</span>
                     </div>
                 ))}
-                <div className="mt-2 pt-2 border-t border-gray-100 flex justify-between">
-                    <span className="text-gray-500 font-medium">Total:</span>
-                    <span className="font-bold text-gray-900">
+                <div className="mt-2 pt-2 border-t border-slate-100 flex justify-between">
+                    <span className="text-slate-500 font-medium">Total:</span>
+                    <span className="font-bold text-slate-900">
                         {payload.reduce((sum: number, entry) =>
                             entry.dataKey === 'uniqueGuests' ? sum : sum + entry.value
                             , 0)}
@@ -316,15 +316,15 @@ export const MealReport = () => {
     return (
         <div className="space-y-6">
             {/* Header / Controls */}
-            <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
                 <div className="flex flex-col lg:flex-row justify-between lg:items-center gap-6">
                     <div className="flex items-center gap-4">
                         <div className="bg-emerald-100 p-3 rounded-xl text-emerald-600">
                             <Utensils size={24} />
                         </div>
                         <div>
-                            <h2 className="text-2xl font-bold text-gray-900">Meal Services Report</h2>
-                            <p className="text-gray-500">Analyze meal distribution trends and volume</p>
+                            <h2 className="text-2xl font-bold text-slate-900">Meal Services Report</h2>
+                            <p className="text-slate-500">Analyze meal distribution trends and volume</p>
                         </div>
                     </div>
 
@@ -333,25 +333,25 @@ export const MealReport = () => {
                         {!isCurrentMonth && (
                             <button
                                 onClick={goToCurrentMonth}
-                                className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
+                                className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors"
                             >
                                 <RotateCcw size={16} />
                                 Current
                             </button>
                         )}
-                        <div className="flex items-center gap-2 bg-gray-50 p-1.5 rounded-xl border border-gray-200">
+                        <div className="flex items-center gap-2 bg-slate-50 p-1.5 rounded-xl border border-slate-200">
                             <button
                                 onClick={() => shiftMonth(-1)}
-                                className="p-2 hover:bg-white hover:shadow-sm rounded-lg transition-all text-gray-600"
+                                className="p-2 hover:bg-white hover:shadow-sm rounded-lg transition-all text-slate-600"
                             >
                                 <ChevronLeft size={20} />
                             </button>
-                            <span className="min-w-[140px] text-center font-bold text-gray-900">
+                            <span className="min-w-[140px] text-center font-bold text-slate-900">
                                 {months[selectedMonth]} {selectedYear}
                             </span>
                             <button
                                 onClick={() => shiftMonth(1)}
-                                className="p-2 hover:bg-white hover:shadow-sm rounded-lg transition-all text-gray-600"
+                                className="p-2 hover:bg-white hover:shadow-sm rounded-lg transition-all text-slate-600"
                                 disabled={isCurrentMonth}
                             >
                                 <ChevronRight size={20} />
@@ -363,7 +363,7 @@ export const MealReport = () => {
                 <div className="mt-8 flex flex-col lg:flex-row gap-8">
                     {/* Days Filter */}
                     <div>
-                        <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3 block">
+                        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 block">
                             Service Days
                         </label>
                         <div className="flex gap-2">
@@ -376,8 +376,8 @@ export const MealReport = () => {
                                         className={cn(
                                             "px-4 py-2 rounded-lg text-sm font-bold border transition-all",
                                             isSelected
-                                                ? "bg-gray-900 text-white border-gray-900"
-                                                : "bg-white text-gray-500 border-gray-200 hover:border-gray-400"
+                                                ? "bg-slate-900 text-white border-slate-900"
+                                                : "bg-white text-slate-500 border-slate-200 hover:border-slate-400"
                                         )}
                                     >
                                         {day.short}
@@ -389,7 +389,7 @@ export const MealReport = () => {
 
                     {/* Comparison Months Slider */}
                     <div>
-                        <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3 block">
+                        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 block">
                             Compare ({comparisonMonths + 1} months)
                         </label>
                         <input
@@ -398,21 +398,21 @@ export const MealReport = () => {
                             max="11"
                             value={comparisonMonths}
                             onChange={(e) => setComparisonMonths(parseInt(e.target.value))}
-                            className="w-40 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                            className="w-40 h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
                         />
                     </div>
 
                     {/* Meal Types Filter */}
                     <div className="flex-1">
                         <div className="flex items-center justify-between mb-3">
-                            <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+                            <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                                 Categories
                             </label>
                             <div className="flex gap-2">
-                                <button onClick={selectAllMealTypes} className="text-xs text-blue-600 hover:underline flex items-center gap-1">
+                                <button onClick={selectAllMealTypes} className="text-xs text-emerald-700 hover:underline flex items-center gap-1">
                                     <Check size={12} /> All
                                 </button>
-                                <button onClick={clearMealTypes} className="text-xs text-gray-400 hover:underline flex items-center gap-1">
+                                <button onClick={clearMealTypes} className="text-xs text-slate-600 hover:underline flex items-center gap-1">
                                     <X size={12} /> Clear
                                 </button>
                             </div>
@@ -428,7 +428,7 @@ export const MealReport = () => {
                                             "px-3 py-1.5 rounded-lg text-xs font-bold border transition-all",
                                             isSelected
                                                 ? "text-white border-transparent"
-                                                : "bg-white text-gray-400 border-gray-100"
+                                                : "bg-white text-slate-400 border-slate-100"
                                         )}
                                         style={isSelected ? { backgroundColor: type.color } : {}}
                                     >
@@ -442,15 +442,15 @@ export const MealReport = () => {
             </div>
 
             {/* Main Trend Chart */}
-            <div ref={chartRef} className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+            <div ref={chartRef} className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
                 <div className="flex justify-between items-center mb-6">
-                    <h3 className="font-bold text-lg text-gray-900 flex items-center gap-2">
-                        <TrendingUp size={20} className="text-blue-600" />
+                    <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
+                        <TrendingUp size={20} className="text-emerald-700" />
                         {comparisonMonths + 1} Month Trend
                     </h3>
                     <button
                         onClick={exportCSV}
-                        className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-200 transition-colors"
+                        className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 rounded-lg border border-slate-200 transition-colors"
                     >
                         <Download size={16} />
                         Export CSV
@@ -478,8 +478,8 @@ export const MealReport = () => {
                             </ComposedChart>
                         </ResponsiveContainer>
                     ) : (
-                        <div className="h-full flex items-center justify-center bg-gray-50 rounded-xl animate-pulse">
-                            <span className="text-gray-400">Loading chart...</span>
+                        <div className="h-full flex items-center justify-center bg-slate-50 rounded-xl animate-pulse">
+                            <span className="text-slate-600">Loading chart...</span>
                         </div>
                     )}
                 </div>
@@ -496,9 +496,9 @@ export const MealReport = () => {
             {currentMonthData && (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     {/* Meal Type Breakdown */}
-                    <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
-                        <h3 className="font-bold text-lg text-gray-900 mb-6 flex items-center gap-2">
-                            <PieChartIcon size={20} className="text-purple-600" />
+                    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                        <h3 className="font-bold text-lg text-slate-900 mb-6 flex items-center gap-2">
+                            <PieChartIcon size={20} className="text-emerald-700" />
                             Meal Type Breakdown — {currentMonthData.month}
                         </h3>
                         <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
@@ -515,19 +515,19 @@ export const MealReport = () => {
                                         </PieChart>
                                     </ResponsiveContainer>
                                 ) : (
-                                    <div className="h-full w-full flex items-center justify-center bg-gray-50 rounded-full">
-                                        <span className="text-gray-400 text-sm">No data</span>
+                                    <div className="h-full w-full flex items-center justify-center bg-slate-50 rounded-full">
+                                        <span className="text-slate-600 text-sm">No data</span>
                                     </div>
                                 )}
                             </div>
                             <div className="flex-1 space-y-2">
                                 {mealTypePieData.map((item) => (
-                                    <div key={item.name} className="flex items-center justify-between p-2 bg-gray-50 rounded-lg">
+                                    <div key={item.name} className="flex items-center justify-between p-2 bg-slate-50 rounded-lg">
                                         <div className="flex items-center gap-2">
                                             <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
-                                            <span className="text-sm text-gray-700">{item.name}</span>
+                                            <span className="text-sm text-slate-700">{item.name}</span>
                                         </div>
-                                        <span className="font-bold text-gray-900">{item.value.toLocaleString()}</span>
+                                        <span className="font-bold text-slate-900">{item.value.toLocaleString()}</span>
                                     </div>
                                 ))}
                             </div>
@@ -535,8 +535,8 @@ export const MealReport = () => {
                     </div>
 
                     {/* Age Group Breakdown */}
-                    <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
-                        <h3 className="font-bold text-lg text-gray-900 mb-6 flex items-center gap-2">
+                    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                        <h3 className="font-bold text-lg text-slate-900 mb-6 flex items-center gap-2">
                             <Users size={20} className="text-emerald-600" />
                             Guest Age Groups — {currentMonthData.month}
                         </h3>
@@ -554,25 +554,25 @@ export const MealReport = () => {
                                         </PieChart>
                                     </ResponsiveContainer>
                                 ) : (
-                                    <div className="h-full w-full flex items-center justify-center bg-gray-50 rounded-full">
-                                        <span className="text-gray-400 text-sm">No data</span>
+                                    <div className="h-full w-full flex items-center justify-center bg-slate-50 rounded-full">
+                                        <span className="text-slate-600 text-sm">No data</span>
                                     </div>
                                 )}
                             </div>
                             <div className="flex-1 space-y-2">
                                 {ageGroupPieData.map((item) => (
-                                    <div key={item.name} className="flex items-center justify-between p-2 bg-gray-50 rounded-lg">
+                                    <div key={item.name} className="flex items-center justify-between p-2 bg-slate-50 rounded-lg">
                                         <div className="flex items-center gap-2">
                                             <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
-                                            <span className="text-sm text-gray-700">{item.name}</span>
+                                            <span className="text-sm text-slate-700">{item.name}</span>
                                         </div>
-                                        <span className="font-bold text-gray-900">{item.value.toLocaleString()}</span>
+                                        <span className="font-bold text-slate-900">{item.value.toLocaleString()}</span>
                                     </div>
                                 ))}
-                                <div className="pt-2 border-t border-gray-200 mt-2">
+                                <div className="pt-2 border-t border-slate-200 mt-2">
                                     <div className="flex justify-between text-sm">
-                                        <span className="text-gray-500">Total Unique Guests:</span>
-                                        <span className="font-bold text-gray-900">{currentMonthData.uniqueGuests}</span>
+                                        <span className="text-slate-500">Total Unique Guests:</span>
+                                        <span className="font-bold text-slate-900">{currentMonthData.uniqueGuests}</span>
                                     </div>
                                 </div>
                             </div>
@@ -585,71 +585,71 @@ export const MealReport = () => {
             {currentMonthData && ytdData && (
                 <div className="space-y-6">
                     <div>
-                        <h4 className="text-sm font-bold uppercase tracking-wider text-gray-500 mb-3">
+                        <h4 className="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">
                             Monthly Summary — {currentMonthData.month}
                         </h4>
                         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-                            <div className="bg-blue-50 p-6 rounded-2xl border border-blue-100 hover:shadow-md transition-shadow">
-                                <p className="text-blue-600 font-medium text-sm mb-1">Total Meals Served</p>
-                                <p className="text-4xl font-black text-blue-900">{currentMonthData.totalMeals.toLocaleString()}</p>
-                                <p className="text-blue-600/80 text-xs mt-2">{currentMonthData.month}</p>
+                            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                                <p className="text-slate-600 font-semibold text-sm mb-1">Total Meals Served</p>
+                                <p className="text-4xl font-extrabold text-slate-900 font-metric">{currentMonthData.totalMeals.toLocaleString()}</p>
+                                <p className="text-slate-500 text-xs mt-2">{currentMonthData.month}</p>
                             </div>
-                            <div className="bg-emerald-50 p-6 rounded-2xl border border-emerald-100 hover:shadow-md transition-shadow">
-                                <p className="text-emerald-600 font-medium text-sm mb-1">Unique Guests</p>
-                                <p className="text-4xl font-black text-emerald-900">{currentMonthData.uniqueGuests.toLocaleString()}</p>
-                                <p className="text-emerald-600/80 text-xs mt-2">~{currentMonthData.uniqueGuestsPerServiceDay.toFixed(0)} per day</p>
+                            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                                <p className="text-slate-600 font-semibold text-sm mb-1">Unique Guests</p>
+                                <p className="text-4xl font-extrabold text-slate-900 font-metric">{currentMonthData.uniqueGuests.toLocaleString()}</p>
+                                <p className="text-emerald-700 text-xs mt-2">~{currentMonthData.uniqueGuestsPerServiceDay.toFixed(0)} per day</p>
                             </div>
-                            <div className="bg-purple-50 p-6 rounded-2xl border border-purple-100 hover:shadow-md transition-shadow">
-                                <p className="text-purple-600 font-medium text-sm mb-1">RV & Outreach</p>
-                                <p className="text-4xl font-black text-purple-900">
+                            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                                <p className="text-slate-600 font-semibold text-sm mb-1">RV & Outreach</p>
+                                <p className="text-4xl font-extrabold text-slate-900 font-metric">
                                     {(currentMonthData.rvMeals + currentMonthData.shelterMeals + currentMonthData.dayWorkerMeals).toLocaleString()}
                                 </p>
-                                <p className="text-purple-600/80 text-xs mt-2">Off-site meals</p>
+                                <p className="text-slate-500 text-xs mt-2">Off-site meals</p>
                             </div>
-                            <div className="bg-orange-50 p-6 rounded-2xl border border-orange-100 hover:shadow-md transition-shadow">
-                                <p className="text-orange-600 font-medium text-sm mb-1">Extras & Lunch Bags</p>
-                                <p className="text-4xl font-black text-orange-900">
+                            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                                <p className="text-slate-600 font-semibold text-sm mb-1">Extras & Lunch Bags</p>
+                                <p className="text-4xl font-extrabold text-slate-900 font-metric">
                                     {(currentMonthData.extras + currentMonthData.lunchBags).toLocaleString()}
                                 </p>
-                                <p className="text-orange-600/80 text-xs mt-2">Supplemental</p>
+                                <p className="text-slate-500 text-xs mt-2">Supplemental</p>
                             </div>
-                            <div className="bg-teal-50 p-6 rounded-2xl border border-teal-100 hover:shadow-md transition-shadow">
-                                <p className="text-teal-600 font-medium text-sm mb-1">Family Meals</p>
-                                <p className="text-4xl font-black text-teal-900">{currentMonthData.familyMeals.toLocaleString()}</p>
-                                <p className="text-teal-600/80 text-xs mt-2">Family program</p>
+                            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                                <p className="text-slate-600 font-semibold text-sm mb-1">Family Meals</p>
+                                <p className="text-4xl font-extrabold text-slate-900 font-metric">{currentMonthData.familyMeals.toLocaleString()}</p>
+                                <p className="text-slate-500 text-xs mt-2">Family program</p>
                             </div>
                         </div>
                     </div>
 
                     <div>
-                        <h4 className="text-sm font-bold uppercase tracking-wider text-gray-500 mb-3">
+                        <h4 className="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">
                             Year-to-Date (YTD) Cumulative — {selectedYear}
                         </h4>
                         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-                            <div className="bg-indigo-50 p-6 rounded-2xl border border-indigo-100 hover:shadow-md transition-shadow">
-                                <p className="text-indigo-600 font-medium text-sm mb-1">YTD Meals (Excl. Lunch Bags)</p>
-                                <p className="text-4xl font-black text-indigo-900">{ytdData.mealsExcludingLunchBags.toLocaleString()}</p>
-                                <p className="text-indigo-600/80 text-xs mt-2">Jan – {months[selectedMonth]} {selectedYear}</p>
+                            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                                <p className="text-slate-600 font-semibold text-sm mb-1">YTD Meals (Excl. Lunch Bags)</p>
+                                <p className="text-4xl font-extrabold text-slate-900 font-metric">{ytdData.mealsExcludingLunchBags.toLocaleString()}</p>
+                                <p className="text-slate-500 text-xs mt-2">Jan – {months[selectedMonth]} {selectedYear}</p>
                             </div>
-                            <div className="bg-sky-50 p-6 rounded-2xl border border-sky-100 hover:shadow-md transition-shadow">
-                                <p className="text-sky-600 font-medium text-sm mb-1">YTD Total Meals</p>
-                                <p className="text-4xl font-black text-sky-900">{ytdData.totalMeals.toLocaleString()}</p>
-                                <p className="text-sky-600/80 text-xs mt-2">Jan – {months[selectedMonth]} {selectedYear}</p>
+                            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                                <p className="text-slate-600 font-semibold text-sm mb-1">YTD Total Meals</p>
+                                <p className="text-4xl font-extrabold text-slate-900 font-metric">{ytdData.totalMeals.toLocaleString()}</p>
+                                <p className="text-slate-500 text-xs mt-2">Jan – {months[selectedMonth]} {selectedYear}</p>
                             </div>
-                            <div className="bg-teal-50 p-6 rounded-2xl border border-teal-100 hover:shadow-md transition-shadow">
-                                <p className="text-teal-600 font-medium text-sm mb-1">YTD Unique Guests</p>
-                                <p className="text-4xl font-black text-teal-900">{ytdData.uniqueGuests.toLocaleString()}</p>
-                                <p className="text-teal-600/80 text-xs mt-2">Unduplicated</p>
+                            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                                <p className="text-slate-600 font-semibold text-sm mb-1">YTD Unique Guests</p>
+                                <p className="text-4xl font-extrabold text-slate-900 font-metric">{ytdData.uniqueGuests.toLocaleString()}</p>
+                                <p className="text-emerald-700 text-xs mt-2">Unduplicated</p>
                             </div>
-                            <div className="bg-amber-50 p-6 rounded-2xl border border-amber-100 hover:shadow-md transition-shadow">
-                                <p className="text-amber-600 font-medium text-sm mb-1">YTD Lunch Bags</p>
-                                <p className="text-4xl font-black text-amber-900">{ytdData.lunchBags.toLocaleString()}</p>
-                                <p className="text-amber-600/80 text-xs mt-2">Supplemental</p>
+                            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                                <p className="text-slate-600 font-semibold text-sm mb-1">YTD Lunch Bags</p>
+                                <p className="text-4xl font-extrabold text-slate-900 font-metric">{ytdData.lunchBags.toLocaleString()}</p>
+                                <p className="text-slate-500 text-xs mt-2">Supplemental</p>
                             </div>
-                            <div className="bg-emerald-50 p-6 rounded-2xl border border-emerald-100 hover:shadow-md transition-shadow">
-                                <p className="text-emerald-600 font-medium text-sm mb-1">YTD Family Meals</p>
-                                <p className="text-4xl font-black text-emerald-900">{ytdData.familyMeals.toLocaleString()}</p>
-                                <p className="text-emerald-600/80 text-xs mt-2">Family program</p>
+                            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                                <p className="text-slate-600 font-semibold text-sm mb-1">YTD Family Meals</p>
+                                <p className="text-4xl font-extrabold text-slate-900 font-metric">{ytdData.familyMeals.toLocaleString()}</p>
+                                <p className="text-slate-500 text-xs mt-2">Family program</p>
                             </div>
                         </div>
                     </div>

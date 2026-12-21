@@ -164,18 +164,18 @@ export function GuestRetentionChart({ isMounted = true }: Props) {
     const hasData = data.some(d => d.total > 0);
 
     return (
-        <div className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-6 shadow-sm">
+        <div className="bg-white rounded-2xl border border-slate-100 p-4 sm:p-6 shadow-sm">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
                 <div className="flex items-center gap-2.5">
-                    <div className="p-2 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-xl">
-                        <Users size={18} className="text-indigo-600" />
+                    <div className="p-2 bg-emerald-50 rounded-xl">
+                        <Users size={18} className="text-emerald-700" />
                     </div>
                     <div>
-                        <h3 className="text-sm font-black text-gray-900 uppercase tracking-wider">
+                        <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider">
                             Guest Retention
                         </h3>
-                        <p className="text-xs text-gray-500 font-medium mt-0.5">
+                        <p className="text-xs text-slate-500 font-medium mt-0.5">
                             New vs returning guests each month
                         </p>
                     </div>
@@ -188,8 +188,8 @@ export function GuestRetentionChart({ isMounted = true }: Props) {
                             className={cn(
                                 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all',
                                 monthSpan === opt.value
-                                    ? 'bg-indigo-600 text-white'
-                                    : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                                    ? 'bg-emerald-600 text-white'
+                                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                             )}
                         >
                             {opt.label}
@@ -201,17 +201,17 @@ export function GuestRetentionChart({ isMounted = true }: Props) {
             {/* Summary pills */}
             <div className="grid grid-cols-2 gap-3 mb-5">
                 <div className="flex items-center gap-3 px-4 py-3 bg-emerald-50 rounded-xl border border-emerald-100">
-                    <UserPlus size={20} className="text-emerald-600" />
+                    <UserPlus size={20} className="text-emerald-700" />
                     <div>
-                        <p className="text-[10px] font-black text-emerald-500 uppercase tracking-widest">New Guests</p>
-                        <p className="text-xl font-black text-emerald-900">{totalNew.toLocaleString()}</p>
+                        <p className="text-[10px] font-extrabold text-emerald-700 uppercase tracking-widest">New Guests</p>
+                        <p className="text-xl font-extrabold text-slate-900">{totalNew.toLocaleString()}</p>
                     </div>
                 </div>
-                <div className="flex items-center gap-3 px-4 py-3 bg-blue-50 rounded-xl border border-blue-100">
-                    <UserCheck size={20} className="text-blue-600" />
+                <div className="flex items-center gap-3 px-4 py-3 bg-slate-50 rounded-xl border border-slate-200">
+                    <UserCheck size={20} className="text-slate-600" />
                     <div>
-                        <p className="text-[10px] font-black text-blue-500 uppercase tracking-widest">Returning</p>
-                        <p className="text-xl font-black text-blue-900">{totalReturning.toLocaleString()}</p>
+                        <p className="text-[10px] font-extrabold text-slate-600 uppercase tracking-widest">Returning</p>
+                        <p className="text-xl font-extrabold text-slate-900">{totalReturning.toLocaleString()}</p>
                     </div>
                 </div>
             </div>
@@ -236,22 +236,22 @@ export function GuestRetentionChart({ isMounted = true }: Props) {
                                 allowDecimals={false}
                             />
                             <Tooltip
-                                cursor={{ fill: 'rgba(99, 102, 241, 0.06)' }}
+                                cursor={{ fill: 'rgba(16, 185, 129, 0.08)' }}
                                 content={({ active, payload, label }) => {
                                     if (!active || !payload?.length) return null;
                                     const newVal = payload.find(p => p.dataKey === 'new')?.value ?? 0;
                                     const retVal = payload.find(p => p.dataKey === 'returning')?.value ?? 0;
                                     return (
-                                        <div className="bg-white p-3 border border-gray-200 shadow-xl rounded-xl text-sm min-w-[160px]">
-                                            <p className="font-bold text-gray-800 mb-2">{label}</p>
+                                        <div className="bg-white p-3 border border-slate-200 shadow-xl rounded-xl text-sm min-w-[160px]">
+                                            <p className="font-bold text-slate-800 mb-2">{label}</p>
                                             <div className="flex items-center gap-2 mb-1">
-                                                <div className="w-3 h-3 rounded-full bg-emerald-500" />
-                                                <span className="text-gray-600">New:</span>
+                                                <div className="w-3 h-3 rounded-full bg-emerald-600" />
+                                                <span className="text-slate-600">New:</span>
                                                 <span className="font-semibold">{newVal}</span>
                                             </div>
                                             <div className="flex items-center gap-2">
-                                                <div className="w-3 h-3 rounded-full bg-blue-500" />
-                                                <span className="text-gray-600">Returning:</span>
+                                                <div className="w-3 h-3 rounded-full bg-slate-600" />
+                                                <span className="text-slate-600">Returning:</span>
                                                 <span className="font-semibold">{retVal}</span>
                                             </div>
                                         </div>
@@ -265,27 +265,27 @@ export function GuestRetentionChart({ isMounted = true }: Props) {
                             <Bar
                                 dataKey="new"
                                 name="New Guests"
-                                fill="#10b981"
+                                fill="#059669"
                                 radius={[4, 4, 0, 0]}
                                 maxBarSize={32}
                             />
                             <Bar
                                 dataKey="returning"
                                 name="Returning Guests"
-                                fill="#3b82f6"
+                                fill="#475569"
                                 radius={[4, 4, 0, 0]}
                                 maxBarSize={32}
                             />
                         </BarChart>
                     </ResponsiveContainer>
                 ) : !hasData ? (
-                    <div className="h-full flex flex-col items-center justify-center text-gray-400">
+                    <div className="h-full flex flex-col items-center justify-center text-slate-400">
                         <Users size={48} className="mb-3 opacity-30" />
                         <p className="font-medium text-sm">No guest activity data available yet.</p>
                     </div>
                 ) : (
-                    <div className="h-full flex items-center justify-center bg-gray-50 rounded-xl animate-pulse">
-                        <span className="text-gray-400">Loading chart...</span>
+                    <div className="h-full flex items-center justify-center bg-slate-50 rounded-xl animate-pulse">
+                        <span className="text-slate-600">Loading chart...</span>
                     </div>
                 )}
             </div>

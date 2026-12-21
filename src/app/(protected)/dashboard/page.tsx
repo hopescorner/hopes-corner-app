@@ -26,9 +26,9 @@ import { DashboardSectionErrorBoundary } from '@/components/admin/DashboardSecti
 import { useCallback, useRef } from 'react';
 
 const TabSkeleton = () => (
-    <div className="flex flex-col items-center justify-center gap-4 h-80 w-full rounded-2xl bg-gradient-to-br from-gray-50 to-gray-100 border border-gray-200">
-        <div className="h-10 w-10 rounded-full border-4 border-gray-200 border-t-indigo-600 animate-spin" />
-        <p className="text-sm font-semibold text-gray-500">Loading section…</p>
+    <div className="flex flex-col items-center justify-center gap-4 h-80 w-full rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100 border border-slate-200">
+        <div className="h-10 w-10 rounded-full border-4 border-slate-200 border-t-emerald-600 animate-spin" />
+        <p className="text-sm font-semibold text-slate-500">Loading section…</p>
     </div>
 );
 const AnalyticsSection = dynamic(() => import('@/components/admin/AnalyticsSection').then((m) => m.AnalyticsSection), { loading: TabSkeleton });
@@ -40,13 +40,13 @@ const MonthlyReportGenerator = dynamic(() => import('@/components/admin/reports/
 const HolidayReport = dynamic(() => import('@/components/admin/reports/HolidayReport').then((m) => m.HolidayReport), { loading: TabSkeleton });
 
 const DASHBOARD_TABS = [
-    { id: 'analytics', label: 'Analytics', icon: Activity, color: 'text-blue-600' },
-    { id: 'compare', label: 'Compare', icon: ArrowLeftRight, color: 'text-cyan-600' },
-    { id: 'monthly-report', label: 'Monthly Report', icon: FileText, color: 'text-purple-600' },
-    { id: 'meal-report', label: 'Meal Report', icon: Utensils, color: 'text-orange-600' },
-    { id: 'monthly-summary', label: 'Summary', icon: ClipboardList, color: 'text-emerald-600' },
-    { id: 'holiday-report', label: 'Holiday Report', icon: Gift, color: 'text-pink-600' },
-    { id: 'export', label: 'Data Export', icon: Download, color: 'text-gray-600' },
+    { id: 'analytics', label: 'Analytics', icon: Activity, color: 'text-emerald-700' },
+    { id: 'compare', label: 'Compare', icon: ArrowLeftRight, color: 'text-emerald-700' },
+    { id: 'monthly-report', label: 'Monthly Report', icon: FileText, color: 'text-emerald-700' },
+    { id: 'meal-report', label: 'Meal Report', icon: Utensils, color: 'text-emerald-700' },
+    { id: 'monthly-summary', label: 'Summary', icon: ClipboardList, color: 'text-emerald-700' },
+    { id: 'holiday-report', label: 'Holiday Report', icon: Gift, color: 'text-emerald-700' },
+    { id: 'export', label: 'Data Export', icon: Download, color: 'text-emerald-700' },
 ];
 
 const REPORT_TAB_IDS = new Set(['monthly-report', 'meal-report', 'monthly-summary', 'holiday-report', 'export']);
@@ -198,24 +198,24 @@ export default function DashboardPage() {
                 <motion.div
                     initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="relative overflow-hidden rounded-3xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-emerald-50 px-6 py-8 md:px-10 md:py-12"
+                    className="relative overflow-hidden rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-slate-50 px-6 py-8 md:px-10 md:py-12"
                 >
-                    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(99,102,241,0.12),transparent_45%),radial-gradient(circle_at_80%_30%,rgba(16,185,129,0.12),transparent_40%)]" />
+                    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(16,185,129,0.1),transparent_45%),radial-gradient(circle_at_80%_30%,rgba(15,118,110,0.08),transparent_40%)]" />
 
                     <div className="relative mx-auto max-w-2xl space-y-6 text-center">
                         <motion.div
                             animate={prefersReducedMotion ? undefined : { rotate: 360 }}
                             transition={prefersReducedMotion ? undefined : { duration: 1.6, repeat: Infinity, ease: 'linear' }}
-                            className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border-4 border-indigo-200 border-t-indigo-600 bg-white shadow-lg"
+                            className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border-4 border-emerald-200 border-t-emerald-600 bg-white shadow-lg"
                         >
-                            <FileText size={28} className="text-indigo-600" />
+                            <FileText size={28} className="text-emerald-700" />
                         </motion.div>
 
                         <div className="space-y-2">
-                            <h3 className="text-xl font-black text-gray-900 md:text-2xl">
+                            <h3 className="text-xl font-extrabold text-slate-900 md:text-2xl">
                                 Preparing {preloadYear} Report Data
                             </h3>
-                            <p className="mx-auto max-w-xl text-sm font-medium text-gray-600 md:text-base">
+                            <p className="mx-auto max-w-xl text-sm font-medium text-slate-600 md:text-base">
                                 Pulling historical records and computing summaries. Your report tabs will open immediately once this finishes.
                             </p>
                         </div>
@@ -223,7 +223,7 @@ export default function DashboardPage() {
                         <div className="space-y-3">
                             <div className="h-3 overflow-hidden rounded-full bg-white/80 shadow-inner">
                                 <motion.div
-                                    className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500"
+                                    className="h-full rounded-full bg-emerald-600"
                                     animate={prefersReducedMotion ? { width: '65%' } : { x: ['-40%', '110%'] }}
                                     transition={prefersReducedMotion ? undefined : { duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
                                     style={{ width: '45%' }}
@@ -233,7 +233,7 @@ export default function DashboardPage() {
                                 {[0, 1, 2].map((dot) => (
                                     <motion.span
                                         key={dot}
-                                        className="h-2.5 w-2.5 rounded-full bg-indigo-500"
+                                        className="h-2.5 w-2.5 rounded-full bg-emerald-600"
                                         animate={prefersReducedMotion ? undefined : { opacity: [0.25, 1, 0.25], y: [0, -4, 0] }}
                                         transition={prefersReducedMotion ? undefined : { duration: 0.9, repeat: Infinity, delay: dot * 0.15 }}
                                     />
@@ -242,17 +242,17 @@ export default function DashboardPage() {
                         </div>
 
                         <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-3">
-                            <div className="rounded-xl border border-white/70 bg-white/70 p-3 text-left">
-                                <p className="text-[11px] font-black uppercase tracking-wider text-indigo-500">Step 1</p>
-                                <p className="text-sm font-semibold text-gray-700">Load Meal Records</p>
+                            <div className="rounded-xl border border-slate-200/80 bg-white/80 p-3 text-left">
+                                <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Step 1</p>
+                                <p className="text-sm font-semibold text-slate-700">Load Meal Records</p>
                             </div>
-                            <div className="rounded-xl border border-white/70 bg-white/70 p-3 text-left">
-                                <p className="text-[11px] font-black uppercase tracking-wider text-indigo-500">Step 2</p>
-                                <p className="text-sm font-semibold text-gray-700">Load Service Records</p>
+                            <div className="rounded-xl border border-slate-200/80 bg-white/80 p-3 text-left">
+                                <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Step 2</p>
+                                <p className="text-sm font-semibold text-slate-700">Load Service Records</p>
                             </div>
-                            <div className="rounded-xl border border-white/70 bg-white/70 p-3 text-left">
-                                <p className="text-[11px] font-black uppercase tracking-wider text-indigo-500">Step 3</p>
-                                <p className="text-sm font-semibold text-gray-700">Build Summaries</p>
+                            <div className="rounded-xl border border-slate-200/80 bg-white/80 p-3 text-left">
+                                <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Step 3</p>
+                                <p className="text-sm font-semibold text-slate-700">Build Summaries</p>
                             </div>
                         </div>
                     </div>
@@ -320,35 +320,35 @@ export default function DashboardPage() {
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 min-w-0">
                 <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-3">
-                        <div className="p-2 bg-indigo-100 rounded-lg text-indigo-600">
+                        <div className="p-2 bg-emerald-100 rounded-lg text-emerald-700">
                             <BarChart3 size={20} />
                         </div>
-                        <span className="text-[10px] font-black uppercase tracking-widest text-indigo-600">Administration Console</span>
+                        <span className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-700">Administration Console</span>
                     </div>
-                    <h1 className="text-2xl md:text-4xl font-black text-gray-900 tracking-tight">Mission Intelligence</h1>
-                    <p className="text-gray-500 font-medium mt-2 max-w-xl">
+                    <h1 className="text-2xl md:text-4xl font-extrabold text-slate-900 tracking-tight">Mission Intelligence</h1>
+                    <p className="text-slate-500 font-medium mt-2 max-w-xl">
                         Strategic oversight for Hope&apos;s Corner. Monitor metrics, analyze community trends, and manage operational targets.
                     </p>
                 </div>
 
                 {/* Desktop Tab Switcher */}
                 <div className="hidden lg:flex flex-wrap items-center gap-3 max-w-full min-w-0">
-                    <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2">
-                        <label htmlFor="report-preload-year" className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+                    <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2">
+                        <label htmlFor="report-preload-year" className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                             Report Year
                         </label>
                         <select
                             id="report-preload-year"
                             value={preloadYear}
                             onChange={(e) => setPreloadYear(Number(e.target.value))}
-                            className="rounded-md border border-gray-200 bg-white px-2 py-1 text-sm font-semibold text-gray-700 outline-none focus:border-emerald-500"
+                            className="rounded-md border border-slate-200 bg-white px-2 py-1 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500"
                         >
                             {preloadYearOptions.map((year) => (
                                 <option key={year} value={year}>{year}</option>
                             ))}
                         </select>
                     </div>
-                    <div className="flex flex-wrap p-1.5 bg-gray-100 rounded-2xl gap-1 min-w-0">
+                    <div className="flex flex-wrap p-1.5 bg-slate-100 rounded-2xl gap-1 min-w-0">
                     {DASHBOARD_TABS.map((tab) => {
                         const Icon = tab.icon;
                         const isActive = activeTab === tab.id;
@@ -360,14 +360,14 @@ export default function DashboardPage() {
                                 onFocus={() => preloadReportIntent(tab.id)}
                                 onMouseEnter={() => preloadReportIntent(tab.id)}
                                 className={cn(
-                                    "flex items-center gap-2.5 px-6 py-3 rounded-xl text-sm font-black whitespace-nowrap transition-all",
+                                    "flex items-center gap-2.5 px-6 py-3 rounded-xl text-sm font-extrabold whitespace-nowrap transition-all",
                                     isActive
-                                        ? "bg-white shadow-xl shadow-gray-200/50 scale-105"
-                                        : "text-gray-400 hover:text-gray-600 hover:bg-white/50"
+                                        ? "bg-white shadow-xl shadow-slate-200/50 scale-105"
+                                        : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
                                 )}
                             >
-                                <Icon size={18} className={isActive ? tab.color : "text-gray-300"} />
-                                <span className={isActive ? "text-gray-900" : "text-gray-400"}>
+                                <Icon size={18} className={isActive ? tab.color : "text-slate-500"} />
+                                <span className={isActive ? "text-slate-900" : "text-slate-600"}>
                                     {tab.label}
                                 </span>
                             </button>
@@ -379,14 +379,14 @@ export default function DashboardPage() {
 
             {/* Mobile/Tablet Tab Switcher */}
             <div className="lg:hidden flex items-center gap-2 pb-2 -mx-4 px-4">
-                <label htmlFor="report-preload-year-mobile" className="text-xs font-bold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                <label htmlFor="report-preload-year-mobile" className="text-xs font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">
                     Report Year
                 </label>
                 <select
                     id="report-preload-year-mobile"
                     value={preloadYear}
                     onChange={(e) => setPreloadYear(Number(e.target.value))}
-                    className="rounded-md border border-gray-200 bg-white px-2 py-1 text-sm font-semibold text-gray-700 outline-none focus:border-emerald-500"
+                    className="rounded-md border border-slate-200 bg-white px-2 py-1 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500"
                 >
                     {preloadYearOptions.map((year) => (
                         <option key={year} value={year}>{year}</option>
@@ -404,10 +404,10 @@ export default function DashboardPage() {
                             onClick={() => handleTabChange(tab.id)}
                             onFocus={() => preloadReportIntent(tab.id)}
                             className={cn(
-                                "flex-shrink-0 flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-black transition-all border",
+                                "flex-shrink-0 flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-extrabold transition-all border",
                                 isActive
-                                    ? "bg-gray-900 text-white border-gray-900 shadow-lg"
-                                    : "bg-white text-gray-500 border-gray-100"
+                                    ? "bg-emerald-700 text-white border-emerald-700 shadow-md"
+                                    : "bg-white text-slate-500 border-slate-100"
                             )}
                         >
                             <Icon size={18} />

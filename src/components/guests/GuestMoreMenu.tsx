@@ -236,9 +236,9 @@ export function GuestMoreMenu({
                     closeMenu(false);
                     onEdit();
                 }}
-                className="flex min-h-[44px] w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs sm:text-sm font-semibold text-gray-800 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-600 touch-manipulation dark:text-slate-100 dark:hover:bg-slate-800"
+                className="flex min-h-[44px] w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs sm:text-sm font-semibold text-slate-800 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-600 touch-manipulation dark:text-slate-100 dark:hover:bg-slate-800"
             >
-                <Edit size={15} className="shrink-0 text-gray-600 dark:text-slate-300" aria-hidden="true" />
+                <Edit size={15} className="shrink-0 text-slate-600 dark:text-slate-300" aria-hidden="true" />
                 <span>Edit Guest</span>
             </button>
             <button
@@ -277,8 +277,8 @@ export function GuestMoreMenu({
                 onKeyDown={handleTriggerKeyDown}
                 style={{ anchorName } as React.CSSProperties}
                 className={cn(
-                    'inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-gray-200 bg-white px-2.5 text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 active:scale-95 touch-manipulation dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700',
-                    isOpen && 'bg-gray-100 border-gray-300 dark:bg-slate-700 dark:border-slate-600'
+                    'inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 bg-white px-2.5 text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 active:scale-95 touch-manipulation dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700',
+                    isOpen && 'bg-slate-100 border-slate-300 dark:bg-slate-700 dark:border-slate-600'
                 )}
             >
                 <MoreHorizontal size={18} aria-hidden="true" />
@@ -290,7 +290,7 @@ export function GuestMoreMenu({
                     id={menuId}
                     style={{ positionAnchor: anchorName } as React.CSSProperties}
                     {...({ popover: 'auto' } as Record<string, string>)}
-                    className="guest-more-menu-popover rounded-xl border border-gray-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900"
+                    className="guest-more-menu-popover rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900"
                 >
                     {menuContent}
                 </div>
@@ -298,7 +298,7 @@ export function GuestMoreMenu({
                 isOpen && (
                     <div
                         id={menuId}
-                        className="absolute right-0 top-full z-40 mt-1.5 rounded-xl border border-gray-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900"
+                        className="absolute right-0 top-full z-40 mt-1.5 rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900"
                     >
                         {menuContent}
                     </div>

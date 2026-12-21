@@ -146,7 +146,7 @@ export function GuestIdentity({
             key: 'housing',
             node: (
                 <span className="inline-flex items-center gap-1">
-                    <HousingIcon size={13} className="text-gray-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
+                    <HousingIcon size={13} className="text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
                     <span>{guest.housingStatus}</span>
                 </span>
             ),
@@ -157,7 +157,7 @@ export function GuestIdentity({
             key: 'location',
             node: (
                 <span className="inline-flex items-center gap-1">
-                    <MapPin size={13} className="text-gray-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
+                    <MapPin size={13} className="text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
                     <span>{guest.location}</span>
                 </span>
             ),
@@ -168,7 +168,7 @@ export function GuestIdentity({
             key: 'gender',
             node: (
                 <span aria-label={`Gender: ${guest.gender}`} className="inline-flex items-center gap-1">
-                    <genderPresentation.Icon size={13} className="text-gray-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
+                    <genderPresentation.Icon size={13} className="text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
                     <span>{genderPresentation.shortLabel}</span>
                 </span>
             ),
@@ -194,7 +194,7 @@ export function GuestIdentity({
         >
             <div
                 className={cn(
-                    'flex items-center justify-center rounded-xl border shrink-0 transition-transform group-hover:scale-105 font-black select-none',
+                    'flex items-center justify-center rounded-xl border shrink-0 transition-transform group-hover:scale-105 font-extrabold select-none',
                     compact ? 'w-10 h-10 text-xs' : 'w-11 h-11 sm:w-12 sm:h-12 text-sm',
                     isBanned
                         ? 'bg-red-50 border-red-200 text-red-700 dark:bg-red-950 dark:border-red-800 dark:text-red-200'
@@ -211,7 +211,7 @@ export function GuestIdentity({
                             <div className="min-w-0">
                                 <h3
                                     className={cn(
-                                        'font-bold text-gray-900 dark:text-slate-50',
+                                        'font-bold text-slate-900 dark:text-slate-50',
                                         compact
                                             ? 'truncate text-sm'
                                             : 'break-words text-base sm:text-lg leading-snug'
@@ -222,7 +222,7 @@ export function GuestIdentity({
                                 {showFullName && (
                                     <p
                                         className={cn(
-                                            'text-gray-600 dark:text-slate-300 truncate font-medium',
+                                            'text-slate-600 dark:text-slate-300 truncate font-medium',
                                             compact ? 'text-[11px]' : 'text-xs'
                                         )}
                                     >
@@ -370,7 +370,7 @@ export function GuestIdentity({
                                                 ? 'bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800'
                                                 : haircutStatus === 'done'
                                                   ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-800'
-                                                  : 'bg-violet-50 text-violet-800 border-violet-200 dark:bg-violet-950/60 dark:text-violet-200 dark:border-violet-800',
+                                                  : 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-800',
                                             pulses.haircut !== undefined && 'animate-success-pulse'
                                         )}
                                         style={pulses.haircut !== undefined ? { animationDelay: `${pulses.haircut}ms` } : undefined}
@@ -397,10 +397,10 @@ export function GuestIdentity({
                 </div>
 
                 {demographicItems.length > 0 && (
-                    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs sm:text-[13px] font-medium text-gray-700 dark:text-slate-200">
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs sm:text-[13px] font-medium text-slate-700 dark:text-slate-200">
                         {demographicItems.map((item, idx) => (
                             <React.Fragment key={item.key}>
-                                {idx > 0 && <span aria-hidden="true" className="text-gray-400 dark:text-slate-500">·</span>}
+                                {idx > 0 && <span aria-hidden="true" className="text-slate-400 dark:text-slate-500">·</span>}
                                 {item.node}
                             </React.Fragment>
                         ))}
@@ -409,10 +409,10 @@ export function GuestIdentity({
 
                 {lastVisitLabel && (
                     <div
-                        className="mt-1 flex items-center gap-1 text-xs font-medium text-gray-600 dark:text-slate-300"
+                        className="mt-1 flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-slate-300"
                         title={`Last visit: ${lastVisitDateStr}`}
                     >
-                        <Clock size={12} className="text-gray-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
+                        <Clock size={12} className="text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
                         <span>Last visit {lastVisitLabel}</span>
                     </div>
                 )}

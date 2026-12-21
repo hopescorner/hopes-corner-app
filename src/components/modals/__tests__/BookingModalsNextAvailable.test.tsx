@@ -179,7 +179,7 @@ describe('ShowerBookingModal — Book Next Available', () => {
         const timeElement = nextOpenLabel.nextElementSibling;
         expect(timeElement).toBeTruthy();
         expect(timeElement!.className).toContain('text-2xl');
-        expect(timeElement!.className).toContain('font-black');
+        expect(timeElement!.className).toContain('font-extrabold');
     });
 });
 
@@ -273,7 +273,7 @@ describe('LaundryBookingModal — Book Next Available', () => {
         const timeElement = nextOpenLabel.nextElementSibling;
         expect(timeElement).toBeTruthy();
         expect(timeElement!.className).toContain('text-2xl');
-        expect(timeElement!.className).toContain('font-black');
+        expect(timeElement!.className).toContain('font-extrabold');
     });
 });
 

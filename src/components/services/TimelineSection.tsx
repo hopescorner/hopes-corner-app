@@ -105,22 +105,22 @@ export function TimelineSection() {
 
     return (
         <div className="space-y-6">
-            <div className="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-3xl p-8 text-white shadow-xl">
+            <div className="bg-gradient-to-br from-emerald-800 to-emerald-900 rounded-3xl p-8 text-white shadow-xl">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                     <div>
-                        <h2 className="text-3xl font-black tracking-tight">Daily Operations</h2>
-                        <p className="text-blue-100 font-medium mt-2 max-w-md">
+                        <h2 className="text-3xl font-extrabold tracking-tight">Daily Operations</h2>
+                        <p className="text-emerald-100/85 font-medium mt-2 max-w-md">
                             Real-time feed of all service activities recorded across Hope&apos;s Corner today.
                         </p>
                     </div>
                     <div className="flex gap-4">
                         <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 min-w-[120px]">
-                            <p className="text-[10px] font-black uppercase tracking-widest text-blue-200">Events</p>
-                            <p className="text-2xl font-black mt-1">{events.length}</p>
+                            <p className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-200">Events</p>
+                            <p className="text-2xl font-extrabold mt-1">{events.length}</p>
                         </div>
                         <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 min-w-[120px]">
-                            <p className="text-[10px] font-black uppercase tracking-widest text-blue-200">Active</p>
-                            <p className="text-2xl font-black mt-1">
+                            <p className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-200">Active</p>
+                            <p className="text-2xl font-extrabold mt-1">
                                 {events.filter(e => !['done', 'picked_up', 'cancelled'].includes(e.status)).length}
                             </p>
                         </div>
@@ -134,10 +134,10 @@ export function TimelineSection() {
                         key={f}
                         onClick={() => setFilter(f)}
                         className={cn(
-                            "px-6 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all",
+                            "px-6 py-2 rounded-xl text-xs font-extrabold uppercase tracking-widest transition-all",
                             filter === f
-                                ? "bg-gray-900 text-white shadow-lg"
-                                : "bg-white text-gray-500 border border-gray-100 hover:border-gray-300"
+                                ? "bg-emerald-700 text-white shadow-md"
+                                : "bg-white text-slate-500 border border-slate-100 hover:border-slate-300"
                         )}
                     >
                         {f}
@@ -146,7 +146,7 @@ export function TimelineSection() {
             </div>
 
             <div className="relative">
-                <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-gray-100" />
+                <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-slate-100" />
 
                 <div className="space-y-6">
                     <AnimatePresence mode="popLayout">
@@ -157,8 +157,8 @@ export function TimelineSection() {
 
                     {filteredEvents.length === 0 && (
                         <div className="py-20 text-center">
-                            <History size={48} className="mx-auto text-gray-200 mb-4" />
-                            <p className="text-gray-400 font-bold">No events matching this filter</p>
+                            <History size={48} className="mx-auto text-slate-200 mb-4" />
+                            <p className="text-slate-600 font-bold">No events matching this filter</p>
                         </div>
                     )}
                 </div>
@@ -176,10 +176,10 @@ function TimelineCard({ event, index }: { event: TimelineEvent, index: number })
     }[event.type];
 
     const color = {
-        shower: 'bg-sky-500',
+        shower: 'bg-emerald-500',
         waitlist: 'bg-amber-500',
-        laundry: 'bg-purple-500',
-        bicycle: 'bg-amber-600'
+        laundry: 'bg-slate-600',
+        bicycle: 'bg-emerald-700'
     }[event.type];
 
     return (
@@ -190,34 +190,34 @@ function TimelineCard({ event, index }: { event: TimelineEvent, index: number })
             className="relative pl-14"
         >
             <div className={cn(
-                "absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-4 border-white shadow-sm ring-4 ring-gray-50",
+                "absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-4 border-white shadow-sm ring-4 ring-slate-50",
                 color
             )} />
 
-            <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition-all flex items-center justify-between">
+            <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm hover:shadow-md transition-all flex items-center justify-between">
                 <div className="flex items-center gap-4">
                     <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center text-white shadow-lg", color)}>
                         <Icon size={24} />
                     </div>
                     <div>
                         <div className="flex items-center gap-2">
-                            <h4 className="font-black text-gray-900">{event.title}</h4>
+                            <h4 className="font-extrabold text-slate-900">{event.title}</h4>
                             <span className={cn(
-                                "px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest",
-                                ['done', 'picked_up'].includes(event.status) ? "bg-emerald-50 text-emerald-600" : "bg-gray-50 text-gray-500"
+                                "px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest",
+                                ['done', 'picked_up'].includes(event.status) ? "bg-emerald-50 text-emerald-600" : "bg-slate-50 text-slate-500"
                             )}>
                                 {event.status}
                             </span>
                         </div>
-                        <p className="text-sm text-gray-500 font-medium mt-0.5">{event.subtitle}</p>
+                        <p className="text-sm text-slate-500 font-medium mt-0.5">{event.subtitle}</p>
                     </div>
                 </div>
 
                 <div className="text-right">
-                    <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest block">
+                    <span className="text-[10px] font-extrabold text-slate-600 uppercase tracking-widest block">
                         {event.timeLabel}
                     </span>
-                    <p className="text-xs text-gray-400 font-bold mt-1">
+                    <p className="text-xs text-slate-600 font-bold mt-1">
                         {formatTimeInPacific(event.timestamp, { hour: 'numeric', minute: '2-digit' })}
                     </p>
                 </div>

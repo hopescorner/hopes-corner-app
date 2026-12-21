@@ -599,8 +599,21 @@ describe('DonationsSection Component', () => {
                 render(<DonationsSection />);
             });
 
-            for (const name of ['Apples', 'Bananas', 'Peaches', 'Pears', 'Oranges', 'Carrots', 'Mixed Veggies', 'Milk', 'School Lunches']) {
-                expect(screen.getByRole('button', { name: `Quick add ${name} from LASD` })).toBeInTheDocument();
+            const expectedImages: Record<string, string> = {
+                Apples: '/images/donations/apples.webp',
+                Bananas: '/images/donations/bananas.webp',
+                Peaches: '/images/donations/peaches.webp',
+                Pears: '/images/donations/pears.webp',
+                Oranges: '/images/donations/oranges.webp',
+                Carrots: '/images/donations/carrots.webp',
+                'Mixed Veggies': '/images/donations/mixed-veggies.webp',
+                Milk: '/images/donations/milk.webp',
+                'School Lunches': '/images/donations/school-lunches.webp',
+            };
+            for (const [name, src] of Object.entries(expectedImages)) {
+                const button = screen.getByRole('button', { name: `Quick add ${name} from LASD` });
+                expect(button).toBeInTheDocument();
+                expect(button.querySelector('img')).toHaveAttribute('src', src);
             }
             expect(screen.getByText('LASD Quick Add')).toBeInTheDocument();
         });
@@ -639,13 +652,13 @@ describe('DonationsSection Component', () => {
             expect((screen.getByLabelText('Type') as HTMLSelectElement).value).toBe('Vegetables');
         });
 
-        it('prefills milk under Protein with its custom carton icon', async () => {
+        it('prefills milk under Protein with its custom carton image', async () => {
             await act(async () => {
                 render(<DonationsSection />);
             });
 
             const milkButton = screen.getByRole('button', { name: 'Quick add Milk from LASD' });
-            expect(milkButton.querySelector('[data-testid="milk-icon"]')).toBeInTheDocument();
+            expect(milkButton.querySelector('img')).toHaveAttribute('src', '/images/donations/milk.webp');
 
             await act(async () => {
                 fireEvent.click(milkButton);

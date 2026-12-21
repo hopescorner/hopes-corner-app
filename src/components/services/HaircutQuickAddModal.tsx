@@ -205,20 +205,20 @@ export function HaircutQuickAddModal({
                 }
                 pressedOutsideRef.current = false;
             }}
-            className="m-auto w-full max-w-2xl max-h-[90vh] rounded-2xl bg-white p-0 shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-xs open:flex open:flex-col overflow-hidden dark:bg-slate-900 dark:text-slate-100"
+            className="m-auto w-full max-w-2xl max-h-[90vh] rounded-2xl bg-white p-0 shadow-xl backdrop:bg-black/60 backdrop:backdrop-blur-xs open:flex open:flex-col overflow-hidden dark:bg-slate-900 dark:text-slate-100"
         >
-            <div className="flex items-center justify-between border-b border-gray-100 bg-violet-50/70 px-6 py-4 dark:border-slate-800 dark:bg-violet-950/40">
+            <div className="flex items-center justify-between border-b border-slate-100 bg-emerald-50/70 px-6 py-4 dark:border-slate-800 dark:bg-emerald-950/40">
                 <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-600 text-white">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white">
                         <UserPlus size={20} aria-hidden="true" />
                     </div>
                     <div>
-                        <h1 id="haircut-quick-add-title" className="text-lg font-black text-gray-900 dark:text-slate-50">
+                        <h1 id="haircut-quick-add-title" className="text-lg font-extrabold text-slate-900 dark:text-slate-50">
                             {initialSlotTime && initialStylistName
                                 ? `Assign ${displayHaircutSlotTime(initialSlotTime)} · ${initialStylistName}`
                                 : 'Add Guest to Haircuts'}
                         </h1>
-                        <p className="text-xs font-medium text-gray-600 dark:text-slate-300">
+                        <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
                             Search a guest or move someone from the waiting list
                         </p>
                     </div>
@@ -227,7 +227,7 @@ export function HaircutQuickAddModal({
                     type="button"
                     onClick={onClose}
                     aria-label="Close add guest modal"
-                    className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                    className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
                 >
                     <X size={20} aria-hidden="true" />
                 </button>
@@ -236,7 +236,7 @@ export function HaircutQuickAddModal({
             <form onSubmit={(e) => void handleSubmit(e)} className="flex-1 overflow-y-auto p-6 space-y-5">
                 {initialSlotTime && initialStylistName && waitingQueue.length > 0 && (
                     <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-3.5 space-y-2 dark:border-amber-800 dark:bg-amber-950/40">
-                        <div className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wide text-amber-800 dark:text-amber-200">
+                        <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-amber-800 dark:text-amber-200">
                             <Clock size={13} aria-hidden="true" />
                             Seat from Waiting List ({waitingQueue.length})
                         </div>
@@ -257,7 +257,7 @@ export function HaircutQuickAddModal({
                                     }}
                                     className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-100 disabled:opacity-50 dark:border-amber-700 dark:bg-slate-800 dark:text-amber-100"
                                 >
-                                    <span className="rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-black text-amber-900">
+                                    <span className="rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-900">
                                         #{idx + 1}
                                     </span>
                                     <span>{guestNameById.get(item.guestId) || 'Guest'}</span>
@@ -268,11 +268,11 @@ export function HaircutQuickAddModal({
                 )}
 
                 <div className="space-y-2">
-                    <label htmlFor="haircut-guest-search" className="block text-xs font-bold uppercase tracking-wide text-gray-600 dark:text-slate-300">
+                    <label htmlFor="haircut-guest-search" className="block text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300">
                         Find Guest
                     </label>
                     <div className="relative">
-                        <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden="true" />
+                        <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
                         <input
                             ref={searchInputRef}
                             id="haircut-guest-search"
@@ -280,13 +280,13 @@ export function HaircutQuickAddModal({
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="Search by name or guest ID…"
-                            className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-9 pr-3 text-sm font-medium focus:border-violet-400 focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+                            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm font-medium focus:border-emerald-400 focus:outline-none dark:border-slate-700 dark:bg-slate-800"
                         />
                     </div>
 
-                    <div className="max-h-48 overflow-y-auto rounded-xl border border-gray-200 divide-y divide-gray-100 dark:border-slate-700 dark:divide-slate-800">
+                    <div className="max-h-48 overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-100 dark:border-slate-700 dark:divide-slate-800">
                         {filteredGuests.length === 0 ? (
-                            <p className="p-3 text-center text-xs font-medium text-gray-500">
+                            <p className="p-3 text-center text-xs font-medium text-slate-500">
                                 No matching guests found.
                             </p>
                         ) : (
@@ -310,14 +310,14 @@ export function HaircutQuickAddModal({
                                         className={cn(
                                             'flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                                             isSelected
-                                                ? 'bg-violet-50 font-bold text-violet-900 dark:bg-violet-950/60 dark:text-violet-100'
-                                                : 'hover:bg-gray-50 dark:hover:bg-slate-800',
+                                                ? 'bg-emerald-50 font-bold text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-100'
+                                                : 'hover:bg-slate-50 dark:hover:bg-slate-800',
                                         )}
                                     >
                                         <span className="truncate">
                                             {name}
                                             {guest.preferredName && guest.name && guest.preferredName !== guest.name && (
-                                                <span className="ml-1.5 text-xs font-normal text-gray-500">
+                                                <span className="ml-1.5 text-xs font-normal text-slate-500">
                                                     ({guest.name})
                                                 </span>
                                             )}
@@ -331,7 +331,7 @@ export function HaircutQuickAddModal({
                                                 Banned
                                             </span>
                                         ) : isSelected ? (
-                                            <span className="shrink-0 rounded-full bg-violet-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                                            <span className="shrink-0 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white">
                                                 Selected
                                             </span>
                                         ) : null}
@@ -353,8 +353,8 @@ export function HaircutQuickAddModal({
                             className={cn(
                                 'flex-1 min-h-[42px] rounded-xl border px-3 py-2 text-xs font-bold transition-colors',
                                 mode === 'slot'
-                                    ? 'border-violet-500 bg-violet-50 text-violet-900 dark:border-violet-600 dark:bg-violet-950/60 dark:text-violet-100'
-                                    : 'border-gray-200 bg-white text-gray-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
+                                    ? 'border-emerald-500 bg-emerald-50 text-emerald-900 dark:border-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-100'
+                                    : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
                             )}
                         >
                             Assign to Chair Slot
@@ -369,7 +369,7 @@ export function HaircutQuickAddModal({
                                 'flex-1 min-h-[42px] rounded-xl border px-3 py-2 text-xs font-bold transition-colors',
                                 mode === 'waitlist'
                                     ? 'border-amber-500 bg-amber-50 text-amber-900 dark:border-amber-600 dark:bg-amber-950/60 dark:text-amber-100'
-                                    : 'border-gray-200 bg-white text-gray-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
+                                    : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
                             )}
                         >
                             Waiting List (No Slot Yet)
@@ -379,14 +379,14 @@ export function HaircutQuickAddModal({
                     {mode === 'slot' && (
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                             <div>
-                                <label htmlFor="quick-add-stylist" className="mb-1 block text-xs font-bold uppercase tracking-wide text-gray-500">
+                                <label htmlFor="quick-add-stylist" className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-500">
                                     Stylist
                                 </label>
                                 <select
                                     id="quick-add-stylist"
                                     value={stylistName}
                                     onChange={(e) => setStylistName(e.target.value)}
-                                    className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-medium dark:border-slate-700 dark:bg-slate-800"
+                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium dark:border-slate-700 dark:bg-slate-800"
                                 >
                                     {HAIRCUT_STYLISTS.map((s) => (
                                         <option key={s} value={s}>
@@ -396,14 +396,14 @@ export function HaircutQuickAddModal({
                                 </select>
                             </div>
                             <div>
-                                <label htmlFor="quick-add-slot" className="mb-1 block text-xs font-bold uppercase tracking-wide text-gray-500">
+                                <label htmlFor="quick-add-slot" className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-500">
                                     Time Slot
                                 </label>
                                 <select
                                     id="quick-add-slot"
                                     value={slotTime}
                                     onChange={(e) => setSlotTime(e.target.value)}
-                                    className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-medium dark:border-slate-700 dark:bg-slate-800"
+                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium dark:border-slate-700 dark:bg-slate-800"
                                 >
                                     {slots.map((s) => (
                                         <option key={s} value={s}>
@@ -414,14 +414,14 @@ export function HaircutQuickAddModal({
                                 </select>
                             </div>
                             <div>
-                                <label htmlFor="quick-add-status" className="mb-1 block text-xs font-bold uppercase tracking-wide text-gray-500">
+                                <label htmlFor="quick-add-status" className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-500">
                                     Initial State
                                 </label>
                                 <select
                                     id="quick-add-status"
                                     value={initialStatus}
                                     onChange={(e) => setInitialStatus(e.target.value as HaircutStatusEnum)}
-                                    className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-medium dark:border-slate-700 dark:bg-slate-800"
+                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium dark:border-slate-700 dark:bg-slate-800"
                                 >
                                     <option value="assigned">Assigned</option>
                                     <option value="waiting">Waiting (Checked In)</option>
@@ -438,7 +438,7 @@ export function HaircutQuickAddModal({
                     )}
 
                     <div>
-                        <label htmlFor="quick-add-notes" className="mb-1 block text-xs font-bold uppercase tracking-wide text-gray-500">
+                        <label htmlFor="quick-add-notes" className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-500">
                             Notes (Optional)
                         </label>
                         <input
@@ -447,23 +447,23 @@ export function HaircutQuickAddModal({
                             value={notes}
                             onChange={(e) => setNotes(e.target.value)}
                             placeholder="Trim, clipper #2, etc."
-                            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
                         />
                     </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-3 pt-2 border-t border-gray-100 dark:border-slate-800">
+                <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
                     <button
                         type="button"
                         onClick={onClose}
-                        className="min-h-[44px] rounded-xl px-4 py-2 text-sm font-bold text-gray-600 hover:bg-gray-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                        className="min-h-[44px] rounded-xl px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
                     >
                         Cancel
                     </button>
                     <button
                         type="submit"
                         disabled={isSaving || !selectedGuestId || targetIsOccupied}
-                        className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Scissors size={16} />}
                         {mode === 'waitlist' ? 'Add to Waitlist' : 'Assign Haircut'}

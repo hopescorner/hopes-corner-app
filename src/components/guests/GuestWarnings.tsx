@@ -96,7 +96,7 @@ export function GuestWarningsPanel({ guestId, onManage }: { guestId: string; onM
     return (
         <div id={`warnings-${guestId}`} data-testid="warnings-panel" className={cn('p-3 rounded-xl border mx-4 my-3', containerStyle)}>
             <div className="flex items-center justify-between gap-2 mb-2">
-                <p className="text-xs font-bold text-gray-800 dark:text-slate-100 uppercase tracking-wider flex items-center gap-1.5">
+                <p className="text-xs font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider flex items-center gap-1.5">
                     <AlertTriangle size={13} aria-hidden="true" className={maxSeverity >= 3 ? 'text-red-700 dark:text-red-300' : 'text-amber-700 dark:text-amber-300'} />
                     Warnings ({activeWarnings.length})
                 </p>
@@ -121,16 +121,16 @@ export function GuestWarningsPanel({ guestId, onManage }: { guestId: string; onM
                             <span className={cn('mt-1.5 h-2 w-2 shrink-0 rounded-full', meta.dot)} aria-hidden="true" />
                             <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                    <span className={cn('rounded-full border px-1.5 py-px text-[9px] font-black uppercase', meta.pill)}>
+                                    <span className={cn('rounded-full border px-1.5 py-px text-[9px] font-extrabold uppercase', meta.pill)}>
                                         {meta.label}
                                     </span>
                                     {warning.createdAt && (
-                                        <span className="text-[11px] font-medium text-gray-600 dark:text-slate-300">
+                                        <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
                                             {new Date(warning.createdAt).toLocaleDateString()}
                                         </span>
                                     )}
                                 </div>
-                                <p className="text-sm text-gray-800 dark:text-slate-100 mt-0.5 break-words">{warning.message}</p>
+                                <p className="text-sm text-slate-800 dark:text-slate-100 mt-0.5 break-words">{warning.message}</p>
                             </div>
                         </li>
                     );

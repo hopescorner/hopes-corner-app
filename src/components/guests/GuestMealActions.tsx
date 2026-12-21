@@ -155,7 +155,7 @@ export function GuestExtraMealSection({
                 )}
             </div>
             {hasReachedMealLimit || hasReachedExtraMealLimit ? (
-                <div className="w-full flex items-center justify-center gap-2 min-h-[44px] p-3 rounded-xl bg-gray-100 border border-dashed border-gray-300 text-gray-700 font-bold text-sm dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300">
+                <div className="w-full flex items-center justify-center gap-2 min-h-[44px] p-3 rounded-xl bg-slate-100 border border-dashed border-slate-300 text-slate-700 font-bold text-sm dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300">
                     <span>Daily meal limit reached ({totalMeals}/{MAX_TOTAL_MEALS_PER_DAY})</span>
                 </div>
             ) : (
@@ -168,7 +168,7 @@ export function GuestExtraMealSection({
                     <Plus size={16} aria-hidden="true" />
                     <span>Add Extra Meal</span>
                     {extraMealsCount > 0 && (
-                        <span className="ml-1 px-1.5 py-0.5 bg-orange-200 text-orange-900 rounded-full text-[11px] font-black dark:bg-orange-900 dark:text-orange-100">{extraMealsCount} added</span>
+                        <span className="ml-1 px-1.5 py-0.5 bg-orange-200 text-orange-900 rounded-full text-[11px] font-extrabold dark:bg-orange-900 dark:text-orange-100">{extraMealsCount} added</span>
                     )}
                 </button>
             )}

@@ -44,7 +44,7 @@ export function MealServiceTimer() {
                 // (meal logging is over), so it should read as a caution.
                 return 'text-amber-700 bg-amber-50 border-amber-200';
             default:
-                return 'text-gray-500 bg-gray-50 border-gray-200';
+                return 'text-slate-500 bg-slate-50 border-slate-200';
         }
     };
 
@@ -75,7 +75,7 @@ export function MealServiceTimer() {
             <span className="whitespace-nowrap">{status.message}</span>
 
             {status.type === 'during-service' && (
-                <div className="w-16 h-1.5 bg-gray-200 rounded-full overflow-hidden ml-1">
+                <div className="w-16 h-1.5 bg-slate-200 rounded-full overflow-hidden ml-1">
                     <div
                         className={cn("h-full transition-all duration-500", getProgressBarColor())}
                         style={{ width: `${getProgressWidth()}%` }}

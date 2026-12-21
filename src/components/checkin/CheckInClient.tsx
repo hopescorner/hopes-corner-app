@@ -715,11 +715,11 @@ export default function CheckInClient({
             <div className="flex flex-col md:flex-row items-center justify-between gap-4">
                 <div>
                     <h1
-                        className="text-2xl font-bold text-gray-900 select-none"
+                        className="text-2xl font-bold text-slate-900 select-none"
                         onClick={handleSecretTap}
                     >Check-In</h1>
                     <div className="mt-1 flex flex-wrap items-center gap-2">
-                        <p className="text-sm text-gray-500 hidden md:block">
+                        <p className="text-sm text-slate-500 hidden md:block">
                             {new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
                         </p>
                         <WeatherBadge initialWeather={initialWeather} />
@@ -740,17 +740,17 @@ export default function CheckInClient({
                             <Users size={22} className="text-emerald-600" />
                         </div>
                         <div>
-                            <h2 className="text-xl font-black text-gray-900">{t.findOrAddGuests}</h2>
-                            <p className="text-xs text-gray-500 font-medium">{t.searchSubtitle}</p>
+                            <h2 className="text-xl font-extrabold text-slate-900">{t.findOrAddGuests}</h2>
+                            <p className="text-xs text-slate-500 font-medium">{t.searchSubtitle}</p>
                         </div>
                     </div>
-                    <div className="flex items-center gap-1 self-start sm:self-auto rounded-xl bg-gray-100 p-1 text-xs font-bold" role="group" aria-label={t.language}>
+                    <div className="flex items-center gap-1 self-start sm:self-auto rounded-xl bg-slate-100 p-1 text-xs font-bold" role="group" aria-label={t.language}>
                         <button
                             type="button"
                             onClick={() => setLanguage('en')}
                             className={cn(
                                 'px-2.5 py-1 rounded-lg transition-all',
-                                language === 'en' ? 'bg-white text-emerald-800 shadow-xs' : 'text-gray-500 hover:text-gray-700'
+                                language === 'en' ? 'bg-white text-emerald-800 shadow-xs' : 'text-slate-500 hover:text-slate-700'
                             )}
                             aria-label="Switch to English"
                         >
@@ -761,7 +761,7 @@ export default function CheckInClient({
                             onClick={() => setLanguage('es')}
                             className={cn(
                                 'px-2.5 py-1 rounded-lg transition-all',
-                                language === 'es' ? 'bg-white text-emerald-800 shadow-xs' : 'text-gray-500 hover:text-gray-700'
+                                language === 'es' ? 'bg-white text-emerald-800 shadow-xs' : 'text-slate-500 hover:text-slate-700'
                             )}
                             aria-label="Cambiar a Español"
                         >
@@ -773,7 +773,7 @@ export default function CheckInClient({
                 <div className="relative group">
                     <div className="absolute inset-0 bg-emerald-500/10 rounded-2xl blur-xl group-focus-within:opacity-100 opacity-0 transition-opacity" />
                     <div className="relative flex items-center">
-                        <Search className="absolute left-5 text-gray-400 font-bold" size={24} />
+                        <Search className="absolute left-5 text-slate-400 font-bold" size={24} />
                         <input
                             ref={searchInputRef}
                             type="text"
@@ -787,13 +787,13 @@ export default function CheckInClient({
                                 setSelectedIndex(-1);
                             }}
                             placeholder={t.searchPlaceholder}
-                            className="w-full pl-14 pr-14 py-4 sm:py-5 rounded-2xl border-2 border-gray-100 bg-gray-50/50 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all text-lg sm:text-xl font-bold placeholder:text-gray-300 outline-none shadow-inner touch-manipulation"
+                            className="w-full pl-14 pr-14 py-4 sm:py-5 rounded-2xl border-2 border-slate-100 bg-slate-50/50 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all text-lg sm:text-xl font-bold placeholder:text-slate-500 outline-none shadow-inner touch-manipulation"
                             autoFocus
                         />
                         {searchQuery && (
                             <button
                                 onClick={handleClearSearch}
-                                className="absolute right-3.5 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center bg-gray-200 text-gray-600 hover:bg-gray-300 hover:text-gray-800 rounded-full transition-all touch-manipulation active:scale-90"
+                                className="absolute right-3.5 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center bg-slate-200 text-slate-600 hover:bg-slate-300 hover:text-slate-800 rounded-full transition-all touch-manipulation active:scale-90"
                                 aria-label={t.clearSearch}
                             >
                                 <X size={18} strokeWidth={3} />
@@ -815,13 +815,13 @@ export default function CheckInClient({
                 <div className="flex items-center gap-3 mt-4">
                     <button
                         onClick={handleShowCreateForm}
-                        className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-gray-900 text-white hover:bg-black transition-all text-sm font-bold shadow-lg shadow-gray-200 active:scale-95 touch-manipulation"
+                        className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-slate-900 text-white hover:bg-black transition-all text-sm font-bold shadow-lg shadow-slate-200 active:scale-95 touch-manipulation"
                     >
                         <UserPlus size={18} />
                         New Guest
                     </button>
-                    <span className="hidden sm:inline-flex items-center text-xs text-gray-400" title="Open the New Guest form">
-                        <kbd className="px-1.5 py-0.5 text-[10px] font-bold text-gray-400 bg-gray-100 rounded border border-gray-200">
+                    <span className="hidden sm:inline-flex items-center text-xs text-slate-400" title="Open the New Guest form">
+                        <kbd className="px-1.5 py-0.5 text-[10px] font-bold text-slate-400 bg-slate-100 rounded border border-slate-200">
                             {isMac ? '⌘⌥G' : 'Ctrl+Alt+G'}
                         </kbd>
                     </span>
@@ -839,7 +839,7 @@ export default function CheckInClient({
                     <div className="flex items-start gap-3">
                         <div className="rounded-xl bg-amber-100 p-2.5 text-amber-700"><AlertTriangle size={22} /></div>
                         <div>
-                            <p className="font-black text-amber-950">{duplicateCandidatePairs.length} potential duplicate profile{duplicateCandidatePairs.length === 1 ? '' : 's'} need review</p>
+                            <p className="font-extrabold text-amber-950">{duplicateCandidatePairs.length} potential duplicate profile{duplicateCandidatePairs.length === 1 ? '' : 's'} need review</p>
                             <p className="mt-1 text-sm font-medium text-amber-800">Legacy migration records have matching names. Choose the profile to keep; all history will be consolidated before the duplicate is deleted.</p>
                         </div>
                     </div>
@@ -860,28 +860,28 @@ export default function CheckInClient({
                     <div className="space-y-4" aria-busy="true" aria-label="Loading guest database">
                         <p className="sr-only">Loading guest database...</p>
                         {[0, 1, 2].map((i) => (
-                            <div key={i} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 animate-pulse">
+                            <div key={i} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 animate-pulse">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-12 h-12 rounded-xl bg-gray-200" />
+                                    <div className="w-12 h-12 rounded-xl bg-slate-200" />
                                     <div className="flex-1 space-y-2">
-                                        <div className="h-4 w-1/3 bg-gray-200 rounded" />
-                                        <div className="h-3 w-1/2 bg-gray-100 rounded" />
+                                        <div className="h-4 w-1/3 bg-slate-200 rounded" />
+                                        <div className="h-3 w-1/2 bg-slate-100 rounded" />
                                     </div>
-                                    <div className="w-24 h-10 bg-gray-100 rounded-xl" />
+                                    <div className="w-24 h-10 bg-slate-100 rounded-xl" />
                                 </div>
                             </div>
                         ))}
                     </div>
                 ) : sortedGuests.length === 0 ? (
-                    <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
+                    <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
                         <div className="p-12 flex flex-col items-center text-center">
-                            <div className="w-20 h-20 rounded-full bg-gray-50 flex items-center justify-center mb-6">
-                                <Search size={40} className="text-gray-200" />
+                            <div className="w-20 h-20 rounded-full bg-slate-50 flex items-center justify-center mb-6">
+                                <Search size={40} className="text-slate-200" />
                             </div>
-                            <h3 className="text-xl font-black text-gray-900 mb-2">
+                            <h3 className="text-xl font-extrabold text-slate-900 mb-2">
                                 {searchQuery ? `${t.noMatchesFor} "${searchQuery}"` : t.readyForSearch}
                             </h3>
-                            <p className="text-gray-500 max-w-sm font-medium">
+                            <p className="text-slate-500 max-w-sm font-medium">
                                 {searchQuery
                                     ? "We couldn't find anyone with that name. Try a different spelling or check for initials."
                                     : 'Type a name in the box above to find a guest.'}
@@ -889,7 +889,7 @@ export default function CheckInClient({
 
                             {fuzzySuggestions.length > 0 && (
                                 <div className="mt-8 w-full max-w-md">
-                                    <p className="text-xs font-black text-gray-400 uppercase tracking-widest mb-3">{t.didYouMean}</p>
+                                    <p className="text-xs font-extrabold text-slate-600 uppercase tracking-widest mb-3">{t.didYouMean}</p>
                                     <div className="flex flex-wrap justify-center gap-2">
                                         {fuzzySuggestions.map((suggestion) => (
                                             <button
@@ -918,15 +918,15 @@ export default function CheckInClient({
                 ) : (
                     <>
                         {/* Results Info & Sort */}
-                        <div className="bg-white rounded-xl border border-gray-100 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div className="bg-white rounded-xl border border-slate-100 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                             <div className="flex items-center gap-3">
                                 <div className="p-2 bg-emerald-50 rounded-lg">
                                     <Users size={18} className="text-emerald-600" />
                                 </div>
                                 <div>
-                                    <span className="font-bold text-gray-900">{sortedGuests.length} guest{sortedGuests.length !== 1 ? 's' : ''} found</span>
+                                    <span className="font-bold text-slate-900">{sortedGuests.length} guest{sortedGuests.length !== 1 ? 's' : ''} found</span>
                                     {searchQuery && (
-                                        <span className="text-gray-400 ml-2 text-sm">
+                                        <span className="text-slate-600 ml-2 text-sm">
                                             {t.searchingFor} &quot;{searchQuery}&quot;
                                         </span>
                                     )}
@@ -934,13 +934,13 @@ export default function CheckInClient({
                             </div>
                             <div className="flex items-center gap-2">
                                 <div className="flex items-center gap-1.5">
-                                    <kbd className="px-1.5 py-0.5 text-[10px] font-bold text-gray-400 bg-gray-50 rounded border border-gray-200">↑↓</kbd>
-                                    <span className="text-xs text-gray-400 font-medium">Navigate</span>
+                                    <kbd className="px-1.5 py-0.5 text-[10px] font-bold text-slate-600 bg-slate-50 rounded border border-slate-200">↑↓</kbd>
+                                    <span className="text-xs text-slate-600 font-medium">Navigate</span>
                                 </div>
-                                <span className="text-gray-200">·</span>
+                                <span className="text-slate-200">·</span>
                                 <div className="flex items-center gap-1.5">
-                                    <kbd className="px-1.5 py-0.5 text-[10px] font-bold text-gray-400 bg-gray-50 rounded border border-gray-200">Enter</kbd>
-                                    <span className="text-xs text-gray-400 font-medium">Expand</span>
+                                    <kbd className="px-1.5 py-0.5 text-[10px] font-bold text-slate-600 bg-slate-50 rounded border border-slate-200">Enter</kbd>
+                                    <span className="text-xs text-slate-600 font-medium">Expand</span>
                                 </div>
                             </div>
                         </div>
@@ -951,7 +951,7 @@ export default function CheckInClient({
                                     <div className="flex items-start gap-3">
                                         <AlertTriangle className="mt-0.5 shrink-0 text-red-600" size={22} />
                                         <div>
-                                            <p className="font-black text-red-900">Check-in blocked: these profiles may be the same person</p>
+                                            <p className="font-extrabold text-red-900">Check-in blocked: these profiles may be the same person</p>
                                             <p className="mt-1 text-sm font-medium text-red-700">Review the profiles and merge the duplicate before recording meals or services under either identity.</p>
                                         </div>
                                     </div>
@@ -964,12 +964,12 @@ export default function CheckInClient({
                             <>
                         {/* Sort Options */}
                         <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Sort:</span>
+                            <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">Sort:</span>
                             <button
                                 onClick={() => handleSort('firstName')}
                                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${sortConfig.key === 'firstName'
                                     ? 'bg-emerald-100 text-emerald-700 border border-emerald-200'
-                                    : 'bg-gray-50 text-gray-600 border border-gray-200 hover:bg-gray-100'
+                                    : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100'
                                     }`}
                             >
                                 First Name {sortConfig.key === 'firstName' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
@@ -978,7 +978,7 @@ export default function CheckInClient({
                                 onClick={() => handleSort('lastName')}
                                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${sortConfig.key === 'lastName'
                                     ? 'bg-emerald-100 text-emerald-700 border border-emerald-200'
-                                    : 'bg-gray-50 text-gray-600 border border-gray-200 hover:bg-gray-100'
+                                    : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100'
                                     }`}
                             >
                                 Last Name {sortConfig.key === 'lastName' && (sortConfig.direction === 'asc' ? '↑' : '↓')}

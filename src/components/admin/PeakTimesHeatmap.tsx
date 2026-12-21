@@ -156,18 +156,18 @@ export function PeakTimesHeatmap({ startDate, endDate }: Props) {
     const hasData = maxCount > 0;
 
     return (
-        <div className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-6 shadow-sm">
+        <div className="bg-white rounded-2xl border border-slate-100 p-4 sm:p-6 shadow-sm">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
                 <div className="flex items-center gap-2.5">
-                    <div className="p-2 bg-gradient-to-br from-orange-100 to-red-100 rounded-xl">
-                        <Flame size={18} className="text-orange-600" />
+                    <div className="p-2 bg-amber-50 rounded-xl border border-amber-100">
+                        <Flame size={18} className="text-amber-600" />
                     </div>
                     <div>
-                        <h3 className="text-sm font-black text-gray-900 uppercase tracking-wider">
+                        <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider">
                             Peak Meal Activity
                         </h3>
-                        <p className="text-xs text-gray-500 font-medium mt-0.5">
+                        <p className="text-xs text-slate-500 font-medium mt-0.5">
                             Meals served — Mon, Wed &amp; Sat · 30-min detail 8–10 AM
                         </p>
                     </div>
@@ -183,7 +183,7 @@ export function PeakTimesHeatmap({ startDate, endDate }: Props) {
             </div>
 
             {!hasData ? (
-                <div className="text-center py-12 text-gray-400">
+                <div className="text-center py-12 text-slate-400">
                     <Flame size={48} className="mx-auto mb-3 opacity-30" />
                     <p className="font-medium text-sm">No meal data available for heatmap.</p>
                     <p className="text-xs mt-1">Meal activity will appear here as records accumulate.</p>
@@ -198,7 +198,7 @@ export function PeakTimesHeatmap({ startDate, endDate }: Props) {
                                 {TIME_SLOTS.map(slot => (
                                     <div
                                         key={slot.id}
-                                        className="flex-1 text-center text-[10px] sm:text-xs font-bold text-gray-400"
+                                        className="flex-1 text-center text-[10px] sm:text-xs font-bold text-slate-600"
                                     >
                                         {slot.label}
                                     </div>
@@ -210,10 +210,10 @@ export function PeakTimesHeatmap({ startDate, endDate }: Props) {
                                 <div key={day.key} className="flex items-center gap-1.5 mb-1.5">
                                     {/* Day label */}
                                     <div className="w-16 sm:w-24 text-right pr-2">
-                                        <span className="hidden sm:inline text-xs font-black text-gray-700 uppercase tracking-wider">
+                                        <span className="hidden sm:inline text-xs font-extrabold text-slate-700 uppercase tracking-wider">
                                             {day.label}
                                         </span>
-                                        <span className="sm:hidden text-xs font-black text-gray-700 uppercase tracking-wider">
+                                        <span className="sm:hidden text-xs font-extrabold text-slate-700 uppercase tracking-wider">
                                             {day.short}
                                         </span>
                                     </div>
@@ -223,14 +223,14 @@ export function PeakTimesHeatmap({ startDate, endDate }: Props) {
                                         {cells.map(({ slot, count }) => {
                                             const ratio = maxCount > 0 ? count / maxCount : 0;
                                             const bg = count === 0 ? '#f9fafb' : heatColor(ratio);
-                                            const textColor = ratio > 0.5 ? 'text-white' : 'text-gray-600';
+                                            const textColor = ratio > 0.5 ? 'text-white' : 'text-slate-600';
                                             return (
                                                 <div
                                                     key={slot.id}
                                                     className={cn(
                                                         'flex-1 aspect-[1.6] rounded-lg flex items-center justify-center transition-colors',
-                                                        'hover:ring-2 hover:ring-offset-1 hover:ring-gray-300 cursor-default',
-                                                        count === 0 && 'border border-gray-100',
+                                                        'hover:ring-2 hover:ring-offset-1 hover:ring-slate-300 cursor-default',
+                                                        count === 0 && 'border border-slate-100',
                                                     )}
                                                     style={{ backgroundColor: bg }}
                                                     title={`${day.label} ${slot.label}: ${count} meals`}
@@ -248,10 +248,10 @@ export function PeakTimesHeatmap({ startDate, endDate }: Props) {
                     </div>
 
                     {/* Legend */}
-                    <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-100">
-                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Meals served</span>
+                    <div className="flex items-center justify-between mt-4 pt-4 border-t border-slate-100">
+                        <span className="text-[10px] font-bold text-slate-600 uppercase tracking-widest">Meals served</span>
                         <div className="flex items-center gap-1">
-                            <span className="text-[10px] text-gray-400 font-medium mr-1">Low</span>
+                            <span className="text-[10px] text-slate-600 font-medium mr-1">Low</span>
                             {[0, 0.25, 0.5, 0.75, 1].map((t) => (
                                 <div
                                     key={t}
@@ -259,7 +259,7 @@ export function PeakTimesHeatmap({ startDate, endDate }: Props) {
                                     style={{ backgroundColor: heatColor(t) }}
                                 />
                             ))}
-                            <span className="text-[10px] text-gray-400 font-medium ml-1">High</span>
+                            <span className="text-[10px] text-slate-600 font-medium ml-1">High</span>
                         </div>
                     </div>
                 </>

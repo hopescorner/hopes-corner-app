@@ -38,7 +38,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose })
                         This app helps you quickly and easily check guests in when they arrive
                         at Hope&apos;s Corner.
                     </p>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-slate-600">
                         Let&apos;s walk through how to use the check-in system!
                     </p>
                 </div>
@@ -54,13 +54,13 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose })
                     <p>
                         Start by typing a guest&apos;s name in the search box.
                     </p>
-                    <ul className="text-sm space-y-2 text-gray-700">
+                    <ul className="text-sm space-y-2 text-slate-700">
                         <li className="flex items-start gap-2">
                             <Search size={16} className="mt-0.5 flex-shrink-0 text-blue-600" />
                             <span>Type any part of their name - first, last, or preferred name</span>
                         </li>
                         <li className="flex items-start gap-2">
-                            <Keyboard size={16} className="mt-0.5 flex-shrink-0 text-gray-500" />
+                            <Keyboard size={16} className="mt-0.5 flex-shrink-0 text-slate-500" />
                             <span>Press <strong>Ctrl+K</strong> (or <strong>⌘K</strong> on Mac) to jump to search from anywhere</span>
                         </li>
                         <li className="flex items-start gap-2">
@@ -85,7 +85,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose })
                     <p>
                         After finding a guest, log their meal in seconds.
                     </p>
-                    <ul className="text-sm space-y-2 text-gray-700">
+                    <ul className="text-sm space-y-2 text-slate-700">
                         <li className="flex items-start gap-2">
                             <Utensils size={16} className="mt-0.5 flex-shrink-0 text-green-600" />
                             <span>Click the meal buttons on the card, or press <strong>1</strong> or <strong>2</strong> on your keyboard</span>
@@ -99,7 +99,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose })
                             <span>Guests with recent meals show a green &quot;RECENT&quot; badge</span>
                         </li>
                         <li className="flex items-start gap-2">
-                            <Undo2 size={16} className="mt-0.5 flex-shrink-0 text-gray-500" />
+                            <Undo2 size={16} className="mt-0.5 flex-shrink-0 text-slate-500" />
                             <span>Made a mistake? Hit the undo button on the card or press <strong>U</strong></span>
                         </li>
                     </ul>
@@ -116,7 +116,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose })
                     <p>
                         Each guest card books services for today - no separate page needed.
                     </p>
-                    <ul className="text-sm space-y-2 text-gray-700">
+                    <ul className="text-sm space-y-2 text-slate-700">
                         <li className="flex items-start gap-2">
                             <ShowerHead size={16} className="mt-0.5 flex-shrink-0 text-sky-600" />
                             <span>Tap the shower or laundry button to grab the next open time slot</span>
@@ -126,7 +126,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose })
                             <span>When showers are full, the same button joins the waitlist instead</span>
                         </li>
                         <li className="flex items-start gap-2">
-                            <Keyboard size={16} className="mt-0.5 flex-shrink-0 text-gray-500" />
+                            <Keyboard size={16} className="mt-0.5 flex-shrink-0 text-slate-500" />
                             <span>Shortcuts: <strong>S</strong> for shower, <strong>L</strong> for laundry, <strong>B</strong> for bike repair</span>
                         </li>
                     </ul>
@@ -136,16 +136,16 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose })
         {
             title: "Add a New Guest",
             icon: UserPlus,
-            iconColor: "text-purple-500",
-            bgColor: "bg-purple-50",
+            iconColor: "text-emerald-500",
+            bgColor: "bg-emerald-50",
             content: (
                 <div className="space-y-3">
                     <p>
                         If a guest is not in the system, you can add them quickly.
                     </p>
-                    <ul className="text-sm space-y-2 text-gray-700">
+                    <ul className="text-sm space-y-2 text-slate-700">
                         <li className="flex items-start gap-2">
-                            <UserPlus size={16} className="mt-0.5 flex-shrink-0 text-purple-600" />
+                            <UserPlus size={16} className="mt-0.5 flex-shrink-0 text-emerald-600" />
                             <span>Click <strong>&quot;New Guest&quot;</strong> to create a new entry</span>
                         </li>
                         <li className="flex items-start gap-2">
@@ -163,20 +163,20 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose })
         {
             title: "Link Guests Together",
             icon: LinkIcon,
-            iconColor: "text-indigo-500",
-            bgColor: "bg-indigo-50",
+            iconColor: "text-emerald-500",
+            bgColor: "bg-emerald-50",
             content: (
                 <div className="space-y-3">
                     <p>
                         Link guests who pick up meals for each other.
                     </p>
-                    <ul className="text-sm space-y-2 text-gray-700">
+                    <ul className="text-sm space-y-2 text-slate-700">
                         <li className="flex items-start gap-2">
-                            <LinkIcon size={16} className="mt-0.5 flex-shrink-0 text-indigo-600" />
+                            <LinkIcon size={16} className="mt-0.5 flex-shrink-0 text-emerald-600" />
                             <span>Click the expand button (▼) on a guest card</span>
                         </li>
                         <li className="flex items-start gap-2">
-                            <UserPlus size={16} className="mt-0.5 flex-shrink-0 text-purple-600" />
+                            <UserPlus size={16} className="mt-0.5 flex-shrink-0 text-emerald-600" />
                             <span>Click <strong>&quot;Link Guest&quot;</strong> to connect related guests</span>
                         </li>
                         <li className="flex items-start gap-2">
@@ -197,7 +197,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose })
                     <p>
                         Restrict guest access to specific services or all services.
                     </p>
-                    <ul className="text-sm space-y-2 text-gray-700">
+                    <ul className="text-sm space-y-2 text-slate-700">
                         <li className="flex items-start gap-2">
                             <Ban size={16} className="mt-0.5 flex-shrink-0 text-red-600" />
                             <span>Click the expand button (▼) on a guest card</span>
@@ -224,7 +224,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose })
                     <p>
                         Speed up your workflow with keyboard shortcuts:
                     </p>
-                    <div className="bg-gray-100 rounded-lg p-3 text-sm grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
+                    <div className="bg-slate-100 rounded-lg p-3 text-sm grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
                         <div className="flex justify-between gap-2">
                             <span>Jump to search</span>
                             <kbd className="px-2 py-1 bg-white border rounded text-xs font-mono whitespace-nowrap">Ctrl+K</kbd>
@@ -266,7 +266,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose })
                             <kbd className="px-2 py-1 bg-white border rounded text-xs font-mono whitespace-nowrap">Esc</kbd>
                         </div>
                     </div>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-slate-500">
                         Most shortcuts work when you are not typing in the search box.
                     </p>
                 </div>
@@ -292,7 +292,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose })
                             <li>• Undo mistakes with U</li>
                         </ul>
                     </div>
-                    <p className="text-sm text-gray-600 text-center pt-2">
+                    <p className="text-sm text-slate-600 text-center pt-2">
                         If you need help later, click the <strong>&quot;Need help?&quot;</strong> button anytime!
                     </p>
                 </div>
@@ -343,7 +343,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose })
                         initial={{ opacity: 0, scale: 0.95, y: 10 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                        className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden relative z-10"
+                        className="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden relative z-10"
                     >
                         {/* Header */}
                         <div className={`${currentStepData.bgColor} px-6 py-4 relative`}>
@@ -352,7 +352,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose })
                                 className="absolute top-4 right-4 p-1 rounded-full hover:bg-black/10 transition-colors"
                                 aria-label="Close tutorial"
                             >
-                                <X size={20} className="text-gray-600" />
+                                <X size={20} className="text-slate-600" />
                             </button>
 
                             <div className="flex items-center gap-3">
@@ -360,10 +360,10 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose })
                                     <StepIcon size={24} className={currentStepData.iconColor} />
                                 </div>
                                 <div>
-                                    <h2 className="text-lg font-semibold text-gray-900">
+                                    <h2 className="text-lg font-semibold text-slate-900">
                                         {currentStepData.title}
                                     </h2>
-                                    <p className="text-xs text-gray-500">
+                                    <p className="text-xs text-slate-500">
                                         Step {currentStep + 1} of {tutorialSteps.length}
                                     </p>
                                 </div>
@@ -371,7 +371,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose })
                         </div>
 
                         {/* Content */}
-                        <div className="px-6 py-5 text-gray-700 min-h-[200px] max-h-[60vh] overflow-y-auto">
+                        <div className="px-6 py-5 text-slate-700 min-h-[200px] max-h-[60vh] overflow-y-auto">
                             <AnimatePresence mode="wait">
                                 <motion.div
                                     key={currentStep}
@@ -395,7 +395,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose })
                                         ? "bg-emerald-500 w-6"
                                         : index < currentStep
                                             ? "bg-emerald-300"
-                                            : "bg-gray-200"
+                                            : "bg-slate-200"
                                         }`}
                                     aria-label={`Go to step ${index + 1}`}
                                 />
@@ -408,8 +408,8 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose })
                                 onClick={goPrev}
                                 disabled={isFirstStep}
                                 className={`flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${isFirstStep
-                                    ? "text-gray-300 cursor-not-allowed"
-                                    : "text-gray-600 hover:bg-gray-100"
+                                    ? "text-slate-300 cursor-not-allowed"
+                                    : "text-slate-600 hover:bg-slate-100"
                                     }`}
                             >
                                 <ChevronLeft size={18} />
@@ -418,7 +418,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose })
 
                             <button
                                 onClick={handleClose}
-                                className="text-sm text-gray-500 hover:text-gray-700"
+                                className="text-sm text-slate-500 hover:text-slate-700"
                             >
                                 Skip tutorial
                             </button>

@@ -281,7 +281,7 @@ export default function MonthlyReportGenerator() {
             yPosition += rowH;
 
             // Strong line under header
-            doc.setDrawColor(209, 213, 219); // gray-300
+            doc.setDrawColor(209, 213, 219); // slate-300
             doc.setLineWidth(0.5);
             doc.line(margin, yPosition - 3, margin + contentWidth, yPosition - 3);
 
@@ -362,10 +362,10 @@ export default function MonthlyReportGenerator() {
                 const isBoldRow = row.bold;
                 if (idx < statsRows.length - 1) {
                     if (isLastMealSub || isBoldRow) {
-                        doc.setDrawColor(209, 213, 219); // gray-300
+                        doc.setDrawColor(209, 213, 219); // slate-300
                         doc.setLineWidth(0.35);
                     } else {
-                        doc.setDrawColor(243, 244, 246); // gray-100
+                        doc.setDrawColor(243, 244, 246); // slate-100
                         doc.setLineWidth(0.2);
                     }
                     doc.line(margin, rowY + rowH, margin + contentWidth, rowY + rowH);
@@ -497,15 +497,15 @@ export default function MonthlyReportGenerator() {
     return (
         <div className="space-y-8">
             {/* Generator Card */}
-            <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
-                <div className="px-8 py-6 border-b border-gray-100 bg-gradient-to-r from-purple-50 to-indigo-50">
+            <div className="bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
+                <div className="px-8 py-6 border-b border-emerald-100 bg-emerald-50/60">
                     <div className="flex items-center gap-3">
-                        <div className="p-2.5 bg-purple-100 rounded-xl text-purple-600">
+                        <div className="p-2.5 bg-emerald-100 rounded-xl text-emerald-700">
                             <FileText size={22} />
                         </div>
                         <div>
-                            <h2 className="text-xl font-bold text-gray-900">Monthly Report Generator</h2>
-                            <p className="text-sm text-gray-500 mt-0.5">Generate comprehensive service and demographic reports</p>
+                            <h2 className="text-xl font-bold text-slate-900">Monthly Report Generator</h2>
+                            <p className="text-sm text-slate-500 mt-0.5">Generate comprehensive service and demographic reports</p>
                         </div>
                     </div>
                 </div>
@@ -514,16 +514,16 @@ export default function MonthlyReportGenerator() {
                     <div className="flex flex-col sm:flex-row items-start sm:items-end gap-4">
                         {/* Month Selector */}
                         <div className="flex-1 w-full sm:max-w-xs">
-                            <label htmlFor="month-select" className="block text-sm font-semibold text-gray-700 mb-2">
+                            <label htmlFor="month-select" className="block text-sm font-semibold text-slate-700 mb-2">
                                 Select Month
                             </label>
                             <div className="relative">
-                                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                                 <select
                                     id="month-select"
                                     value={selectedMonth}
                                     onChange={handleMonthChange}
-                                    className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 font-medium focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all appearance-none cursor-pointer"
+                                    className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-medium focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all appearance-none cursor-pointer"
                                 >
                                     {monthOptions.map(option => (
                                         <option key={option.value} value={option.value}>
@@ -541,8 +541,8 @@ export default function MonthlyReportGenerator() {
                             className={cn(
                                 "flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-white transition-all",
                                 isGenerating
-                                    ? "bg-gray-400 cursor-not-allowed"
-                                    : "bg-purple-600 hover:bg-purple-700 shadow-lg shadow-purple-200 hover:shadow-xl hover:shadow-purple-300"
+                                    ? "bg-slate-400 cursor-not-allowed"
+                                    : "bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-200/70 hover:shadow-xl hover:shadow-emerald-200"
                             )}
                         >
                             {isGenerating ? (
@@ -561,10 +561,10 @@ export default function MonthlyReportGenerator() {
 
                     {/* Empty State */}
                     {!reportData && !error && !isGenerating && (
-                        <div className="mt-8 text-center py-12 bg-gray-50 rounded-xl border-2 border-dashed border-gray-200">
-                            <FileText className="mx-auto text-gray-300 mb-4" size={48} />
-                            <p className="text-gray-500 font-medium">Select a month and click Generate Report</p>
-                            <p className="text-gray-400 text-sm mt-1">Reports include service statistics and guest demographics</p>
+                        <div className="mt-8 text-center py-12 bg-slate-50 rounded-xl border-2 border-dashed border-slate-200">
+                            <FileText className="mx-auto text-slate-300 mb-4" size={48} />
+                            <p className="text-slate-500 font-medium">Select a month and click Generate Report</p>
+                            <p className="text-slate-600 text-sm mt-1">Reports include service statistics and guest demographics</p>
                         </div>
                     )}
 
@@ -583,12 +583,12 @@ export default function MonthlyReportGenerator() {
 
             {/* Report Preview */}
             {reportData && (
-                <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+                <div className="bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
                     {/* Report Header */}
-                    <div className="px-8 py-6 bg-gradient-to-r from-purple-600 to-indigo-600 flex items-center justify-between">
+                    <div className="px-8 py-6 bg-gradient-to-br from-emerald-800 to-emerald-900 flex items-center justify-between">
                         <div className="text-white">
                             <h2 className="text-2xl font-bold">Hope&apos;s Corner Report</h2>
-                            <p className="text-purple-100 mt-1">{reportData.month} {reportData.year}</p>
+                            <p className="text-emerald-100 mt-1">{reportData.month} {reportData.year}</p>
                         </div>
                         <button
                             onClick={handleDownloadPdf}
@@ -600,125 +600,125 @@ export default function MonthlyReportGenerator() {
                     </div>
 
                     {/* Service Statistics */}
-                    <div className="p-8 border-b border-gray-100">
-                        <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
-                            <Utensils className="text-purple-600" size={20} />
+                    <div className="p-8 border-b border-slate-100">
+                        <h3 className="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
+                            <Utensils className="text-emerald-700" size={20} />
                             Service Statistics
                         </h3>
 
                         <div className="overflow-x-auto">
                             <table className="w-full border-collapse">
                                 <thead>
-                                    <tr className="border-b-2 border-gray-200">
-                                        <th className="text-left py-3 px-4 text-sm font-bold text-gray-700 uppercase tracking-wide">Service</th>
-                                        <th className="text-right py-3 px-4 text-sm font-bold text-gray-700 uppercase tracking-wide">Month</th>
-                                        <th className="text-right py-3 px-4 text-sm font-bold text-gray-700 uppercase tracking-wide">YTD</th>
+                                    <tr className="border-b-2 border-slate-200">
+                                        <th className="text-left py-3 px-4 text-sm font-bold text-slate-700 uppercase tracking-wide">Service</th>
+                                        <th className="text-right py-3 px-4 text-sm font-bold text-slate-700 uppercase tracking-wide">Month</th>
+                                        <th className="text-right py-3 px-4 text-sm font-bold text-slate-700 uppercase tracking-wide">YTD</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {/* Meals section */}
-                                    <tr className="border-l-4 border-l-purple-500 bg-purple-50/40">
-                                        <td className="py-3 px-4 font-bold text-gray-900 flex items-center gap-2">
-                                            <Utensils size={16} className="text-purple-600" />
+                                    <tr className="border-l-4 border-l-emerald-600 bg-emerald-50/50">
+                                        <td className="py-3 px-4 font-bold text-slate-900 flex items-center gap-2">
+                                            <Utensils size={16} className="text-emerald-700" />
                                             Total Meals
                                         </td>
-                                        <td className="text-right py-3 px-4 font-bold text-gray-900">{formatNumber(reportData.monthStats.totalMeals)}</td>
-                                        <td className="text-right py-3 px-4 font-bold text-gray-900">{formatNumber(reportData.ytdStats.totalMeals)}</td>
+                                        <td className="text-right py-3 px-4 font-bold text-slate-900">{formatNumber(reportData.monthStats.totalMeals)}</td>
+                                        <td className="text-right py-3 px-4 font-bold text-slate-900">{formatNumber(reportData.ytdStats.totalMeals)}</td>
                                     </tr>
-                                    <tr className="border-l-4 border-l-purple-200 border-b border-gray-100">
-                                        <td className="py-2.5 px-4 pl-10 text-gray-600">On-Site Hot Meals</td>
-                                        <td className="text-right py-2.5 px-4 text-gray-700">{formatNumber(reportData.monthStats.onsiteHotMeals)}</td>
-                                        <td className="text-right py-2.5 px-4 text-gray-700">{formatNumber(reportData.ytdStats.onsiteHotMeals)}</td>
+                                    <tr className="border-l-4 border-l-emerald-200 border-b border-slate-100">
+                                        <td className="py-2.5 px-4 pl-10 text-slate-600">On-Site Hot Meals</td>
+                                        <td className="text-right py-2.5 px-4 text-slate-700">{formatNumber(reportData.monthStats.onsiteHotMeals)}</td>
+                                        <td className="text-right py-2.5 px-4 text-slate-700">{formatNumber(reportData.ytdStats.onsiteHotMeals)}</td>
                                     </tr>
-                                    <tr className="border-l-4 border-l-purple-200 border-b border-gray-100">
-                                        <td className="py-2.5 px-4 pl-10 text-gray-600">Bag Lunch</td>
-                                        <td className="text-right py-2.5 px-4 text-gray-700">{formatNumber(reportData.monthStats.bagLunch)}</td>
-                                        <td className="text-right py-2.5 px-4 text-gray-700">{formatNumber(reportData.ytdStats.bagLunch)}</td>
+                                    <tr className="border-l-4 border-l-emerald-200 border-b border-slate-100">
+                                        <td className="py-2.5 px-4 pl-10 text-slate-600">Bag Lunch</td>
+                                        <td className="text-right py-2.5 px-4 text-slate-700">{formatNumber(reportData.monthStats.bagLunch)}</td>
+                                        <td className="text-right py-2.5 px-4 text-slate-700">{formatNumber(reportData.ytdStats.bagLunch)}</td>
                                     </tr>
-                                    <tr className="border-l-4 border-l-purple-200 border-b border-gray-100">
-                                        <td className="py-2.5 px-4 pl-10 text-gray-600">Family Meals</td>
-                                        <td className="text-right py-2.5 px-4 text-gray-700">{formatNumber(reportData.monthStats.familyMeals)}</td>
-                                        <td className="text-right py-2.5 px-4 text-gray-700">{formatNumber(reportData.ytdStats.familyMeals)}</td>
+                                    <tr className="border-l-4 border-l-emerald-200 border-b border-slate-100">
+                                        <td className="py-2.5 px-4 pl-10 text-slate-600">Family Meals</td>
+                                        <td className="text-right py-2.5 px-4 text-slate-700">{formatNumber(reportData.monthStats.familyMeals)}</td>
+                                        <td className="text-right py-2.5 px-4 text-slate-700">{formatNumber(reportData.ytdStats.familyMeals)}</td>
                                     </tr>
-                                    <tr className="border-l-4 border-l-purple-200 border-b border-gray-100">
-                                        <td className="py-2.5 px-4 pl-10 text-gray-600">RV / Safe Park</td>
-                                        <td className="text-right py-2.5 px-4 text-gray-700">{formatNumber(reportData.monthStats.rvSafePark)}</td>
-                                        <td className="text-right py-2.5 px-4 text-gray-700">{formatNumber(reportData.ytdStats.rvSafePark)}</td>
+                                    <tr className="border-l-4 border-l-emerald-200 border-b border-slate-100">
+                                        <td className="py-2.5 px-4 pl-10 text-slate-600">RV / Safe Park</td>
+                                        <td className="text-right py-2.5 px-4 text-slate-700">{formatNumber(reportData.monthStats.rvSafePark)}</td>
+                                        <td className="text-right py-2.5 px-4 text-slate-700">{formatNumber(reportData.ytdStats.rvSafePark)}</td>
                                     </tr>
-                                    <tr className="border-l-4 border-l-purple-100 border-b border-gray-100">
-                                        <td className="py-2 px-4 pl-14 text-gray-500 text-sm">RV Meals</td>
-                                        <td className="text-right py-2 px-4 text-gray-500 text-sm">{formatNumber(reportData.monthStats.rvMeals)}</td>
-                                        <td className="text-right py-2 px-4 text-gray-500 text-sm">{formatNumber(reportData.ytdStats.rvMeals)}</td>
+                                    <tr className="border-l-4 border-l-emerald-100 border-b border-slate-100">
+                                        <td className="py-2 px-4 pl-14 text-slate-500 text-sm">RV Meals</td>
+                                        <td className="text-right py-2 px-4 text-slate-500 text-sm">{formatNumber(reportData.monthStats.rvMeals)}</td>
+                                        <td className="text-right py-2 px-4 text-slate-500 text-sm">{formatNumber(reportData.ytdStats.rvMeals)}</td>
                                     </tr>
-                                    <tr className="border-l-4 border-l-purple-100 border-b border-gray-100">
-                                        <td className="py-2 px-4 pl-14 text-gray-500 text-sm">Shelter</td>
-                                        <td className="text-right py-2 px-4 text-gray-500 text-sm">{formatNumber(reportData.monthStats.shelter)}</td>
-                                        <td className="text-right py-2 px-4 text-gray-500 text-sm">{formatNumber(reportData.ytdStats.shelter)}</td>
+                                    <tr className="border-l-4 border-l-emerald-100 border-b border-slate-100">
+                                        <td className="py-2 px-4 pl-14 text-slate-500 text-sm">Shelter</td>
+                                        <td className="text-right py-2 px-4 text-slate-500 text-sm">{formatNumber(reportData.monthStats.shelter)}</td>
+                                        <td className="text-right py-2 px-4 text-slate-500 text-sm">{formatNumber(reportData.ytdStats.shelter)}</td>
                                     </tr>
-                                    <tr className="border-l-4 border-l-purple-200 border-b-2 border-b-gray-200">
-                                        <td className="py-2.5 px-4 pl-10 text-gray-600">Day Worker</td>
-                                        <td className="text-right py-2.5 px-4 text-gray-700">{formatNumber(reportData.monthStats.dayWorker)}</td>
-                                        <td className="text-right py-2.5 px-4 text-gray-700">{formatNumber(reportData.ytdStats.dayWorker)}</td>
+                                    <tr className="border-l-4 border-l-emerald-200 border-b-2 border-b-slate-200">
+                                        <td className="py-2.5 px-4 pl-10 text-slate-600">Day Worker</td>
+                                        <td className="text-right py-2.5 px-4 text-slate-700">{formatNumber(reportData.monthStats.dayWorker)}</td>
+                                        <td className="text-right py-2.5 px-4 text-slate-700">{formatNumber(reportData.ytdStats.dayWorker)}</td>
                                     </tr>
 
                                     {/* Showers */}
-                                    <tr className="border-l-4 border-l-blue-500 bg-blue-50/40 border-b-2 border-b-gray-200">
-                                        <td className="py-3 px-4 font-semibold text-gray-900 flex items-center gap-2">
-                                            <ShowerHead size={16} className="text-blue-600" />
+                                    <tr className="border-l-4 border-l-slate-400 bg-slate-50/70 border-b-2 border-b-slate-200">
+                                        <td className="py-3 px-4 font-semibold text-slate-900 flex items-center gap-2">
+                                            <ShowerHead size={16} className="text-emerald-700" />
                                             Showers
                                         </td>
-                                        <td className="text-right py-3 px-4 font-semibold text-gray-900">{formatNumber(reportData.monthStats.showers)}</td>
-                                        <td className="text-right py-3 px-4 font-semibold text-gray-900">{formatNumber(reportData.ytdStats.showers)}</td>
+                                        <td className="text-right py-3 px-4 font-semibold text-slate-900">{formatNumber(reportData.monthStats.showers)}</td>
+                                        <td className="text-right py-3 px-4 font-semibold text-slate-900">{formatNumber(reportData.ytdStats.showers)}</td>
                                     </tr>
 
                                     {/* Laundry */}
-                                    <tr className="border-l-4 border-l-cyan-500 bg-cyan-50/40 border-b-2 border-b-gray-200">
-                                        <td className="py-3 px-4 font-semibold text-gray-900 flex items-center gap-2">
-                                            <Shirt size={16} className="text-cyan-600" />
+                                    <tr className="border-l-4 border-l-slate-400 bg-slate-50/70 border-b-2 border-b-slate-200">
+                                        <td className="py-3 px-4 font-semibold text-slate-900 flex items-center gap-2">
+                                            <Shirt size={16} className="text-emerald-700" />
                                             Laundry
                                         </td>
-                                        <td className="text-right py-3 px-4 font-semibold text-gray-900">{formatNumber(reportData.monthStats.laundry)}</td>
-                                        <td className="text-right py-3 px-4 font-semibold text-gray-900">{formatNumber(reportData.ytdStats.laundry)}</td>
+                                        <td className="text-right py-3 px-4 font-semibold text-slate-900">{formatNumber(reportData.monthStats.laundry)}</td>
+                                        <td className="text-right py-3 px-4 font-semibold text-slate-900">{formatNumber(reportData.ytdStats.laundry)}</td>
                                     </tr>
 
                                     {/* Bike Service */}
-                                    <tr className="border-l-4 border-l-green-500 bg-green-50/40 border-b-2 border-b-gray-200">
-                                        <td className="py-3 px-4 font-semibold text-gray-900 flex items-center gap-2">
-                                            <Bike size={16} className="text-green-600" />
+                                    <tr className="border-l-4 border-l-slate-400 bg-slate-50/70 border-b-2 border-b-slate-200">
+                                        <td className="py-3 px-4 font-semibold text-slate-900 flex items-center gap-2">
+                                            <Bike size={16} className="text-emerald-700" />
                                             Bike Service
                                         </td>
-                                        <td className="text-right py-3 px-4 font-semibold text-gray-900">{formatNumber(reportData.monthStats.bikeService)}</td>
-                                        <td className="text-right py-3 px-4 font-semibold text-gray-900">{formatNumber(reportData.ytdStats.bikeService)}</td>
+                                        <td className="text-right py-3 px-4 font-semibold text-slate-900">{formatNumber(reportData.monthStats.bikeService)}</td>
+                                        <td className="text-right py-3 px-4 font-semibold text-slate-900">{formatNumber(reportData.ytdStats.bikeService)}</td>
                                     </tr>
 
                                     {/* New Bicycles */}
-                                    <tr className="border-l-4 border-l-pink-500 bg-pink-50/40 border-b-2 border-b-gray-200">
-                                        <td className="py-3 px-4 font-semibold text-gray-900 flex items-center gap-2">
-                                            <Gift size={16} className="text-pink-600" />
+                                    <tr className="border-l-4 border-l-slate-400 bg-slate-50/70 border-b-2 border-b-slate-200">
+                                        <td className="py-3 px-4 font-semibold text-slate-900 flex items-center gap-2">
+                                            <Gift size={16} className="text-emerald-700" />
                                             New Bicycles
                                         </td>
-                                        <td className="text-right py-3 px-4 font-semibold text-gray-900">{formatNumber(reportData.monthStats.newBicycles)}</td>
-                                        <td className="text-right py-3 px-4 font-semibold text-gray-900">{formatNumber(reportData.ytdStats.newBicycles)}</td>
+                                        <td className="text-right py-3 px-4 font-semibold text-slate-900">{formatNumber(reportData.monthStats.newBicycles)}</td>
+                                        <td className="text-right py-3 px-4 font-semibold text-slate-900">{formatNumber(reportData.ytdStats.newBicycles)}</td>
                                     </tr>
 
                                     {/* Haircuts */}
-                                    <tr className="border-l-4 border-l-orange-500 bg-orange-50/40">
-                                        <td className="py-3 px-4 font-semibold text-gray-900 flex items-center gap-2">
-                                            <Scissors size={16} className="text-orange-600" />
+                                    <tr className="border-l-4 border-l-slate-400 bg-slate-50/70">
+                                        <td className="py-3 px-4 font-semibold text-slate-900 flex items-center gap-2">
+                                            <Scissors size={16} className="text-emerald-700" />
                                             Haircuts
                                         </td>
-                                        <td className="text-right py-3 px-4 font-semibold text-gray-900">{formatNumber(reportData.monthStats.haircuts)}</td>
-                                        <td className="text-right py-3 px-4 font-semibold text-gray-900">{formatNumber(reportData.ytdStats.haircuts)}</td>
+                                        <td className="text-right py-3 px-4 font-semibold text-slate-900">{formatNumber(reportData.monthStats.haircuts)}</td>
+                                        <td className="text-right py-3 px-4 font-semibold text-slate-900">{formatNumber(reportData.ytdStats.haircuts)}</td>
                                     </tr>
 
                                     {/* Donation Value */}
                                     <tr className="border-l-4 border-l-emerald-500 bg-emerald-50/40">
-                                        <td className="py-3 px-4 font-semibold text-gray-900 flex items-center gap-2">
+                                        <td className="py-3 px-4 font-semibold text-slate-900 flex items-center gap-2">
                                             <DollarSign size={16} className="text-emerald-600" />
                                             Donation Value
                                         </td>
-                                        <td className="text-right py-3 px-4 font-semibold text-gray-900">{formatDonationCurrency(reportData.monthStats.donationValue)}</td>
-                                        <td className="text-right py-3 px-4 font-semibold text-gray-900">{formatDonationCurrency(reportData.ytdStats.donationValue)}</td>
+                                        <td className="text-right py-3 px-4 font-semibold text-slate-900">{formatDonationCurrency(reportData.monthStats.donationValue)}</td>
+                                        <td className="text-right py-3 px-4 font-semibold text-slate-900">{formatDonationCurrency(reportData.ytdStats.donationValue)}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -727,80 +727,80 @@ export default function MonthlyReportGenerator() {
 
                     {/* Demographics */}
                     <div className="p-8">
-                        <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-                            <Users className="text-purple-600" size={20} />
+                        <h3 className="text-lg font-bold text-slate-900 mb-2 flex items-center gap-2">
+                            <Users className="text-emerald-700" size={20} />
                             Guest Demographics
                         </h3>
-                        <p className="text-sm text-gray-500 mb-6">
-                            Based on <span className="font-semibold text-gray-700">{formatNumber(reportData.totalActiveGuests)}</span> guests who received meals in {reportData.month}
+                        <p className="text-sm text-slate-500 mb-6">
+                            Based on <span className="font-semibold text-slate-700">{formatNumber(reportData.totalActiveGuests)}</span> guests who received meals in {reportData.month}
                         </p>
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                             {/* Housing Status */}
-                            <div className="bg-gray-50 rounded-xl p-5">
-                                <h4 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
-                                    <Home size={16} className="text-purple-600" />
+                            <div className="bg-slate-50 rounded-xl p-5">
+                                <h4 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                                    <Home size={16} className="text-emerald-700" />
                                     Housing Status
                                 </h4>
                                 <div className="space-y-3">
                                     {reportData.housingBreakdown.length > 0 ? (
                                         reportData.housingBreakdown.map((item, idx) => (
                                             <div key={idx} className="flex justify-between items-center">
-                                                <span className="text-gray-600 text-sm">{item.label}</span>
+                                                <span className="text-slate-600 text-sm">{item.label}</span>
                                                 <div className="text-right">
-                                                    <span className="font-semibold text-gray-900">{formatNumber(item.count)}</span>
-                                                    <span className="text-gray-400 text-xs ml-1">({formatPercentage(item.percentage)})</span>
+                                                    <span className="font-semibold text-slate-900">{formatNumber(item.count)}</span>
+                                                    <span className="text-slate-600 text-xs ml-1">({formatPercentage(item.percentage)})</span>
                                                 </div>
                                             </div>
                                         ))
                                     ) : (
-                                        <p className="text-gray-400 text-sm">No data available</p>
+                                        <p className="text-slate-600 text-sm">No data available</p>
                                     )}
                                 </div>
                             </div>
 
                             {/* Top Locations */}
-                            <div className="bg-gray-50 rounded-xl p-5">
-                                <h4 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
-                                    <MapPin size={16} className="text-purple-600" />
+                            <div className="bg-slate-50 rounded-xl p-5">
+                                <h4 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                                    <MapPin size={16} className="text-emerald-700" />
                                     Top 5 Locations
                                 </h4>
                                 <div className="space-y-3">
                                     {reportData.topLocations.length > 0 ? (
                                         reportData.topLocations.map((item, idx) => (
                                             <div key={idx} className="flex justify-between items-center">
-                                                <span className="text-gray-600 text-sm truncate pr-2">{idx + 1}. {item.label}</span>
+                                                <span className="text-slate-600 text-sm truncate pr-2">{idx + 1}. {item.label}</span>
                                                 <div className="text-right flex-shrink-0">
-                                                    <span className="font-semibold text-gray-900">{formatNumber(item.count)}</span>
-                                                    <span className="text-gray-400 text-xs ml-1">({formatPercentage(item.percentage)})</span>
+                                                    <span className="font-semibold text-slate-900">{formatNumber(item.count)}</span>
+                                                    <span className="text-slate-600 text-xs ml-1">({formatPercentage(item.percentage)})</span>
                                                 </div>
                                             </div>
                                         ))
                                     ) : (
-                                        <p className="text-gray-400 text-sm">No data available</p>
+                                        <p className="text-slate-600 text-sm">No data available</p>
                                     )}
                                 </div>
                             </div>
 
                             {/* Age Groups */}
-                            <div className="bg-gray-50 rounded-xl p-5">
-                                <h4 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
-                                    <Users size={16} className="text-purple-600" />
+                            <div className="bg-slate-50 rounded-xl p-5">
+                                <h4 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                                    <Users size={16} className="text-emerald-700" />
                                     Age Groups
                                 </h4>
                                 <div className="space-y-3">
                                     {reportData.ageBreakdown.length > 0 ? (
                                         reportData.ageBreakdown.map((item, idx) => (
                                             <div key={idx} className="flex justify-between items-center">
-                                                <span className="text-gray-600 text-sm">{item.label}</span>
+                                                <span className="text-slate-600 text-sm">{item.label}</span>
                                                 <div className="text-right">
-                                                    <span className="font-semibold text-gray-900">{formatNumber(item.count)}</span>
-                                                    <span className="text-gray-400 text-xs ml-1">({formatPercentage(item.percentage)})</span>
+                                                    <span className="font-semibold text-slate-900">{formatNumber(item.count)}</span>
+                                                    <span className="text-slate-600 text-xs ml-1">({formatPercentage(item.percentage)})</span>
                                                 </div>
                                             </div>
                                         ))
                                     ) : (
-                                        <p className="text-gray-400 text-sm">No data available</p>
+                                        <p className="text-slate-600 text-sm">No data available</p>
                                     )}
                                 </div>
                             </div>
@@ -808,8 +808,8 @@ export default function MonthlyReportGenerator() {
                     </div>
 
                     {/* Report Footer */}
-                    <div className="px-8 py-4 bg-gray-50 border-t border-gray-100 text-center">
-                        <p className="text-xs text-gray-400">
+                    <div className="px-8 py-4 bg-slate-50 border-t border-slate-100 text-center">
+                        <p className="text-xs text-slate-600">
                             Report generated on {new Date(reportData.generatedAt).toLocaleDateString('en-US', {
                                 year: 'numeric',
                                 month: 'long',

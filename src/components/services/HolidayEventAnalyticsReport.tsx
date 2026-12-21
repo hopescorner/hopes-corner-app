@@ -92,7 +92,7 @@ export function HolidayEventAnalyticsReport({
                 <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                         <Activity className="size-5 text-emerald-700 shrink-0" aria-hidden="true" />
-                        <h3 className="text-lg font-black tracking-tight text-slate-900">
+                        <h3 className="text-lg font-extrabold tracking-tight text-slate-900">
                             Event Operations &amp; Timing Analytics
                         </h3>
                         {!isStaff && (
@@ -119,7 +119,7 @@ export function HolidayEventAnalyticsReport({
                         <Clock className="size-3.5 shrink-0" aria-hidden="true" />
                         <span>Arrival Punctuality</span>
                     </div>
-                    <div className="text-2xl font-black text-slate-900 tabular-nums">
+                    <div className="text-2xl font-extrabold text-slate-900 tabular-nums">
                         {formatSignedMinutes(arrival.medianDeltaFromStartMins)}
                     </div>
                     <p className="text-xs font-semibold text-sky-900">
@@ -135,7 +135,7 @@ export function HolidayEventAnalyticsReport({
                         <Timer className="size-3.5 shrink-0" aria-hidden="true" />
                         <span>Check-In → GC Time</span>
                     </div>
-                    <div className="text-2xl font-black text-slate-900 tabular-nums">
+                    <div className="text-2xl font-extrabold text-slate-900 tabular-nums">
                         {formatDuration(duration.medianMins)}
                     </div>
                     <p className="text-xs font-semibold text-emerald-900">
@@ -151,7 +151,7 @@ export function HolidayEventAnalyticsReport({
                         <TrendingUp className="size-3.5 shrink-0" aria-hidden="true" />
                         <span>Peak Floor Load</span>
                     </div>
-                    <div className="text-2xl font-black text-slate-900 tabular-nums">
+                    <div className="text-2xl font-extrabold text-slate-900 tabular-nums">
                         {peakConcurrency.peakFamilies}
                     </div>
                     <p className="text-xs font-semibold text-amber-900">
@@ -162,15 +162,15 @@ export function HolidayEventAnalyticsReport({
                     </p>
                 </div>
 
-                <div className="rounded-xl border border-purple-200 bg-purple-50/50 p-4 space-y-1">
-                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-purple-800">
-                        <Users className="size-3.5 shrink-0" aria-hidden="true" />
+                <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-1">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                        <Users className="size-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
                         <span>Attendance &amp; Waitlist</span>
                     </div>
-                    <div className="text-2xl font-black text-slate-900 tabular-nums">
+                    <div className="text-2xl font-extrabold text-slate-900 tabular-nums">
                         {attendance.overallAttendanceRate}%
                     </div>
-                    <p className="text-xs font-semibold text-purple-900">
+                    <p className="text-xs font-semibold text-slate-800">
                         {attendance.totalScheduledCheckedIn}/{attendance.totalScheduledBooked} scheduled · {attendance.totalNoShows} no-shows
                     </p>
                     <p className="text-[11px] text-slate-600">
@@ -255,7 +255,7 @@ export function HolidayEventAnalyticsReport({
                         </p>
                     </div>
                     {duration.byFamilySize.length === 0 ? (
-                        <div className="h-56 flex items-center justify-center text-xs text-slate-400">
+                        <div className="h-56 flex items-center justify-center text-xs text-slate-600">
                             No typical-duration sessions recorded yet.
                         </div>
                     ) : (
@@ -345,7 +345,7 @@ export function HolidayEventAnalyticsReport({
                                 </div>
                                 <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
                                     <div
-                                        className="h-full rounded-full bg-sky-600"
+                                        className="h-full rounded-full bg-emerald-600"
                                         style={{ width: `${lang.pct}%` }}
                                     />
                                 </div>
@@ -360,7 +360,7 @@ export function HolidayEventAnalyticsReport({
                     <div className="rounded-xl border border-slate-200 p-4 space-y-2.5">
                         <h4 className="text-sm font-bold text-slate-900">Arrival Outliers (Staff View)</h4>
                         {arrival.earliestOutliers.length === 0 && arrival.latestOutliers.length === 0 ? (
-                            <p className="text-xs text-slate-400">No notable arrival outliers recorded.</p>
+                            <p className="text-xs text-slate-600">No notable arrival outliers recorded.</p>
                         ) : (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-xs">
@@ -406,7 +406,7 @@ export function HolidayEventAnalyticsReport({
                     <div className="rounded-xl border border-slate-200 p-4 space-y-2.5">
                         <h4 className="text-sm font-bold text-slate-900">Gift Card Timing Outliers (Staff View)</h4>
                         {duration.fastestOutliers.length === 0 && duration.longestOutliers.length === 0 ? (
-                            <p className="text-xs text-slate-400">No gift card durations recorded yet.</p>
+                            <p className="text-xs text-slate-600">No gift card durations recorded yet.</p>
                         ) : (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-xs">

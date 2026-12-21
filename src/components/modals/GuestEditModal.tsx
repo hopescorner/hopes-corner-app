@@ -228,26 +228,26 @@ export function GuestEditModal({ guest, onClose }: GuestEditModalProps) {
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.95, opacity: 0 }}
-                className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
+                className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
-                <div className="p-6 border-b border-gray-100 bg-blue-50/50 flex items-center justify-between">
+                <div className="p-6 border-b border-slate-100 bg-emerald-50/50 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-2xl bg-blue-500 flex items-center justify-center text-white shadow-lg shadow-blue-200">
+                        <div className="w-12 h-12 rounded-2xl bg-emerald-600 flex items-center justify-center text-white shadow-md">
                             <User size={28} />
                         </div>
                         <div>
-                            <h2 className="text-2xl font-black text-gray-900 tracking-tight">Edit Guest</h2>
-                            <p className="text-sm text-gray-500 font-medium">
-                                Editing <span className="text-blue-600 font-bold">{guest.preferredName || guest.name}</span>
+                            <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Edit Guest</h2>
+                            <p className="text-sm text-slate-500 font-medium">
+                                Editing <span className="text-emerald-700 font-bold">{guest.preferredName || guest.name}</span>
                             </p>
                         </div>
                     </div>
                     <button
                         onClick={onClose}
                         disabled={isPending}
-                        className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition-all"
+                        className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-all"
                     >
                         <X size={24} />
                     </button>
@@ -258,51 +258,51 @@ export function GuestEditModal({ guest, onClose }: GuestEditModalProps) {
                     {/* Name Fields */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-xs font-black text-gray-500 uppercase tracking-wider mb-2">First Name *</label>
+                            <label className="block text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2">First Name *</label>
                             <input
                                 type="text"
                                 name="firstName"
                                 value={formData.firstName}
                                 onChange={handleChange}
                                 required
-                                className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all text-lg font-bold outline-none"
+                                className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all text-lg font-bold outline-none"
                             />
                         </div>
                         <div>
-                            <label className="block text-xs font-black text-gray-500 uppercase tracking-wider mb-2">Last Name *</label>
+                            <label className="block text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2">Last Name *</label>
                             <input
                                 type="text"
                                 name="lastName"
                                 value={formData.lastName}
                                 onChange={handleChange}
                                 required
-                                className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all text-lg font-bold outline-none"
+                                className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all text-lg font-bold outline-none"
                             />
                         </div>
                     </div>
 
                     <div>
-                        <label className="block text-xs font-black text-gray-500 uppercase tracking-wider mb-2">Preferred Name</label>
+                        <label className="block text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2">Preferred Name</label>
                         <input
                             type="text"
                             name="preferredName"
                             value={formData.preferredName}
                             onChange={handleChange}
                             placeholder="Nickname or name they go by"
-                            className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all font-medium outline-none"
+                            className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all font-medium outline-none"
                         />
                     </div>
 
                     {/* Demographics */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-xs font-black text-gray-500 uppercase tracking-wider mb-2">Age Group *</label>
+                            <label className="block text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2">Age Group *</label>
                             <select
                                 name="age"
                                 value={formData.age}
                                 onChange={handleChange}
                                 required
-                                className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all font-bold outline-none bg-white"
+                                className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all font-bold outline-none bg-white"
                             >
                                 <option value="">Select age group</option>
                                 {AGE_GROUPS.map((age) => (
@@ -311,13 +311,13 @@ export function GuestEditModal({ guest, onClose }: GuestEditModalProps) {
                             </select>
                         </div>
                         <div>
-                            <label className="block text-xs font-black text-gray-500 uppercase tracking-wider mb-2">Gender *</label>
+                            <label className="block text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2">Gender *</label>
                             <select
                                 name="gender"
                                 value={formData.gender}
                                 onChange={handleChange}
                                 required
-                                className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all font-bold outline-none bg-white"
+                                className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all font-bold outline-none bg-white"
                             >
                                 <option value="">Select gender</option>
                                 {GENDERS.map((g) => (
@@ -330,12 +330,12 @@ export function GuestEditModal({ guest, onClose }: GuestEditModalProps) {
                     {/* Housing & Location */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-xs font-black text-gray-500 uppercase tracking-wider mb-2">Housing Status</label>
+                            <label className="block text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2">Housing Status</label>
                             <select
                                 name="housingStatus"
                                 value={formData.housingStatus}
                                 onChange={handleChange}
-                                className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all font-bold outline-none bg-white"
+                                className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all font-bold outline-none bg-white"
                             >
                                 {HOUSING_STATUSES.map((status) => (
                                     <option key={status} value={status}>{status}</option>
@@ -343,12 +343,12 @@ export function GuestEditModal({ guest, onClose }: GuestEditModalProps) {
                             </select>
                         </div>
                         <div>
-                            <label className="block text-xs font-black text-gray-500 uppercase tracking-wider mb-2">Location</label>
+                            <label className="block text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2">Location</label>
                             <select
                                 name="location"
                                 value={formData.location}
                                 onChange={handleChange}
-                                className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all font-bold outline-none bg-white"
+                                className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all font-bold outline-none bg-white"
                             >
                                 <option value="">Select city</option>
                                 {BAY_AREA_CITIES.map((city) => (
@@ -359,11 +359,11 @@ export function GuestEditModal({ guest, onClose }: GuestEditModalProps) {
                     </div>
 
                     <div className="rounded-2xl border border-teal-100 bg-teal-50/50 p-4 space-y-3">
-                        <h3 className="text-xs font-black text-teal-700 uppercase tracking-wider flex items-center gap-2">
+                        <h3 className="text-xs font-extrabold text-teal-700 uppercase tracking-wider flex items-center gap-2">
                             <Users size={14} />
                             Family Meal Program
                         </h3>
-                        <label className="flex items-start gap-3 text-sm font-semibold text-gray-800">
+                        <label className="flex items-start gap-3 text-sm font-semibold text-slate-800">
                             <input
                                 type="checkbox"
                                 checked={familyEnrolled}
@@ -372,7 +372,7 @@ export function GuestEditModal({ guest, onClose }: GuestEditModalProps) {
                             />
                             <span>
                                 Enroll household in Family Meal Program
-                                <span className="block text-xs font-medium text-gray-500">Separate from check-in buddies and regular guest meals.</span>
+                                <span className="block text-xs font-medium text-slate-500">Separate from check-in buddies and regular guest meals.</span>
                             </span>
                         </label>
 
@@ -382,14 +382,14 @@ export function GuestEditModal({ guest, onClose }: GuestEditModalProps) {
                                     <button
                                         type="button"
                                         onClick={() => setFamilyMode('primary')}
-                                        className={`rounded-xl border px-3 py-2 text-left text-xs font-black uppercase tracking-wider transition-all ${familyMode === 'primary' ? 'border-teal-500 bg-white text-teal-700' : 'border-teal-100 bg-white/70 text-gray-500'}`}
+                                        className={`rounded-xl border px-3 py-2 text-left text-xs font-extrabold uppercase tracking-wider transition-all ${familyMode === 'primary' ? 'border-teal-500 bg-white text-teal-700' : 'border-teal-100 bg-white/70 text-slate-500'}`}
                                     >
                                         Primary Household Member
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setFamilyMode('member')}
-                                        className={`rounded-xl border px-3 py-2 text-left text-xs font-black uppercase tracking-wider transition-all ${familyMode === 'member' ? 'border-teal-500 bg-white text-teal-700' : 'border-teal-100 bg-white/70 text-gray-500'}`}
+                                        className={`rounded-xl border px-3 py-2 text-left text-xs font-extrabold uppercase tracking-wider transition-all ${familyMode === 'member' ? 'border-teal-500 bg-white text-teal-700' : 'border-teal-100 bg-white/70 text-slate-500'}`}
                                     >
                                         Member of Existing Family
                                     </button>
@@ -419,8 +419,8 @@ export function GuestEditModal({ guest, onClose }: GuestEditModalProps) {
                         {currentFamily && currentFamily.primaryGuestId === guest.id && (
                             <div className="flex flex-col gap-2 rounded-xl border border-teal-200 bg-white px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
                                 <div>
-                                    <p className="text-[10px] font-black uppercase tracking-wider text-teal-700">Household members</p>
-                                    <p className="text-xs font-medium text-gray-500">
+                                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-teal-700">Household members</p>
+                                    <p className="text-xs font-medium text-slate-500">
                                         {currentHouseholdDependents.length + 1} member{currentHouseholdDependents.length === 0 ? '' : 's'} including the primary
                                     </p>
                                 </div>
@@ -437,11 +437,11 @@ export function GuestEditModal({ guest, onClose }: GuestEditModalProps) {
                     </div>
 
                     <div className="rounded-2xl border border-cyan-100 bg-cyan-50/50 p-4 space-y-3">
-                        <h3 className="text-xs font-black text-cyan-700 uppercase tracking-wider flex items-center gap-2">
+                        <h3 className="text-xs font-extrabold text-cyan-700 uppercase tracking-wider flex items-center gap-2">
                             <Home size={14} />
                             Shelter Guest
                         </h3>
-                        <label className="flex items-start gap-3 text-sm font-semibold text-gray-800">
+                        <label className="flex items-start gap-3 text-sm font-semibold text-slate-800">
                             <input
                                 type="checkbox"
                                 checked={shelterGuest}
@@ -450,27 +450,27 @@ export function GuestEditModal({ guest, onClose }: GuestEditModalProps) {
                             />
                             <span>
                                 Enroll as Shelter Guest
-                                <span className="block text-xs font-medium text-gray-500">Shower and laundry services are provided at shelter.</span>
+                                <span className="block text-xs font-medium text-slate-500">Shower and laundry services are provided at shelter.</span>
                             </span>
                         </label>
                     </div>
 
                     {/* Notes */}
                     <div>
-                        <label className="block text-xs font-black text-gray-500 uppercase tracking-wider mb-2">Notes</label>
+                        <label className="block text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2">Notes</label>
                         <textarea
                             name="notes"
                             value={formData.notes}
                             onChange={handleChange}
                             rows={3}
                             placeholder="Any special notes about this guest..."
-                            className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all font-medium outline-none resize-none"
+                            className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all font-medium outline-none resize-none"
                         />
                     </div>
 
                     {/* Bicycle Description */}
                     <div>
-                        <label className="block text-xs font-black text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-2">
+                        <label className="block text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-2">
                             <Bike size={14} />
                             Bicycle Description
                         </label>
@@ -480,13 +480,13 @@ export function GuestEditModal({ guest, onClose }: GuestEditModalProps) {
                             value={formData.bicycleDescription}
                             onChange={handleChange}
                             placeholder="Color, brand, distinguishing features..."
-                            className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all font-medium outline-none"
+                            className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all font-medium outline-none"
                         />
                     </div>
                 </form>
 
                 {/* Footer */}
-                <div className="p-6 border-t border-gray-100 bg-gray-50 flex items-center justify-between">
+                <div className="p-6 border-t border-slate-100 bg-slate-50 flex items-center justify-between">
                     <button
                         type="button"
                         onClick={() => setShowDeleteModal(true)}
@@ -501,7 +501,7 @@ export function GuestEditModal({ guest, onClose }: GuestEditModalProps) {
                             type="button"
                             onClick={onClose}
                             disabled={isPending}
-                            className="px-6 py-2.5 rounded-xl text-sm font-bold text-gray-600 hover:bg-gray-200 transition-all disabled:opacity-50"
+                            className="px-6 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-200 transition-all disabled:opacity-50"
                         >
                             Cancel
                         </button>
@@ -509,7 +509,7 @@ export function GuestEditModal({ guest, onClose }: GuestEditModalProps) {
                             type="submit"
                             onClick={handleSubmit}
                             disabled={isPending}
-                            className="px-6 py-2.5 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white transition-all disabled:opacity-50 flex items-center gap-2"
+                            className="px-6 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-all disabled:opacity-50 flex items-center gap-2"
                         >
                             {isPending && <Loader2 size={16} className="animate-spin" />}
                             Save Changes

@@ -13,10 +13,10 @@ interface ReminderManagementModalProps {
 }
 
 const SERVICE_OPTIONS: { id: ReminderServiceType; label: string; icon: any; color: string }[] = [
-    { id: 'all', label: 'All Services', icon: Bell, color: 'text-purple-600 bg-purple-50 border-purple-200' },
-    { id: 'shower', label: 'Shower', icon: ShowerHead, color: 'text-sky-600 bg-sky-50 border-sky-200' },
-    { id: 'laundry', label: 'Laundry', icon: WashingMachine, color: 'text-indigo-600 bg-indigo-50 border-indigo-200' },
-    { id: 'bicycle', label: 'Bicycle', icon: Bike, color: 'text-amber-600 bg-amber-50 border-amber-200' },
+    { id: 'all', label: 'All Services', icon: Bell, color: 'text-emerald-800 bg-emerald-50 border-emerald-200' },
+    { id: 'shower', label: 'Shower', icon: ShowerHead, color: 'text-emerald-800 bg-emerald-50 border-emerald-200' },
+    { id: 'laundry', label: 'Laundry', icon: WashingMachine, color: 'text-emerald-800 bg-emerald-50 border-emerald-200' },
+    { id: 'bicycle', label: 'Bicycle', icon: Bike, color: 'text-emerald-800 bg-emerald-50 border-emerald-200' },
 ];
 
 export function ReminderManagementModal({ guest, onClose }: ReminderManagementModalProps) {
@@ -116,7 +116,7 @@ export function ReminderManagementModal({ guest, onClose }: ReminderManagementMo
     const getServiceBadges = (appliesTo: ReminderServiceType[]) => {
         if (appliesTo.includes('all')) {
             return (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 text-[10px] font-bold">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
                     <Bell size={10} /> All Services
                 </span>
             );
@@ -145,25 +145,25 @@ export function ReminderManagementModal({ guest, onClose }: ReminderManagementMo
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.95, opacity: 0 }}
-                className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col"
+                className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
-                <div className="p-6 border-b border-blue-100 bg-gradient-to-r from-blue-50 to-purple-50 flex items-center justify-between">
+                <div className="p-6 border-b border-emerald-100 bg-emerald-50/60 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white shadow-lg shadow-blue-200">
+                        <div className="w-12 h-12 rounded-2xl bg-emerald-600 flex items-center justify-center text-white shadow-sm">
                             <Bell size={28} />
                         </div>
                         <div>
-                            <h2 className="text-2xl font-black text-gray-900 tracking-tight">Reminders</h2>
-                            <p className="text-sm text-gray-500 font-medium">
+                            <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Reminders</h2>
+                            <p className="text-sm text-slate-500 font-medium">
                                 {guest.preferredName || guest.name}
                             </p>
                         </div>
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition-all"
+                        className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-all"
                     >
                         <X size={24} />
                     </button>
@@ -172,19 +172,19 @@ export function ReminderManagementModal({ guest, onClose }: ReminderManagementMo
                 {/* Content */}
                 <div className="flex-1 overflow-y-auto p-6 space-y-6">
                     {/* Add New Reminder */}
-                    <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-4">
-                        <h3 className="text-xs font-black text-gray-500 uppercase tracking-wider">Add New Reminder</h3>
+                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+                        <h3 className="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Add New Reminder</h3>
                         <textarea
                             value={newMessage}
                             onChange={(e) => setNewMessage(e.target.value)}
                             rows={2}
                             placeholder="Enter reminder message for staff..."
-                            className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all font-medium outline-none resize-none"
+                            className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all font-medium outline-none resize-none"
                         />
                         
                         {/* Service Selection */}
                         <div className="space-y-2">
-                            <span className="text-xs font-bold text-gray-500">Show on services:</span>
+                            <span className="text-xs font-bold text-slate-500">Show on services:</span>
                             <div className="flex flex-wrap gap-2">
                                 {SERVICE_OPTIONS.map((option) => {
                                     const Icon = option.icon;
@@ -199,7 +199,7 @@ export function ReminderManagementModal({ guest, onClose }: ReminderManagementMo
                                                 "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all border",
                                                 isSelected
                                                     ? option.color
-                                                    : 'bg-gray-100 text-gray-500 border-gray-200 hover:bg-gray-200'
+                                                    : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
                                             )}
                                         >
                                             <Icon size={14} />
@@ -215,7 +215,7 @@ export function ReminderManagementModal({ guest, onClose }: ReminderManagementMo
                             <button
                                 onClick={handleAddReminder}
                                 disabled={isPending || !newMessage.trim()}
-                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white font-bold text-sm transition-all disabled:opacity-50 shadow-sm"
+                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-all disabled:opacity-50 shadow-sm"
                             >
                                 {isPending ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
                                 Add Reminder
@@ -225,13 +225,13 @@ export function ReminderManagementModal({ guest, onClose }: ReminderManagementMo
 
                     {/* Active Reminders */}
                     <div>
-                        <h3 className="text-xs font-black text-gray-500 uppercase tracking-wider mb-3">
+                        <h3 className="text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-3">
                             Active Reminders ({activeReminders.length})
                         </h3>
                         {activeReminders.length === 0 ? (
-                            <div className="p-6 rounded-xl border border-dashed border-gray-200 bg-gray-50 text-center">
-                                <Bell size={24} className="text-gray-300 mx-auto mb-2" />
-                                <p className="text-sm text-gray-500">No active reminders for this guest</p>
+                            <div className="p-6 rounded-xl border border-dashed border-slate-200 bg-slate-50 text-center">
+                                <Bell size={24} className="text-slate-300 mx-auto mb-2" />
+                                <p className="text-sm text-slate-500">No active reminders for this guest</p>
                             </div>
                         ) : (
                             <ul className="space-y-3">
@@ -246,11 +246,11 @@ export function ReminderManagementModal({ guest, onClose }: ReminderManagementMo
                                         >
                                             <div className="flex items-start justify-between gap-3">
                                                 <div className="flex-1 space-y-2">
-                                                    <p className="text-sm text-gray-700 font-medium">{reminder.message}</p>
+                                                    <p className="text-sm text-slate-700 font-medium">{reminder.message}</p>
                                                     <div className="flex items-center gap-2 flex-wrap">
                                                         {getServiceBadges(reminder.appliesTo)}
                                                         {reminder.createdAt && (
-                                                            <span className="inline-flex items-center gap-1 text-[10px] text-gray-400">
+                                                            <span className="inline-flex items-center gap-1 text-[10px] text-slate-600">
                                                                 <Clock size={10} />
                                                                 {new Date(reminder.createdAt).toLocaleDateString()}
                                                             </span>
@@ -276,7 +276,7 @@ export function ReminderManagementModal({ guest, onClose }: ReminderManagementMo
                                                     <button
                                                         onClick={() => handleDeleteReminder(reminder.id)}
                                                         disabled={actionId === reminder.id}
-                                                        className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all disabled:opacity-50"
+                                                        className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all disabled:opacity-50"
                                                         title="Delete reminder"
                                                     >
                                                         {actionId === reminder.id ? (
@@ -297,7 +297,7 @@ export function ReminderManagementModal({ guest, onClose }: ReminderManagementMo
                     {/* Dismissed Reminders (collapsed by default) */}
                     {dismissedReminders.length > 0 && (
                         <details className="group">
-                            <summary className="text-xs font-black text-gray-400 uppercase tracking-wider mb-3 cursor-pointer hover:text-gray-600 transition-colors list-none flex items-center gap-2">
+                            <summary className="text-xs font-extrabold text-slate-600 uppercase tracking-wider mb-3 cursor-pointer hover:text-slate-600 transition-colors list-none flex items-center gap-2">
                                 <span className="group-open:rotate-90 transition-transform">▶</span>
                                 Recently Dismissed ({dismissedReminders.length})
                             </summary>
@@ -305,15 +305,15 @@ export function ReminderManagementModal({ guest, onClose }: ReminderManagementMo
                                 {dismissedReminders.slice(0, 5).map((reminder) => (
                                     <li
                                         key={reminder.id}
-                                        className="p-3 rounded-lg border border-gray-100 bg-gray-50/50 opacity-60"
+                                        className="p-3 rounded-lg border border-slate-100 bg-slate-50/50 opacity-60"
                                     >
                                         <div className="flex items-start justify-between gap-3">
                                             <div className="flex-1">
-                                                <p className="text-sm text-gray-500 line-through">{reminder.message}</p>
+                                                <p className="text-sm text-slate-500 line-through">{reminder.message}</p>
                                                 <div className="flex items-center gap-2 mt-1 flex-wrap">
                                                     {getServiceBadges(reminder.appliesTo)}
                                                     {reminder.dismissedAt && (
-                                                        <span className="text-[10px] text-gray-400">
+                                                        <span className="text-[10px] text-slate-600">
                                                             Dismissed {new Date(reminder.dismissedAt).toLocaleDateString()}
                                                         </span>
                                                     )}
@@ -322,7 +322,7 @@ export function ReminderManagementModal({ guest, onClose }: ReminderManagementMo
                                             <button
                                                 onClick={() => handleDeleteReminder(reminder.id)}
                                                 disabled={actionId === reminder.id}
-                                                className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all disabled:opacity-50"
+                                                className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all disabled:opacity-50"
                                                 title="Delete permanently"
                                             >
                                                 {actionId === reminder.id ? (
@@ -340,10 +340,10 @@ export function ReminderManagementModal({ guest, onClose }: ReminderManagementMo
                 </div>
 
                 {/* Footer */}
-                <div className="p-6 border-t border-gray-100 bg-gray-50 flex items-center justify-end">
+                <div className="p-6 border-t border-slate-100 bg-slate-50 flex items-center justify-end">
                     <button
                         onClick={onClose}
-                        className="px-6 py-2.5 rounded-xl text-sm font-bold bg-gray-200 hover:bg-gray-300 text-gray-700 transition-all"
+                        className="px-6 py-2.5 rounded-xl text-sm font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 transition-all"
                     >
                         Done
                     </button>

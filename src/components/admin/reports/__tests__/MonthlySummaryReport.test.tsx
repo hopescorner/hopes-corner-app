@@ -124,9 +124,9 @@ describe('MonthlySummaryReport', () => {
         const monthBodyCell = mealsTable?.querySelector('tbody tr td:first-child');
         const monthTotalCell = mealsTable?.querySelector('tbody tr:last-child td:first-child');
 
-        expect(monthHeader).toHaveClass('bg-gray-50');
+        expect(monthHeader).toHaveClass('bg-slate-50');
         expect(monthBodyCell).toHaveClass('bg-white');
-        expect(monthTotalCell).toHaveClass('bg-gray-100');
+        expect(monthTotalCell).toHaveClass('bg-slate-100');
     });
 
     it('renders a dynamic upcoming months note for current year', () => {

@@ -248,31 +248,31 @@ export function MobileServiceSheet({
                         animate={{ y: 0 }}
                         exit={prefersReducedMotion ? undefined : { y: '100%' }}
                         transition={prefersReducedMotion ? { duration: 0 } : { type: 'spring', damping: 25, stiffness: 300 }}
-                        className="fixed bottom-0 left-0 right-0 z-50 bg-white dark:bg-slate-900 rounded-t-3xl shadow-2xl max-h-[85vh] overflow-y-auto"
+                        className="fixed bottom-0 left-0 right-0 z-50 bg-white dark:bg-slate-900 rounded-t-3xl shadow-xl max-h-[85vh] overflow-y-auto"
                         onTouchStart={handleTouchStart}
                         onTouchMove={handleTouchMove}
                         onTouchEnd={handleTouchEnd}
                     >
                         {/* Drag Handle */}
                         <div className="flex justify-center py-3 cursor-grab active:cursor-grabbing">
-                            <div className="w-12 h-1.5 bg-gray-300 dark:bg-slate-700 rounded-full" />
+                            <div className="w-12 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full" />
                         </div>
 
                         {/* Header */}
-                        <div className="px-5 pb-4 border-b border-gray-100 dark:border-slate-800">
+                        <div className="px-5 pb-4 border-b border-slate-100 dark:border-slate-800">
                             <div className="flex items-center justify-between">
                                 <h2
                                     id="mobile-service-sheet-title"
-                                    className="text-xl font-bold text-gray-900 dark:text-slate-50"
+                                    className="text-xl font-bold text-slate-900 dark:text-slate-50"
                                 >
                                     Quick Add for {guestName}
                                 </h2>
                                 <button
                                     onClick={onClose}
-                                    className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors touch-manipulation"
+                                    className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors touch-manipulation"
                                     aria-label="Close"
                                 >
-                                    <X size={20} className="text-gray-700 dark:text-slate-200" />
+                                    <X size={20} className="text-slate-700 dark:text-slate-200" />
                                 </button>
                             </div>
                         </div>
@@ -285,7 +285,7 @@ export function MobileServiceSheet({
 
                             {/* Meal Section */}
                             <div className="space-y-3">
-                                <h3 className="text-sm font-semibold text-gray-600 dark:text-slate-300 uppercase tracking-wide">
+                                <h3 className="text-sm font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">
                                     Meals
                                 </h3>
                                 {hasMealToday ? (
@@ -341,7 +341,7 @@ export function MobileServiceSheet({
                             </div>
 
                             {/* Divider */}
-                            <div className="border-t border-gray-100 dark:border-slate-800" />
+                            <div className="border-t border-slate-100 dark:border-slate-800" />
 
                             {isShelterGuest && (
                                 <div className="rounded-2xl border-2 border-cyan-200 bg-cyan-50 p-4 text-cyan-900 dark:border-cyan-800 dark:bg-cyan-950/50 dark:text-cyan-200">
@@ -351,7 +351,7 @@ export function MobileServiceSheet({
                             )}
                             {/* Shower Section */}
                             <div className="space-y-3">
-                                <h3 className="text-sm font-semibold text-gray-600 dark:text-slate-300 uppercase tracking-wide">
+                                <h3 className="text-sm font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">
                                     Shower
                                 </h3>
                                 {hasShowerToday ? (
@@ -441,7 +441,7 @@ export function MobileServiceSheet({
                                                 onClose();
                                             }}
                                             disabled={isPendingShower}
-                                            className="flex flex-col items-center justify-center w-16 h-16 rounded-2xl bg-white border-2 border-gray-200 text-gray-700 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-800 active:scale-95 transition-all touch-manipulation shrink-0 disabled:opacity-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 dark:hover:border-sky-700"
+                                            className="flex flex-col items-center justify-center w-16 h-16 rounded-2xl bg-white border-2 border-slate-200 text-slate-700 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-800 active:scale-95 transition-all touch-manipulation shrink-0 disabled:opacity-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 dark:hover:border-sky-700"
                                             title="Choose specific shower time"
                                             aria-label="Choose specific shower time"
                                         >
@@ -453,11 +453,11 @@ export function MobileServiceSheet({
                             </div>
 
                             {/* Divider */}
-                            <div className="border-t border-gray-100 dark:border-slate-800" />
+                            <div className="border-t border-slate-100 dark:border-slate-800" />
 
                             {/* Laundry Section */}
                             <div className="space-y-3">
-                                <h3 className="text-sm font-semibold text-gray-600 dark:text-slate-300 uppercase tracking-wide">
+                                <h3 className="text-sm font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">
                                     Laundry
                                 </h3>
                                 {hasLaundryToday ? (
@@ -465,14 +465,14 @@ export function MobileServiceSheet({
                                         "flex items-center justify-between gap-3 p-4 rounded-2xl border-2 font-bold",
                                         bookedLaundryStatus === 'waitlisted'
                                             ? "bg-amber-50 border-amber-200 text-amber-900 dark:bg-amber-950/60 dark:border-amber-800 dark:text-amber-100"
-                                            : "bg-indigo-50 border-indigo-200 text-indigo-800 dark:bg-indigo-950/60 dark:border-indigo-800 dark:text-indigo-100"
+                                            : "bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-100"
                                     )}>
                                         <div className="flex items-center gap-3 min-w-0">
-                                            <Check size={24} className={bookedLaundryStatus === 'waitlisted' ? "text-amber-700 dark:text-amber-300 shrink-0" : "text-indigo-700 dark:text-indigo-300 shrink-0"} />
+                                            <Check size={24} className={bookedLaundryStatus === 'waitlisted' ? "text-amber-700 dark:text-amber-300 shrink-0" : "text-emerald-700 dark:text-emerald-300 shrink-0"} />
                                             <div className="flex flex-col min-w-0">
                                                 <span className="truncate">{laundryBookedHeading}</span>
                                                 {bookedLaundryTime && (
-                                                    <span className="text-xs font-semibold text-indigo-700 dark:text-indigo-300 truncate">
+                                                    <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 truncate">
                                                         Slot: {formatSlotLabel(bookedLaundryTime)}
                                                     </span>
                                                 )}
@@ -517,7 +517,7 @@ export function MobileServiceSheet({
                                                 "flex items-center gap-3 flex-1 min-w-0 h-16 px-4 rounded-2xl bg-white dark:bg-slate-800 border-2 text-left transition-all active:scale-[0.98] touch-manipulation disabled:opacity-50",
                                                 nextAvailableLaundrySlot === null
                                                     ? "border-amber-200 text-amber-800 hover:bg-amber-50 active:bg-amber-100 dark:border-amber-700 dark:text-amber-200 dark:hover:bg-amber-950/50"
-                                                    : "border-indigo-200 text-indigo-800 hover:bg-indigo-50 active:bg-indigo-100 dark:border-indigo-800 dark:text-indigo-200 dark:hover:bg-indigo-950/50"
+                                                    : "border-emerald-200 text-emerald-800 hover:bg-emerald-50 active:bg-emerald-100 dark:border-emerald-800 dark:text-emerald-200 dark:hover:bg-emerald-950/50"
                                             )}
                                         >
                                             {isPendingLaundry ? (
@@ -530,7 +530,7 @@ export function MobileServiceSheet({
                                                     {nextAvailableLaundrySlot === null ? 'Laundry Options' : 'Book Laundry'}
                                                 </span>
                                                 {nextAvailableLaundrySlot ? (
-                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-900 shrink-0 dark:bg-indigo-900 dark:text-indigo-100">
+                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 shrink-0 dark:bg-emerald-900 dark:text-emerald-100">
                                                         {nextLaundryTime}
                                                     </span>
                                                 ) : nextAvailableLaundrySlot === null ? (
@@ -547,7 +547,7 @@ export function MobileServiceSheet({
                                                 onClose();
                                             }}
                                             disabled={isPendingLaundry}
-                                            className="flex flex-col items-center justify-center w-16 h-16 rounded-2xl bg-white border-2 border-gray-200 text-gray-700 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-800 active:scale-95 transition-all touch-manipulation shrink-0 disabled:opacity-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 dark:hover:border-indigo-700"
+                                            className="flex flex-col items-center justify-center w-16 h-16 rounded-2xl bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 active:scale-95 transition-all touch-manipulation shrink-0 disabled:opacity-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 dark:hover:border-emerald-700"
                                             title="Choose laundry options"
                                             aria-label="Choose laundry options"
                                         >
@@ -560,9 +560,9 @@ export function MobileServiceSheet({
 
                             {(onHaircutSelect || hasHaircutToday) && (
                                 <>
-                                    <div className="border-t border-gray-100 dark:border-slate-800" />
+                                    <div className="border-t border-slate-100 dark:border-slate-800" />
                                     <div className="space-y-3">
-                                        <h3 className="text-sm font-semibold text-gray-600 dark:text-slate-300 uppercase tracking-wide">
+                                        <h3 className="text-sm font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">
                                             Haircut
                                         </h3>
                                         {hasHaircutToday ? (
@@ -571,7 +571,7 @@ export function MobileServiceSheet({
                                                     'flex items-center justify-between gap-3 p-4 rounded-2xl border-2 font-bold',
                                                     bookedHaircutStatus === 'waiting'
                                                         ? 'bg-amber-50 border-amber-200 text-amber-900 dark:bg-amber-950/60 dark:border-amber-800 dark:text-amber-100'
-                                                        : 'bg-violet-50 border-violet-200 text-violet-900 dark:bg-violet-950/60 dark:border-violet-800 dark:text-violet-100',
+                                                        : 'bg-emerald-50 border-emerald-200 text-emerald-900 dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-100',
                                                 )}
                                             >
                                                 <div className="flex items-center gap-3 min-w-0">
@@ -580,13 +580,13 @@ export function MobileServiceSheet({
                                                         className={
                                                             bookedHaircutStatus === 'waiting'
                                                                 ? 'text-amber-700 dark:text-amber-300 shrink-0'
-                                                                : 'text-violet-700 dark:text-violet-300 shrink-0'
+                                                                : 'text-emerald-700 dark:text-emerald-300 shrink-0'
                                                         }
                                                     />
                                                     <div className="flex flex-col min-w-0">
                                                         <span className="truncate">{haircutBookedHeading}</span>
                                                         {(formattedBookedHaircutTime || bookedHaircutStylist) && (
-                                                            <span className="text-xs font-semibold text-violet-700 dark:text-violet-300 truncate">
+                                                            <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 truncate">
                                                                 {[formattedBookedHaircutTime, bookedHaircutStylist].filter(Boolean).join(' · ')}
                                                             </span>
                                                         )}
@@ -620,7 +620,7 @@ export function MobileServiceSheet({
                                                     onClose();
                                                 }}
                                                 disabled={isPendingHaircut}
-                                                className="w-full flex items-center gap-3 h-16 px-4 rounded-2xl bg-white dark:bg-slate-800 border-2 border-violet-200 text-violet-800 hover:bg-violet-50 active:bg-violet-100 active:scale-[0.98] transition-all touch-manipulation disabled:opacity-50 dark:border-violet-800 dark:text-violet-200 dark:hover:bg-violet-950/50"
+                                                className="w-full flex items-center gap-3 h-16 px-4 rounded-2xl bg-white dark:bg-slate-800 border-2 border-emerald-200 text-emerald-800 hover:bg-emerald-50 active:bg-emerald-100 active:scale-[0.98] transition-all touch-manipulation disabled:opacity-50 dark:border-emerald-800 dark:text-emerald-200 dark:hover:bg-emerald-950/50"
                                             >
                                                 {isPendingHaircut ? (
                                                     <Loader2 size={24} className="animate-spin shrink-0" />
@@ -629,7 +629,7 @@ export function MobileServiceSheet({
                                                 )}
                                                 <div className="flex items-center gap-2 flex-1 min-w-0 text-left">
                                                     <span className="text-base font-bold truncate">Book Haircut</span>
-                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-violet-100 text-violet-900 shrink-0 dark:bg-violet-900 dark:text-violet-100">
+                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 shrink-0 dark:bg-emerald-900 dark:text-emerald-100">
                                                         {nextHaircutTime || 'Waitlist'}
                                                     </span>
                                                 </div>
@@ -643,7 +643,7 @@ export function MobileServiceSheet({
                             <div className="pt-4 flex justify-center">
                                 <button
                                     onClick={onClose}
-                                    className="flex items-center gap-2 min-h-[44px] px-3 text-sm text-gray-600 hover:text-gray-800 dark:text-slate-300 dark:hover:text-slate-100 transition-colors"
+                                    className="flex items-center gap-2 min-h-[44px] px-3 text-sm text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-slate-100 transition-colors"
                                 >
                                     <ChevronDown size={16} />
                                     <span>Swipe down or tap to close</span>

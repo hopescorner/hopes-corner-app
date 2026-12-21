@@ -16,10 +16,10 @@ const inter = localFont({
   display: 'swap',
 });
 
-const outfit = localFont({
-  src: './fonts/outfit-latin.woff2',
-  variable: '--font-outfit',
-  weight: '100 900',
+const plusJakartaSans = localFont({
+  src: './fonts/plus-jakarta-sans-latin.woff2',
+  variable: '--font-plus-jakarta-sans',
+  weight: '200 800',
   display: 'swap',
 });
 
@@ -57,7 +57,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${inter.variable} ${outfit.variable} font-sans antialiased`}
+        className={`${inter.variable} ${plusJakartaSans.variable} font-sans antialiased`}
       >
         <ServiceWorkerRegistration />
         <LanguageProvider>

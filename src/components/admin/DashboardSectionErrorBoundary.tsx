@@ -61,7 +61,7 @@ export class DashboardSectionErrorBoundary extends Component<Props, State> {
                         <AlertTriangle size={22} />
                     </div>
                     <div className="space-y-1">
-                        <p className="text-sm font-black text-amber-900">
+                        <p className="text-sm font-extrabold text-amber-900">
                             {label} couldn&apos;t load right now.
                         </p>
                         <p className="text-xs font-medium text-amber-700">

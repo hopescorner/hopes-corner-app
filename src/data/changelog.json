@@ -1,5 +1,21 @@
 [
   {
+    "version": "0.67.33",
+    "date": "December 21, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Consistent emerald theme and font",
+        "description": "Unified colors, slate text contrast, and Plus Jakarta Sans headings across the app."
+      },
+      {
+        "type": "improvement",
+        "title": "New LASD quick-add icons",
+        "description": "Replaced flat fruit SVGs with custom illustrated WebP icons."
+      }
+    ]
+  },
+  {
     "version": "0.67.32",
     "date": "December 21, 2026",
     "highlights": [

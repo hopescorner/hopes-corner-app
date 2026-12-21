@@ -349,7 +349,7 @@ export function HolidayQRScannerModal({
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs">
-            <div className="relative w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white shadow-2xl">
+            <div className="relative w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white shadow-xl">
                 {/* Header */}
                 <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-4">
                     <div className="flex items-center gap-2.5">
@@ -423,7 +423,7 @@ export function HolidayQRScannerModal({
                                 <div className="p-6 text-center space-y-2 text-slate-300">
                                     <Camera className="h-10 w-10 text-slate-500 mx-auto" />
                                     <p className="text-xs text-rose-400 font-medium">{cameraError}</p>
-                                    <p className="text-xs text-slate-400">
+                                    <p className="text-xs text-slate-600">
                                         You can use a physical USB 2D scanner or paste the ticket token below.
                                     </p>
                                 </div>
@@ -469,7 +469,7 @@ export function HolidayQRScannerModal({
                                 </div>
                                 <span
                                     className={`rounded-md px-2 py-0.5 text-xs font-bold uppercase tracking-wider ${scannedResult.status === 'checked_in'
-                                        ? 'bg-purple-100 text-purple-800'
+                                        ? 'bg-slate-100 text-slate-800'
                                         : 'bg-emerald-200 text-emerald-900'
                                         }`}
                                 >
@@ -480,34 +480,34 @@ export function HolidayQRScannerModal({
                             <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-3">
                                 <div className="flex items-center justify-between">
                                     <div>
-                                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Ticket #</span>
-                                        <div className="text-2xl font-black text-slate-900">#{scannedResult.ticketNumber}</div>
+                                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600">Ticket #</span>
+                                        <div className="text-2xl font-extrabold text-slate-900">#{scannedResult.ticketNumber}</div>
                                     </div>
                                     <div className="text-right">
-                                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Assigned Slot</span>
+                                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600">Assigned Slot</span>
                                         <div className="text-xs font-bold text-emerald-800">{scannedResult.timeSlot}</div>
                                     </div>
                                 </div>
 
                                 <div className="border-t border-slate-100 pt-2 grid grid-cols-2 gap-2 text-xs">
                                     <div>
-                                        <span className="text-slate-400 block">Parent / Guardian:</span>
+                                        <span className="text-slate-600 block">Parent / Guardian:</span>
                                         <span className="font-semibold text-slate-800">{scannedResult.parentName}</span>
                                     </div>
                                     <div>
-                                        <span className="text-slate-400 block">City &amp; Phone:</span>
+                                        <span className="text-slate-600 block">City &amp; Phone:</span>
                                         <span className="font-semibold text-slate-800">
                                             {scannedResult.city} ({scannedResult.phone})
                                         </span>
                                     </div>
                                     <div>
-                                        <span className="text-slate-400 block">Children Count:</span>
+                                        <span className="text-slate-600 block">Children Count:</span>
                                         <span className="font-semibold text-slate-800">
                                             {scannedResult.children?.length || 0} Registered
                                         </span>
                                     </div>
                                     <div>
-                                        <span className="text-slate-400 block">Card Allocation:</span>
+                                        <span className="text-slate-600 block">Card Allocation:</span>
                                         <span className="font-semibold text-slate-800">
                                             {scannedResult.groceryCards} Grocery, {scannedResult.teenCards} Teen
                                         </span>

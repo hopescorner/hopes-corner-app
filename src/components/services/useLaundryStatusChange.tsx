@@ -101,9 +101,9 @@ export function useLaundryStatusChange(readOnly: boolean) {
 
 function LaundryUndoNotice({ name, onUndo }: { name: string; onUndo: () => Promise<void> }) {
     const [busy, setBusy] = useState(false);
-    return <div className="flex items-center gap-3 text-sm text-gray-900">
+    return <div className="flex items-center gap-3 text-sm text-slate-900">
         <span>{name}: laundry status updated</span>
-        <button type="button" disabled={busy} className="min-h-11 rounded-lg bg-purple-700 px-4 font-bold text-white disabled:cursor-wait"
+        <button type="button" disabled={busy} className="min-h-11 rounded-lg bg-emerald-700 px-4 font-bold text-white disabled:cursor-wait"
             onClick={async () => { setBusy(true); try { await onUndo(); } finally { setBusy(false); } }}>
             {busy ? 'Undoing…' : 'Undo'}
         </button>
@@ -124,20 +124,20 @@ function BagNumberDialog({ name, bag, error, busy, onChange, onCancel, onSave }:
     return createPortal(
         <dialog ref={dialog} role="dialog" aria-modal="true" aria-labelledby="bag-dialog-title"
             onCancel={(event) => { event.preventDefault(); if (!busy) onCancel(); }}
-            className="fixed inset-x-4 top-[10dvh] bottom-auto m-auto w-auto max-w-md max-h-[70dvh] overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl backdrop:bg-black/50 z-[120]">
+            className="fixed inset-x-4 top-[10dvh] bottom-auto m-auto w-auto max-w-md max-h-[70dvh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl backdrop:bg-black/50 z-[120]">
             <form onSubmit={(event) => { event.preventDefault(); onSave(); }} className="space-y-4">
-                <h2 id="bag-dialog-title" className="text-xl font-bold text-gray-900">Bag number required</h2>
-                <p className="text-base text-gray-700">{name}</p>
-                <p className="text-sm text-gray-600">Enter the bag number before changing this load&apos;s status.</p>
-                <label className="block text-base font-medium text-gray-900">
+                <h2 id="bag-dialog-title" className="text-xl font-bold text-slate-900">Bag number required</h2>
+                <p className="text-base text-slate-700">{name}</p>
+                <p className="text-sm text-slate-600">Enter the bag number before changing this load&apos;s status.</p>
+                <label className="block text-base font-medium text-slate-900">
                     Bag number
                     <input autoFocus value={bag} onChange={(event) => onChange(event.target.value)} disabled={busy}
-                        autoComplete="off" className="mt-2 block min-h-11 w-full rounded-lg border border-gray-300 px-3 text-base" />
+                        autoComplete="off" className="mt-2 block min-h-11 w-full rounded-lg border border-slate-300 px-3 text-base" />
                 </label>
                 {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
                 <div className="flex flex-wrap justify-end gap-3">
                     <button type="button" disabled={busy} onClick={onCancel} className="min-h-11 rounded-lg border px-4 text-base">Cancel</button>
-                    <button type="submit" disabled={busy} className="min-h-11 rounded-lg bg-purple-600 px-4 text-base font-bold text-white disabled:cursor-not-allowed">{busy ? 'Saving…' : 'Save and continue'}</button>
+                    <button type="submit" disabled={busy} className="min-h-11 rounded-lg bg-emerald-600 px-4 text-base font-bold text-white disabled:cursor-not-allowed">{busy ? 'Saving…' : 'Save and continue'}</button>
                 </div>
             </form>
         </dialog>, document.body,

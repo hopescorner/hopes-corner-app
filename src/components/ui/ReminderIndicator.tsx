@@ -86,16 +86,16 @@ export const ReminderIndicator = memo(function ReminderIndicator({
                             initial={{ opacity: 0, y: 5 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: 5 }}
-                            className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-50 w-48 p-2 bg-gray-900 text-white text-xs rounded-lg shadow-xl"
+                            className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-50 w-48 p-2 bg-slate-900 text-white text-xs rounded-lg shadow-xl"
                         >
                             <p className="font-bold mb-1">Reminders:</p>
                             {reminders.slice(0, 3).map((r, i) => (
-                                <p key={r.id} className="text-gray-300 truncate">• {r.message}</p>
+                                <p key={r.id} className="text-slate-300 truncate">• {r.message}</p>
                             ))}
                             {reminders.length > 3 && (
-                                <p className="text-gray-400 text-[10px] mt-1">+{reminders.length - 3} more</p>
+                                <p className="text-slate-300 text-[10px] mt-1">+{reminders.length - 3} more</p>
                             )}
-                            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-2 h-2 bg-gray-900 rotate-45" />
+                            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-2 h-2 bg-slate-900 rotate-45" />
                         </motion.div>
                     )}
                 </AnimatePresence>
@@ -112,12 +112,12 @@ export const ReminderIndicator = memo(function ReminderIndicator({
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: 'auto' }}
                     exit={{ opacity: 0, height: 0 }}
-                    className="flex items-start gap-2 p-2 rounded-lg bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200"
+                    className="flex items-start gap-2 p-2 rounded-lg bg-amber-50 border border-amber-200"
                 >
                     <div className="flex-shrink-0 mt-0.5">
                         <VibratingBellIcon size={20} />
                     </div>
-                    <p className="flex-1 text-xs font-medium text-gray-700 leading-tight">
+                    <p className="flex-1 text-xs font-medium text-slate-700 leading-tight">
                         {reminder.message}
                     </p>
                     {allowInlineDismiss && (
@@ -177,9 +177,9 @@ export const ReminderBadge = memo(function ReminderBadge({
             whileTap={{ scale: 0.95 }}
             className={cn(
                 "inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full",
-                "bg-gradient-to-r from-blue-100 to-purple-100 border border-blue-200",
-                "text-blue-700 text-[10px] font-bold",
-                onClick && "cursor-pointer hover:from-blue-200 hover:to-purple-200 transition-colors",
+                "bg-amber-50 border border-amber-200",
+                "text-amber-800 text-[10px] font-bold",
+                onClick && "cursor-pointer hover:bg-amber-100 transition-colors",
                 className
             )}
         >
@@ -227,11 +227,11 @@ export const ServiceCardReminder = memo(function ServiceCardReminder({
     };
 
     return (
-        <div className={cn("rounded-xl border border-blue-200 bg-gradient-to-r from-blue-50 to-purple-50 overflow-hidden", className)}>
-            <div className="px-4 py-2 bg-gradient-to-r from-blue-100/50 to-purple-100/50 border-b border-blue-200 flex items-center justify-between">
+        <div className={cn("rounded-xl border border-amber-200 bg-amber-50/70 overflow-hidden", className)}>
+            <div className="px-4 py-2 bg-amber-100/70 border-b border-amber-200 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                     <VibratingBellIcon size={20} />
-                    <span className="text-xs font-black text-blue-700 uppercase tracking-wider">
+                    <span className="text-xs font-extrabold text-amber-900 uppercase tracking-wider">
                         Staff Reminder{reminders.length > 1 ? 's' : ''}
                     </span>
                 </div>
@@ -289,9 +289,9 @@ const ReminderItem = memo(function ReminderItem({
             className="flex items-start gap-2 p-2 rounded-lg bg-white/70 border border-blue-100"
         >
             <div className="flex-1">
-                <p className="text-sm text-gray-700 font-medium">{reminder.message}</p>
+                <p className="text-sm text-slate-700 font-medium">{reminder.message}</p>
                 {reminder.createdAt && (
-                    <p className="text-[10px] text-gray-400 mt-0.5">
+                    <p className="text-[10px] text-slate-600 mt-0.5">
                         Added {new Date(reminder.createdAt).toLocaleDateString()}
                     </p>
                 )}

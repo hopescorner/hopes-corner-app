@@ -54,19 +54,19 @@ export function RecentCheckinsBar({ guests, onSelectGuest, className = '' }: Rec
             case 'SHOWER_BOOKED':
                 return { label: 'Shower', icon: ShowerHead, color: 'text-sky-700 bg-sky-50 border-sky-200' };
             case 'LAUNDRY_BOOKED':
-                return { label: 'Laundry', icon: WashingMachine, color: 'text-indigo-700 bg-indigo-50 border-indigo-200' };
+                return { label: 'Laundry', icon: WashingMachine, color: 'text-emerald-700 bg-emerald-50 border-emerald-200' };
             case 'BICYCLE_LOGGED':
                 return { label: 'Bike', icon: Bike, color: 'text-amber-700 bg-amber-50 border-amber-200' };
             default:
-                return { label: 'Done', icon: Check, color: 'text-gray-700 bg-gray-50 border-gray-200' };
+                return { label: 'Done', icon: Check, color: 'text-slate-700 bg-slate-50 border-slate-200' };
         }
     };
 
     return (
-        <div className={cn('bg-white/90 backdrop-blur-sm rounded-xl border border-gray-100 p-3 shadow-sm', className)}>
+        <div className={cn('bg-white/90 backdrop-blur-sm rounded-xl border border-slate-100 p-3 shadow-sm', className)}>
             <div className="flex items-center gap-2 mb-2">
-                <History size={13} className="text-gray-400" />
-                <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                <History size={13} className="text-slate-400" />
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     Recent Check-Ins
                 </span>
             </div>
@@ -83,12 +83,12 @@ export function RecentCheckinsBar({ guests, onSelectGuest, className = '' }: Rec
                             key={guest.id}
                             type="button"
                             onClick={() => onSelectGuest(guest)}
-                            className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-gray-200 bg-white hover:border-emerald-300 hover:bg-emerald-50/50 transition-all text-xs font-semibold shrink-0 active:scale-95 touch-manipulation shadow-xs"
+                            className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:border-emerald-300 hover:bg-emerald-50/50 transition-all text-xs font-semibold shrink-0 active:scale-95 touch-manipulation shadow-xs"
                             title={`Click to view ${displayName}`}
                         >
                             <span
                                 className={cn(
-                                    'w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-black border',
+                                    'w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-extrabold border',
                                     color.bg,
                                     color.text,
                                     color.border
@@ -96,7 +96,7 @@ export function RecentCheckinsBar({ guests, onSelectGuest, className = '' }: Rec
                             >
                                 {initials}
                             </span>
-                            <span className="font-bold text-gray-800 max-w-[120px] truncate">{displayName}</span>
+                            <span className="font-bold text-slate-800 max-w-[120px] truncate">{displayName}</span>
                             <span className={cn('inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[10px] font-bold', actionInfo.color)}>
                                 <Icon size={10} />
                                 <span>{actionInfo.label}</span>

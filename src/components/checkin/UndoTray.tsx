@@ -88,9 +88,9 @@ export function UndoTray() {
         <div
             role="status"
             aria-live="polite"
-            className="fixed bottom-28 md:bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-3 shadow-xl"
+            className="fixed bottom-28 md:bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xl"
         >
-            <span className="text-sm font-bold text-gray-900">
+            <span className="text-sm font-bold text-slate-900">
                 {label} · {guestName}
             </span>
             <button
@@ -105,7 +105,7 @@ export function UndoTray() {
             <button
                 type="button"
                 onClick={() => setDismissedId(latestAction.id)}
-                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors touch-manipulation"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors touch-manipulation"
                 aria-label="Dismiss"
             >
                 <X size={16} />

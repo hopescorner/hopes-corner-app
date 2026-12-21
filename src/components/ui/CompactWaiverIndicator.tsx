@@ -131,12 +131,12 @@ export function CompactWaiverIndicator({ guestId, serviceType }: CompactWaiverIn
                         transform: 'translate(-50%, -100%)',
                     }}
                 >
-                    <div className="bg-gray-900 text-white text-[10px] font-medium px-2 py-1 rounded shadow-lg whitespace-nowrap">
+                    <div className="bg-slate-900 text-white text-[10px] font-medium px-2 py-1 rounded shadow-lg whitespace-nowrap">
                         {tooltipText}
-                        <div className="text-[9px] text-gray-300 mt-0.5">Click to sign waiver</div>
+                        <div className="text-[9px] text-slate-300 mt-0.5">Click to sign waiver</div>
                     </div>
                     <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1">
-                        <div className="border-4 border-transparent border-t-gray-900" />
+                        <div className="border-4 border-transparent border-t-slate-900" />
                     </div>
                 </div>,
                 document.body

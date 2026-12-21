@@ -135,22 +135,22 @@ export function GuestCreateModal({ onClose, initialName = '', defaultLocation = 
                 initial={prefersReducedMotion ? false : { scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={prefersReducedMotion ? undefined : { scale: 0.95, opacity: 0 }}
-                className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
+                className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
             >
                 {/* Header */}
-                <div className="p-6 border-b border-gray-100 bg-emerald-50/50 flex items-center justify-between">
+                <div className="p-6 border-b border-slate-100 bg-emerald-50/50 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600">
                             <UserPlus size={24} />
                         </div>
                         <div>
-                            <h2 className="text-xl font-bold text-gray-900">Add New Guest</h2>
-                            <p className="text-sm text-gray-500">Create a new guest record in the system</p>
+                            <h2 className="text-xl font-bold text-slate-900">Add New Guest</h2>
+                            <p className="text-sm text-slate-500">Create a new guest record in the system</p>
                         </div>
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-all"
+                        className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-all"
                     >
                         <X size={24} />
                     </button>
@@ -161,7 +161,7 @@ export function GuestCreateModal({ onClose, initialName = '', defaultLocation = 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {/* Name Section */}
                         <div className="space-y-4">
-                            <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2">
+                            <h3 className="text-sm font-bold text-slate-600 uppercase tracking-wider flex items-center gap-2">
                                 <User size={14} /> Name Information
                             </h3>
 
@@ -178,8 +178,8 @@ export function GuestCreateModal({ onClose, initialName = '', defaultLocation = 
                                         return (
                                             <div key={matchGuest.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 bg-white rounded-xl border border-amber-100 shadow-xs">
                                                 <div>
-                                                    <p className="font-bold text-gray-900 text-sm">{matchName}{matchPreferred}</p>
-                                                    <p className="text-xs text-gray-500 font-medium">
+                                                    <p className="font-bold text-slate-900 text-sm">{matchName}{matchPreferred}</p>
+                                                    <p className="text-xs text-slate-500 font-medium">
                                                         {matchGuest.housingStatus || 'Unhoused'} · {matchGuest.location || 'Unknown location'} · {match.reason}
                                                     </p>
                                                 </div>
@@ -203,53 +203,53 @@ export function GuestCreateModal({ onClose, initialName = '', defaultLocation = 
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="space-y-1.5">
-                                    <label className="text-sm font-semibold text-gray-700 ml-1">First Name *</label>
+                                    <label className="text-sm font-semibold text-slate-700 ml-1">First Name *</label>
                                     <input
                                         type="text"
                                         required
                                         value={formData.firstName}
                                         onChange={(e) => setFormData({ ...formData, firstName: toTitleCase(e.target.value) })}
                                         placeholder="e.g. John"
-                                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all outline-none"
+                                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all outline-none"
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-sm font-semibold text-gray-700 ml-1">Last Name *</label>
+                                    <label className="text-sm font-semibold text-slate-700 ml-1">Last Name *</label>
                                     <input
                                         type="text"
                                         required
                                         value={formData.lastName}
                                         onChange={(e) => setFormData({ ...formData, lastName: toTitleCase(e.target.value) })}
                                         placeholder="e.g. Smith"
-                                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all outline-none"
+                                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all outline-none"
                                     />
                                 </div>
                             </div>
 
                             <div className="space-y-1.5">
-                                <label className="text-sm font-semibold text-gray-700 ml-1">Preferred Name</label>
+                                <label className="text-sm font-semibold text-slate-700 ml-1">Preferred Name</label>
                                 <input
                                     type="text"
                                     value={formData.preferredName}
                                     onChange={(e) => setFormData({ ...formData, preferredName: e.target.value })}
                                     placeholder="The name they want us to call them"
-                                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all outline-none"
+                                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all outline-none"
                                 />
                             </div>
                         </div>
 
                         {/* Status Section */}
                         <div className="space-y-4">
-                            <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2">
+                            <h3 className="text-sm font-bold text-slate-600 uppercase tracking-wider flex items-center gap-2">
                                 <Home size={14} /> Status & Background
                             </h3>
 
                             <div className="space-y-1.5">
-                                <label className="text-sm font-semibold text-gray-700 ml-1">Housing Status</label>
+                                <label className="text-sm font-semibold text-slate-700 ml-1">Housing Status</label>
                                 <select
                                     value={formData.housingStatus}
                                     onChange={(e) => setFormData({ ...formData, housingStatus: e.target.value })}
-                                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all outline-none bg-white"
+                                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all outline-none bg-white"
                                 >
                                     {HOUSING_STATUSES.map(status => (
                                         <option key={status} value={status}>{status}</option>
@@ -259,11 +259,11 @@ export function GuestCreateModal({ onClose, initialName = '', defaultLocation = 
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-1.5">
-                                    <label className="text-sm font-semibold text-gray-700 ml-1">Age Group</label>
+                                    <label className="text-sm font-semibold text-slate-700 ml-1">Age Group</label>
                                     <select
                                         value={formData.age}
                                         onChange={(e) => setFormData({ ...formData, age: e.target.value })}
-                                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all outline-none bg-white"
+                                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all outline-none bg-white"
                                     >
                                         {AGE_GROUPS.map(group => (
                                             <option key={group} value={group}>{group}</option>
@@ -271,11 +271,11 @@ export function GuestCreateModal({ onClose, initialName = '', defaultLocation = 
                                     </select>
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-sm font-semibold text-gray-700 ml-1">Gender</label>
+                                    <label className="text-sm font-semibold text-slate-700 ml-1">Gender</label>
                                     <select
                                         value={formData.gender}
                                         onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
-                                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all outline-none bg-white"
+                                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all outline-none bg-white"
                                     >
                                         {GENDERS.map(gender => (
                                             <option key={gender} value={gender}>{gender}</option>
@@ -289,15 +289,15 @@ export function GuestCreateModal({ onClose, initialName = '', defaultLocation = 
                     {/* Location & Utilities */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
                         <div className="space-y-4">
-                            <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2">
+                            <h3 className="text-sm font-bold text-slate-600 uppercase tracking-wider flex items-center gap-2">
                                 <MapPin size={14} /> Location
                             </h3>
                             <div className="space-y-1.5">
-                                <label className="text-sm font-semibold text-gray-700 ml-1">Primary Location</label>
+                                <label className="text-sm font-semibold text-slate-700 ml-1">Primary Location</label>
                                 <select
                                     value={formData.location}
                                     onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all outline-none bg-white"
+                                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all outline-none bg-white"
                                 >
                                     <option value="">Select city</option>
                                     {BAY_AREA_CITIES.map((city) => (
@@ -312,7 +312,7 @@ export function GuestCreateModal({ onClose, initialName = '', defaultLocation = 
                                 <Home size={14} /> Shelter Guest
                             </h3>
                             <div className="rounded-2xl border border-cyan-100 bg-cyan-50/50 p-4 space-y-3">
-                                <label className="flex items-start gap-3 text-sm font-semibold text-gray-800">
+                                <label className="flex items-start gap-3 text-sm font-semibold text-slate-800">
                                     <input
                                         type="checkbox"
                                         checked={formData.shelterGuest}
@@ -321,7 +321,7 @@ export function GuestCreateModal({ onClose, initialName = '', defaultLocation = 
                                     />
                                     <span>
                                         Enroll as Shelter Guest
-                                        <span className="block text-xs font-medium text-gray-500">Shower and laundry services are provided at shelter.</span>
+                                        <span className="block text-xs font-medium text-slate-500">Shower and laundry services are provided at shelter.</span>
                                     </span>
                                 </label>
                             </div>
@@ -332,7 +332,7 @@ export function GuestCreateModal({ onClose, initialName = '', defaultLocation = 
                                 <Users size={14} /> Family Meal Program
                             </h3>
                             <div className="rounded-2xl border border-teal-100 bg-teal-50/50 p-4 space-y-3">
-                                <label className="flex items-start gap-3 text-sm font-semibold text-gray-800">
+                                <label className="flex items-start gap-3 text-sm font-semibold text-slate-800">
                                     <input
                                         type="checkbox"
                                         checked={formData.enrollInFamilyMeal}
@@ -341,7 +341,7 @@ export function GuestCreateModal({ onClose, initialName = '', defaultLocation = 
                                     />
                                     <span>
                                         Enroll in Family Meal Program
-                                        <span className="block text-xs font-medium text-gray-500">Household meals are tracked separately from check-in buddies.</span>
+                                        <span className="block text-xs font-medium text-slate-500">Household meals are tracked separately from check-in buddies.</span>
                                     </span>
                                 </label>
 
@@ -351,14 +351,14 @@ export function GuestCreateModal({ onClose, initialName = '', defaultLocation = 
                                             <button
                                                 type="button"
                                                 onClick={() => setFamilyMode('primary')}
-                                                className={`rounded-xl border px-3 py-2 text-left text-xs font-black uppercase tracking-wider transition-all ${familyMode === 'primary' ? 'border-teal-500 bg-white text-teal-700' : 'border-teal-100 bg-white/70 text-gray-500'}`}
+                                                className={`rounded-xl border px-3 py-2 text-left text-xs font-extrabold uppercase tracking-wider transition-all ${familyMode === 'primary' ? 'border-teal-500 bg-white text-teal-700' : 'border-teal-100 bg-white/70 text-slate-500'}`}
                                             >
                                                 New Household Primary
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() => setFamilyMode('member')}
-                                                className={`rounded-xl border px-3 py-2 text-left text-xs font-black uppercase tracking-wider transition-all ${familyMode === 'member' ? 'border-teal-500 bg-white text-teal-700' : 'border-teal-100 bg-white/70 text-gray-500'}`}
+                                                className={`rounded-xl border px-3 py-2 text-left text-xs font-extrabold uppercase tracking-wider transition-all ${familyMode === 'member' ? 'border-teal-500 bg-white text-teal-700' : 'border-teal-100 bg-white/70 text-slate-500'}`}
                                             >
                                                 Add to Existing Family
                                             </button>
@@ -388,27 +388,27 @@ export function GuestCreateModal({ onClose, initialName = '', defaultLocation = 
                         </div>
 
                         <div className="space-y-4">
-                            <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2">
+                            <h3 className="text-sm font-bold text-slate-600 uppercase tracking-wider flex items-center gap-2">
                                 <Info size={14} /> Other Details
                             </h3>
                             <div className="space-y-1.5">
-                                <label className="text-sm font-semibold text-gray-700 ml-1">Notes</label>
+                                <label className="text-sm font-semibold text-slate-700 ml-1">Notes</label>
                                 <textarea
                                     value={formData.notes}
                                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                                     placeholder="Any important information staff should know..."
                                     rows={2}
-                                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all outline-none resize-none"
+                                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all outline-none resize-none"
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-sm font-semibold text-gray-700 ml-1">Bicycle Description</label>
+                                <label className="text-sm font-semibold text-slate-700 ml-1">Bicycle Description</label>
                                 <input
                                     type="text"
                                     value={formData.bicycleDescription}
                                     onChange={(e) => setFormData({ ...formData, bicycleDescription: e.target.value })}
                                     placeholder="Color, brand, distinguishing features..."
-                                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all outline-none"
+                                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all outline-none"
                                 />
                             </div>
                         </div>
@@ -416,11 +416,11 @@ export function GuestCreateModal({ onClose, initialName = '', defaultLocation = 
                 </form>
 
                 {/* Footer */}
-                <div className="p-6 border-t border-gray-100 bg-gray-50 flex items-center justify-end gap-3">
+                <div className="p-6 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-3">
                     <button
                         type="button"
                         onClick={onClose}
-                        className="px-6 py-2.5 rounded-xl text-sm font-bold text-gray-600 hover:bg-gray-100 transition-all"
+                        className="px-6 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition-all"
                     >
                         Cancel
                     </button>

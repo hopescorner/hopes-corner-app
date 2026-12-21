@@ -137,12 +137,12 @@ export function GuestQuickServiceSlots({
                             type="button"
                             onClick={onQuickShower}
                             disabled={isPending}
-                            className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-left transition-all hover:border-sky-300 hover:bg-sky-50 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-sky-600 dark:hover:bg-sky-950/50"
+                            className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-left transition-all hover:border-sky-300 hover:bg-sky-50 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-sky-600 dark:hover:bg-sky-950/50"
                             title={`Quick book shower @ ${nextShowerTime}`}
                         >
                             <ShowerHead size={16} className="shrink-0 text-sky-600 dark:text-sky-400" aria-hidden="true" />
                             <span className="flex flex-col leading-tight">
-                                <span className="text-xs font-bold text-gray-900 dark:text-slate-100">Shower</span>
+                                <span className="text-xs font-bold text-slate-900 dark:text-slate-100">Shower</span>
                                 <span className="text-[11px] font-semibold text-sky-800 dark:text-sky-300">{nextShowerTime}</span>
                             </span>
                         </button>
@@ -185,13 +185,13 @@ export function GuestQuickServiceSlots({
                             type="button"
                             onClick={onQuickLaundry}
                             disabled={isPending}
-                            className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-left transition-all hover:border-indigo-300 hover:bg-indigo-50 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-indigo-600 dark:hover:bg-indigo-950/50"
+                            className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-left transition-all hover:border-emerald-300 hover:bg-emerald-50 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-emerald-600 dark:hover:bg-emerald-950/50"
                             title={`Quick book on-site laundry @ ${nextAvailableLaundrySlot.label}`}
                         >
-                            <WashingMachine size={16} className="shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                            <WashingMachine size={16} className="shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                             <span className="flex flex-col leading-tight">
-                                <span className="text-xs font-bold text-gray-900 dark:text-slate-100">Laundry</span>
-                                <span className="text-[11px] font-semibold text-indigo-800 dark:text-indigo-300">{nextLaundryTime}</span>
+                                <span className="text-xs font-bold text-slate-900 dark:text-slate-100">Laundry</span>
+                                <span className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">{nextLaundryTime}</span>
                             </span>
                         </button>
                     ) : (
@@ -232,13 +232,13 @@ export function GuestQuickServiceSlots({
                             onOpenHaircutPicker?.();
                         }}
                         disabled={isPending}
-                        className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-left transition-all hover:border-violet-300 hover:bg-violet-50 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-violet-600 dark:hover:bg-violet-950/50"
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-left transition-all hover:border-emerald-300 hover:bg-emerald-50 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-emerald-600 dark:hover:bg-emerald-950/50"
                         title={nextAvailableHaircutSlot ? `Book haircut (${nextAvailableHaircutSlot.label})` : 'Book haircut or join waitlist'}
                     >
-                        <Scissors size={16} className="shrink-0 text-violet-600 dark:text-violet-400" aria-hidden="true" />
+                        <Scissors size={16} className="shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                         <span className="flex flex-col leading-tight">
-                            <span className="text-xs font-bold text-gray-900 dark:text-slate-100">Haircut</span>
-                            <span className="text-[11px] font-semibold text-violet-800 dark:text-violet-300">
+                            <span className="text-xs font-bold text-slate-900 dark:text-slate-100">Haircut</span>
+                            <span className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">
                                 {nextHaircutTime || 'Waitlist'}
                             </span>
                         </span>
@@ -313,7 +313,7 @@ export function GuestServiceSlots({
                         onOpenShowerPicker();
                     }}
                     title="Choose specific shower time"
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-gray-800 shadow-xs transition-all hover:border-sky-300 hover:bg-sky-50 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-sky-600 dark:hover:bg-sky-950/50"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-800 shadow-xs transition-all hover:border-sky-300 hover:bg-sky-50 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-sky-600 dark:hover:bg-sky-950/50"
                 >
                     <Clock size={15} className="shrink-0 text-sky-600 dark:text-sky-400" aria-hidden="true" />
                     <span>Choose shower time</span>
@@ -338,9 +338,9 @@ export function GuestServiceSlots({
                         onOpenLaundryPicker();
                     }}
                     title="Choose laundry options"
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-gray-800 shadow-xs transition-all hover:border-indigo-300 hover:bg-indigo-50 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-indigo-600 dark:hover:bg-indigo-950/50"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-800 shadow-xs transition-all hover:border-emerald-300 hover:bg-emerald-50 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-emerald-600 dark:hover:bg-emerald-950/50"
                 >
-                    <WashingMachine size={15} className="shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                    <WashingMachine size={15} className="shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                     <span>Laundry options</span>
                 </button>
             )}
@@ -361,7 +361,7 @@ export function GuestServiceSlots({
                         e.stopPropagation();
                         onOpenBicyclePicker();
                     }}
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-gray-800 shadow-xs transition-all hover:border-amber-300 hover:bg-amber-50 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-amber-600 dark:hover:bg-amber-950/50"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-800 shadow-xs transition-all hover:border-amber-300 hover:bg-amber-50 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-amber-600 dark:hover:bg-amber-950/50"
                 >
                     <Bike size={15} className="shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                     <span>Bicycle</span>
@@ -434,7 +434,7 @@ export function GuestAdditionalServices({
                     tone="restriction"
                 />
             ) : (
-                <div className="inline-flex min-h-[44px] items-stretch overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xs dark:border-slate-700 dark:bg-slate-800">
+                <div className="inline-flex min-h-[44px] items-stretch overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-700 dark:bg-slate-800">
                     <button
                         type="button"
                         onClick={(e) => {
@@ -450,16 +450,16 @@ export function GuestAdditionalServices({
                             'inline-flex min-h-[44px] items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-600 touch-manipulation',
                             hasHaircutForSelectedDate
                                 ? 'text-emerald-800 bg-emerald-50 cursor-not-allowed dark:text-emerald-200 dark:bg-emerald-950/50'
-                                : 'text-gray-800 hover:bg-purple-50 dark:text-slate-100 dark:hover:bg-purple-950/50'
+                                : 'text-slate-800 hover:bg-emerald-50 dark:text-slate-100 dark:hover:bg-emerald-950/50'
                         )}
                     >
-                        <Scissors size={15} className="shrink-0 text-purple-600 dark:text-purple-400" aria-hidden="true" />
+                        <Scissors size={15} className="shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                         <span>{hasHaircutForSelectedDate ? 'Haircut logged' : 'Haircut'}</span>
                     </button>
-                    <span className="w-px bg-gray-200 dark:bg-slate-700" aria-hidden="true" />
-                    <div className="relative inline-flex min-h-[44px] items-center gap-1 px-3 text-xs font-semibold text-gray-700 hover:bg-gray-50 focus-within:ring-2 focus-within:ring-inset focus-within:ring-emerald-500 dark:text-slate-200 dark:hover:bg-slate-700">
+                    <span className="w-px bg-slate-200 dark:bg-slate-700" aria-hidden="true" />
+                    <div className="relative inline-flex min-h-[44px] items-center gap-1 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-within:ring-2 focus-within:ring-inset focus-within:ring-emerald-500 dark:text-slate-200 dark:hover:bg-slate-700">
                         <span aria-hidden="true">{haircutDateLabel}</span>
-                        <ChevronDown size={14} className="text-gray-500 dark:text-slate-400" aria-hidden="true" />
+                        <ChevronDown size={14} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
                         <label htmlFor={`haircut-date-${guestId}`} className="sr-only">Haircut date</label>
                         <input
                             id={`haircut-date-${guestId}`}
@@ -503,9 +503,9 @@ export function GuestAdditionalServices({
                     type="button"
                     onClick={onHolidayAdd}
                     disabled={isPending}
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-gray-800 shadow-xs transition-all hover:border-pink-300 hover:bg-pink-50 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-pink-600 dark:hover:bg-pink-950/50"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-800 shadow-xs transition-all hover:border-emerald-300 hover:bg-emerald-50 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-emerald-600 dark:hover:bg-emerald-950/50"
                 >
-                    <Gift size={15} className="shrink-0 text-pink-600 dark:text-pink-400" aria-hidden="true" />
+                    <Gift size={15} className="shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                     <span>Holiday Service</span>
                 </button>
             )}

@@ -30,15 +30,15 @@ import { serviceTabDataKeys, type ServiceDataKey } from '@/lib/services/tabLoadi
 import { RunningTurkey } from '@/components/checkin/RunningTurkey';
 
 const ALL_TABS = [
-    { id: 'overview', label: 'Overview', icon: BarChart3, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { id: 'timeline', label: 'Timeline', icon: History, color: 'text-indigo-600', bg: 'bg-indigo-50' },
-    { id: 'meals', label: 'Meals', icon: Utensils, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-    { id: 'showers', label: 'Showers', icon: ShowerHead, color: 'text-sky-600', bg: 'bg-sky-50' },
-    { id: 'laundry', label: 'Laundry', icon: WashingMachine, color: 'text-purple-600', bg: 'bg-purple-50' },
-    { id: 'haircuts', label: 'Haircuts', icon: Scissors, color: 'text-violet-600', bg: 'bg-violet-50' },
-    { id: 'bicycles', label: 'Bicycles', icon: Bike, color: 'text-amber-600', bg: 'bg-amber-50' },
-    { id: 'holiday', label: 'Holiday', icon: Gift, color: 'text-pink-600', bg: 'bg-pink-50' },
-    { id: 'donations', label: 'Donations', icon: Heart, color: 'text-rose-600', bg: 'bg-rose-50' },
+    { id: 'overview', label: 'Overview', icon: BarChart3, color: 'text-emerald-700', bg: 'bg-emerald-50' },
+    { id: 'timeline', label: 'Timeline', icon: History, color: 'text-emerald-700', bg: 'bg-emerald-50' },
+    { id: 'meals', label: 'Meals', icon: Utensils, color: 'text-emerald-700', bg: 'bg-emerald-50' },
+    { id: 'showers', label: 'Showers', icon: ShowerHead, color: 'text-emerald-700', bg: 'bg-emerald-50' },
+    { id: 'laundry', label: 'Laundry', icon: WashingMachine, color: 'text-emerald-700', bg: 'bg-emerald-50' },
+    { id: 'haircuts', label: 'Haircuts', icon: Scissors, color: 'text-emerald-700', bg: 'bg-emerald-50' },
+    { id: 'bicycles', label: 'Bicycles', icon: Bike, color: 'text-emerald-700', bg: 'bg-emerald-50' },
+    { id: 'holiday', label: 'Holiday', icon: Gift, color: 'text-emerald-700', bg: 'bg-emerald-50' },
+    { id: 'donations', label: 'Donations', icon: Heart, color: 'text-emerald-700', bg: 'bg-emerald-50' },
 ];
 
 // Bicycle role only sees the bicycles tab
@@ -46,7 +46,7 @@ const BICYCLE_TABS = ALL_TABS.filter((tab) => tab.id === 'bicycles');
 
 import { useSearchParams } from 'next/navigation';
 
-const TabSkeleton = () => <div className="h-80 w-full animate-pulse rounded-2xl bg-gray-100" />;
+const TabSkeleton = () => <div className="h-80 w-full animate-pulse rounded-2xl bg-slate-100" />;
 const OverviewSection = dynamic(() => import('@/components/services/OverviewSection').then((m) => m.OverviewSection), { loading: TabSkeleton });
 const ShowersSection = dynamic(() => import('@/components/services/ShowersSection').then((m) => m.ShowersSection), { loading: TabSkeleton });
 const LaundrySection = dynamic(() => import('@/components/services/LaundrySection').then((m) => m.LaundrySection), { loading: TabSkeleton });
@@ -357,16 +357,16 @@ export default function ServicesPage() {
                         <div className="p-2 bg-emerald-100 rounded-lg text-emerald-600">
                             <ClipboardList size={20} />
                         </div>
-                        <span className="text-xs font-black uppercase tracking-widest text-emerald-600">Service Center</span>
+                        <span className="text-xs font-extrabold uppercase tracking-widest text-emerald-600">Service Center</span>
                     </div>
-                    <h1 className="text-2xl md:text-4xl font-black text-gray-900 tracking-tight">Management</h1>
-                    <p className="text-gray-500 font-medium mt-2 max-w-xl">
+                    <h1 className="text-2xl md:text-4xl font-extrabold text-slate-900 tracking-tight">Management</h1>
+                    <p className="text-slate-500 font-medium mt-2 max-w-xl">
                         Coordinate and monitor all daily services including showers, laundry, and bicycle repairs from a centralized hub.
                     </p>
                 </div>
 
                 {/* Desktop Tab Switcher */}
-                <div className="hidden lg:flex flex-wrap p-1.5 bg-gray-100 rounded-2xl gap-1 max-w-full min-w-0">
+                <div className="hidden lg:flex flex-wrap p-1.5 bg-slate-100 rounded-2xl gap-1 max-w-full min-w-0">
                     {TABS.map((tab) => {
                         const Icon = tab.icon;
                         const isActive = activeTab === tab.id;
@@ -378,14 +378,14 @@ export default function ServicesPage() {
                                 onMouseEnter={() => preloadTabIntent(tab.id)}
                                 onFocus={() => preloadTabIntent(tab.id)}
                                 className={cn(
-                                    "flex items-center gap-2.5 px-6 py-3 rounded-xl text-sm font-black whitespace-nowrap transition-all",
+                                    "flex items-center gap-2.5 px-6 py-3 rounded-xl text-sm font-extrabold whitespace-nowrap transition-all",
                                     isActive
-                                        ? "bg-white shadow-xl shadow-gray-200/50 scale-105"
-                                        : "text-gray-400 hover:text-gray-600 hover:bg-white/50"
+                                        ? "bg-white shadow-xl shadow-slate-200/50 scale-105"
+                                        : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
                                 )}
                             >
-                                <Icon size={18} className={isActive ? tab.color : "text-gray-300"} />
-                                <span className={isActive ? "text-gray-900" : "text-gray-400"}>
+                                <Icon size={18} className={isActive ? tab.color : "text-slate-500"} />
+                                <span className={isActive ? "text-slate-900" : "text-slate-600"}>
                                     {tab.label}
                                 </span>
                             </button>
@@ -407,10 +407,10 @@ export default function ServicesPage() {
                             onMouseEnter={() => preloadTabIntent(tab.id)}
                             onFocus={() => preloadTabIntent(tab.id)}
                             className={cn(
-                                "flex-shrink-0 flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-black transition-all border",
+                                "flex-shrink-0 flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-extrabold transition-all border",
                                 isActive
-                                    ? "bg-gray-900 text-white border-gray-900 shadow-lg"
-                                    : "bg-white text-gray-500 border-gray-100"
+                                    ? "bg-emerald-700 text-white border-emerald-700 shadow-md"
+                                    : "bg-white text-slate-500 border-slate-100"
                             )}
                         >
                             <Icon size={18} />
@@ -432,7 +432,7 @@ export default function ServicesPage() {
                     </div>
                 )}
                 {serviceTabDataKeys(activeTab).includes('services') && servicesLoading && !servicesLoaded && (
-                    <p role="status" className="mb-4 rounded-xl border border-gray-200 bg-white p-4 text-gray-700">Loading service bookings…</p>
+                    <p role="status" className="mb-4 rounded-xl border border-slate-200 bg-white p-4 text-slate-700">Loading service bookings…</p>
                 )}
                 {renderContent()}
             </div>
