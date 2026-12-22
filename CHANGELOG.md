@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.40] - 2026-12-21
+
+### Fixed
+
+- **No false update prompt after refreshing.** The app could ask you to update again right after a page refresh, even though you were already on the newest version. Update checks are now simpler and only prompt when a newer version is really available.
+
 ## [0.67.39] - 2026-12-21
 
 ### Improved

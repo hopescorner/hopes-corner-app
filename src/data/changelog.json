@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.40",
+    "date": "December 21, 2026",
+    "highlights": [
+      {
+        "type": "fix",
+        "title": "No false update prompts",
+        "description": "After refreshing, the app no longer asks you to update again right away."
+      }
+    ]
+  },
+  {
     "version": "0.67.39",
     "date": "December 21, 2026",
     "highlights": [
