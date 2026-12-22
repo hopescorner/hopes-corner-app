@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { ServiceWorkerRegistration } from '../ServiceWorkerRegistration';
 
@@ -124,98 +123,39 @@ describe('ServiceWorkerRegistration Component', () => {
         expect(updateMock).toHaveBeenCalled();
     });
 
-    it('shows update banner when SW_UPDATED message received', async () => {
+    const takeOver = async (serverVersion: string) => {
         process.env.NODE_ENV = 'production';
-
+        fetchMock.mockResolvedValue({
+            ok: true,
+            json: () => Promise.resolve({ version: serverVersion }),
+        });
         render(<ServiceWorkerRegistration />);
-
         await act(async () => {
-            await Promise.resolve();
-            await Promise.resolve();
+            (swMessageListeners.get('controllerchange') || []).forEach(handler => handler());
         });
+    };
 
-        const messageHandlers = swMessageListeners.get('message') || [];
-        act(() => {
-            messageHandlers.forEach(handler => handler({ data: { type: 'SW_UPDATED' } }));
-        });
+    it('stays quiet when a new service worker takes over an up-to-date page', async () => {
+        await takeOver('1.0.0');
 
-        expect(screen.getByRole('alert')).toBeInTheDocument();
-        expect(screen.getByText('A new version of the app is available')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Refresh Now' })).toBeInTheDocument();
+        expect(fetchMock).toHaveBeenCalledWith('/api/version', { cache: 'no-store' });
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
-    it('shows update banner on controllerchange', async () => {
-        process.env.NODE_ENV = 'production';
-
-        render(<ServiceWorkerRegistration />);
-
-        await act(async () => {
-            await Promise.resolve();
-            await Promise.resolve();
-        });
-
-        const controllerHandlers = swMessageListeners.get('controllerchange') || [];
-        act(() => {
-            controllerHandlers.forEach(handler => handler());
-        });
-
-        expect(screen.getByRole('alert')).toBeInTheDocument();
-        expect(screen.getByText('A new version of the app is available')).toBeInTheDocument();
-    });
-
-    it('shows update banner when registration.waiting exists', async () => {
-        process.env.NODE_ENV = 'production';
-        registrationResult.waiting = { state: 'installed' };
-
-        render(<ServiceWorkerRegistration />);
-
-        await act(async () => {
-            await Promise.resolve();
-            await Promise.resolve();
-        });
+    it('shows the banner when a new service worker takes over an outdated page', async () => {
+        await takeOver('2.0.0');
 
         expect(screen.getByRole('alert')).toBeInTheDocument();
     });
 
     it('reloads page when Refresh Now is clicked', async () => {
-        process.env.NODE_ENV = 'production';
+        await takeOver('2.0.0');
 
-        render(<ServiceWorkerRegistration />);
-
-        await act(async () => {
-            await Promise.resolve();
-            await Promise.resolve();
-        });
-
-        const messageHandlers = swMessageListeners.get('message') || [];
         act(() => {
-            messageHandlers.forEach(handler => handler({ data: { type: 'SW_UPDATED' } }));
-        });
-
-        const refreshBtn = screen.getByRole('button', { name: 'Refresh Now' });
-        act(() => {
-            refreshBtn.click();
+            screen.getByRole('button', { name: 'Refresh Now' }).click();
         });
 
         expect(reloadMock).toHaveBeenCalled();
-    });
-
-    it('ignores non SW_UPDATED messages', async () => {
-        process.env.NODE_ENV = 'production';
-
-        render(<ServiceWorkerRegistration />);
-
-        await act(async () => {
-            await Promise.resolve();
-            await Promise.resolve();
-        });
-
-        const messageHandlers = swMessageListeners.get('message') || [];
-        act(() => {
-            messageHandlers.forEach(handler => handler({ data: { type: 'SOME_OTHER_MESSAGE' } }));
-        });
-
-        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
     it('handles registration failure', async () => {
@@ -242,46 +182,6 @@ describe('ServiceWorkerRegistration Component', () => {
 
         expect(consoleErrorSpy).toHaveBeenCalled();
         consoleErrorSpy.mockRestore();
-    });
-
-    it('detects update via updatefound event', async () => {
-        process.env.NODE_ENV = 'production';
-        let updateFoundCb: (() => void) | null = null;
-
-        registrationResult.addEventListener = vi.fn((event: string, cb: () => void) => {
-            if (event === 'updatefound') updateFoundCb = cb;
-        });
-
-        const newWorker = {
-            state: 'installing',
-            addEventListener: vi.fn((event: string, cb: () => void) => {
-                if (event === 'statechange') {
-                    setTimeout(() => {
-                        newWorker.state = 'activated';
-                        cb();
-                    }, 0);
-                }
-            }),
-        };
-
-        render(<ServiceWorkerRegistration />);
-
-        await act(async () => {
-            await Promise.resolve();
-            await Promise.resolve();
-        });
-
-        registrationResult.installing = newWorker;
-        act(() => {
-            updateFoundCb?.();
-        });
-
-        await act(async () => {
-            vi.advanceTimersByTime(10);
-            await Promise.resolve();
-        });
-
-        expect(screen.getByRole('alert')).toBeInTheDocument();
     });
 
     // ── Version polling tests ──────────────────────────────────

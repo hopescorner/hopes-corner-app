@@ -82,42 +82,15 @@ export function ServiceWorkerRegistration() {
                         setInterval(() => {
                             registration.update();
                         }, 60 * 60 * 1000);
-
-                        // Detect a waiting service worker (new version ready)
-                        if (registration.waiting) {
-                            setUpdateAvailable(true);
-                        }
-
-                        // Listen for new service worker installing
-                        registration.addEventListener('updatefound', () => {
-                            const newWorker = registration.installing;
-                            if (newWorker) {
-                                newWorker.addEventListener('statechange', () => {
-                                    // 'installed' means a new SW is waiting (or will skipWaiting)
-                                    if (newWorker.state === 'installed' || newWorker.state === 'activated') {
-                                        setUpdateAvailable(true);
-                                    }
-                                });
-                            }
-                        });
                     })
                     .catch((error) => {
                         console.error('[SW] Service Worker registration failed:', error);
                     });
             });
 
-            // Listen for SW_UPDATED message from new service worker
-            navigator.serviceWorker.addEventListener('message', (event) => {
-                if (event.data?.type === 'SW_UPDATED') {
-                    setUpdateAvailable(true);
-                }
-            });
-
-            // Handle controller change (new SW took over)
-            navigator.serviceWorker.addEventListener('controllerchange', () => {
-                console.log('[SW] New service worker activated');
-                setUpdateAvailable(true);
-            });
+            // A new SW taking over is only a hint to re-check: right after a
+            // refresh the page is already current, so it must not prompt again.
+            navigator.serviceWorker.addEventListener('controllerchange', checkForNewVersion);
         }
 
         return () => {

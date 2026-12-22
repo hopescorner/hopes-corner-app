@@ -25,7 +25,7 @@ self.addEventListener('install', (event) => {
     self.skipWaiting();
 });
 
-// Activate event - clean up old caches and notify clients
+// Activate event - clean up old caches
 self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys().then((cacheNames) => {
@@ -34,18 +34,7 @@ self.addEventListener('activate', (event) => {
             );
             return Promise.all(
                 oldCaches.map((name) => caches.delete(name))
-            ).then(() => {
-                // Always notify all clients that a new SW activated
-                // (covers both cache-name changes and fresh installs)
-                self.clients.matchAll({ type: 'window' }).then((clients) => {
-                    clients.forEach((client) => {
-                        client.postMessage({
-                            type: 'SW_UPDATED',
-                            version: APP_VERSION,
-                        });
-                    });
-                });
-            });
+            );
         })
     );
     // Take control of all clients immediately
