@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.42",
+    "date": "December 23, 2026",
+    "highlights": [
+      {
+        "type": "fix",
+        "title": "Easier-to-read laundry list on phones",
+        "description": "Long names wrap, and the controls sit below each guest’s details. Scroll down to move the toolbar out of the way."
+      }
+    ]
+  },
+  {
     "version": "0.67.41",
     "date": "December 22, 2026",
     "highlights": [

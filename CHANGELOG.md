@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.42] - 2026-12-23
+
+### Fixed
+
+- **Laundry is easier to read on phones.** Long guest names wrap onto another line. Bag numbers and housing details stay above the next step and status menu. The toolbar scrolls away so you can see more loads.
+
 ## [0.67.41] - 2026-12-22
 
 ### Improved
