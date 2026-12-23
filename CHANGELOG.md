@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.43] - 2026-12-23
+
+### Added
+
+- **See the top 30 shower guests.** Staff and admins can open the list at the bottom of the Showers tab to see who completed the most showers in the last 90 days, including today. It stays closed until you need it. Tap Refresh to include new completions.
+
 ## [0.67.42] - 2026-12-23
 
 ### Fixed

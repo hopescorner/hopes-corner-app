@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.43",
+    "date": "December 23, 2026",
+    "highlights": [
+      {
+        "type": "feature",
+        "title": "Top 30 shower guests",
+        "description": "Open the list at the bottom of Showers to see completed showers per guest over the last 90 days. Tap Refresh for the latest counts."
+      }
+    ]
+  },
+  {
     "version": "0.67.42",
     "date": "December 23, 2026",
     "highlights": [
