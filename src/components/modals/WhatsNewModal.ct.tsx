@@ -31,7 +31,7 @@ test.describe('WhatsNewModal', () => {
     );
     // Should show at least one changelog highlight
     await expect(component.getByText('Better Guest Management')).toBeVisible();
-    await expect(component.getByText('Keyboard Shortcuts')).toBeVisible();
+    await expect(component.getByText('Keyboard Shortcuts', { exact: true })).toBeVisible();
   });
 
   test('left-aligns changelog text', async ({ mount }) => {
