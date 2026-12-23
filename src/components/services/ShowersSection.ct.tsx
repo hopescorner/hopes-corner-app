@@ -110,3 +110,49 @@ test('status badges remain readable in every shower filter', async ({ mount }) =
     for (const status of statuses) await expectReadableText(component.getByText(status, { exact: true }));
   }
 });
+
+test('phone shower report loads only on demand below the daily controls', async ({ mount, page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let requests = 0;
+  await page.route('**/api/showers/top-guests', route => {
+    requests++;
+    return route.fulfill({ json: {
+      start: '2026-09-25', end: '2026-12-23',
+      guests: [
+        { name: 'Jamie Rivera', count: 27 },
+        { name: 'Alexandra Montgomery-Johnson', count: 24 },
+        { name: 'Sam Chen', count: 21 },
+      ],
+    } });
+  });
+  const component = await mount(<div className="px-8"><ShowersSectionStory guests={guests} role="staff" /></div>);
+  const toggle = component.getByRole('button', { name: /Top 30 shower guests/ });
+  const end = component.getByRole('button', { name: /^End Showers/ });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  expect((await toggle.boundingBox())!.y).toBeGreaterThan((await end.boundingBox())!.y);
+  expect(requests).toBe(0);
+  await toggle.click();
+  const table = component.getByRole('table', { name: /Completed showers/ });
+  await expect(table.getByRole('row').nth(1)).toContainText('Jamie Rivera');
+  await expect(table.getByRole('row').nth(1)).toContainText('27');
+  await expect(table.getByText('Alexandra Montgomery-Johnson')).toBeVisible();
+  expect((await table.boundingBox())!.width).toBeLessThanOrEqual(326);
+  await component.getByRole('button', { name: 'Refresh', exact: true }).click();
+  await expect(table).toBeVisible();
+  expect(requests).toBe(2);
+  await toggle.click();
+  await expect(table).toHaveCount(0);
+});
+
+test('a failed shower report can be retried without interrupting bookings', async ({ mount, page }) => {
+  await page.route('**/api/showers/top-guests', route => route.fulfill({
+    json: { start: '2026-09-25', end: '2026-12-23', guests: [] },
+  }));
+  await page.route('**/api/showers/top-guests', route => route.fulfill({ status: 500 }), { times: 1 });
+  const component = await mount(<ShowersSectionStory guests={guests} />);
+  await component.getByRole('button', { name: /Top 30 shower guests/ }).click();
+  await expect(component.getByRole('alert')).toContainText('Couldn’t load shower totals');
+  await expect(component.getByRole('searchbox')).toBeEnabled();
+  await component.getByRole('button', { name: 'Try again' }).click();
+  await expect(component.getByText('No completed showers in the last 90 days.')).toBeVisible();
+});

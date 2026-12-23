@@ -29,6 +29,7 @@ import {
     type ShowerWalmartGiftCard,
 } from '@/lib/showers/walmartGiftCards';
 import { useShowerGiftCardsStore } from '@/stores/useShowerGiftCardsStore';
+import { TopShowerGuests } from './TopShowerGuests';
 import CompactShowerList from './CompactShowerList';
 import { ShowerDetailModal } from './ShowerDetailModal';
 import { SlotBlockModal } from '../admin/SlotBlockModal';
@@ -87,7 +88,7 @@ export function ShowersSection() {
     // Check if user is admin/staff
     const userRole = (session?.user as any)?.role || '';
     const isAdmin = ['admin', 'board', 'staff'].includes(userRole);
-    const canViewGiftCardReport = ['admin', 'staff'].includes(userRole);
+    const canViewShowerReports = ['admin', 'staff'].includes(userRole);
 
     // Check if viewing historical data
     const isViewingPast = selectedDate !== today;
@@ -503,7 +504,7 @@ export function ShowersSection() {
                             </div>
                         </div>
                     </div>
-                    {canViewGiftCardReport && (
+                    {canViewShowerReports && (
                         <button
                             type="button"
                             onClick={() => setShowGiftCardReport(true)}
@@ -573,6 +574,8 @@ export function ShowersSection() {
                     isAdmin={isAdmin}
                 />
             )}
+
+            {canViewShowerReports && <TopShowerGuests key={today} />}
 
             {/* Detail Modal */}
             {selectedRecord && selectedGuest && (
