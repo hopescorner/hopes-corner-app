@@ -40,6 +40,48 @@ test.describe('LaundrySection', () => {
   });
 });
 
+test('phone laundry keeps guest details above the controls and leaves room to edit bags', async ({ mount, page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.setFixedTime(new Date('2026-12-23T09:00:00-08:00'));
+  const date = '2026-12-23';
+  const phoneGuests = [
+    { id: 'g1', name: 'Alexandra Montgomery-Johnson', housingStatus: 'RV or vehicle' },
+    { id: 'g2', name: 'Jamie Patel', housingStatus: 'Temp. shelter' },
+    { id: 'g3', name: 'Sam Rivera', housingStatus: 'Unhoused' },
+  ];
+  // Account for the layout and Services page gutters.
+  const component = await mount(<div className="px-8"><LaundrySectionStory guests={phoneGuests} laundryRecords={[
+    { id: 'l1', guestId: 'g1', date, status: 'washer', laundryType: 'onsite', time: '07:30', bagNumber: '52' },
+    { id: 'l2', guestId: 'g2', date, status: 'waiting', laundryType: 'onsite', time: '08:00' },
+    { id: 'l3', guestId: 'g3', date, status: 'pending', laundryType: 'offsite', bagNumber: '99' },
+  ]} /></div>);
+
+  const name = component.getByText(phoneGuests[0].name, { exact: true });
+  const advance = component.getByRole('button', { name: 'Advance to Dryer' });
+  await expect(advance).toBeVisible();
+  for (const width of [454, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(component.getByTestId('laundry-toolbar')).not.toHaveCSS('position', 'sticky');
+    expect(await name.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    const edit = (await component.getByRole('button', { name: /Edit bag number for Alexandra/ }).boundingBox())!;
+    expect((await advance.boundingBox())!.y).toBeGreaterThanOrEqual(edit.y + edit.height);
+    for (const control of [advance, component.getByRole('button', { name: 'Advance to Transported' }), component.getByLabel('Change laundry status').first()]) {
+      const box = (await control.boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.x + box.width).toBeLessThanOrEqual(width - 32);
+    }
+  }
+  await component.getByRole('button', { name: 'Add bag number for Jamie Patel' }).click();
+  await component.getByRole('textbox', { name: 'Bag number for Jamie Patel' }).fill('B12');
+  await component.getByRole('button', { name: 'Save bag number for Jamie Patel' }).click();
+  await expect(component.getByText('Bag #B12')).toBeVisible();
+  await advance.click();
+  const status = component.getByLabel('Change laundry status').first();
+  await expect(status).toHaveValue('dryer');
+  await status.selectOption('done');
+  await expect(component.getByRole('button', { name: 'Advance to Picked Up' })).toBeVisible();
+});
+
 test.describe('iPad laundry workflows', () => {
   test.use({ viewport: { width: 768, height: 1024 }, hasTouch: true });
 

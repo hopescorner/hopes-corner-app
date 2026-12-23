@@ -122,10 +122,9 @@ describe('LaundrySection Component', () => {
             expect(screen.getByRole('button', { name: /Ready for pickup/ })).toHaveAttribute('aria-pressed', 'false');
         });
 
-        it('renders component without crashing', () => {
+        it('labels the laundry search field', () => {
             render(<LaundrySection />);
-            const container = document.querySelector('.space-y-8');
-            expect(container).not.toBeNull();
+            expect(screen.getByRole('searchbox', { name: 'Find laundry' })).toBeVisible();
         });
 
         it('shows guest names in cards', () => {

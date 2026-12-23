@@ -176,7 +176,7 @@ const LaundryBagEditor = memo(({ booking, readOnly = false, displayClassName = "
     if (readOnly) {
         if (!booking.bagNumber) return null;
         return (
-            <span className={cn("text-xs", displayClassName)}>Bag #{booking.bagNumber}</span>
+            <span className={cn("text-sm font-semibold wrap-anywhere", displayClassName)}>Bag #{booking.bagNumber}</span>
         );
     }
 
@@ -185,7 +185,7 @@ const LaundryBagEditor = memo(({ booking, readOnly = false, displayClassName = "
             <form
                 onSubmit={handleSave}
                 onClick={(e) => e.stopPropagation()}
-                className="mt-1 flex items-center gap-1.5"
+                className="flex w-full min-w-0 items-center gap-1.5 py-1"
             >
                 <input
                     type="text"
@@ -196,7 +196,7 @@ const LaundryBagEditor = memo(({ booking, readOnly = false, displayClassName = "
                     aria-label={`Bag number for ${booking.name}`}
                     autoFocus
                     disabled={isSaving}
-                    className="min-h-11 w-28 rounded-lg border border-slate-300 px-2 py-1 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                    className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 px-2 py-1 text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-400"
                 />
                 <button
                     type="submit"
@@ -221,15 +221,15 @@ const LaundryBagEditor = memo(({ booking, readOnly = false, displayClassName = "
     }
 
     return (
-        <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span className={cn("text-xs", booking.bagNumber ? displayClassName : "italic text-slate-500")}>
+        <span className="flex min-w-0 items-center gap-1">
+            <span className={cn("text-sm font-semibold wrap-anywhere", booking.bagNumber ? displayClassName : "text-slate-600")}>
                 {booking.bagNumber ? `Bag #${booking.bagNumber}` : 'No Bag #'}
             </span>
             <button
                 type="button"
                 onClick={openEditor}
                 aria-label={`${booking.bagNumber ? 'Edit' : 'Add'} bag number for ${booking.name}`}
-                className="min-h-11 min-w-11 inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-bold text-emerald-700 hover:bg-emerald-50 hover:underline"
+                className="min-h-11 min-w-11 inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-sm font-bold text-emerald-700 hover:bg-emerald-50 hover:underline"
             >
                 <Pencil size={12} />
                 {booking.bagNumber ? 'Edit' : 'Add'}
@@ -287,251 +287,100 @@ function useStatusChange(recordId: string, readOnly: boolean) {
     return { isUpdating: updatingIds.has(recordId), handleStatusChange, bagDialog };
 }
 
-const ActiveLaundryRow = memo(({ booking, onGuestClick, readOnly = false }: { booking: LaundryBooking; onGuestClick?: (guestId: string, recordId: string) => void; readOnly?: boolean }) => {
-    const handleClick = useCallback(() => {
-        onGuestClick?.(booking.guestId, booking.id);
-    }, [onGuestClick, booking.guestId, booking.id]);
+function isCompletedStatus(status: string) {
+    return status === LAUNDRY_STATUS.PICKED_UP || status === LAUNDRY_STATUS.OFFSITE_PICKED_UP;
+}
 
+interface LaundryRowProps {
+    booking: LaundryBooking;
+    onGuestClick?: CompactLaundryListProps['onGuestClick'];
+    readOnly?: boolean;
+}
+
+const LaundryRow = memo(({ booking, onGuestClick, readOnly = false }: LaundryRowProps) => {
     const { isUpdating, handleStatusChange, bagDialog } = useStatusChange(booking.id, readOnly);
     const isOffsite = booking.laundryType === 'offsite';
+    const pickedUp = isCompletedStatus(booking.status);
     const nextStatus = getNextStatus(booking.status, isOffsite);
     const statusOptions = isOffsite ? OFFSITE_STATUS_OPTIONS : ONSITE_STATUS_OPTIONS;
 
     return (
         <>
-        {bagDialog}
-        <div
-            onClick={handleClick}
-            className={cn(
-                "px-4 py-3 flex flex-wrap items-center justify-between gap-3 transition-colors duration-75",
-                onGuestClick ? "hover:bg-emerald-50 cursor-pointer active:bg-emerald-100" : "hover:bg-slate-50"
-            )}
-        >
-            <div className="flex items-center gap-3 min-w-0 flex-1">
-                <span className="text-xs font-medium text-slate-600 w-16 flex-shrink-0">
-                    {booking.timeLabel}
-                </span>
+            {bagDialog}
+            <div
+                onClick={() => onGuestClick?.(booking.guestId, booking.id)}
+                className={cn(
+                    "flex flex-col gap-2 p-3 @2xl:flex-row @2xl:items-center @2xl:gap-4 @2xl:px-4",
+                    onGuestClick && "cursor-pointer",
+                    isOffsite && !pickedUp ? "hover:bg-blue-100" : "hover:bg-slate-50"
+                )}
+            >
                 <div className="min-w-0 flex-1">
-                    <span className="font-medium text-slate-900 text-base truncate block" title={booking.name}>
-                        {booking.name}
-                    </span>
-                    <div className="mt-1 flex items-center gap-2 flex-wrap">
-                        <HousingStatusBadge housingStatus={booking.housingStatus} />
+                    <div className="flex items-start gap-2">
+                        <span
+                            className={cn(
+                                "min-w-0 flex-1 text-lg font-bold leading-snug wrap-anywhere @2xl:truncate @2xl:text-base",
+                                isOffsite ? "text-blue-900" : "text-slate-900"
+                            )}
+                            title={booking.name}
+                        >
+                            {booking.name}
+                        </span>
+                        {!isOffsite && (
+                            <span className="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 text-sm font-semibold tabular-nums text-slate-700 @2xl:order-first @2xl:w-20 @2xl:px-0 @2xl:text-center">
+                                {booking.timeLabel}
+                            </span>
+                        )}
                     </div>
-                    <LaundryBagEditor booking={booking} readOnly={readOnly} displayClassName="text-emerald-600" />
-                </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-                <ReminderIndicator guestId={booking.guestId} serviceType="laundry" compact />
-                <CompactWaiverIndicator guestId={booking.guestId} serviceType="laundry" />
-
-                {!readOnly && nextStatus && (
-                    <button
-                        disabled={isUpdating}
-                        onClick={(e) => handleStatusChange(e, nextStatus, booking)}
-                        className="min-h-11 min-w-11 px-2 py-1 rounded-lg text-sm font-bold bg-emerald-700 text-white hover:bg-emerald-600 transition-colors flex items-center gap-1 shadow-sm"
-                        aria-label={`Advance to ${getNextStatusLabel(nextStatus)}`}
-                    >
-                        {isUpdating ? <Loader2 size={10} className="animate-spin" /> : <ChevronRight size={10} />}
-                        {LAUNDRY_NEXT_ACTION[isOffsite && booking.status === 'waiting' ? 'pending' : booking.status]?.label || getNextStatusLabel(nextStatus)}
-                    </button>
-                )}
-
-                {!readOnly && (
-                    <select
-                        value={booking.status}
-                        onClick={(e) => e.stopPropagation()}
-                        onChange={(e) => handleStatusChange(e, e.target.value, booking)}
-                        disabled={isUpdating}
-                        className="min-h-11 min-w-11 text-base font-medium border border-slate-200 rounded-lg px-1.5 py-1 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-400 cursor-pointer"
-                        aria-label="Change laundry status"
-                    >
-                        {statusOptions.map((opt) => (
-                            <option key={opt.id} value={opt.id}>{opt.label}</option>
-                        ))}
-                    </select>
-                )}
-
-                {readOnly && <LaundryStatusBadge status={booking.status} />}
-            </div>
-        </div>
-        </>
-    );
-});
-ActiveLaundryRow.displayName = "ActiveLaundryRow";
-
-// Memoized done laundry row
-const DoneLaundryRow = memo(({ booking, onGuestClick, readOnly = false }: { booking: LaundryBooking; onGuestClick?: (guestId: string, recordId: string) => void; readOnly?: boolean }) => {
-    const handleClick = useCallback(() => {
-        onGuestClick?.(booking.guestId, booking.id);
-    }, [onGuestClick, booking.guestId, booking.id]);
-
-    const { isUpdating, handleStatusChange, bagDialog } = useStatusChange(booking.id, readOnly);
-    const statusOptions = ONSITE_STATUS_OPTIONS;
-
-    return (
-        <>
-        {bagDialog}
-        <div
-            onClick={handleClick}
-            className={cn(
-                "px-4 py-3 flex flex-wrap items-center justify-between gap-3 transition-colors duration-75",
-                onGuestClick ? "hover:bg-emerald-100 cursor-pointer active:bg-emerald-200" : "hover:bg-emerald-50"
-            )}
-        >
-            <div className="flex items-center gap-3 min-w-0 flex-1">
-                <span className="text-xs font-medium text-emerald-700 w-16 flex-shrink-0">
-                    {booking.timeLabel}
-                </span>
-                <div className="min-w-0 flex-1">
-                    <span className="font-medium text-slate-700 text-base truncate block" title={booking.name}>
-                        {booking.name}
-                    </span>
-                    <div className="mt-1 flex items-center gap-2 flex-wrap">
-                        <HousingStatusBadge housingStatus={booking.housingStatus} />
+                    <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1", !isOffsite && "@2xl:ml-22")}>
+                        <HousingStatusBadge housingStatus={booking.housingStatus} className="text-xs" />
+                        <LaundryBagEditor booking={booking} readOnly={readOnly} displayClassName={isOffsite ? "text-blue-800" : "text-emerald-800"} />
+                        {!pickedUp && (
+                            <>
+                                <ReminderIndicator guestId={booking.guestId} serviceType="laundry" compact />
+                                <CompactWaiverIndicator guestId={booking.guestId} serviceType="laundry" />
+                            </>
+                        )}
                     </div>
-                    <LaundryBagEditor booking={booking} readOnly={readOnly} displayClassName="text-emerald-700" />
+                </div>
+                <div className="flex flex-wrap items-center gap-2 @2xl:gap-3">
+                    {!readOnly && nextStatus && (
+                        <button
+                            disabled={isUpdating}
+                            onClick={(e) => handleStatusChange(e, nextStatus, booking)}
+                            className={cn(
+                                "flex min-h-11 grow items-center justify-center gap-1 rounded-lg px-2 py-1 text-sm font-bold text-white shadow-sm",
+                                isOffsite ? "bg-blue-700 hover:bg-blue-800" : "bg-emerald-700 hover:bg-emerald-800"
+                            )}
+                            aria-label={`Advance to ${getNextStatusLabel(nextStatus)}`}
+                        >
+                            {isUpdating ? <Loader2 size={16} className="animate-spin" /> : <ChevronRight size={16} />}
+                            {LAUNDRY_NEXT_ACTION[booking.status]?.label || getNextStatusLabel(nextStatus)}
+                        </button>
+                    )}
+                    {readOnly ? <LaundryStatusBadge status={booking.status} /> : (
+                        <div className="relative grow min-w-max">
+                            <select
+                                value={booking.status}
+                                onClick={(e) => e.stopPropagation()}
+                                onChange={(e) => handleStatusChange(e, e.target.value, booking)}
+                                disabled={isUpdating}
+                                className="min-h-11 w-full appearance-none cursor-pointer rounded-lg border border-slate-300 bg-white pl-2 pr-8 py-1 text-base font-medium text-slate-700 focus:ring-2 focus:ring-emerald-500"
+                                aria-label="Change laundry status"
+                            >
+                                {statusOptions.map((opt) => (
+                                    <option key={opt.id} value={opt.id}>{opt.label}</option>
+                                ))}
+                            </select>
+                            <ChevronDown aria-hidden="true" size={16} className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-slate-600" />
+                        </div>
+                    )}
                 </div>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
-                {!readOnly && (
-                    <select
-                        value={booking.status}
-                        onClick={(e) => e.stopPropagation()}
-                        onChange={(e) => handleStatusChange(e, e.target.value, booking)}
-                        disabled={isUpdating}
-                        className="min-h-11 min-w-11 text-base font-medium border border-slate-200 rounded-lg px-1.5 py-1 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-400 cursor-pointer"
-                        aria-label="Change laundry status"
-                    >
-                        {statusOptions.map((opt) => (
-                            <option key={opt.id} value={opt.id}>{opt.label}</option>
-                        ))}
-                    </select>
-                )}
-                {readOnly && <LaundryStatusBadge status={booking.status} />}
-            </div>
-        </div>
         </>
     );
 });
-DoneLaundryRow.displayName = "DoneLaundryRow";
-
-// Memoized offsite laundry row (active)
-const OffsiteActiveRow = memo(({ item, onGuestClick, readOnly = false }: { item: LaundryBooking; onGuestClick?: (guestId: string, recordId: string) => void; readOnly?: boolean }) => {
-    const handleClick = useCallback(() => {
-        onGuestClick?.(item.guestId, item.id);
-    }, [onGuestClick, item.guestId, item.id]);
-
-    const { isUpdating, handleStatusChange, bagDialog } = useStatusChange(item.id, readOnly);
-    const nextStatus = getNextStatus(item.status, true);
-
-    return (
-        <>
-        {bagDialog}
-        <div
-            onClick={handleClick}
-            className={cn(
-                "px-4 py-3 flex flex-wrap items-center justify-between gap-3 transition-colors duration-75",
-                onGuestClick ? "hover:bg-blue-100 cursor-pointer active:bg-blue-200" : ""
-            )}
-        >
-            <div className="min-w-0 flex-1">
-                <span className="font-medium text-blue-900 text-base truncate block" title={item.name}>
-                    {item.name}
-                </span>
-                <div className="mt-1 flex items-center gap-2 flex-wrap">
-                    <HousingStatusBadge housingStatus={item.housingStatus} />
-                </div>
-                <LaundryBagEditor booking={item} readOnly={readOnly} displayClassName="text-blue-600" />
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-                <ReminderIndicator guestId={item.guestId} serviceType="laundry" compact />
-                <CompactWaiverIndicator guestId={item.guestId} serviceType="laundry" />
-
-                {!readOnly && nextStatus && (
-                    <button
-                        disabled={isUpdating}
-                        onClick={(e) => handleStatusChange(e, nextStatus, item)}
-                        className="min-h-11 min-w-11 px-2 py-1 rounded-lg text-sm font-bold bg-blue-700 text-white hover:bg-blue-600 transition-colors flex items-center gap-1 shadow-sm"
-                        aria-label={`Advance to ${getNextStatusLabel(nextStatus)}`}
-                    >
-                        {isUpdating ? <Loader2 size={10} className="animate-spin" /> : <ChevronRight size={10} />}
-                        {LAUNDRY_NEXT_ACTION[item.status === 'waiting' ? 'pending' : item.status]?.label || getNextStatusLabel(nextStatus)}
-                    </button>
-                )}
-
-                {!readOnly && (
-                    <select
-                        value={item.status}
-                        onClick={(e) => e.stopPropagation()}
-                        onChange={(e) => handleStatusChange(e, e.target.value, item)}
-                        disabled={isUpdating}
-                        className="min-h-11 min-w-11 text-base font-medium border border-slate-200 rounded-lg px-1.5 py-1 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-400 cursor-pointer"
-                        aria-label="Change laundry status"
-                    >
-                        {OFFSITE_STATUS_OPTIONS.map((opt) => (
-                            <option key={opt.id} value={opt.id}>{opt.label}</option>
-                        ))}
-                    </select>
-                )}
-
-                {readOnly && <LaundryStatusBadge status={item.status} />}
-            </div>
-        </div>
-        </>
-    );
-});
-OffsiteActiveRow.displayName = "OffsiteActiveRow";
-
-// Memoized offsite laundry row (done)
-const OffsiteDoneRow = memo(({ item, onGuestClick, readOnly = false }: { item: LaundryBooking; onGuestClick?: (guestId: string, recordId: string) => void; readOnly?: boolean }) => {
-    const handleClick = useCallback(() => {
-        onGuestClick?.(item.guestId, item.id);
-    }, [onGuestClick, item.guestId, item.id]);
-
-    const { isUpdating, handleStatusChange, bagDialog } = useStatusChange(item.id, readOnly);
-
-    return (
-        <>
-        {bagDialog}
-        <div
-            onClick={handleClick}
-            className={cn(
-                "px-4 py-3 flex flex-wrap items-center justify-between gap-3 bg-emerald-50/30 transition-colors duration-75",
-                onGuestClick ? "hover:bg-emerald-100 cursor-pointer active:bg-emerald-200" : ""
-            )}
-        >
-            <div className="min-w-0 flex-1">
-                <span className="font-medium text-emerald-900 text-base truncate block" title={item.name}>
-                    {item.name}
-                </span>
-                <div className="mt-1 flex items-center gap-2 flex-wrap">
-                    <HousingStatusBadge housingStatus={item.housingStatus} />
-                </div>
-                <LaundryBagEditor booking={item} readOnly={readOnly} displayClassName="text-emerald-700" />
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-                {!readOnly && (
-                    <select
-                        value={item.status}
-                        onClick={(e) => e.stopPropagation()}
-                        onChange={(e) => handleStatusChange(e, e.target.value, item)}
-                        disabled={isUpdating}
-                        className="min-h-11 min-w-11 text-base font-medium border border-slate-200 rounded-lg px-1.5 py-1 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-400 cursor-pointer"
-                        aria-label="Change laundry status"
-                    >
-                        {OFFSITE_STATUS_OPTIONS.map((opt) => (
-                            <option key={opt.id} value={opt.id}>{opt.label}</option>
-                        ))}
-                    </select>
-                )}
-                {readOnly && <LaundryStatusBadge status={item.status} />}
-            </div>
-        </div>
-        </>
-    );
-});
-OffsiteDoneRow.displayName = "OffsiteDoneRow";
+LaundryRow.displayName = "LaundryRow";
 
 /**
  * CompactLaundryList - A compact list view of laundry bookings for a specific date
@@ -553,16 +402,6 @@ const CompactLaundryList = memo(({ viewDate = null, onGuestClick, readOnly = fal
 
     // Use provided viewDate or default to today
     const displayDate = viewDate || todayString;
-
-    // Create completed status set for efficient lookup
-    const completedStatuses = useMemo(() => new Set<string>([
-        LAUNDRY_STATUS.PICKED_UP,
-        LAUNDRY_STATUS.OFFSITE_PICKED_UP,
-    ]), []);
-
-    const isCompletedStatus = useCallback((status: string) => {
-        return completedStatuses.has(status);
-    }, [completedStatuses]);
 
     // Create a stable guest lookup map for efficient name resolution
     const guestMap = useMemo(() => {
@@ -643,7 +482,7 @@ const CompactLaundryList = memo(({ viewDate = null, onGuestClick, readOnly = fal
         const offsiteDone = offsite.filter(item => isCompletedStatus(item.status));
 
         return { onsiteActive, onsiteDone, offsiteActive, offsiteDone, total: targetDayRecords.length };
-    }, [targetDayRecords, getGuestHousingStatus, getGuestName, isCompletedStatus]);
+    }, [targetDayRecords, getGuestHousingStatus, getGuestName]);
 
     // Memoized toggle handlers
     const toggleOffsite = useCallback(() => setShowOffsite(prev => !prev), []);
@@ -683,18 +522,18 @@ const CompactLaundryList = memo(({ viewDate = null, onGuestClick, readOnly = fal
     }
 
     return (
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="@container overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
             {/* Header */}
             <div className="bg-gradient-to-r from-emerald-50/60 to-white px-4 py-3 border-b border-slate-100">
-                <div className="flex items-center justify-between">
-                    <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
                         <WashingMachine size={18} className="text-emerald-600" />
                         <h3 className="font-semibold text-slate-900 text-sm">
                             {isViewingPastDate ? `Laundry (${dateLabel})` : "All Laundry (Today)"}
                         </h3>
                     </div>
                     <div className="flex flex-wrap items-center gap-3">
-                        <span className="text-xs text-slate-600 flex items-center gap-1">
+                        <span className="hidden text-xs text-slate-600 @2xl:flex items-center gap-1">
                             <Eye size={12} /> Quick View
                         </span>
                         <span className="text-xs font-medium bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">
@@ -706,7 +545,7 @@ const CompactLaundryList = memo(({ viewDate = null, onGuestClick, readOnly = fal
 
             {/* On-site List */}
             {(laundryData.onsiteActive.length > 0 || laundryData.onsiteDone.length > 0) && (
-                <div className="divide-y divide-slate-100 ">
+                <div className="divide-y divide-slate-200">
                     {laundryData.onsiteActive.length === 0 && laundryData.onsiteDone.length > 0 && (
                         <div className="px-4 py-8 text-center">
                             <CheckCircle size={24} className="mx-auto text-emerald-400 mb-2" />
@@ -714,7 +553,7 @@ const CompactLaundryList = memo(({ viewDate = null, onGuestClick, readOnly = fal
                         </div>
                     )}
                     {laundryData.onsiteActive.map((booking) => (
-                        <ActiveLaundryRow
+                        <LaundryRow
                             key={booking.id}
                             booking={booking}
                             onGuestClick={onGuestClick}
@@ -742,7 +581,7 @@ const CompactLaundryList = memo(({ viewDate = null, onGuestClick, readOnly = fal
                     {showDone && (
                         <div className="divide-y divide-emerald-200/50 bg-white">
                             {laundryData.onsiteDone.map((booking) => (
-                                <DoneLaundryRow
+                                <LaundryRow
                                     key={booking.id}
                                     booking={booking}
                                     onGuestClick={onGuestClick}
@@ -772,17 +611,17 @@ const CompactLaundryList = memo(({ viewDate = null, onGuestClick, readOnly = fal
                     {(showOffsite || readyOnly) && (
                         <div className="divide-y divide-blue-200/50">
                             {laundryData.offsiteActive.map((item) => (
-                                <OffsiteActiveRow
+                                <LaundryRow
                                     key={item.id}
-                                    item={item}
+                                    booking={item}
                                     onGuestClick={onGuestClick}
                                     readOnly={readOnly}
                                 />
                             ))}
                             {laundryData.offsiteDone.map((item) => (
-                                <OffsiteDoneRow
+                                <LaundryRow
                                     key={item.id}
-                                    item={item}
+                                    booking={item}
                                     onGuestClick={onGuestClick}
                                     readOnly={readOnly}
                                 />
