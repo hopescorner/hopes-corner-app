@@ -411,3 +411,61 @@ dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
 }
+
+.checkin-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.checkin-fold.is-collapsed {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .checkin-fold {
+    transition: grid-template-rows 200ms ease-out, opacity 150ms ease-out;
+  }
+
+  .checkin-confirm path {
+    stroke-dasharray: 26;
+    animation: checkin-draw 220ms ease-out;
+  }
+
+  .checkin-total {
+    animation: checkin-roll 220ms ease-out;
+  }
+
+  .checkin-recent:first-child {
+    animation: checkin-arrive 200ms ease-out;
+  }
+
+  /* A new check-in can arrive while the search panel is collapsed. */
+  .checkin-fold.is-collapsed .checkin-recent:first-child {
+    animation-play-state: paused;
+  }
+
+  .checkin-countdown {
+    animation: checkin-countdown linear forwards;
+  }
+}
+
+@keyframes checkin-draw {
+  from { stroke-dashoffset: 26; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes checkin-roll {
+  from { transform: translateY(75%); opacity: 0; }
+  55% { color: #047857; background-color: #a7f3d0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes checkin-arrive {
+  from { transform: translateX(-10px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes checkin-countdown {
+  to { transform: scaleX(0); }
+}

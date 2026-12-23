@@ -26,7 +26,36 @@ import { GuestWarningBadge } from './GuestWarnings';
 import { VibratingBellIcon } from '@/components/icons/VibratingBellIcon';
 import type { RecentGuestsMap, TodayMealStatus, TodayServiceStatus } from '@/stores/selectors/todayStatusSelectors';
 
+// Keep the original spelling and whitespace, including when matching initials.
+function highlightedName(name: string, query?: string) {
+    if (!query?.trim()) return name;
+    const terms = query.trim().toLowerCase().split(/\s+/);
+    const words = name.split(/(\s+)/);
+    const compact = terms.join('');
+    const initials = words.map(word => word.trim()[0]).join('').toLowerCase();
+    const initialMatch = compact.length >= 2 && initials.startsWith(compact);
+    const fullMatch = name.toLowerCase().replace(/\s+/g, '') === compact;
+
+    return words.map((word, index) => {
+        if (!word.trim()) return word;
+        const lower = word.toLowerCase();
+        const term = fullMatch ? lower : initialMatch
+            ? (index / 2 < compact.length ? lower[0] : undefined)
+            : terms.find(t => lower.startsWith(t)) ?? terms.find(t => t.length >= 3 && lower.includes(t));
+        if (!term) return word;
+        const start = lower.indexOf(term);
+        return (
+            <React.Fragment key={index}>
+                {word.slice(0, start)}
+                <mark className="rounded bg-emerald-100 text-emerald-950 dark:bg-emerald-800 dark:text-white">{word.slice(start, start + term.length)}</mark>
+                {word.slice(start + term.length)}
+            </React.Fragment>
+        );
+    });
+}
+
 export interface GuestIdentityProps {
+    searchQuery?: string;
     guest: any;
     displayName: string;
     fullName: string;
@@ -62,6 +91,7 @@ export interface GuestIdentityProps {
 export function GuestIdentity({
     guest,
     displayName,
+    searchQuery,
     fullName,
     showFullName,
     ageRange,
@@ -194,7 +224,7 @@ export function GuestIdentity({
         >
             <div
                 className={cn(
-                    'flex items-center justify-center rounded-xl border shrink-0 transition-transform group-hover:scale-105 font-extrabold select-none',
+                    'relative flex items-center justify-center rounded-xl border shrink-0 transition-transform group-hover:scale-105 font-extrabold select-none',
                     compact ? 'w-10 h-10 text-xs' : 'w-11 h-11 sm:w-12 sm:h-12 text-sm',
                     isBanned
                         ? 'bg-red-50 border-red-200 text-red-700 dark:bg-red-950 dark:border-red-800 dark:text-red-200'
@@ -202,14 +232,20 @@ export function GuestIdentity({
                 )}
             >
                 {isBanned ? <Ban size={compact ? 18 : 22} aria-hidden="true" /> : initials}
+                {Object.keys(pulses).length > 0 && (
+                    <span role="img" aria-label={`Saved for ${displayName}`} className="absolute -bottom-1 -right-1 rounded-full bg-emerald-100 text-emerald-800 ring-2 ring-white">
+                        <Check size={20} strokeWidth={3} className="checkin-confirm" aria-hidden="true" />
+                    </span>
+                )}
             </div>
 
             <div className="flex-1 min-w-0">
-                <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1 basis-36">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                             <div className="min-w-0">
                                 <h3
+                                    aria-label={displayName}
                                     className={cn(
                                         'font-bold text-slate-900 dark:text-slate-50',
                                         compact
@@ -217,7 +253,7 @@ export function GuestIdentity({
                                             : 'break-words text-base sm:text-lg leading-snug'
                                     )}
                                 >
-                                    {displayName}
+                                    {highlightedName(displayName, searchQuery)}
                                 </h3>
                                 {showFullName && (
                                     <p
@@ -226,7 +262,7 @@ export function GuestIdentity({
                                             compact ? 'text-[11px]' : 'text-xs'
                                         )}
                                     >
-                                        Full name: {fullName}
+                                        Full name: {highlightedName(fullName, searchQuery)}
                                     </p>
                                 )}
                             </div>

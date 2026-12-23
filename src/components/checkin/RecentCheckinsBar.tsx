@@ -71,7 +71,7 @@ export function RecentCheckinsBar({ guests, onSelectGuest, className = '' }: Rec
                 </span>
             </div>
             <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
-                {recentGuestsWithAction.map(({ guest, actionType }) => {
+                {recentGuestsWithAction.map(({ guest, actionType, timestamp }, index) => {
                     const initials = getGuestInitials(guest);
                     const color = getGuestAvatarColor(guest.id);
                     const actionInfo = getActionBadge(actionType);
@@ -80,10 +80,10 @@ export function RecentCheckinsBar({ guests, onSelectGuest, className = '' }: Rec
 
                     return (
                         <button
-                            key={guest.id}
+                            key={index === 0 ? timestamp + guest.id : guest.id}
                             type="button"
                             onClick={() => onSelectGuest(guest)}
-                            className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:border-emerald-300 hover:bg-emerald-50/50 transition-all text-xs font-semibold shrink-0 active:scale-95 touch-manipulation shadow-xs"
+                            className="checkin-recent inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:border-emerald-300 hover:bg-emerald-50/50 transition-all text-xs font-semibold shrink-0 active:scale-95 touch-manipulation shadow-xs"
                             title={`Click to view ${displayName}`}
                         >
                             <span

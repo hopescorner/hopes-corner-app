@@ -7,6 +7,7 @@ import { MAX_TOTAL_MEALS_PER_DAY } from '@/lib/constants/constants';
 
 export interface GuestMealActionsProps {
     guest: any;
+    pendingSync?: boolean;
     todayMeal: boolean;
     baseMealCount: number;
     extraMealsCount: number;
@@ -23,6 +24,7 @@ export interface GuestMealActionsProps {
 }
 
 export function GuestMealActions({
+    pendingSync,
     todayMeal,
     baseMealCount,
     extraMealsCount,
@@ -41,12 +43,17 @@ export function GuestMealActions({
         return <DisabledAction label="Meals" reason="Banned" title="Banned from meals" tone="restriction" />;
     }
 
+    if (pendingSync) {
+        return <DisabledAction label="Meals" reason="Pending sync" title="Waiting for the queued meal to sync" tone="neutral" />;
+    }
+
     if (!todayMeal) {
         return (
             <div className="flex items-center gap-2 flex-wrap">
                 {[1, 2].map((count) => (
                     <button
                         key={count}
+                        data-meal-count={count}
                         type="button"
                         onClick={(e) => onMealAdd(e, count)}
                         disabled={isPending}

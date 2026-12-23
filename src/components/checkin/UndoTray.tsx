@@ -88,9 +88,16 @@ export function UndoTray() {
         <div
             role="status"
             aria-live="polite"
-            className="fixed bottom-[calc(var(--bottom-nav-height)+0.75rem)] md:bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xl"
+            className="fixed bottom-[calc(var(--bottom-nav-height)+0.75rem)] md:bottom-6 left-1/2 -translate-x-1/2 z-40 flex w-max max-w-[calc(100%-1.5rem)] items-center gap-3 overflow-hidden rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xl"
         >
-            <span className="text-sm font-bold text-slate-900">
+            <span
+                key={latestAction.id}
+                role="timer"
+                aria-label="Undo window"
+                className="checkin-countdown absolute inset-x-0 bottom-0 h-1 origin-left bg-orange-400"
+                style={{ animationDuration: `${AUTO_DISMISS_MS}ms` }}
+            />
+            <span className="text-sm font-bold text-slate-900 truncate">
                 {label} · {guestName}
             </span>
             <button

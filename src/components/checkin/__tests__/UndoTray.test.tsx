@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { UndoTray } from '../UndoTray';
 import { useActionHistoryStore } from '@/stores/useActionHistoryStore';
 import { useGuestsStore } from '@/stores/useGuestsStore';
@@ -99,4 +99,25 @@ describe('UndoTray', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
         expect(container.firstChild).toBeNull();
     });
+});
+
+it('starts a fresh undo countdown for the next action', () => {
+    vi.useFakeTimers();
+    try {
+        const action = { id: 'first', type: 'MEAL_ADDED' as const, timestamp: new Date().toISOString(), data: { guestId: 'g1', recordId: 'rec' } };
+        useActionHistoryStore.setState({ actionHistory: [action] });
+        render(<UndoTray />);
+        const first = screen.getByRole('timer');
+        act(() => {
+            vi.advanceTimersByTime(5000);
+            useActionHistoryStore.setState({ actionHistory: [{ ...action, id: 'second', timestamp: new Date().toISOString() }] });
+        });
+        expect(screen.getByRole('timer')).not.toBe(first);
+        act(() => vi.advanceTimersByTime(1000));
+        expect(screen.getByRole('timer')).toBeVisible();
+        act(() => vi.advanceTimersByTime(5000));
+        expect(screen.queryByRole('timer')).toBeNull();
+    } finally {
+        vi.useRealTimers();
+    }
 });

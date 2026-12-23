@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import { ArrowRight, ShowerHead, WashingMachine } from 'lucide-react';
@@ -53,6 +53,18 @@ const CardContent = ({ stats, nextSlotLabel, type, canNavigate }: CardContentPro
     const label = isShower ? 'Showers' : 'Laundry';
     const colorClass = isShower ? 'blue' : 'purple';
     const booked = isShower ? stats.booked : stats.onsiteBooked;
+    const available = isShower ? stats.available : stats.onsiteAvailable;
+    const previous = useRef(available);
+    const availability = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        if (available > previous.current && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+            availability.current?.animate?.(
+                [{ backgroundColor: '#a7f3d0' }, { backgroundColor: 'rgba(255,255,255,0.8)' }],
+                { duration: 600, easing: 'ease-out' }
+            );
+        }
+        previous.current = available;
+    }, [available]);
     const fillPct = stats.totalCapacity > 0
         ? Math.min(100, Math.round((booked / stats.totalCapacity) * 100))
         : 100;
@@ -74,7 +86,7 @@ const CardContent = ({ stats, nextSlotLabel, type, canNavigate }: CardContentPro
                 </div>
             </div>
 
-            <div className="bg-white/80 rounded-lg p-3 border border-slate-100 shadow-sm">
+            <div ref={availability} className="bg-white/80 rounded-lg p-3 border border-slate-100 shadow-sm">
                 <div className="flex items-center justify-between">
                     <span className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">
                         {isShower ? (stats.available > 0 ? 'Available' : 'Waitlist') : 'Available'}

@@ -1,3 +1,4 @@
+vi.mock('react-hot-toast', () => ({ default: vi.fn() }));
 import { describe, expect, it, vi } from 'vitest';
 import { useCheckInStore } from '@/stores/useCheckInStore';
 import { executeOptimisticMeal } from '@/lib/checkin/clientCommands';
@@ -90,4 +91,13 @@ describe('executeOptimisticMeal', () => {
         expect(request).toHaveBeenCalledTimes(1);
     });
 
+});
+
+it('distinguishes a queued network failure from a saved meal', async () => {
+    const result = await executeOptimisticMeal({
+        guestId: 'g', quantity: 1, extra: false, idempotencyKey: 'offline-id',
+        optimisticMeal: () => vi.fn(), replaceMealCounts: vi.fn(), acknowledgeMealRecord: vi.fn(),
+        request: vi.fn().mockRejectedValue(new TypeError('Failed to fetch')),
+    });
+    expect(result).toMatchObject({ queued: true });
 });

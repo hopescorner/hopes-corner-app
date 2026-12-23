@@ -687,6 +687,7 @@ export function useRealtimeSync() {
             dailyNoteSubscription,
             donationSubscription,
         ], 'operations', (status) => {
+            useCheckInStore.setState({ realtimeConnected: status === 'SUBSCRIBED' });
             if (status === 'SUBSCRIBED') {
                 debouncedWork('serviceReconcile', servicesLoadFromSupabase);
                 debouncedWork('blockedSlots', blockedSlotsFetch);
@@ -706,6 +707,7 @@ export function useRealtimeSync() {
             subscriptionsRef.current.forEach(unsub => unsub());
             subscriptionsRef.current = [];
             isSetupRef.current = false;
+            useCheckInStore.setState({ realtimeConnected: false });
         };
     }, [
         servicesLoadFromSupabase,

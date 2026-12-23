@@ -64,6 +64,7 @@ export default function LinkedGuestsList({ guestId, className = '', mealStatusMa
         setIsPending(true);
         try {
             const record = await (passedAddMealRecord || addMealRecord)(linkedGuestId, quantity, guestId);
+            if (record?.queued) return;
             if (record?.id) addAction('MEAL_ADDED', { recordId: record.id, guestId: linkedGuestId, count: quantity });
             toast.success(`${quantity} meal${quantity > 1 ? 's' : ''} logged for ${name}`);
         } catch (error: any) { toast.error(error.message || 'Failed to log meal'); }

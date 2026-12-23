@@ -14,6 +14,7 @@ const emptyStatus = (): CheckInTodayStatus => ({
 });
 
 interface CheckInState {
+    realtimeConnected: boolean;
     isReady: boolean;
     generatedAt: string;
     directoryVersion: string;
@@ -61,6 +62,7 @@ interface CheckInState {
 }
 
 const initialState = {
+    realtimeConnected: false,
     isReady: false,
     generatedAt: '',
     directoryVersion: '',

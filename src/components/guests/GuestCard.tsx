@@ -71,6 +71,8 @@ const MobileServiceSheet = dynamic(() => import('@/components/checkin/MobileServ
 interface GuestCardProps {
     guest: any;
     isSelected?: boolean;
+    searchQuery?: string;
+    pendingSync?: boolean;
     onSelect?: () => void;
     compact?: boolean;
     onClearSearch?: () => void;
@@ -166,6 +168,8 @@ const EMPTY_NAMES: string[] = [];
 function PureGuestCard({
     guest,
     isSelected = false,
+    searchQuery,
+    pendingSync = false,
     onSelect,
     compact = false,
     onClearSearch,
@@ -509,6 +513,7 @@ function PureGuestCard({
         setIsPending(true);
         try {
             const record = await addMealRecord(guest.id, count);
+            if (record.queued) return;
             addAction('MEAL_ADDED', { recordId: record.id, guestId: guest.id, count });
             toast.success(`${count} meal${count > 1 ? 's' : ''} logged for ${guest.preferredName || guest.firstName}`);
             triggerSuccessPulse('meal');
@@ -588,7 +593,7 @@ function PureGuestCard({
             let primarySuccess = false;
             if (!todayMeal) {
                 const primaryRecord = await addMealRecord(guest.id, count);
-                if (primaryRecord?.id) {
+                if (primaryRecord?.id && !primaryRecord.queued) {
                     addAction('MEAL_ADDED', { recordId: primaryRecord.id, guestId: guest.id, count });
                     primarySuccess = true;
                 }
@@ -611,7 +616,7 @@ function PureGuestCard({
                 if (!servedLinkedIds.has(proxy.id)) {
                     try {
                         const proxyRecord = await addMealRecord(proxy.id, count, guest.id);
-                        if (proxyRecord?.id) {
+                        if (proxyRecord?.id && !proxyRecord.queued) {
                             addAction('MEAL_ADDED', { recordId: proxyRecord.id, guestId: proxy.id, count, pickerId: guest.id });
                             proxySuccessCount++;
                         }
@@ -648,7 +653,7 @@ function PureGuestCard({
         setIsPending(true);
         try {
             const record = await addExtraMealRecord(guest.id, 1);
-            if (record && record.id) {
+            if (record?.id && !record.queued) {
                 addAction('EXTRA_MEALS_ADDED', { recordId: record.id, guestId: guest.id });
                 toast.success(`Extra meal logged for ${guest.preferredName || guest.firstName}`);
                 triggerSuccessPulse('meal');
@@ -731,6 +736,7 @@ function PureGuestCard({
                     year: 'numeric',
                 });
 
+                triggerSuccessPulse('haircut');
                 toast.success(
                     targetHaircutDate === today
                         ? `Haircut logged for ${guest.preferredName || guest.firstName}`
@@ -753,6 +759,7 @@ function PureGuestCard({
             const record = await addHolidayRecord(guest.id);
             if (record && record.id) {
                 addAction('HOLIDAY_LOGGED', { recordId: record.id, guestId: guest.id });
+                triggerSuccessPulse('holiday');
                 toast.success(`Holiday visit logged for ${guest.preferredName || guest.firstName}`);
             }
         } catch (error: any) {
@@ -780,10 +787,13 @@ function PureGuestCard({
     };
 
     const headerAction = !compact ? (
-        hasAnyActivityToday ? (
+        pendingSync ? (
+            <span className="rounded-lg bg-amber-50 px-2 py-1 text-xs font-bold text-amber-900">Pending sync</span>
+        ) : hasAnyActivityToday ? (
             <button
                 key="complete-checkin"
                 type="button"
+                disabled={isPending}
                 onClick={handleCompleteCheckIn}
                 className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs sm:text-sm font-bold text-white shadow-xs transition-transform hover:bg-emerald-800 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
                 title="Complete check-in and clear selection"
@@ -791,7 +801,7 @@ function PureGuestCard({
                 <UserCheck size={15} aria-hidden="true" />
                 <span>Complete check-in</span>
             </button>
-        ) : onClearSearch ? (
+        ) : onClearSearch && searchQuery === undefined ? (
             <button
                 key="clear-selection"
                 type="button"
@@ -812,10 +822,11 @@ function PureGuestCard({
     return (
         <div
             className={cn(
-                'group relative transition-all duration-300 border',
+                'group relative transition-[border-color,box-shadow,background-color] duration-200 border',
                 compact ? 'rounded-lg' : 'rounded-2xl',
                 isBanned
                     ? 'border-red-200 bg-red-50/40 dark:border-red-800 dark:bg-red-950/30'
+                    : pendingSync ? 'border-amber-300 bg-amber-50/40'
                     : hasAnyActivityToday
                         ? 'border-emerald-200 bg-emerald-50/30 dark:border-emerald-700 dark:bg-emerald-950/30'
                         : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900',
@@ -828,7 +839,7 @@ function PureGuestCard({
                 className={cn(
                     'pointer-events-none absolute inset-y-0 left-0 w-1.5',
                     compact ? 'rounded-l-lg' : 'rounded-l-2xl',
-                    isBanned ? 'bg-red-500' : hasAnyActivityToday ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'
+                    isBanned ? 'bg-red-500' : pendingSync ? 'bg-amber-500' : hasAnyActivityToday ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'
                 )}
             />
             <div
@@ -842,6 +853,7 @@ function PureGuestCard({
                     guest={guest}
                     displayName={displayName}
                     fullName={fullName}
+                    searchQuery={searchQuery}
                     showFullName={showFullName}
                     ageRange={ageRange}
                     genderPresentation={genderPresentation}
@@ -854,7 +866,7 @@ function PureGuestCard({
                     reminderBadgeCount={reminderBadgeCount}
                     totalLinkedCount={totalLinkedCount}
                     linkedServedCount={linkedServedCount}
-                    totalMeals={totalMeals}
+                    totalMeals={pendingSync ? 0 : totalMeals}
                     todayShower={todayShower}
                     todayLaundry={todayLaundry}
                     todayBicycle={todayBicycle}
@@ -886,6 +898,7 @@ function PureGuestCard({
                 >
                     <GuestMealActions
                         guest={guest}
+                        pendingSync={pendingSync}
                         todayMeal={!!todayMeal}
                         baseMealCount={baseMealCount}
                         extraMealsCount={extraMealsCount}
@@ -975,7 +988,7 @@ function PureGuestCard({
                     linkedServedCount={linkedServedCount}
                     linkedNames={linkedNames}
                     todayMeal={!!todayMeal}
-                    isPending={isPending}
+                    isPending={isPending || pendingSync}
                     isBannedFromMeals={isBannedFromMeals}
                     mealStatusMap={mealStatusMap}
                     addMealRecord={addMealRecord}
@@ -1005,7 +1018,7 @@ function PureGuestCard({
                                 hasReachedExtraMealLimit={hasReachedExtraMealLimit}
                                 totalMeals={totalMeals}
                                 extraMealsCount={extraMealsCount}
-                                isPending={isPending}
+                                isPending={isPending || pendingSync}
                                 isBannedFromMeals={isBannedFromMeals}
                                 onExtraMealAdd={handleExtraMealAdd}
                                 onUndo={handleUndo}
@@ -1176,6 +1189,7 @@ function PureGuestCard({
                     setIsPending(true);
                     try {
                         const record = await addMealRecord(guestId, count);
+                        if (record.queued) return;
                         addAction('MEAL_ADDED', { recordId: record.id, guestId, count });
                         toast.success(`${count} meal${count > 1 ? 's' : ''} logged for ${guest.preferredName || guest.firstName}`);
                         triggerSuccessPulse('meal');
@@ -1187,7 +1201,7 @@ function PureGuestCard({
                 }}
                 hasMealToday={!!todayMeal}
                 mealCount={totalMeals}
-                isPendingMeal={isPending}
+                isPendingMeal={isPending || pendingSync}
                 isBannedFromMeals={isBannedFromMeals}
                 onMealUndo={mealAction ? () => handleUndo(undefined, mealAction.id, 'Check-in') : undefined}
                 onShowerSelect={(g) => setShowerPickerGuest(g)}
@@ -1554,6 +1568,8 @@ export const GuestCard = memo(GuestCardImpl, (prev, next) => {
         showerSlotEqual &&
         laundrySlotEqual &&
         haircutSlotEqual &&
+        prev.pendingSync === next.pendingSync &&
+        prev.searchQuery === next.searchQuery &&
         prev.isSelected === next.isSelected &&
         prev.compact === next.compact &&
         Boolean(prev.laundryLimitReached) === Boolean(next.laundryLimitReached) &&

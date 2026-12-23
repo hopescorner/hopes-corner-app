@@ -319,3 +319,13 @@ test.describe('GuestCard Redesigned UI', () => {
     expect(overflow).toBe(false);
   });
 });
+
+test('keeps the name readable beside the completion action on a narrow phone', async ({ mount, page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const component = await mount(<GuestCardStory guest={standardGuest} />);
+  await component.getByRole('button', { name: 'Log 1 meal' }).click();
+  await expect(component.getByRole('button', { name: 'Complete check-in' })).toBeVisible();
+  const heading = component.getByRole('heading', { name: 'William Miller' });
+  await expect.poll(() => heading.evaluate(el => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight))).toBeLessThan(2.1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});

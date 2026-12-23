@@ -41,7 +41,7 @@ export async function executeOptimisticMeal({
         idempotencyKey,
     };
 
-    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    const saveOffline = async () => {
         await queueCommand({
             id: idempotencyKey,
             url: '/api/check-in/commands',
@@ -49,13 +49,10 @@ export async function executeOptimisticMeal({
             timestamp: Date.now(),
         });
         toast('Saved offline. Will sync when back online.', { icon: '📡' });
-        return {
-            id: idempotencyKey,
-            guestId,
-            count: quantity,
-            type: extra ? 'extra' : 'guest',
-        };
-    }
+        return { id: idempotencyKey, queued: true, guestId, count: quantity, type: extra ? 'extra' : 'guest' };
+    };
+
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return saveOffline();
 
     try {
         const response = await request('/api/check-in/commands', {
@@ -79,21 +76,7 @@ export async function executeOptimisticMeal({
             error instanceof TypeError ||
             (error instanceof Error && error.message.toLowerCase().includes('failed to fetch'));
 
-        if (isNetworkFailure) {
-            await queueCommand({
-                id: idempotencyKey,
-                url: '/api/check-in/commands',
-                body: payload,
-                timestamp: Date.now(),
-            });
-            toast('Saved offline. Will sync when back online.', { icon: '📡' });
-            return {
-                id: idempotencyKey,
-                guestId,
-                count: quantity,
-                type: extra ? 'extra' : 'guest',
-            };
-        }
+        if (isNetworkFailure) return saveOffline();
 
         rollback();
         if (error instanceof Error && error.message.includes('MEAL_LIMIT_REACHED')) {

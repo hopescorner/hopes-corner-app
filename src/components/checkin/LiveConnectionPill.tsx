@@ -1,10 +1,15 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { WifiOff } from 'lucide-react';
+import { RefreshCw, WifiOff } from 'lucide-react';
+import { getEmptyQueue, getPendingCommands, subscribeToQueue } from '@/lib/checkin/offlineQueue';
+import { useCheckInStore } from '@/stores/useCheckInStore';
+import { cn } from '@/lib/utils/cn';
 
 interface LiveConnectionPillProps {
     className?: string;
+    syncing?: boolean;
+    onRetry?: () => void;
 }
 
 const subscribe = (callback: () => void) => {
@@ -16,31 +21,34 @@ const subscribe = (callback: () => void) => {
     };
 };
 
-const getSnapshot = () => (typeof navigator !== 'undefined' ? navigator.onLine : true);
+const getSnapshot = () => navigator.onLine;
 const getServerSnapshot = () => true;
 
-export function LiveConnectionPill({ className = '' }: LiveConnectionPillProps) {
-    const isOnline = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-
-    if (!isOnline) {
-        return (
-            <div
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200 shadow-sm ${className}`}
-                title="Device is offline. Changes will sync when reconnected."
-            >
-                <WifiOff size={13} className="text-red-500" aria-hidden="true" />
-                <span>Offline</span>
-            </div>
-        );
-    }
+export function LiveConnectionPill({ className, syncing, onRetry }: LiveConnectionPillProps) {
+    const online = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+    const connected = useCheckInStore(s => s.realtimeConnected);
+    const count = useSyncExternalStore(subscribeToQueue, getPendingCommands, getEmptyQueue).length;
+    const status = !online ? 'Offline' : count ? (syncing ? 'Syncing' : 'Online') : connected ? 'Live Sync' : 'Online';
 
     return (
         <div
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm ${className}`}
-            title="Realtime sync active"
+            role="status"
+            className={cn(
+                'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border',
+                !online ? 'bg-red-50 text-red-700 border-red-200'
+                    : count ? 'bg-amber-50 text-amber-900 border-amber-200'
+                    : 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                className
+            )}
         >
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
-            <span>Live Sync</span>
+            {!online ? <WifiOff size={14} aria-hidden="true" />
+                : count ? <RefreshCw size={14} aria-hidden="true" className={syncing ? 'motion-safe:animate-spin' : ''} />
+                : <span className="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true" />}
+            <span>{status}</span>
+            {count > 0 && <span>{count} pending</span>}
+            {count > 0 && online && !syncing && onRetry && (
+                <button type="button" className="px-2 py-1 font-bold underline" onClick={onRetry}>Retry</button>
+            )}
         </div>
     );
 }

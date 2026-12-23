@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useCallback, useEffect, useRef, useDeferredValue, useTransition } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef, useDeferredValue, useTransition, useSyncExternalStore } from 'react';
 import { AlertTriangle, Search, UserPlus, X, Users } from 'lucide-react';
 import { useGuestsStore, Guest } from '@/stores/useGuestsStore';
 import { getGuestsMap } from '@/lib/utils/guestLookup';
@@ -25,7 +25,7 @@ import { useTodayStatusMaps } from '@/stores/selectors/todayStatusSelectors';
 import { cn } from '@/lib/utils/cn';
 import toast from 'react-hot-toast';
 import { useShallow } from 'zustand/react/shallow';
-import { useWindowVirtualizer } from '@tanstack/react-virtual';
+import { useWindowVirtualizer, type VirtualItem } from '@tanstack/react-virtual';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { useSecretTap } from '@/hooks/useSecretTap';
 import dynamic from 'next/dynamic';
@@ -33,7 +33,7 @@ import { useCheckInStore } from '@/stores/useCheckInStore';
 import { getServiceBookingBlock } from '@/lib/checkin/serviceBookingBlock';
 import { useWeeklyLaundryLimit } from '@/hooks/useWeeklyLaundryLimit';
 import { hydrateLegacyStoresFromSnapshot, snapshotToMealStatusMap } from '@/lib/checkin/legacyAdapter';
-import { replayOfflineCommands } from '@/lib/checkin/offlineQueue';
+import { getEmptyQueue, getPendingCommands, subscribeToQueue, replayOfflineCommands } from '@/lib/checkin/offlineQueue';
 import type { CheckInSnapshot } from '@/types/checkin';
 import type { PotentialDuplicatePair } from '@/lib/utils/duplicateDetection';
 import type { MountainViewWeather } from '@/lib/weather/mountainView';
@@ -85,7 +85,7 @@ export default function CheckInClient({
     const snapshotReady = useCheckInStore((s) => s.isReady);
     const [isLoading, setIsLoading] = useState(() => !initialSnapshot && !snapshotReady);
     const [sortConfig, setSortConfig] = useState<{ key: SortKey; direction: SortDirection }>({ key: null, direction: 'asc' });
-    const [selectedIndex, setSelectedIndex] = useState(-1);
+    const [selectedId, setSelectedId] = useState<string | null>(null);
     const [defaultLocation, setDefaultLocation] = useState('');
     const [scrollMargin, setScrollMargin] = useState(0);
     const [fuzzySuggestions, setFuzzySuggestions] = useState<FuzzySuggestion[]>([]);
@@ -107,22 +107,8 @@ export default function CheckInClient({
         setIsMac(/Mac|iPhone|iPad|iPod/i.test(navigator.platform || ''));
     }, []);
 
-    useEffect(() => {
-        const handleOnline = async () => {
-            const { successCount } = await replayOfflineCommands();
-            if (successCount > 0) {
-                toast.success(`Synced ${successCount} offline check-in${successCount > 1 ? 's' : ''}`);
-            }
-        };
-
-        window.addEventListener('online', handleOnline);
-        if (typeof navigator !== 'undefined' && navigator.onLine) {
-            handleOnline();
-        }
-
-        return () => window.removeEventListener('online', handleOnline);
-    }, []);
-
+    const pending = useSyncExternalStore(subscribeToQueue, getPendingCommands, getEmptyQueue);
+    const pendingGuestIds = useMemo(() => new Set(pending.map(cmd => cmd.body.guestId)), [pending]);
     const markPerf = useCallback((name: string) => {
         if (typeof performance === 'undefined') return;
         performance.mark(name);
@@ -130,6 +116,10 @@ export default function CheckInClient({
 
     // Use deferred value for search to prevent UI jank during typing
     const deferredSearchQuery = useDeferredValue(searchQuery);
+    const searching = Boolean(searchQuery.trim());
+    const updating = searchQuery !== deferredSearchQuery;
+    const searchPanelRef = useRef<HTMLDivElement>(null);
+    const resultsRef = useRef<HTMLDivElement>(null);
 
     const legacyGuests = useGuestsStore((s) => s.guests);
     const warnings = useGuestsStore((s) => s.warnings);
@@ -160,7 +150,6 @@ export default function CheckInClient({
         }))
     );
     const ensureMealsLoaded = useMealsStore((s) => s.ensureLoaded);
-    const addMealRecord = useMealsStore((s) => s.addMealRecord);
     const ensureServicesLoaded = useServicesStore((s) => s.ensureLoaded);
     const ensureBlockedSlotsLoaded = useBlockedSlotsStore((s) => s.ensureLoaded);
     const loadReminders = useRemindersStore((s) => s.loadFromSupabase);
@@ -174,9 +163,8 @@ export default function CheckInClient({
             setBicyclePickerGuest: s.setBicyclePickerGuest,
         }))
     );
-    const { addAction, undoAction, getActionsForGuestToday } = useActionHistoryStore(
+    const { undoAction, getActionsForGuestToday } = useActionHistoryStore(
         useShallow((s) => ({
-            addAction: s.addAction,
             undoAction: s.undoAction,
             getActionsForGuestToday: s.getActionsForGuestToday,
         }))
@@ -185,7 +173,7 @@ export default function CheckInClient({
     const handleSelectRecentGuest = useCallback((recentGuest: Guest) => {
         const query = recentGuest.preferredName || recentGuest.name || `${recentGuest.firstName || ''} ${recentGuest.lastName || ''}`.trim();
         setSearchQuery(query);
-        setSelectedIndex(0);
+        setSelectedId(recentGuest.id);
         searchInputRef.current?.focus();
     }, []);
 
@@ -284,17 +272,45 @@ export default function CheckInClient({
         };
     }, [subscribeDailyNotes]);
 
+    const reconcile = useCallback(async () => {
+        const countsAtRequestStart = useCheckInStore.getState().todayByGuest;
+        try {
+            const response = await fetch('/api/check-in/reconcile', { cache: 'no-store' });
+            if (response.ok) applySnapshot(await response.json() as CheckInSnapshot, countsAtRequestStart);
+        } catch {
+            // Realtime remains active; the next reconciliation can recover.
+        }
+    }, [applySnapshot]);
+
+    const [syncing, setSyncing] = useState(false);
+    const replaying = useRef(false);
+    const syncPending = useCallback(async () => {
+        if (replaying.current || !navigator.onLine) return;
+        replaying.current = true;
+        setSyncing(true);
+        try {
+            const { successCount, failCount } = await replayOfflineCommands();
+            if (successCount || failCount) await reconcile();
+            if (successCount > 0) {
+                toast.success(`Synced ${successCount} offline check-in${successCount > 1 ? 's' : ''}`);
+            }
+            if (failCount > 0) toast.error('Some check-ins could not sync. Check the guest records.');
+        } catch {
+            toast.error('Could not read pending check-ins. Please retry.');
+        } finally {
+            replaying.current = false;
+            setSyncing(false);
+        }
+    }, [reconcile]);
+
+    useEffect(() => {
+        window.addEventListener('online', syncPending);
+        void syncPending();
+        return () => window.removeEventListener('online', syncPending);
+    }, [syncPending]);
+
     useEffect(() => {
         if (!snapshotReady) return;
-        const reconcile = async () => {
-            const countsAtRequestStart = useCheckInStore.getState().todayByGuest;
-            try {
-                const response = await fetch('/api/check-in/reconcile', { cache: 'no-store' });
-                if (response.ok) applySnapshot(await response.json() as CheckInSnapshot, countsAtRequestStart);
-            } catch {
-                // Realtime remains active; the next reconciliation can recover.
-            }
-        };
         const timer = window.setTimeout(reconcile, 1500);
         // Realtime events can be missed while the tab is hidden or the device
         // sleeps (dropped websocket); re-reconcile whenever the tab returns so
@@ -313,7 +329,7 @@ export default function CheckInClient({
             window.clearInterval(interval);
             document.removeEventListener('visibilitychange', onVisibilityChange);
         };
-    }, [snapshotReady, applySnapshot]);
+    }, [snapshotReady, reconcile]);
 
     // Search logic using the migrated flexibleNameSearch (with deferred value)
     // Deduplicate results to prevent duplicate key React errors
@@ -347,6 +363,7 @@ export default function CheckInClient({
         });
     }, [filteredGuests, sortConfig]);
 
+    const selectedIndex = selectedId ? sortedGuests.findIndex(g => g.id === selectedId) : -1;
     const duplicateCandidatePairs = useMemo(() => {
         const byId = getGuestsMap(guests);
         return duplicateCandidateIds.flatMap(({ firstGuestId, secondGuestId }) => {
@@ -418,13 +435,24 @@ export default function CheckInClient({
         if (!isLargeList) return;
         const el = listContainerRef.current;
         if (!el || el.closest('[hidden]')) return;
-        setScrollMargin(el.getBoundingClientRect().top + window.scrollY);
-    }, [isLargeList, sortedGuests.length]);
+        const measure = () => setScrollMargin(el.getBoundingClientRect().top + window.scrollY);
+        measure();
+        // The animated search panel changes the document offset of virtual rows.
+        const observer = new ResizeObserver(measure);
+        if (searchPanelRef.current) observer.observe(searchPanelRef.current);
+        window.addEventListener('resize', measure);
+        return () => {
+            observer.disconnect();
+            window.removeEventListener('resize', measure);
+        };
+    }, [isLargeList, sortedGuests.length, searchDuplicatePairs.length]);
 
     const rowVirtualizer = useWindowVirtualizer({
         count: sortedGuests.length,
         estimateSize: () => 190,
         overscan: 10,
+        scrollPaddingStart: pending.length ? 150 : 96,
+        gap: 16,
         scrollMargin,
     });
 
@@ -433,10 +461,11 @@ export default function CheckInClient({
         if (selectedIndex < 0 || selectedIndex >= sortedGuests.length) return;
 
         rowVirtualizer.scrollToIndex(selectedIndex, { align: 'auto' });
-        requestAnimationFrame(() => {
+        const frame = requestAnimationFrame(() => {
             const guest = sortedGuests[selectedIndex];
             if (guest?.id) guestCardRefs.current[guest.id]?.focus();
         });
+        return () => cancelAnimationFrame(frame);
     }, [isLargeList, selectedIndex, sortedGuests, rowVirtualizer]);
 
     // Fuzzy suggestions for when there are no matches (deprioritized to keep typing responsive)
@@ -475,16 +504,16 @@ export default function CheckInClient({
 
     const handleClearSearch = useCallback(() => {
         setSearchQuery('');
-        setSelectedIndex(-1);
+        setSelectedId(null);
         searchInputRef.current?.focus();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: 'instant' });
     }, []);
 
     const handleGuestCreated = useCallback(async () => {
         if (!snapshotReady) return;
         const response = await fetch('/api/check-in/snapshot', { cache: 'no-store' });
         if (response.ok) applySnapshot(await response.json() as CheckInSnapshot);
-    }, [snapshotReady, applySnapshot]);
+    }, [snapshotReady, reconcile]);
 
     const handleMergeGuests = useCallback(async (selection: { keepGuestId: string; duplicateGuestId: string }) => {
         const response = await fetch('/api/check-in/guests/merge', {
@@ -545,7 +574,7 @@ export default function CheckInClient({
         const handleKeyDown = (e: KeyboardEvent) => {
             if (searchInputRef.current?.closest('[hidden]')) return;
             // An open booking window owns the keyboard, including Escape.
-            if (document.querySelector('dialog[open]')) return;
+            if (e.defaultPrevented || e.isComposing || showCreateModal || document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) return;
             const target = e.target as HTMLElement;
             const isEditable = target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA' || target?.isContentEditable;
 
@@ -564,57 +593,42 @@ export default function CheckInClient({
                 return;
             }
 
-            // Navigation and actions when not in editable field
-            if (!isEditable && sortedGuests.length > 0) {
-                // Arrow down - navigate to next
-                if (e.key === 'ArrowDown') {
-                    e.preventDefault();
-                    setSelectedIndex(prev => {
-                        const next = Math.min(prev + 1, sortedGuests.length - 1);
-                        const nextGuest = sortedGuests[next];
-                        if (nextGuest) {
-                            guestCardRefs.current[nextGuest.id]?.focus();
-                        }
-                        return next;
-                    });
-                    return;
-                }
+            const inSearch = target === searchInputRef.current;
+            if (isEditable && !inSearch) return;
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                handleClearSearch();
+                return;
+            }
+            if (updating || searchDuplicatePairs.length || !sortedGuests.length) return;
 
-                // Arrow up - navigate to previous
+            const selectResult = (index: number) => {
+                const guest = sortedGuests[index];
+                setSelectedId(guest?.id ?? null);
+                if (!guest) searchInputRef.current?.focus();
+                else guestCardRefs.current[guest.id]?.focus();
+            };
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                selectResult(inSearch ? 0 : Math.min(selectedIndex + 1, sortedGuests.length - 1));
+                return;
+            }
+            if (!isEditable) {
                 if (e.key === 'ArrowUp') {
                     e.preventDefault();
-                    setSelectedIndex(prev => {
-                        const next = Math.max(prev - 1, -1);
-                        if (next === -1) {
-                            searchInputRef.current?.focus();
-                        } else {
-                            const nextGuest = sortedGuests[next];
-                            if (nextGuest) {
-                                guestCardRefs.current[nextGuest.id]?.focus();
-                            }
-                        }
-                        return next;
-                    });
+                    selectResult(Math.max(selectedIndex - 1, -1));
                     return;
                 }
 
-                // 1 or 2 - log meals for selected guest
-                if ((e.key === '1' || e.key === '2') && selectedIndex >= 0 && sortedGuests[selectedIndex]) {
+                // Use the same pending, restriction and offline handling as a tap.
+                if ((e.key === '1' || e.key === '2') && selectedIndex >= 0) {
                     e.preventDefault();
+                    if (e.repeat) return;
                     const guest = sortedGuests[selectedIndex];
-                    const count = parseInt(e.key, 10);
-                    const guestStatus = mealStatus?.get(guest.id);
-                    if (guestStatus?.hasMeal) {
+                    if (mealStatus.get(guest.id)?.hasMeal) {
                         toast.error(`${guest.preferredName || guest.firstName} already has a meal today`);
                     } else {
-                        void addMealRecord(guest.id, count).then((record: any) => {
-                            if (record) {
-                                addAction('MEAL_ADDED', { recordId: record.id, guestId: guest.id, count });
-                                toast.success(`${count} meal${count > 1 ? 's' : ''} logged for ${guest.preferredName || guest.firstName}`);
-                            }
-                        }).catch((err: any) => {
-                            toast.error(err?.message || 'Failed to log meals');
-                        });
+                        guestCardRefs.current[guest.id]?.querySelector<HTMLButtonElement>(`[data-meal-count="${e.key}"]`)?.click();
                     }
                     return;
                 }
@@ -677,14 +691,10 @@ export default function CheckInClient({
                 }
 
                 // Enter - expand first card or current selection
-                if (e.key === 'Enter' && sortedGuests.length > 0) {
+                if (e.key === 'Enter' && !target.closest?.('button, a')) {
                     if (selectedIndex < 0) {
                         e.preventDefault();
-                        setSelectedIndex(0);
-                        const firstGuest = sortedGuests[0];
-                        if (firstGuest) {
-                            guestCardRefs.current[firstGuest.id]?.focus();
-                        }
+                        selectResult(0);
                         return;
                     }
                     const currentGuest = sortedGuests[selectedIndex];
@@ -703,22 +713,54 @@ export default function CheckInClient({
                     handleClearSearch();
                     return;
                 }
-
-                // Escape - clear search
-                if (e.key === 'Escape') {
-                    e.preventDefault();
-                    handleClearSearch();
-                    return;
-                }
             }
         };
 
         document.addEventListener('keydown', handleKeyDown);
         return () => document.removeEventListener('keydown', handleKeyDown);
-    }, [showCreateModal, sortedGuests, selectedIndex, handleClearSearch, handleShowCreateForm, mealStatus, serviceStatus, laundryLimitGuestIds, addMealRecord, addAction, undoAction, getActionsForGuestToday, setShowerPickerGuest, setLaundryPickerGuest, setBicyclePickerGuest]);
+    }, [showCreateModal, sortedGuests, selectedIndex, handleClearSearch, handleShowCreateForm, mealStatus, serviceStatus, laundryLimitGuestIds, updating, searchDuplicatePairs.length, undoAction, getActionsForGuestToday, setShowerPickerGuest, setLaundryPickerGuest, setBicyclePickerGuest]);
+
+    const renderGuest = (guest: Guest, row?: VirtualItem) => (
+        <div
+            key={guest.id}
+            data-index={row?.index}
+            className={cn('outline-none scroll-mb-32', pending.length ? 'scroll-mt-36' : 'scroll-mt-24')}
+            tabIndex={-1}
+            style={row && {
+                position: 'absolute', top: 0, left: 0, width: '100%',
+                transform: `translateY(${row.start - scrollMargin}px)`,
+            }}
+            ref={el => {
+                if (el && row) rowVirtualizer.measureElement(el);
+                guestCardRefs.current[guest.id] = el;
+            }}
+        >
+            <GuestCard
+                guest={guest}
+                searchQuery={deferredSearchQuery}
+                pendingSync={pendingGuestIds.has(guest.id)}
+                onClearSearch={handleClearSearch}
+                isSelected={selectedId === guest.id}
+                mealStatusMap={mealStatus}
+                serviceStatusMap={serviceStatus}
+                actionStatusMap={actionStatus}
+                recentGuestsMap={recentGuests}
+                lastVisitDateMap={lastVisitDates}
+                nextAvailableShowerSlot={nextAvailableShowerSlot}
+                nextAvailableLaundrySlot={nextAvailableLaundrySlot}
+                nextAvailableHaircutSlot={nextAvailableHaircutSlot}
+                laundryLimitReached={laundryLimitGuestIds.has(guest.id)}
+                warningsCount={warningsCountMap.get(guest.id) || 0}
+                linkedGuestsCount={linkedGuestsCountMap.get(guest.id) || 0}
+                activeRemindersCount={activeRemindersCountMap.get(guest.id) || 0}
+                disableLayoutAnimation={Boolean(row)}
+                onExpandedChange={row ? () => rowVirtualizer.measure() : undefined}
+            />
+        </div>
+    );
 
     return (
-        <div className="max-w-4xl mx-auto space-y-6 pb-20">
+        <div className="max-w-4xl mx-auto space-y-4 pb-20">
             {!isLoading && <RealtimeSyncProvider />}
             {/* Header with Stats */}
             <div className="flex flex-col md:flex-row items-center justify-between gap-4">
@@ -735,130 +777,136 @@ export default function CheckInClient({
                     </div>
                 </div>
                 <div className="flex flex-wrap items-center justify-start sm:justify-end gap-2">
-                    <LiveConnectionPill />
+                    {pending.length === 0 && <LiveConnectionPill />}
                     <MealServiceTimer />
-                    <TodayStats />
+                    <TodayStats todayByGuest={snapshotReady ? snapshotTodayByGuest : initialSnapshot?.todayByGuest} />
                 </div>
             </div>
 
             {/* Search Header */}
-            <div className="sticky top-0 z-30 bg-white rounded-2xl shadow-xl shadow-emerald-900/5 border border-emerald-100/50 p-6 sm:p-8">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-                    <div className="flex items-center gap-3">
-                        <div className="p-2.5 bg-emerald-100 rounded-xl">
-                            <Users size={22} className="text-emerald-600" />
+            <div
+                ref={searchPanelRef}
+                className={cn(
+                    'z-30 bg-white rounded-2xl shadow-lg shadow-emerald-900/5 border border-emerald-100 motion-safe:transition-[padding] duration-200',
+                    searching ? 'sticky top-0 p-2 sm:p-3' : 'relative p-4 sm:p-6'
+                )}
+            >
+                <div inert={searching} className={cn('checkin-fold', searching && 'is-collapsed')}>
+                    <div className="overflow-hidden">
+                        <div className="flex items-center justify-between gap-2 pb-4">
+                            <div className="flex items-center gap-3">
+                                <div className="hidden sm:block p-2.5 bg-emerald-100 rounded-xl">
+                                    <Users size={22} className="text-emerald-600" />
+                                </div>
+                                <div>
+                                    <h2 className="text-base sm:text-xl font-extrabold text-slate-900">{t.findOrAddGuests}</h2>
+                                    <p className="hidden sm:block text-xs text-slate-500 font-medium">{t.searchSubtitle}</p>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-1 self-start sm:self-auto rounded-xl bg-slate-100 p-1 text-xs font-bold" role="group" aria-label={t.language}>
+                                <button
+                                    type="button"
+                                    onClick={() => setLanguage('en')}
+                                    className={cn(
+                                        'px-2.5 py-1 rounded-lg transition-all',
+                                        language === 'en' ? 'bg-white text-emerald-800 shadow-xs' : 'text-slate-500 hover:text-slate-700'
+                                    )}
+                                    aria-label="Switch to English"
+                                >
+                                    EN
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setLanguage('es')}
+                                    className={cn(
+                                        'px-2.5 py-1 rounded-lg transition-all',
+                                        language === 'es' ? 'bg-white text-emerald-800 shadow-xs' : 'text-slate-500 hover:text-slate-700'
+                                    )}
+                                    aria-label="Cambiar a Español"
+                                >
+                                    ES
+                                </button>
+                            </div>
                         </div>
-                        <div>
-                            <h2 className="text-xl font-extrabold text-slate-900">{t.findOrAddGuests}</h2>
-                            <p className="text-xs text-slate-500 font-medium">{t.searchSubtitle}</p>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-1 self-start sm:self-auto rounded-xl bg-slate-100 p-1 text-xs font-bold" role="group" aria-label={t.language}>
-                        <button
-                            type="button"
-                            onClick={() => setLanguage('en')}
-                            className={cn(
-                                'px-2.5 py-1 rounded-lg transition-all',
-                                language === 'en' ? 'bg-white text-emerald-800 shadow-xs' : 'text-slate-500 hover:text-slate-700'
-                            )}
-                            aria-label="Switch to English"
-                        >
-                            EN
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setLanguage('es')}
-                            className={cn(
-                                'px-2.5 py-1 rounded-lg transition-all',
-                                language === 'es' ? 'bg-white text-emerald-800 shadow-xs' : 'text-slate-500 hover:text-slate-700'
-                            )}
-                            aria-label="Cambiar a Español"
-                        >
-                            ES
-                        </button>
                     </div>
                 </div>
 
-                <div className="relative group">
-                    <div className="absolute inset-0 bg-emerald-500/10 rounded-2xl blur-xl group-focus-within:opacity-100 opacity-0 transition-opacity" />
-                    <div className="relative flex items-center">
-                        <Search className="absolute left-5 text-slate-400 font-bold" size={24} />
-                        <input
-                            ref={searchInputRef}
-                            type="text"
-                            value={searchQuery}
-                            onChange={(e) => {
-                                if (!firstSearchMarkRef.current) {
-                                    firstSearchMarkRef.current = true;
-                                    markPerf('checkin:first-search-interaction');
-                                }
-                                setSearchQuery(e.target.value);
-                                setSelectedIndex(-1);
-                            }}
-                            placeholder={t.searchPlaceholder}
-                            className="w-full pl-14 pr-14 py-4 sm:py-5 rounded-2xl border-2 border-slate-100 bg-slate-50/50 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all text-lg sm:text-xl font-bold placeholder:text-slate-500 outline-none shadow-inner touch-manipulation"
-                            autoFocus
-                        />
-                        {searchQuery && (
-                            <button
-                                onClick={handleClearSearch}
-                                className="absolute right-3.5 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center bg-slate-200 text-slate-600 hover:bg-slate-300 hover:text-slate-800 rounded-full transition-all touch-manipulation active:scale-90"
-                                aria-label={t.clearSearch}
-                            >
-                                <X size={18} strokeWidth={3} />
-                            </button>
-                        )}
+                {pending.length > 0 && (
+                    <LiveConnectionPill className="mb-2 w-fit" syncing={syncing} onRetry={syncPending} />
+                )}
+                <div className="flex items-center gap-2 sm:gap-3">
+                    <div className="relative group min-w-0 flex-1">
+                        <div className="pointer-events-none absolute inset-0 bg-emerald-500/10 rounded-2xl blur-xl group-focus-within:opacity-100 opacity-0 transition-opacity" />
+                        <div className="relative flex items-center">
+                            <Search className="absolute left-3 text-slate-500 pointer-events-none" size={20} />
+                            <input
+                                ref={searchInputRef}
+                                type="text"
+                                aria-label={t.findOrAddGuests}
+                                autoComplete="off"
+                                value={searchQuery}
+                                onChange={(e) => {
+                                    if (!firstSearchMarkRef.current) {
+                                        firstSearchMarkRef.current = true;
+                                        markPerf('checkin:first-search-interaction');
+                                    }
+                                    setSearchQuery(e.target.value);
+                                    const top = searchPanelRef.current?.getBoundingClientRect().top;
+                                    if (top !== undefined && top <= 0 && window.scrollY > 0) {
+                                        resultsRef.current?.scrollIntoView?.({ block: 'start' });
+                                    }
+                                    setSelectedId(null);
+                                }}
+                                placeholder={language === 'es' ? 'Nombre o iniciales' : 'Name or initials'}
+                                className="w-full pl-11 pr-12 py-2.5 sm:py-3 rounded-2xl border-2 border-slate-100 bg-slate-50/50 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all text-lg sm:text-xl font-bold placeholder:text-slate-500 outline-none shadow-inner touch-manipulation"
+                                autoFocus
+                            />
+                            {searchQuery && (
+                                <button
+                                    onClick={handleClearSearch}
+                                    className="absolute right-1.5 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center bg-slate-200 text-slate-600 hover:bg-slate-300 hover:text-slate-800 rounded-full transition-all touch-manipulation active:scale-90"
+                                    aria-label={t.clearSearch}
+                                >
+                                    <X size={18} strokeWidth={3} />
+                                </button>
+                            )}
+                        </div>
                     </div>
-                </div>
-
-                {/* Recent check-ins for one-tap re-selection (hidden when none today) */}
-                <RecentCheckinsBar
-                    guests={guests}
-                    onSelectGuest={handleSelectRecentGuest}
-                    className="mt-4"
-                />
-
-                {/* Keyboard Shortcuts Bar */}
-                <KeyboardShortcutsBar className="mt-4" />
-
-                <div className="flex items-center gap-3 mt-4">
                     <button
+                        aria-label={t.newGuest}
                         onClick={handleShowCreateForm}
-                        className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-slate-900 text-white hover:bg-black transition-all text-sm font-bold shadow-lg shadow-slate-200 active:scale-95 touch-manipulation"
+                        className="inline-flex items-center justify-center gap-2 min-h-12 min-w-12 shrink-0 px-3 sm:px-5 py-2.5 rounded-xl bg-slate-900 text-white hover:bg-black transition-all text-sm font-bold shadow-lg shadow-slate-200 active:scale-95 touch-manipulation"
                     >
                         <UserPlus size={18} />
-                        New Guest
+                        <span className="hidden sm:inline">{t.newGuest}</span>
                     </button>
-                    <span className="hidden sm:inline-flex items-center text-xs text-slate-400" title="Open the New Guest form">
+                    <span className="hidden lg:inline-flex items-center text-xs text-slate-400" title="Open the New Guest form">
                         <kbd className="px-1.5 py-0.5 text-[10px] font-bold text-slate-400 bg-slate-100 rounded border border-slate-200">
                             {isMac ? '⌘⌥G' : 'Ctrl+Alt+G'}
                         </kbd>
                     </span>
                 </div>
-            </div>
+                <div inert={searching} className={cn('checkin-fold', searching && 'is-collapsed')}>
+                    <div className="overflow-hidden">
+                        {/* Recent check-ins for one-tap re-selection (hidden when none today) */}
+                        <RecentCheckinsBar
+                            guests={guests}
+                            onSelectGuest={handleSelectRecentGuest}
+                            className="mt-4"
+                        />
 
-            {/* Service Status Overview (secondary glance info, below the search) */}
-            <ServiceStatusOverview />
-
-            {/* Daily Notes Section */}
-            <DailyNotesSection />
-
-            {duplicateCandidatePairs.length > 0 && (
-                <div className="flex flex-col gap-4 rounded-2xl border-2 border-amber-300 bg-amber-50 p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-start gap-3">
-                        <div className="rounded-xl bg-amber-100 p-2.5 text-amber-700"><AlertTriangle size={22} /></div>
-                        <div>
-                            <p className="font-extrabold text-amber-950">{duplicateCandidatePairs.length} potential duplicate profile{duplicateCandidatePairs.length === 1 ? '' : 's'} need review</p>
-                            <p className="mt-1 text-sm font-medium text-amber-800">Legacy migration records have matching names. Choose the profile to keep; all history will be consolidated before the duplicate is deleted.</p>
-                        </div>
+                        {/* Keyboard Shortcuts Bar */}
+                        <KeyboardShortcutsBar className="mt-4" />
                     </div>
-                    <button type="button" onClick={() => setDuplicatePairToResolve(duplicateCandidatePairs[0])} className="shrink-0 rounded-xl bg-amber-700 px-4 py-2.5 font-bold text-white hover:bg-amber-800">Review next duplicate</button>
                 </div>
-            )}
+            </div>
 
             {/* Results Section */}
             <div
-                className="space-y-4"
+                ref={resultsRef}
+                className={cn('space-y-3 empty:hidden', pending.length ? 'scroll-mt-36' : 'scroll-mt-24')}
+                aria-busy={updating}
+                inert={updating}
                 onTouchMove={() => {
                     if (document.activeElement === searchInputRef.current) {
                         searchInputRef.current?.blur();
@@ -881,19 +929,17 @@ export default function CheckInClient({
                             </div>
                         ))}
                     </div>
-                ) : sortedGuests.length === 0 ? (
+                ) : !searching || (updating && !sortedGuests.length) ? null : sortedGuests.length === 0 ? (
                     <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
-                        <div className="p-12 flex flex-col items-center text-center">
-                            <div className="w-20 h-20 rounded-full bg-slate-50 flex items-center justify-center mb-6">
+                        <div className="p-5 sm:p-8 flex flex-col items-center text-center">
+                            <div className="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center mb-3">
                                 <Search size={40} className="text-slate-200" />
                             </div>
-                            <h3 className="text-xl font-extrabold text-slate-900 mb-2">
-                                {searchQuery ? `${t.noMatchesFor} "${searchQuery}"` : t.readyForSearch}
+                            <h3 aria-live="polite" className="text-xl font-extrabold text-slate-900 mb-2 break-all">
+                                {t.noMatchesFor} &quot;{searchQuery}&quot;
                             </h3>
                             <p className="text-slate-500 max-w-sm font-medium">
-                                {searchQuery
-                                    ? "We couldn't find anyone with that name. Try a different spelling or check for initials."
-                                    : 'Type a name in the box above to find a guest.'}
+                                Try a different spelling or search by initials.
                             </p>
 
                             {fuzzySuggestions.length > 0 && (
@@ -913,47 +959,17 @@ export default function CheckInClient({
                                 </div>
                             )}
 
-                            {searchQuery && (
-                                <button
-                                    onClick={handleShowCreateForm}
-                                    className="mt-8 inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-200 active:scale-95 touch-manipulation"
-                                >
-                                    <UserPlus size={20} />
-                                    Add &quot;{searchQuery}&quot; as New Guest
-                                </button>
-                            )}
+                            <button
+                                onClick={handleShowCreateForm}
+                                className="mt-8 inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-200 active:scale-95 touch-manipulation"
+                            >
+                                <UserPlus size={20} />
+                                Add &quot;{searchQuery}&quot; as New Guest
+                            </button>
                         </div>
                     </div>
                 ) : (
                     <>
-                        {/* Results Info & Sort */}
-                        <div className="bg-white rounded-xl border border-slate-100 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                            <div className="flex items-center gap-3">
-                                <div className="p-2 bg-emerald-50 rounded-lg">
-                                    <Users size={18} className="text-emerald-600" />
-                                </div>
-                                <div>
-                                    <span className="font-bold text-slate-900">{sortedGuests.length} guest{sortedGuests.length !== 1 ? 's' : ''} found</span>
-                                    {searchQuery && (
-                                        <span className="text-slate-600 ml-2 text-sm">
-                                            {t.searchingFor} &quot;{searchQuery}&quot;
-                                        </span>
-                                    )}
-                                </div>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <div className="flex items-center gap-1.5">
-                                    <kbd className="px-1.5 py-0.5 text-[10px] font-bold text-slate-600 bg-slate-50 rounded border border-slate-200">↑↓</kbd>
-                                    <span className="text-xs text-slate-600 font-medium">Navigate</span>
-                                </div>
-                                <span className="text-slate-200">·</span>
-                                <div className="flex items-center gap-1.5">
-                                    <kbd className="px-1.5 py-0.5 text-[10px] font-bold text-slate-600 bg-slate-50 rounded border border-slate-200">Enter</kbd>
-                                    <span className="text-xs text-slate-600 font-medium">Expand</span>
-                                </div>
-                            </div>
-                        </div>
-
                         {searchDuplicatePairs.length > 0 && (
                             <div className="rounded-2xl border-2 border-red-300 bg-red-50 p-5">
                                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -971,129 +987,71 @@ export default function CheckInClient({
 
                         {searchDuplicatePairs.length === 0 && (
                             <>
-                        {/* Sort Options */}
-                        <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">Sort:</span>
-                            <button
-                                onClick={() => handleSort('firstName')}
-                                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${sortConfig.key === 'firstName'
-                                    ? 'bg-emerald-100 text-emerald-700 border border-emerald-200'
-                                    : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100'
-                                    }`}
-                            >
-                                First Name {sortConfig.key === 'firstName' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
-                            </button>
-                            <button
-                                onClick={() => handleSort('lastName')}
-                                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${sortConfig.key === 'lastName'
-                                    ? 'bg-emerald-100 text-emerald-700 border border-emerald-200'
-                                    : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100'
-                                    }`}
-                            >
-                                Last Name {sortConfig.key === 'lastName' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
-                            </button>
-                        </div>
-
-                        {/* Guest Cards - Animations disabled for large lists */}
-                        <div ref={listContainerRef} className="space-y-4">
-                            {isLargeList ? (
-                                // Virtualized, non-animated list for large result sets (only visible cards mount)
-                                <div
-                                    style={{
-                                        height: rowVirtualizer.getTotalSize(),
-                                        width: '100%',
-                                        position: 'relative',
-                                    }}
-                                >
-                                    {rowVirtualizer.getVirtualItems().map((virtualRow) => {
-                                        const guest = sortedGuests[virtualRow.index];
-                                        if (!guest?.id) return null;
-
-                                        return (
-                                            <div
-                                                key={guest.id}
-                                                data-index={virtualRow.index}
-                                                className={cn(
-                                                    'outline-none',
-                                                    selectedIndex === virtualRow.index ? 'ring-2 ring-emerald-500 ring-offset-2 rounded-2xl' : ''
-                                                )}
-                                                tabIndex={-1}
-                                                style={{
-                                                    position: 'absolute',
-                                                    top: 0,
-                                                    left: 0,
-                                                    width: '100%',
-                                                    transform: `translateY(${virtualRow.start - scrollMargin}px)`,
-                                                }}
-                                                ref={(el) => {
-                                                    // Keep both: measurement and focus ref
-                                                    if (el) rowVirtualizer.measureElement(el);
-                                                    guestCardRefs.current[guest.id] = el;
-                                                }}
-                                            >
-                                                <GuestCard
-                                                    guest={guest}
-                                                    onClearSearch={handleClearSearch}
-                                                    isSelected={selectedIndex === virtualRow.index}
-                                                    mealStatusMap={mealStatus}
-                                                    serviceStatusMap={serviceStatus}
-                                                    actionStatusMap={actionStatus}
-                                                    recentGuestsMap={recentGuests}
-                                                    lastVisitDateMap={lastVisitDates}
-                                                    nextAvailableShowerSlot={nextAvailableShowerSlot}
-                                                    nextAvailableLaundrySlot={nextAvailableLaundrySlot}
-                                                    nextAvailableHaircutSlot={nextAvailableHaircutSlot}
-                                                    laundryLimitReached={laundryLimitGuestIds.has(guest.id)}
-                                                    warningsCount={warningsCountMap.get(guest.id) || 0}
-                                                    linkedGuestsCount={linkedGuestsCountMap.get(guest.id) || 0}
-                                                    activeRemindersCount={activeRemindersCountMap.get(guest.id) || 0}
-                                                    disableLayoutAnimation={true}
-                                                    onExpandedChange={(_guestId, _expanded) => rowVirtualizer.measure()}
-                                                />
-                                            </div>
-                                        );
-                                    })}
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <span role="status" className="mr-auto text-sm font-bold text-slate-700">
+                                        {sortedGuests.length} {language === 'es'
+                                            ? (sortedGuests.length === 1 ? 'resultado' : 'resultados')
+                                            : (sortedGuests.length === 1 ? 'guest found' : 'guests found')}
+                                    </span>
+                                    <span className="hidden md:block mr-3 text-xs text-slate-500">↑↓ Navigate · Enter Expand · Esc Clear</span>
+                                    <span className="hidden sm:inline text-xs font-medium text-slate-500">Sort by</span>
+                                    <button
+                                        aria-label="Sort by first name"
+                                        onClick={() => handleSort('firstName')}
+                                        className={`px-2.5 py-2 rounded-lg text-xs font-bold transition-colors ${sortConfig.key === 'firstName'
+                                            ? 'bg-emerald-100 text-emerald-700 border border-emerald-200'
+                                            : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100'
+                                            }`}
+                                    >
+                                        First<span className="hidden sm:inline"> Name</span> {sortConfig.key === 'firstName' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
+                                    </button>
+                                    <button
+                                        aria-label="Sort by last name"
+                                        onClick={() => handleSort('lastName')}
+                                        className={`px-2.5 py-2 rounded-lg text-xs font-bold transition-colors ${sortConfig.key === 'lastName'
+                                            ? 'bg-emerald-100 text-emerald-700 border border-emerald-200'
+                                            : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100'
+                                            }`}
+                                    >
+                                        Last<span className="hidden sm:inline"> Name</span> {sortConfig.key === 'lastName' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
+                                    </button>
                                 </div>
-                            ) : (
-                                // Small lists use CSS-only transitions to keep the animation runtime off the hot path.
-                                <div className="grid grid-cols-1 gap-4">
-                                        {sortedGuests.filter((g: Guest) => g && g.id).map((guest: Guest, index: number) => (
-                                            <div
-                                                key={guest.id}
-                                                className={cn(
-                                                    'outline-none motion-safe:animate-[fadeIn_160ms_ease-out]',
-                                                    selectedIndex === index ? 'ring-2 ring-emerald-500 ring-offset-2 rounded-2xl' : ''
-                                                )}
-                                                tabIndex={-1}
-                                                ref={(el) => { guestCardRefs.current[guest.id] = el; }}
-                                            >
-                                                <GuestCard
-                                                    guest={guest}
-                                                    onClearSearch={handleClearSearch}
-                                                    isSelected={selectedIndex === index}
-                                                    mealStatusMap={mealStatus}
-                                                    serviceStatusMap={serviceStatus}
-                                                    actionStatusMap={actionStatus}
-                                                    recentGuestsMap={recentGuests}
-                                                    lastVisitDateMap={lastVisitDates}
-                                                    nextAvailableShowerSlot={nextAvailableShowerSlot}
-                                                    nextAvailableLaundrySlot={nextAvailableLaundrySlot}
-                                                    nextAvailableHaircutSlot={nextAvailableHaircutSlot}
-                                                    laundryLimitReached={laundryLimitGuestIds.has(guest.id)}
-                                                    warningsCount={warningsCountMap.get(guest.id) || 0}
-                                                    linkedGuestsCount={linkedGuestsCountMap.get(guest.id) || 0}
-                                                    activeRemindersCount={activeRemindersCountMap.get(guest.id) || 0}
-                                                />
-                                            </div>
-                                        ))}
+
+                                <div ref={listContainerRef}>
+                                    {isLargeList ? (
+                                        <div className="relative w-full" style={{ height: rowVirtualizer.getTotalSize() }}>
+                                            {rowVirtualizer.getVirtualItems().map(row => renderGuest(sortedGuests[row.index], row))}
+                                        </div>
+                                    ) : (
+                                        <div className="grid grid-cols-1 gap-4">
+                                            {sortedGuests.map(guest => renderGuest(guest))}
+                                        </div>
+                                    )}
                                 </div>
-                            )}
-                        </div>
                             </>
                         )}
                     </>
                 )}
             </div>
+
+            {/* Service Status Overview (secondary glance info, below the search) */}
+            <ServiceStatusOverview />
+
+            {/* Daily Notes Section */}
+            <DailyNotesSection />
+
+            {duplicateCandidatePairs.length > 0 && (
+                <div className="flex flex-col gap-4 rounded-2xl border-2 border-amber-300 bg-amber-50 p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex items-start gap-3">
+                        <div className="rounded-xl bg-amber-100 p-2.5 text-amber-700"><AlertTriangle size={22} /></div>
+                        <div>
+                            <p className="font-extrabold text-amber-950">{duplicateCandidatePairs.length} potential duplicate profile{duplicateCandidatePairs.length === 1 ? '' : 's'} need review</p>
+                            <p className="mt-1 text-sm font-medium text-amber-800">Legacy migration records have matching names. Choose the profile to keep; all history will be consolidated before the duplicate is deleted.</p>
+                        </div>
+                    </div>
+                    <button type="button" onClick={() => setDuplicatePairToResolve(duplicateCandidatePairs[0])} className="shrink-0 rounded-xl bg-amber-700 px-4 py-2.5 font-bold text-white hover:bg-amber-800">Review next duplicate</button>
+                </div>
+            )}
 
             {/* Modals */}
             {showCreateModal && (
