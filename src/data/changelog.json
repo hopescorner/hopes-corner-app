@@ -1,5 +1,31 @@
 [
   {
+    "version": "0.67.41",
+    "date": "December 22, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Guest matches come first",
+        "description": "Matching names and initials are highlighted right below search. Use the × in the search box to start over."
+      },
+      {
+        "type": "improvement",
+        "title": "Clearer check-in feedback",
+        "description": "Watch for a checkmark beside the guest and a countdown bar on Undo. Brief highlights show changes to meals and open service slots."
+      },
+      {
+        "type": "improvement",
+        "title": "See pending check-ins",
+        "description": "An amber count shows meals waiting to sync. If any remain after you reconnect, tap Retry."
+      },
+      {
+        "type": "fix",
+        "title": "Keyboard shortcuts from search",
+        "description": "Press ↓ to select the first guest, then 1 or 2 to log meals. Press Esc to clear the search."
+      }
+    ]
+  },
+  {
     "version": "0.67.40",
     "date": "December 21, 2026",
     "highlights": [

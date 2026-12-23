@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.67.41] - 2026-12-22
+
+### Improved
+
+- **See guest matches as you type.** The search panel shrinks and highlights matching names or initials. Guest cards appear above shower and laundry availability and daily notes. Use the clear button in the search box to start over.
+- **See what changed.** A checkmark appears beside the guest after a successful check-in. Brief animations show changes to the meal count, recent check-ins and available service slots. A countdown bar shows how long the Undo prompt will stay open. These effects respect reduced-motion settings.
+- **Track pending meals.** An amber count shows how many check-ins still need to sync. Affected guest cards say “Pending sync” until the queue clears. If the connection returns and changes are still pending, use Retry.
+
+### Fixed
+
+- **Keyboard shortcuts work from search.** Press ↓ to select the first match or Esc to clear the search, even when there are no matches. The 1 and 2 keys now use the same meal controls as a tap.
+- **Guest names stay readable on small phones.** The Complete check-in button moves below the name when space is tight.
+
 ## [0.67.40] - 2026-12-21
 
 ### Fixed
