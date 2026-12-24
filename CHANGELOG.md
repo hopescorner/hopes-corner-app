@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.46] - 2026-12-24
+
+### Improved
+
+- **Accessibility.** Decorative details in the staff app respect your Reduce Motion setting. Screen readers skip them, and they don’t block taps or clicks.
+
 ## [0.67.45] - 2026-12-24
 
 ### Improved

@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.46",
+    "date": "December 24, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Accessibility",
+        "description": "Decorative details in the staff app respect your Reduce Motion setting. Screen readers skip them, and they don’t block taps or clicks."
+      }
+    ]
+  },
+  {
     "version": "0.67.45",
     "date": "December 24, 2026",
     "highlights": [
