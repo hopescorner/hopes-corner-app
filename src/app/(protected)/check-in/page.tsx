@@ -1,3 +1,5 @@
+import { after } from 'next/server';
+import { createClient } from '@/lib/supabase/server';
 import CheckInClient from '@/components/checkin/CheckInClient';
 import { getCheckInRepository } from '@/lib/checkin/server';
 import { todayPacificDateString } from '@/lib/utils/date';
@@ -6,18 +8,17 @@ import { fetchBayAreaTopHeadlines, saveDailyHeadlines, type BayAreaHeadlines } f
 
 export const dynamic = 'force-dynamic';
 
+type Client = Awaited<ReturnType<typeof createClient>>;
+
 /**
  * Persist today's Mountain View weather so meal service days get a
  * `daily_weather` row for attendance correlation. Best-effort: failures are
  * logged and never block rendering. Upsert on (date, location) keeps it
  * idempotent across reloads and devices.
  */
-async function persistCheckInDayWeather(weather: MountainViewWeather | null): Promise<void> {
+async function persistCheckInDayWeather(client: Client, weather: MountainViewWeather | null): Promise<void> {
     if (weather?.tempHigh == null || weather?.tempLow == null) return;
     try {
-        // Dynamic import keeps the server-only Supabase client (next/headers)
-        // out of the client bundle and unit-test module graph.
-        const { createClient } = await import('@/lib/supabase/server');
         await saveDailyWeather(
             {
                 date: weather.date || todayPacificDateString(),
@@ -30,7 +31,7 @@ async function persistCheckInDayWeather(weather: MountainViewWeather | null): Pr
                 precipitationSum: weather.precipitationSum ?? 0,
                 hasRain: weather.hasRain ?? false,
             },
-            await createClient()
+            client
         );
     } catch (error) {
         console.error('[check-in] Failed to persist daily weather', error);
@@ -43,16 +44,13 @@ async function persistCheckInDayWeather(weather: MountainViewWeather | null): Pr
  * are logged and never block rendering. Upsert on (date, rank) keeps it
  * idempotent across reloads and devices.
  */
-async function persistCheckInDayHeadlines(headlines: BayAreaHeadlines | null): Promise<void> {
+async function persistCheckInDayHeadlines(client: Client, headlines: BayAreaHeadlines | null): Promise<void> {
     if (!headlines || headlines.items.length === 0) return;
     try {
-        // Dynamic import keeps the server-only Supabase client (next/headers)
-        // out of the client bundle and unit-test module graph.
-        const { createClient } = await import('@/lib/supabase/server');
         await saveDailyHeadlines(
             headlines.date || todayPacificDateString(),
             headlines.items,
-            await createClient()
+            client
         );
     } catch (error) {
         console.error('[check-in] Failed to persist daily headlines', error);
@@ -60,29 +58,30 @@ async function persistCheckInDayHeadlines(headlines: BayAreaHeadlines | null): P
 }
 
 export default async function CheckInPage() {
-    const weatherPromise = fetchMountainViewWeather();
-    const headlinesPromise = fetchBayAreaTopHeadlines();
-
-    if (process.env.CHECKIN_V2_ENABLED === 'false') {
-        const weather = await weatherPromise;
-        await persistCheckInDayWeather(weather);
-        await persistCheckInDayHeadlines(await headlinesPromise);
-        return <CheckInClient v2Enabled={false} initialWeather={weather} />;
-    }
-
-    const snapshotPromise = getCheckInRepository()
-        .getSnapshot(todayPacificDateString())
-        .catch((error) => {
+    // Only the badge waits for the weather. The guest directory can render independently.
+    const weatherPromise = fetchMountainViewWeather().catch(() => null);
+    const headlinesPromise = fetchBayAreaTopHeadlines().catch(() => null);
+    const snapshotPromise = process.env.CHECKIN_V2_ENABLED === 'false'
+        ? null
+        : getCheckInRepository().getSnapshot(todayPacificDateString()).catch((error) => {
             console.error('[check-in] Server snapshot unavailable; using client fallback', error);
             return null;
         });
-    const weather = await weatherPromise;
-    // Overlap the weather write with the snapshot query so persisting adds no latency.
-    const persistPromise = persistCheckInDayWeather(weather);
-    const headlinesPersistPromise = headlinesPromise.then(persistCheckInDayHeadlines);
-    const snapshot = await snapshotPromise;
-    await persistPromise;
-    await headlinesPersistPromise;
 
-    return <CheckInClient initialSnapshot={snapshot} initialWeather={weather} v2Enabled={snapshot !== null} />;
+    // Read request cookies during render. Server Components cannot read them inside after().
+    const client = await createClient().catch((error) => {
+        console.error('[check-in] Could not prepare daily reporting', error);
+        return null;
+    });
+    if (client) {
+        after(async () => {
+            await Promise.all([
+                weatherPromise.then(weather => persistCheckInDayWeather(client, weather)),
+                headlinesPromise.then(headlines => persistCheckInDayHeadlines(client, headlines)),
+            ]);
+        });
+    }
+
+    const snapshot = await snapshotPromise;
+    return <CheckInClient initialSnapshot={snapshot} weatherPromise={weatherPromise} v2Enabled={snapshot !== null} />;
 }

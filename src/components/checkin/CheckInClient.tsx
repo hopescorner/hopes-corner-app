@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useCallback, useEffect, useRef, useDeferredValue, useTransition, useSyncExternalStore } from 'react';
+import { Suspense, use, useState, useMemo, useCallback, useEffect, useRef, useDeferredValue, useTransition, useSyncExternalStore } from 'react';
 import { AlertTriangle, Search, UserPlus, X, Users } from 'lucide-react';
 import { useGuestsStore, Guest } from '@/stores/useGuestsStore';
 import { getGuestsMap } from '@/lib/utils/guestLookup';
@@ -70,13 +70,18 @@ type SortKey = 'firstName' | 'lastName' | null;
 type SortDirection = 'asc' | 'desc';
 type DuplicateCandidateIds = { firstGuestId: string; secondGuestId: string };
 
+function CheckInWeather({ forecast }: { forecast?: Promise<MountainViewWeather | null> }) {
+    const weather = forecast ? use(forecast) : null;
+    return <WeatherBadge initialWeather={weather} />;
+}
+
 export default function CheckInClient({
     initialSnapshot,
-    initialWeather = null,
+    weatherPromise,
     v2Enabled = true,
 }: {
     initialSnapshot?: CheckInSnapshot | null;
-    initialWeather?: MountainViewWeather | null;
+    weatherPromise?: Promise<MountainViewWeather | null>;
     v2Enabled?: boolean;
 }) {
     const { t, language, setLanguage } = useLanguage();
@@ -773,7 +778,9 @@ export default function CheckInClient({
                         <p className="text-sm text-slate-500 hidden md:block">
                             {new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
                         </p>
-                        <WeatherBadge initialWeather={initialWeather} />
+                        <Suspense fallback={null}>
+                            <CheckInWeather forecast={weatherPromise} />
+                        </Suspense>
                     </div>
                 </div>
                 <div className="flex flex-wrap items-center justify-start sm:justify-end gap-2">

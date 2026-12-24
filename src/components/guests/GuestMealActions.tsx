@@ -49,7 +49,7 @@ export function GuestMealActions({
 
     if (!todayMeal) {
         return (
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-2 flex-wrap max-sm:w-full max-sm:[&>button]:flex-1">
                 {[1, 2].map((count) => (
                     <button
                         key={count}

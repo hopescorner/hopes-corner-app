@@ -2,6 +2,13 @@ import { describe, expect, it, vi, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 
 const getSnapshot = vi.fn();
+const postResponse: Array<() => Promise<void>> = [];
+vi.mock('next/server', () => ({
+    after: (work: () => Promise<void>) => postResponse.push(work),
+}));
+async function finishResponse() {
+    await Promise.all(postResponse.splice(0).map(work => work()));
+}
 
 vi.mock('@/lib/checkin/server', () => ({
     getCheckInRepository: () => ({ getSnapshot }),
@@ -46,6 +53,25 @@ describe('check-in server page', () => {
         expect(screen.getByText('legacy fallback')).toBeDefined();
     });
 
+    it('returns guest data while both external feeds are still pending', async () => {
+        const weather = await import('@/lib/weather/mountainView');
+        const headlines = await import('@/lib/headlines/bayArea');
+        let finish!: (value: null) => void;
+        const stalled = new Promise<null>(resolve => { finish = resolve; });
+        vi.mocked(weather.fetchMountainViewWeather).mockReturnValueOnce(stalled);
+        vi.mocked(headlines.fetchBayAreaTopHeadlines).mockReturnValueOnce(stalled);
+        getSnapshot.mockResolvedValue({ directoryVersion: 'ready' });
+
+        try {
+            render(await CheckInPage());
+            expect(screen.getByText('ready')).toBeDefined();
+            expect(postResponse).toHaveLength(1);
+        } finally {
+            finish(null);
+            await finishResponse();
+        }
+    }, 2000);
+
     it('persists daily weather when the server fetch returns full daily data', async () => {
         const mountainView = await import('@/lib/weather/mountainView');
         vi.mocked(mountainView.fetchMountainViewWeather).mockResolvedValueOnce({
@@ -64,6 +90,8 @@ describe('check-in server page', () => {
 
         render(await CheckInPage());
 
+        expect(mountainView.saveDailyWeather).not.toHaveBeenCalled();
+        await finishResponse();
         expect(mountainView.saveDailyWeather).toHaveBeenCalledWith(
             expect.objectContaining({ date: '2026-07-19', tempHigh: 75, tempLow: 55 }),
             expect.anything()
@@ -76,7 +104,7 @@ describe('check-in server page', () => {
         getSnapshot.mockResolvedValue({ directoryVersion: 'directory-v2' });
 
         render(await CheckInPage());
-
+        await finishResponse();
         expect(mountainView.saveDailyWeather).not.toHaveBeenCalled();
     });
 
@@ -93,6 +121,8 @@ describe('check-in server page', () => {
 
         render(await CheckInPage());
 
+        expect(bayArea.saveDailyHeadlines).not.toHaveBeenCalled();
+        await finishResponse();
         expect(bayArea.saveDailyHeadlines).toHaveBeenCalledWith(
             '2026-07-19',
             expect.arrayContaining([expect.objectContaining({ headline: 'ICE surge expected in Bay Area' })]),
@@ -102,5 +132,6 @@ describe('check-in server page', () => {
 });
 
 afterEach(() => {
+    postResponse.length = 0;
     vi.clearAllMocks();
 });

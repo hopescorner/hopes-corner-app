@@ -894,7 +894,7 @@ function PureGuestCard({
                 <div
                     role="group"
                     aria-label={`Quick check-in actions for ${displayName}`}
-                    className="flex flex-wrap items-center gap-2 border-t border-slate-100 bg-slate-50/60 px-4 py-3 sm:px-5 dark:border-slate-800 dark:bg-slate-800/40"
+                    className="flex flex-wrap items-center gap-2 max-sm:[&>button]:flex-1 border-t border-slate-100 bg-slate-50/60 px-4 py-3 sm:px-5 dark:border-slate-800 dark:bg-slate-800/40"
                 >
                     <GuestMealActions
                         guest={guest}
