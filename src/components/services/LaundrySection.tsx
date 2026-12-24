@@ -2,7 +2,15 @@
 
 import { useState, useMemo, useCallback, useRef, useDeferredValue, useSyncExternalStore } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { WashingMachine, Clock, Wind, Package, CheckCircle, Trash2, User, Timer, Edit3, Save, ChevronDown, ChevronUp, GripVertical, AlertTriangle, CalendarDays } from 'lucide-react';
+import { WashingMachine, Clock, Package, CheckCircle, Trash2, User, Timer, Edit3, Save, ChevronDown, ChevronUp, GripVertical, AlertTriangle, CalendarDays } from 'lucide-react';
+import {
+    ClockTabIcon,
+    WasherTabIcon,
+    WindTabIcon,
+    PackageTabIcon,
+    CheckCircleTabIcon,
+} from '@/components/icons/TabIcons';
+import { useLaundrySwimlaneActivity } from './useLaundrySwimlaneActivity';
 import {
     DndContext,
     DragOverlay,
@@ -39,18 +47,18 @@ import { ServiceDayNote } from './ServiceDayNote';
 import { useSession } from 'next-auth/react';
 
 const STATUS_COLUMNS = [
-    { id: 'waiting', title: 'Waiting', icon: Clock, color: 'text-amber-800', bg: 'bg-amber-50', border: 'border-amber-200', badgeClass: 'bg-amber-100 text-amber-700' },
-    { id: 'washer', title: 'In Washer', icon: WashingMachine, color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200', badgeClass: 'bg-blue-100 text-blue-700' },
-    { id: 'dryer', title: 'In Dryer', icon: Wind, color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200', badgeClass: 'bg-emerald-100 text-emerald-700' },
-    { id: 'done', title: 'Ready', icon: Package, color: 'text-emerald-700', bg: 'bg-emerald-50', border: 'border-emerald-200', badgeClass: 'bg-emerald-100 text-emerald-700' },
-    { id: 'picked_up', title: 'Picked Up', icon: CheckCircle, color: 'text-slate-500', bg: 'bg-slate-50', border: 'border-slate-200', badgeClass: 'bg-slate-100 text-slate-700' },
+    { id: 'waiting', title: 'Waiting', icon: ClockTabIcon, color: 'text-amber-800', bg: 'bg-amber-50', border: 'border-amber-200', badgeClass: 'bg-amber-100 text-amber-700' },
+    { id: 'washer', title: 'In Washer', icon: WasherTabIcon, color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200', badgeClass: 'bg-blue-100 text-blue-700' },
+    { id: 'dryer', title: 'In Dryer', icon: WindTabIcon, color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200', badgeClass: 'bg-emerald-100 text-emerald-700' },
+    { id: 'done', title: 'Ready', icon: PackageTabIcon, color: 'text-emerald-700', bg: 'bg-emerald-50', border: 'border-emerald-200', badgeClass: 'bg-emerald-100 text-emerald-700' },
+    { id: 'picked_up', title: 'Picked Up', icon: CheckCircleTabIcon, color: 'text-slate-500', bg: 'bg-slate-50', border: 'border-slate-200', badgeClass: 'bg-slate-100 text-slate-700' },
 ];
 
 const OFFSITE_STATUS_COLUMNS = [
-    { id: 'pending', title: 'Pending', icon: Clock, color: 'text-amber-800', bg: 'bg-amber-50', border: 'border-amber-200', badgeClass: 'bg-amber-100 text-amber-700' },
-    { id: 'transported', title: 'Transported', icon: Package, color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200', badgeClass: 'bg-blue-100 text-blue-700' },
-    { id: 'returned', title: 'Returned', icon: CheckCircle, color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200', badgeClass: 'bg-emerald-100 text-emerald-700' },
-    { id: 'offsite_picked_up', title: 'Picked Up', icon: CheckCircle, color: 'text-emerald-700', bg: 'bg-emerald-50', border: 'border-emerald-200', badgeClass: 'bg-emerald-100 text-emerald-700' },
+    { id: 'pending', title: 'Pending', icon: ClockTabIcon, color: 'text-amber-800', bg: 'bg-amber-50', border: 'border-amber-200', badgeClass: 'bg-amber-100 text-amber-700' },
+    { id: 'transported', title: 'Transported', icon: PackageTabIcon, color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200', badgeClass: 'bg-blue-100 text-blue-700' },
+    { id: 'returned', title: 'Returned', icon: CheckCircleTabIcon, color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200', badgeClass: 'bg-emerald-100 text-emerald-700' },
+    { id: 'offsite_picked_up', title: 'Picked Up', icon: CheckCircleTabIcon, color: 'text-emerald-700', bg: 'bg-emerald-50', border: 'border-emerald-200', badgeClass: 'bg-emerald-100 text-emerald-700' },
 ];
 
 /**
@@ -79,8 +87,8 @@ const formatTimeElapsed = (isoTimestamp: string | null, nowMs: number): string |
 
 export function LaundrySection() {
     useServiceScrollPosition('laundry');
-    const { laundryRecords, updateLaundryStatus, cancelMultipleLaundry, addLaundryRecord, getLaundryWeeklyUsage } = useServicesStore(useShallow((s) => ({
-        laundryRecords: s.laundryRecords, updateLaundryStatus: s.updateLaundryStatus, cancelMultipleLaundry: s.cancelMultipleLaundry, addLaundryRecord: s.addLaundryRecord, getLaundryWeeklyUsage: s.getLaundryWeeklyUsage,
+    const { laundryRecords, updateLaundryStatus, cancelMultipleLaundry, addLaundryRecord, getLaundryWeeklyUsage, isLoaded } = useServicesStore(useShallow((s) => ({
+        laundryRecords: s.laundryRecords, updateLaundryStatus: s.updateLaundryStatus, cancelMultipleLaundry: s.cancelMultipleLaundry, addLaundryRecord: s.addLaundryRecord, getLaundryWeeklyUsage: s.getLaundryWeeklyUsage, isLoaded: s.isLoaded,
     })));
     const now = useServiceClock();
     const { guests } = useGuestsStore(useShallow((s) => ({ guests: s.guests })));
@@ -130,6 +138,7 @@ export function LaundrySection() {
         legacyLaundry.sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
         return { activeLaundry, legacyLaundry, pendingOnsiteLaundry, readyCount };
     }, [laundryRecords, selectedDate, isViewingPast, today]);
+    const swimlaneActivity = useLaundrySwimlaneActivity(activeLaundry, selectedDate, isLoaded !== false);
 
     const guestMap = useMemo(() => getGuestsMap(guests), [guests]);
     const matchesSearch = useCallback((record: LaundryRecord) => {
@@ -561,7 +570,9 @@ export function LaundrySection() {
                     >
                     <div className={cn("flex gap-4 overflow-x-auto pb-6 -mx-4 px-4 scrollbar-hide", query && "flex-wrap")}>
                         {STATUS_COLUMNS.filter((column) => query || showPickedUp || isViewingPast || column.id !== 'picked_up').map((column) => {
-                            const columnRecords = groupedLaundry[`onsite:${column.id}`] || [];
+                            const laneKey = `onsite:${column.id}`;
+                            const laneState = swimlaneActivity[laneKey];
+                            const columnRecords = groupedLaundry[laneKey] || [];
                             const Icon = column.icon;
 
                             return (
@@ -578,7 +589,13 @@ export function LaundrySection() {
                                 >
                                     <div className="flex items-center justify-between mb-4">
                                         <div className="flex items-center gap-2">
-                                            <Icon size={18} className={column.color} />
+                                            <Icon
+                                                key={laneState?.pulse ?? 0}
+                                                size={18}
+                                                active={Boolean(laneState?.active)}
+                                                className={column.color}
+                                                data-testid={`laundry-swimlane-icon-${laneKey}`}
+                                            />
                                             <h3 className={cn("font-bold text-sm", column.color)}>
                                                 {column.title}
                                             </h3>
@@ -780,7 +797,9 @@ export function LaundrySection() {
                     >
                     <div className={cn("flex gap-4 overflow-x-auto pb-6 -mx-4 px-4 scrollbar-hide", query && "flex-wrap")}>
                         {OFFSITE_STATUS_COLUMNS.filter((column) => query || showPickedUp || isViewingPast || column.id !== 'offsite_picked_up').map((column) => {
-                            const columnRecords = groupedLaundry[`offsite:${column.id}`] || [];
+                            const laneKey = `offsite:${column.id}`;
+                            const laneState = swimlaneActivity[laneKey];
+                            const columnRecords = groupedLaundry[laneKey] || [];
                             const Icon = column.icon;
 
                             return (
@@ -797,7 +816,13 @@ export function LaundrySection() {
                                 >
                                     <div className="flex items-center justify-between mb-4">
                                         <div className="flex items-center gap-2">
-                                            <Icon size={18} className={column.color} />
+                                            <Icon
+                                                key={laneState?.pulse ?? 0}
+                                                size={18}
+                                                active={Boolean(laneState?.active)}
+                                                className={column.color}
+                                                data-testid={`laundry-swimlane-icon-${laneKey}`}
+                                            />
                                             <h3 className={cn("font-bold text-sm", column.color)}>
                                                 {column.title}
                                             </h3>

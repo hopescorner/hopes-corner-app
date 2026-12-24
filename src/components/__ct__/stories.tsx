@@ -796,6 +796,7 @@ export function LaundrySectionStory({
     });
 
     useServicesStore.setState({
+      isLoaded: true,
       laundryRecords: laundryRecords as any,
       updateLaundryStatus: (async (id: string, status: string) => {
         useServicesStore.setState((state) => ({ laundryRecords: state.laundryRecords.map((record) => record.id === id ? { ...record, status } : record) }));

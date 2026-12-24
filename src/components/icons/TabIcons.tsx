@@ -6,13 +6,14 @@ interface TabIconProps {
     className?: string;
     /** Plays the icon's little scene each time this turns on (see tab-icons.css). */
     active?: boolean;
+    'data-testid'?: string;
 }
 
 // Geometry comes from Lucide (ISC). It is inlined so each moving part can carry
 // its own `ti-*` class. `extras` only exist for the animation, so they are
 // rendered only while active and are invisible at rest.
 function createTabIcon(name: string, parts: ReactNode, extras?: ReactNode) {
-    function TabIcon({ size = 24, className, active = false }: TabIconProps) {
+    function TabIcon({ size = 24, className, active = false, 'data-testid': testId }: TabIconProps) {
         return (
             <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -26,7 +27,8 @@ function createTabIcon(name: string, parts: ReactNode, extras?: ReactNode) {
                 strokeLinejoin="round"
                 aria-hidden="true"
                 data-tab-icon={name}
-                className={cn('tab-icon shrink-0', active && 'tab-icon-active', className)}
+                data-testid={testId}
+                className={cn('tab-icon shrink-0 pointer-events-none', active && 'tab-icon-active', className)}
             >
                 {parts}
                 {active && extras}
@@ -174,4 +176,31 @@ export const DocumentTabIcon = createTabIcon('document', <>
 export const DownloadTabIcon = createTabIcon('download', <>
     <path className="ti-parcel" d="M12 15V3m-5 7 5 5 5-5" />
     <path className="ti-tray" d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+</>);
+
+export const ClockTabIcon = createTabIcon('clock', <g className="ti-clock-face">
+    <circle cx="12" cy="12" r="10" />
+    <path className="ti-clock-minute" d="M12 6v6" />
+    <path className="ti-clock-hour" d="m12 12 4 2" />
+</g>);
+
+export const WindTabIcon = createTabIcon('wind', <>
+    <path className="ti-gust" pathLength={1} d="M9.8 4.4A2 2 0 1 1 11 8H2" />
+    <path className="ti-gust ti-d1" pathLength={1} d="M17.5 8a2.5 2.5 0 1 1 2 4H2" />
+    <path className="ti-gust ti-d2" pathLength={1} d="M12.8 19.6A2 2 0 1 0 14 16H2" />
+</>);
+
+export const PackageTabIcon = createTabIcon('package', <g className="ti-box-pop">
+    <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
+    <path d="M12 22V12" />
+    <polyline points="3.29 7 12 12 20.71 7" />
+    <path d="m7.5 4.27 9 5.15" />
+</g>, <>
+    <path className="ti-extra ti-spark-left" d="M5 4v.01" />
+    <path className="ti-extra ti-spark-right" d="M19 4v.01" />
+</>);
+
+export const CheckCircleTabIcon = createTabIcon('check-circle', <>
+    <circle className="ti-check-ring" cx="12" cy="12" r="10" />
+    <path className="ti-check-mark" pathLength={1} d="m9 12 2 2 4-4" />
 </>);

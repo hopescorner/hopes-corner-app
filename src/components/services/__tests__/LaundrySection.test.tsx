@@ -454,4 +454,46 @@ describe('LaundrySection Component', () => {
             expect(screen.getByText(/Limit reached/i)).toBeTruthy();
         });
     });
+
+    describe('Swimlane Icon Animations', () => {
+        it('animates only the target swimlane icon on moves and bag edits, not on search filtering', () => {
+            const records = [
+                { id: 'l1', guestId: 'g1', status: 'waiting', time: '09:00-09:30', bagNumber: '1', date: '2026-01-08', laundryType: 'onsite', createdAt: '2026-01-08T09:00:00Z' },
+                { id: 'l2', guestId: 'g2', status: 'pending', time: '10:00-10:30', bagNumber: '2', date: '2026-01-08', laundryType: 'offsite', createdAt: '2026-01-08T10:00:00Z' },
+            ];
+            const setStore = (nextRecords: any[]) => {
+                const state = { ...defaultStoreData, isLoaded: true, laundryRecords: nextRecords };
+                mockUseServicesStore.mockReturnValue(state);
+                mockUseServicesStore.getState.mockReturnValue(state);
+            };
+            setStore(records);
+
+            const { rerender } = render(<LaundrySection />);
+            expect(screen.getByTestId('laundry-swimlane-icon-onsite:waiting')).not.toHaveClass('tab-icon-active');
+            expect(screen.getByTestId('laundry-swimlane-icon-onsite:washer')).not.toHaveClass('tab-icon-active');
+            expect(screen.getByTestId('laundry-swimlane-icon-offsite:transported')).not.toHaveClass('tab-icon-active');
+
+            fireEvent.change(screen.getByRole('searchbox', { name: 'Find laundry' }), { target: { value: 'Johnny' } });
+            expect(screen.getByTestId('laundry-swimlane-icon-onsite:waiting')).not.toHaveClass('tab-icon-active');
+            fireEvent.change(screen.getByRole('searchbox', { name: 'Find laundry' }), { target: { value: '' } });
+
+            setStore([
+                { ...records[0], status: 'washer' },
+                records[1],
+            ]);
+            rerender(<LaundrySection />);
+            expect(screen.getByTestId('laundry-swimlane-icon-onsite:washer')).toHaveClass('tab-icon-active');
+            expect(screen.getByTestId('laundry-swimlane-icon-onsite:waiting')).not.toHaveClass('tab-icon-active');
+            expect(screen.getByTestId('laundry-swimlane-icon-onsite:dryer')).not.toHaveClass('tab-icon-active');
+
+            setStore([
+                { ...records[0], status: 'washer', bagNumber: '12' },
+                { ...records[1], status: 'transported' },
+            ]);
+            rerender(<LaundrySection />);
+            expect(screen.getByTestId('laundry-swimlane-icon-onsite:washer')).toHaveClass('tab-icon-active');
+            expect(screen.getByTestId('laundry-swimlane-icon-offsite:transported')).toHaveClass('tab-icon-active');
+            expect(screen.getByTestId('laundry-swimlane-icon-offsite:pending')).not.toHaveClass('tab-icon-active');
+        });
+    });
 });

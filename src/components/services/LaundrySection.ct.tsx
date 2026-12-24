@@ -266,3 +266,44 @@ for (const width of [390, 1280]) {
     await expect(component.getByText('Johnny', { exact: true })).toHaveCount(0);
   });
 }
+
+test('swimlane icons animate on card moves', async ({ page, mount }) => {
+  const date = '2026-12-24';
+  await page.clock.setFixedTime(new Date(date + 'T09:00:00-08:00'));
+  await page.setViewportSize({ width: 1024, height: 768 });
+  const component = await mount(<LaundrySectionStory guests={guests} laundryRecords={[
+    { id: 'l1', guestId: 'g1', date, status: 'waiting', laundryType: 'onsite', time: '09:00', bagNumber: 'B12' },
+  ]} />);
+
+  const washerIcon = component.getByTestId('laundry-swimlane-icon-onsite:washer');
+  const dryerIcon = component.getByTestId('laundry-swimlane-icon-onsite:dryer');
+  const doneIcon = component.getByTestId('laundry-swimlane-icon-onsite:done');
+  await expect(washerIcon).not.toHaveClass(/tab-icon-active/);
+
+  await component.getByRole('button', { name: 'Start washer' }).click();
+  await expect(washerIcon).toHaveClass(/tab-icon-active/);
+  await expect(washerIcon.locator('.ti-drum')).toHaveCSS('animation-name', 'ti-unwind');
+
+  await component.getByRole('button', { name: 'Move to dryer' }).click();
+  await expect(dryerIcon).toHaveClass(/tab-icon-active/);
+  await expect(dryerIcon.locator('.ti-gust').first()).toHaveCSS('animation-name', 'ti-gust');
+
+  await component.getByRole('button', { name: 'Ready for pickup', exact: true }).click();
+  await expect(doneIcon).toHaveClass(/tab-icon-active/);
+  await expect(doneIcon.locator('.ti-box-pop')).toHaveCSS('animation-name', 'ti-box-pop');
+});
+
+test('swimlane icons respect prefers-reduced-motion: reduce', async ({ page, mount }) => {
+  const date = '2026-12-24';
+  await page.clock.setFixedTime(new Date(date + 'T09:00:00-08:00'));
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const component = await mount(<LaundrySectionStory guests={guests} laundryRecords={[
+    { id: 'l1', guestId: 'g1', date, status: 'waiting', laundryType: 'onsite', time: '09:00', bagNumber: 'B12' },
+  ]} />);
+
+  const washerIcon = component.getByTestId('laundry-swimlane-icon-onsite:washer');
+  await component.getByRole('button', { name: 'Start washer' }).click();
+  await expect(washerIcon).toHaveClass(/tab-icon-active/);
+  await expect(washerIcon.locator('.ti-drum')).toHaveCSS('animation-name', 'none');
+});
