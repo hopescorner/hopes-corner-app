@@ -188,9 +188,10 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
                                 onClick={(e) => {
                                     if (defaultNavItem) handleNavClick(e, defaultNavItem);
                                 }}
-                                className="inline-flex items-center p-1 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200"
+                                className="relative inline-flex items-center p-1 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200"
                             >
                                 <AppLogo
+                                    staffHeader
                                     alt="Hope's Corner logo"
                                     className="h-10 w-auto lg:h-12 short:h-9"
                                 />

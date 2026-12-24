@@ -2,7 +2,9 @@
 
 import { useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
-import { isChristmasLogoSeason } from '@/lib/seasonal';
+import { isChristmasLogoSeason, isNewYearServiceDay } from '@/lib/seasonal';
+import { todayPacificDateString } from '@/lib/utils/date';
+import { NewYearSpark } from './NewYearSpark';
 
 function subscribeToDateChange(notify: () => void) {
     const timer = window.setInterval(notify, 60_000);
@@ -18,15 +20,19 @@ interface AppLogoProps {
     width?: number;
     height?: number;
     className: string;
+    staffHeader?: boolean;
 }
 
-export function AppLogo({ alt = "Hope's Corner", width = 1000, height = 580, className }: AppLogoProps) {
-    const christmasSeason = useSyncExternalStore(subscribeToDateChange, isChristmasLogoSeason, () => false);
+export function AppLogo({ alt = "Hope's Corner", width = 1000, height = 580, className, staffHeader }: AppLogoProps) {
+    const date = useSyncExternalStore(subscribeToDateChange, todayPacificDateString, () => '');
     const [spriteStatus, setSpriteStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
 
-    if (!christmasSeason || spriteStatus === 'failed') {
+    if (!isChristmasLogoSeason(date) || spriteStatus === 'failed') {
         return (
-            <Image src="/hope-corner-logo-v2.svg" alt={alt} width={width} height={height} className={className} loading="eager" />
+            <>
+                <Image src="/hope-corner-logo-v2.svg" alt={alt} width={width} height={height} className={className} loading="eager" />
+                {staffHeader && isNewYearServiceDay(date) && <NewYearSpark />}
+            </>
         );
     }
 

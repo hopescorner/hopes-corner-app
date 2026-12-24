@@ -11,9 +11,13 @@
  */
 import { todayPacificDateString } from '@/lib/utils/date';
 
-export function isChristmasLogoSeason(): boolean {
-    const date = todayPacificDateString();
+export function isChristmasLogoSeason(date = todayPacificDateString()): boolean {
     return date >= '2026-12-05' && date <= '2026-12-27';
+}
+
+// Closed on New Year's Day. The first two services are Saturday and Monday.
+export function isNewYearServiceDay(date = todayPacificDateString()): boolean {
+    return date === '2027-01-02' || date === '2027-01-04';
 }
 
 export function isHalloweenSeason(date: Date = new Date()): boolean {

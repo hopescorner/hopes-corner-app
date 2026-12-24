@@ -63,3 +63,32 @@ for (const [season, date] of [['regular', '2026-09-01T19:00:00Z'], ['Christmas',
         });
     }
 }
+
+test('the New Year surprise stays inside the staff logo and leaves navigation usable', async ({ mount, page }) => {
+    await page.clock.install({ time: new Date('2027-01-02T17:00:00Z') });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.route('**/hope-corner-logo-v2.svg', route => route.fulfill({ path: 'public/hope-corner-logo-v2.svg' }));
+    await page.setViewportSize({ width: 375, height: 812 });
+    await mount(<MainLayoutStory />);
+
+    const logo = page.getByRole('link', { name: "Hope's Corner logo" });
+    const scene = logo.locator('svg');
+    const before = await logo.boundingBox();
+    await expect(scene).toHaveCount(0);
+    await page.clock.fastForward(15_000);
+    await expect(scene).toBeVisible();
+    await expect(scene).toHaveAttribute('aria-hidden', 'true');
+    await expect(scene).toHaveCSS('pointer-events', 'none');
+    expect(await logo.boundingBox()).toEqual(before);
+    expect(await scene.boundingBox()).toEqual(before);
+    await logo.click({ trial: true });
+
+    await page.clock.fastForward(5_000);
+    await expect(scene).toHaveCount(0);
+    await page.clock.fastForward(295_000);
+    await expect(scene).toBeVisible();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(scene).toBeHidden();
+    await page.clock.fastForward(300_000);
+    await expect(scene).toHaveCount(0);
+});
