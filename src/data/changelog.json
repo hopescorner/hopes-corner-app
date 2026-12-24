@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.44",
+    "date": "December 24, 2026",
+    "highlights": [
+      {
+        "type": "fix",
+        "title": "Holiday reports",
+        "description": "Dashboard and Services no longer show registration language percentages or suggest staffing based on them. Staff entered registrations for families, so the figures couldn’t show which languages guests used on the public form."
+      }
+    ]
+  },
+  {
     "version": "0.67.43",
     "date": "December 23, 2026",
     "highlights": [

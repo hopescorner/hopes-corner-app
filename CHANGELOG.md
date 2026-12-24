@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.44] - 2026-12-24
+
+### Fixed
+
+- **Holiday reports.** Dashboard and Services no longer show registration language percentages or suggest staffing based on them. Staff entered registrations for families, so the figures couldn’t show which languages guests used on the public form.
+
 ## [0.67.43] - 2026-12-23
 
 ### Added
