@@ -2,7 +2,7 @@
    They run once when a tab is selected and always finish on the resting icon.
    Origins are in the icons' 24x24 viewBox units. */
 .tab-icon { overflow: visible; }
-.tab-icon[data-tab-icon="bike"] { overflow: hidden; }
+.tab-icon[data-tab-icon="bike"], .tab-icon[data-tab-icon="truck"] { overflow: hidden; }
 .ti-extra { opacity: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -68,6 +68,9 @@
 
     .ti-check-ring { transform-origin: 12px 12px; animation: ti-check-ring 0.85s ease-out; }
     .ti-check-mark { animation: ti-draw 0.55s ease-out 0.18s backwards; }
+
+    .ti-truck-drive { animation: ti-ride 1.4s; }
+    .ti-truck-body { animation: ti-truck-bump 0.24s ease-in-out 5; }
   }
 }
 
@@ -212,4 +215,8 @@
   0%, 100% { transform: scale(1); }
   35% { transform: scale(1.12); }
   70% { transform: scale(0.96); }
+}
+@keyframes ti-truck-bump {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.9px); }
 }

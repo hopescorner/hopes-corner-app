@@ -9,6 +9,7 @@ import {
     WindTabIcon,
     PackageTabIcon,
     CheckCircleTabIcon,
+    TruckTabIcon,
 } from '@/components/icons/TabIcons';
 import { useLaundrySwimlaneActivity } from './useLaundrySwimlaneActivity';
 import {
@@ -56,7 +57,7 @@ const STATUS_COLUMNS = [
 
 const OFFSITE_STATUS_COLUMNS = [
     { id: 'pending', title: 'Pending', icon: ClockTabIcon, color: 'text-amber-800', bg: 'bg-amber-50', border: 'border-amber-200', badgeClass: 'bg-amber-100 text-amber-700' },
-    { id: 'transported', title: 'Transported', icon: PackageTabIcon, color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200', badgeClass: 'bg-blue-100 text-blue-700' },
+    { id: 'transported', title: 'Transported', icon: TruckTabIcon, color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200', badgeClass: 'bg-blue-100 text-blue-700' },
     { id: 'returned', title: 'Returned', icon: CheckCircleTabIcon, color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200', badgeClass: 'bg-emerald-100 text-emerald-700' },
     { id: 'offsite_picked_up', title: 'Picked Up', icon: CheckCircleTabIcon, color: 'text-emerald-700', bg: 'bg-emerald-50', border: 'border-emerald-200', badgeClass: 'bg-emerald-100 text-emerald-700' },
 ];

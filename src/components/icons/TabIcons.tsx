@@ -204,3 +204,13 @@ export const CheckCircleTabIcon = createTabIcon('check-circle', <>
     <circle className="ti-check-ring" cx="12" cy="12" r="10" />
     <path className="ti-check-mark" pathLength={1} d="m9 12 2 2 4-4" />
 </>);
+
+export const TruckTabIcon = createTabIcon('truck', <g className="ti-truck-drive">
+    <g className="ti-truck-body">
+        <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
+        <path d="M15 18H9" />
+        <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
+    </g>
+    <circle cx="17" cy="18" r="2" />
+    <circle cx="7" cy="18" r="2" />
+</g>, <path className="ti-extra ti-wind" d="M1 8h4M1 12h3" />);

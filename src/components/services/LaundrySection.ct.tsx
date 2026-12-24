@@ -273,12 +273,16 @@ test('swimlane icons animate on card moves', async ({ page, mount }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
   const component = await mount(<LaundrySectionStory guests={guests} laundryRecords={[
     { id: 'l1', guestId: 'g1', date, status: 'waiting', laundryType: 'onsite', time: '09:00', bagNumber: 'B12' },
+    { id: 'l2', guestId: 'g2', date, status: 'pending', laundryType: 'offsite', bagNumber: 'O07' },
   ]} />);
 
   const washerIcon = component.getByTestId('laundry-swimlane-icon-onsite:washer');
   const dryerIcon = component.getByTestId('laundry-swimlane-icon-onsite:dryer');
   const doneIcon = component.getByTestId('laundry-swimlane-icon-onsite:done');
+  const transportedIcon = component.getByTestId('laundry-swimlane-icon-offsite:transported');
   await expect(washerIcon).not.toHaveClass(/tab-icon-active/);
+  await expect(transportedIcon).toHaveAttribute('data-tab-icon', 'truck');
+  await expect(transportedIcon).not.toHaveClass(/tab-icon-active/);
 
   await component.getByRole('button', { name: 'Start washer' }).click();
   await expect(washerIcon).toHaveClass(/tab-icon-active/);
@@ -291,6 +295,10 @@ test('swimlane icons animate on card moves', async ({ page, mount }) => {
   await component.getByRole('button', { name: 'Ready for pickup', exact: true }).click();
   await expect(doneIcon).toHaveClass(/tab-icon-active/);
   await expect(doneIcon.locator('.ti-box-pop')).toHaveCSS('animation-name', 'ti-box-pop');
+
+  await component.getByRole('button', { name: 'Mark transported' }).click();
+  await expect(transportedIcon).toHaveClass(/tab-icon-active/);
+  await expect(transportedIcon.locator('.ti-truck-drive')).toHaveCSS('animation-name', 'ti-ride');
 });
 
 test('swimlane icons respect prefers-reduced-motion: reduce', async ({ page, mount }) => {
@@ -300,10 +308,16 @@ test('swimlane icons respect prefers-reduced-motion: reduce', async ({ page, mou
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const component = await mount(<LaundrySectionStory guests={guests} laundryRecords={[
     { id: 'l1', guestId: 'g1', date, status: 'waiting', laundryType: 'onsite', time: '09:00', bagNumber: 'B12' },
+    { id: 'l2', guestId: 'g2', date, status: 'pending', laundryType: 'offsite', bagNumber: 'O07' },
   ]} />);
 
   const washerIcon = component.getByTestId('laundry-swimlane-icon-onsite:washer');
+  const transportedIcon = component.getByTestId('laundry-swimlane-icon-offsite:transported');
   await component.getByRole('button', { name: 'Start washer' }).click();
   await expect(washerIcon).toHaveClass(/tab-icon-active/);
   await expect(washerIcon.locator('.ti-drum')).toHaveCSS('animation-name', 'none');
+
+  await component.getByRole('button', { name: 'Mark transported' }).click();
+  await expect(transportedIcon).toHaveClass(/tab-icon-active/);
+  await expect(transportedIcon.locator('.ti-truck-drive')).toHaveCSS('animation-name', 'none');
 });

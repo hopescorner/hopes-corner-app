@@ -471,6 +471,7 @@ describe('LaundrySection Component', () => {
             const { rerender } = render(<LaundrySection />);
             expect(screen.getByTestId('laundry-swimlane-icon-onsite:waiting')).not.toHaveClass('tab-icon-active');
             expect(screen.getByTestId('laundry-swimlane-icon-onsite:washer')).not.toHaveClass('tab-icon-active');
+            expect(screen.getByTestId('laundry-swimlane-icon-offsite:transported')).toHaveAttribute('data-tab-icon', 'truck');
             expect(screen.getByTestId('laundry-swimlane-icon-offsite:transported')).not.toHaveClass('tab-icon-active');
 
             fireEvent.change(screen.getByRole('searchbox', { name: 'Find laundry' }), { target: { value: 'Johnny' } });
