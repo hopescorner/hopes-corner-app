@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.67.47] - 2026-12-24
+
+### Improved
+
+- **Guest check-in.** The guest list opens without waiting for weather or headlines. On phones, meal buttons, Services and Details now fit in two even rows.
+- **Save confirmations.** A brief checkmark confirms a completed shower or a saved laundry step. The laundry message shows the new step beside Undo. Both icons stay still with Reduce Motion.
+
+### Fixed
+
+- **Shower search.** Search finds guests across all four lists and shows their place on the waitlist. Clear the search to return to your previous tab.
+- **Laundry search.** Searching by name or bag number now reveals picked-up loads, even when their section is closed.
+
 ## [0.67.46] - 2026-12-24
 
 ### Improved
