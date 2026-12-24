@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { X, Package, AlertCircle, CheckCircle, Loader2, Clock, Undo2, Check } from 'lucide-react';
-import { SHOWER_AMENITY_ITEMS as AMENITY_ITEMS } from './showerAmenityItems';
+import { SHOWER_AMENITY_ITEMS as AMENITY_ITEMS, SHOWER_AMENITY_BY_KEY } from './showerAmenityItems';
 import { motion, AnimatePresence } from 'framer-motion';
 import { WaiverBadge } from '@/components/ui/WaiverBadge';
 import { ServiceCardReminder } from '@/components/ui/ReminderIndicator';
@@ -116,15 +116,14 @@ export function ShowerDetailModal({ isOpen, onClose, record, guest, readOnly = f
     };
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm">
             <motion.div
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.95, opacity: 0 }}
-                className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col"
+                className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] max-h-[90dvh] overflow-hidden flex flex-col"
             >
-                {/* Header */}
-                <div className="p-6 border-b border-emerald-100 bg-emerald-50/50 flex items-center justify-between">
+                <div className="p-4 sm:p-6 border-b border-emerald-100 bg-emerald-50/50 flex items-center justify-between">
                     <div>
                         <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
                             {guest.preferredName || guest.name || 'Guest'}
@@ -132,6 +131,8 @@ export function ShowerDetailModal({ isOpen, onClose, record, guest, readOnly = f
                         <p className="text-sm text-slate-500 font-medium">Shower Details & Amenities</p>
                     </div>
                     <button
+                        type="button"
+                        aria-label="Close"
                         onClick={onClose}
                         className="min-h-11 min-w-11 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-all"
                     >
@@ -139,8 +140,7 @@ export function ShowerDetailModal({ isOpen, onClose, record, guest, readOnly = f
                     </button>
                 </div>
 
-                {/* Content */}
-                <div className="flex-1 overflow-y-auto p-6 space-y-6">
+                <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 sm:space-y-6">
                     {/* Reminders Section - Shows at top if guest has active reminders */}
                     <ServiceCardReminder guestId={guest.id} serviceType="shower" />
 
@@ -163,6 +163,7 @@ export function ShowerDetailModal({ isOpen, onClose, record, guest, readOnly = f
                         {/* Mark as Done Button - only show if not already done */}
                         {record.status !== 'done' && !readOnly ? (
                             <button
+                                type="button"
                                 onClick={handleMarkAsDone}
                                 disabled={markingDone}
                                 className={cn(
@@ -259,55 +260,76 @@ export function ShowerDetailModal({ isOpen, onClose, record, guest, readOnly = f
                     )}
 
                     <div>
-                        <h3 className="text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2">
-                            <Package className="text-emerald-700" size={20} />
+                        <h3 className="text-lg font-extrabold text-slate-900 mb-1 flex items-center gap-2">
+                            <Package className="text-emerald-700" size={20} aria-hidden="true" />
                             Amenities & Supplies
                         </h3>
+                        <p className="text-xs text-slate-600 mb-3">
+                            Tap an available supply to log it. Crossed-out items are on cooldown.
+                        </p>
 
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
                             {AMENITY_ITEMS.map((item) => {
                                 const availability = checkAvailability(guest.id, item.key);
                                 const isAvailable = availability.available;
                                 const isProcessing = localLoading === item.key;
-                                const Icon = item.icon;
 
                                 return (
                                     <button
                                         key={item.key}
+                                        type="button"
                                         onClick={() => handleGiveItem(item.key, item.label)}
                                         disabled={!isAvailable || isProcessing || isLoading}
                                         className={cn(
-                                            "flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all relative overflow-hidden",
+                                            "min-h-[124px] p-3 flex flex-col items-center justify-center rounded-xl border-2 transition-all relative overflow-hidden focus-visible:outline-2 focus-visible:outline-emerald-600",
                                             isAvailable
-                                                ? "bg-white border-slate-100 hover:border-emerald-200 hover:bg-emerald-50 hover:shadow-sm cursor-pointer active:scale-95"
-                                                : "bg-slate-100 border-slate-200 opacity-70 cursor-not-allowed"
+                                                ? "group bg-white border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/70 hover:shadow-sm cursor-pointer active:scale-[0.98]"
+                                                : "bg-slate-50 border-slate-200 cursor-not-allowed"
                                         )}
                                     >
-                                        {isProcessing ? (
-                                            <Loader2 className="animate-spin text-emerald-700 mb-1" size={item.size || 24} />
-                                        ) : (
-                                            <Icon 
-                                                size={item.size || 24} 
-                                                strokeWidth={item.strokeWidth}
-                                                className={cn("mb-1", isAvailable ? "text-emerald-700" : "text-slate-400")} 
-                                            />
-                                        )}
+                                        <span className="relative w-14 h-14 sm:w-16 sm:h-16 mb-1.5 flex items-center justify-center">
+                                            {isProcessing ? (
+                                                <Loader2 className="animate-spin text-emerald-700" size={28} aria-hidden="true" />
+                                            ) : (
+                                                <>
+                                                    <img
+                                                        src={item.imageSrc}
+                                                        alt=""
+                                                        width={64}
+                                                        height={64}
+                                                        decoding="async"
+                                                        aria-hidden="true"
+                                                        data-testid={`supply-image-${item.key}`}
+                                                        className={cn(
+                                                            "w-14 h-14 sm:w-16 sm:h-16 object-contain mix-blend-multiply pointer-events-none select-none transition-transform",
+                                                            isAvailable ? "group-hover:scale-105" : "grayscale opacity-50"
+                                                        )}
+                                                    />
+                                                    {!isAvailable && (
+                                                        <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                                                            <span className="block w-[90%] h-[3px] bg-red-600/85 -rotate-[30deg] rounded-full shadow-[0_0_0_1.5px_white]" />
+                                                        </span>
+                                                    )}
+                                                </>
+                                            )}
+                                        </span>
 
-                                        <span className={cn("font-bold text-sm", isAvailable ? "text-slate-900" : "text-slate-600")}>{item.label}</span>
+                                        <span className={cn("font-bold text-sm leading-tight text-center", isAvailable ? "text-slate-900" : "text-slate-600")}>
+                                            {item.label}
+                                        </span>
 
                                         {!isAvailable && availability.daysRemaining !== undefined && (
-                                            <span className="text-sm font-bold text-amber-600 mt-1 flex items-center gap-1">
-                                                <Clock size={10} /> {availability.daysRemaining}d left
+                                            <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-xs font-bold text-amber-800">
+                                                <Clock size={11} aria-hidden="true" /> {availability.daysRemaining}d left
                                             </span>
                                         )}
                                         {!isAvailable && availability.daysRemaining === undefined && (
-                                            <span className="text-sm text-slate-600 mt-1 font-medium">
+                                            <span className="mt-1.5 inline-flex items-center rounded-full bg-slate-200/80 px-2 py-0.5 text-xs font-semibold text-slate-700">
                                                 Limit reached
                                             </span>
                                         )}
-
                                         {isAvailable && (
-                                            <span className="text-sm text-slate-600 mt-1 font-medium">
+                                            <span className="mt-1 text-xs font-medium text-slate-600">
                                                 {item.limit}
                                             </span>
                                         )}
@@ -317,18 +339,30 @@ export function ShowerDetailModal({ isOpen, onClose, record, guest, readOnly = f
                         </div>
                     </div>
 
-                    {/* History Section (Recent items) */}
                     {guestItems.length > 0 && (
                         <div>
                             <h4 className="text-xs font-bold text-slate-600 uppercase tracking-widest mb-3">Recent Items Given</h4>
                             <div className="bg-white border border-slate-100 rounded-xl overflow-hidden divide-y divide-slate-50">
                                 {guestItems.slice(0, 5).map((item) => {
                                     const isUndoing = undoLoading === item.id;
-                                    
+                                    const amenity = SHOWER_AMENITY_BY_KEY.get(item.itemKey);
+
                                     return (
                                         <div key={item.id} className="px-4 py-2.5 flex items-center justify-between">
                                             <div className="flex items-center gap-2">
-                                                <CheckCircle size={14} className="text-emerald-500" />
+                                                {amenity ? (
+                                                    <img
+                                                        src={amenity.imageSrc}
+                                                        alt=""
+                                                        width={24}
+                                                        height={24}
+                                                        decoding="async"
+                                                        aria-hidden="true"
+                                                        className="w-6 h-6 object-contain mix-blend-multiply shrink-0"
+                                                    />
+                                                ) : (
+                                                    <CheckCircle size={14} className="text-emerald-500" aria-hidden="true" />
+                                                )}
                                                 <span className="capitalize font-bold text-slate-700 text-sm">
                                                     {item.itemKey.replace('_', ' ')}
                                                 </span>
@@ -338,6 +372,7 @@ export function ShowerDetailModal({ isOpen, onClose, record, guest, readOnly = f
                                                     {new Date(item.distributedAt).toLocaleDateString()}
                                                 </span>
                                                 <button
+                                                    type="button"
                                                     onClick={() => handleUndoItem(item.id, item.itemKey.replace('_', ' '))}
                                                     disabled={isUndoing || isLoading}
                                                     className={cn(

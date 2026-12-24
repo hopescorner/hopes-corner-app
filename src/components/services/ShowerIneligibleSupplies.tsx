@@ -10,19 +10,8 @@ interface Props {
     className?: string;
 }
 
-/**
- * Shows prominent unavailable-supply badges with a bold red slash for every
- * shower amenity the guest is currently ineligible for (cooldown not yet expired).
- * Renders nothing when the guest can receive everything, so staff can see
- * at a glance which supplies can still be handed out without opening the
- * amenities panel.
- */
 export function ShowerIneligibleSupplies({ guestId, className }: Props) {
     const checkAvailability = useItemsStore((s) => s.checkAvailability);
-    // Subscribe to the underlying history: the availability function
-    // reference never changes, so without this the badges compute once on
-    // mount (while history is still loading) and never update when the
-    // fetch resolves.
     const distributedItems = useItemsStore((s) => s.distributedItems);
 
     const ineligible = useMemo(() => {
@@ -45,12 +34,11 @@ export function ShowerIneligibleSupplies({ guestId, className }: Props) {
 
     return (
         <span
-            className={cn('inline-flex items-center gap-2 flex-wrap', className)}
+            className={cn('inline-flex items-center gap-1.5 flex-wrap', className)}
             aria-label="Unavailable supplies"
             data-testid={`ineligible-supplies-${guestId}`}
         >
             {ineligible.map(({ item, daysRemaining }) => {
-                const Icon = item.icon;
                 const label =
                     daysRemaining !== undefined
                         ? `${item.label} unavailable, ${daysRemaining}d left`
@@ -62,17 +50,32 @@ export function ShowerIneligibleSupplies({ guestId, className }: Props) {
                         aria-label={label}
                         title={label}
                         data-testid={`ineligible-supply-${item.key}`}
-                        className="relative inline-flex items-center justify-center w-8 h-8 rounded-lg bg-red-50 border-2 border-red-300 shadow-sm"
+                        className="inline-flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-lg bg-red-50 border border-red-300 shadow-2xs max-w-full"
                     >
-                        <Icon
-                            size={item.size ? 22 : 20}
-                            strokeWidth={item.strokeWidth ?? 2}
-                            className="text-slate-900"
+                        <span
                             aria-hidden="true"
-                        />
-                        <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                            <span className="block w-[135%] h-[3px] bg-red-600 -rotate-[30deg] rounded-full shadow-[0_0_0_1px_white]" />
+                            className="relative inline-flex items-center justify-center w-7 h-7 shrink-0 rounded-md bg-white border border-red-200 overflow-hidden"
+                        >
+                            <img
+                                src={item.imageSrc}
+                                alt=""
+                                width={24}
+                                height={24}
+                                decoding="async"
+                                className="w-6 h-6 object-contain mix-blend-multiply pointer-events-none select-none"
+                            />
+                            <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                                <span className="block w-[135%] h-[2.5px] bg-red-600 -rotate-[30deg] rounded-full shadow-[0_0_0_1px_white]" />
+                            </span>
                         </span>
+                        <span aria-hidden="true" className="text-xs font-bold text-red-900 leading-tight whitespace-nowrap">
+                            {item.label}
+                        </span>
+                        {daysRemaining !== undefined && (
+                            <span aria-hidden="true" className="text-[11px] font-extrabold text-red-700 leading-tight tabular-nums whitespace-nowrap">
+                                {daysRemaining}d
+                            </span>
+                        )}
                     </span>
                 );
             })}

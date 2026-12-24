@@ -35,6 +35,7 @@ import { useRemindersStore } from '@/stores/useRemindersStore';
 import { useItemsStore } from '@/stores/useItemsStore';
 import { useWaiverStore } from '@/stores/useWaiverStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
+import { useShowerGiftCardsStore } from '@/stores/useShowerGiftCardsStore';
 import { useHolidayStore } from '@/stores/useHolidayStore';
 import {
   saveHolidayStatusFilter,
@@ -693,6 +694,16 @@ export function ShowersSectionStory({
       isLoading: false,
       error: null,
       fetchItemsForGuests: (async () => {}) as any,
+      fetchItemsForGuest: (async () => {}) as any,
+    });
+
+    useShowerGiftCardsStore.setState({
+      records: [],
+      byGuestId: {},
+      isLoaded: true,
+      isLoading: false,
+      error: null,
+      loadForSeason: (async () => {}) as any,
     });
 
     useServicesStore.setState({

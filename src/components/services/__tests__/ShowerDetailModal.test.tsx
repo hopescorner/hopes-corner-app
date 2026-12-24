@@ -120,10 +120,26 @@ describe('ShowerDetailModal', () => {
             expect(screen.getByText('Tent')).toBeDefined();
         });
 
-        it('displays Sleeping Bag amenity with custom sleeping bag icon', () => {
+        it('displays Sleeping Bag amenity with custom sleeping bag illustration', () => {
             render(<ShowerDetailModal {...defaultProps} />);
             expect(screen.getByText('Sleeping Bag')).toBeDefined();
-            expect(screen.getByTestId('sleeping-bag-icon')).toBeDefined();
+            expect(screen.getByTestId('supply-image-sleeping_bag').getAttribute('src')).toBe('/images/supplies/sleeping-bag.webp');
+        });
+
+        it('renders custom WebP illustrations for all seven amenities', () => {
+            render(<ShowerDetailModal {...defaultProps} />);
+            const expected: Record<string, string> = {
+                tshirt: '/images/supplies/tshirt.webp',
+                jacket: '/images/supplies/jacket.webp',
+                tent: '/images/supplies/tent.webp',
+                sleeping_bag: '/images/supplies/sleeping-bag.webp',
+                backpack: '/images/supplies/backpack.webp',
+                flipflops: '/images/supplies/flip-flops.webp',
+                sweatpants: '/images/supplies/sweatpants.webp',
+            };
+            for (const [key, src] of Object.entries(expected)) {
+                expect(screen.getByTestId(`supply-image-${key}`).getAttribute('src')).toBe(src);
+            }
         });
 
         it('displays Backpack amenity with 30-day limit', () => {
@@ -181,7 +197,7 @@ describe('ShowerDetailModal', () => {
             expect(jacketButton?.hasAttribute('disabled')).toBe(true);
         });
 
-        it('shows days remaining when item is on cooldown', () => {
+        it('shows cooldown pill and red slash when item is on cooldown', () => {
             mockCheckAvailability.mockImplementation((_guestId: string, itemKey: string) => {
                 if (itemKey === 'jacket') {
                     return { available: false, daysRemaining: 15 };
@@ -192,6 +208,9 @@ describe('ShowerDetailModal', () => {
             render(<ShowerDetailModal {...defaultProps} />);
 
             expect(screen.getByText('15d left')).toBeDefined();
+            const jacketButton = screen.getByText('Jacket').closest('button');
+            expect(jacketButton?.hasAttribute('disabled')).toBe(true);
+            expect(jacketButton?.querySelector('.bg-red-600\\/85')).not.toBeNull();
         });
     });
 
@@ -294,15 +313,17 @@ describe('ShowerDetailModal', () => {
             });
         });
 
-        it('displays Recent Items Given section when items exist', () => {
+        it('displays Recent Items Given section with matching thumbnail including legacy flip_flops key', () => {
             const today = new Date().toISOString();
             mockDistributedItems = [
-                { id: 'item-1', guestId: 'guest-1', itemKey: 'flipflops', distributedAt: today, createdAt: today },
+                { id: 'item-1', guestId: 'guest-1', itemKey: 'flip_flops', distributedAt: today, createdAt: today },
             ];
 
             render(<ShowerDetailModal {...defaultProps} />);
 
             expect(screen.getByText('Recent Items Given')).toBeDefined();
+            const row = screen.getByText('flip flops').closest('div');
+            expect(row?.querySelector('img')?.getAttribute('src')).toBe('/images/supplies/flip-flops.webp');
         });
 
         it('shows undo buttons for all items regardless of date', () => {

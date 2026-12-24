@@ -18,7 +18,7 @@ describe('ShowerIneligibleSupplies', () => {
         expect(container.firstChild).toBeNull();
     });
 
-    it('shows prominent unavailable badge with bold red slash for a supply on cooldown', () => {
+    it('shows prominent unavailable badge with custom image, label, countdown, and red slash', () => {
         const recent = new Date();
         recent.setDate(recent.getDate() - 5);
         useItemsStore.setState({
@@ -31,15 +31,46 @@ describe('ShowerIneligibleSupplies', () => {
 
         const badge = screen.getByTestId('ineligible-supply-jacket');
         expect(badge).toBeDefined();
-        // Accessible label carries days remaining so staff know when it unlocks
         expect(badge.getAttribute('aria-label')).toMatch(/Jacket unavailable/i);
         expect(badge.getAttribute('aria-label')).toMatch(/10d left/);
-        // Prominent badge: larger tile, stronger contrast icon + bold strike line
-        expect(badge.querySelector('.text-slate-900')).not.toBeNull();
+        expect(badge.querySelector('img')?.getAttribute('src')).toBe('/images/supplies/jacket.webp');
         expect(badge.querySelector('.bg-red-600')).not.toBeNull();
-        expect(badge.className).toMatch(/w-8/);
-        expect(badge.className).toMatch(/h-8/);
+        expect(badge.textContent).toContain('Jacket');
+        expect(badge.textContent).toContain('10d');
         expect(badge.className).toMatch(/border-red-300/);
+    });
+
+    it('renders every supply key with its custom image and readable label when unavailable', () => {
+        const recent = new Date();
+        recent.setDate(recent.getDate() - 1);
+        const expected: Record<string, { label: string; src: string }> = {
+            tshirt: { label: 'T-Shirt', src: '/images/supplies/tshirt.webp' },
+            jacket: { label: 'Jacket', src: '/images/supplies/jacket.webp' },
+            tent: { label: 'Tent', src: '/images/supplies/tent.webp' },
+            sleeping_bag: { label: 'Sleeping Bag', src: '/images/supplies/sleeping-bag.webp' },
+            backpack: { label: 'Backpack', src: '/images/supplies/backpack.webp' },
+            flipflops: { label: 'Flip Flops', src: '/images/supplies/flip-flops.webp' },
+            sweatpants: { label: 'Sweatpants', src: '/images/supplies/sweatpants.webp' },
+        };
+
+        useItemsStore.setState({
+            distributedItems: Object.keys(expected).map((itemKey, idx) => ({
+                id: `i-${idx}`,
+                guestId: 'g1',
+                itemKey,
+                distributedAt: recent.toISOString(),
+                createdAt: recent.toISOString(),
+            })),
+        });
+
+        render(<ShowerIneligibleSupplies guestId="g1" />);
+
+        for (const [key, { label, src }] of Object.entries(expected)) {
+            const badge = screen.getByTestId(`ineligible-supply-${key}`);
+            expect(badge.querySelector('img')?.getAttribute('src')).toBe(src);
+            expect(badge.textContent).toContain(label);
+            expect(badge.querySelector('.bg-red-600')).not.toBeNull();
+        }
     });
 
     it('shows multiple ineligible supplies and hides eligible ones', () => {
