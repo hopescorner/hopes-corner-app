@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.45] - 2026-12-24
+
+### Improved
+
+- **Report loading screen.** A little printer now prints a colorful chart while your dashboard reports load. Reports open as soon as they’re ready. If you use Reduce Motion, the printer stays still.
+
 ## [0.67.44] - 2026-12-24
 
 ### Fixed
