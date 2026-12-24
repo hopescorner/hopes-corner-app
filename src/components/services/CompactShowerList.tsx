@@ -15,6 +15,8 @@ import { ReminderIndicator } from '@/components/ui/ReminderIndicator';
 import { cn } from '@/lib/utils/cn';
 import { formatSlotLabel } from '@/lib/utils/serviceSlots';
 import toast from 'react-hot-toast';
+import { ServiceSavedIcon } from './ServiceSavedIcon';
+import { getGuestsMap } from '@/lib/utils/guestLookup';
 
 interface Props {
     records: any[];
@@ -50,8 +52,9 @@ const ShowerListRow = memo(({ record, guestId, guestName, housingStatus, onGuest
         setIsUpdating(true);
         try {
             const ok = await updateShowerStatus(record.id, newStatus);
-            if (ok) toast.success(newStatus === 'done' ? 'Shower completed' : 'Status updated');
-            else toast.error('Failed to update status');
+            if (!ok) toast.error('Failed to update status');
+            else if (newStatus === 'done') toast.success('Shower completed', { icon: <ServiceSavedIcon service="shower" /> });
+            else toast.success('Status updated');
         } catch {
             toast.error('Failed to update status');
         } finally {
@@ -222,13 +225,7 @@ const CompactShowerList = memo(({ records, onGuestClick, readOnly = false, waitl
     const fetchItemsForGuests = useItemsStore((s) => s.fetchItemsForGuests);
     const giftCardsByGuestId = useShowerGiftCardsStore((s) => s.byGuestId);
 
-    const guestMap = useMemo(() => {
-        const map = new Map<string, (typeof guests)[number]>();
-        for (const guest of guests) {
-            if (guest?.id) map.set(guest.id, guest);
-        }
-        return map;
-    }, [guests]);
+    const guestMap = getGuestsMap(guests);
 
     const visibleGuestIdsKey = useMemo(() => {
         const ids = new Set<string>();

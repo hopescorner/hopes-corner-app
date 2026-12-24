@@ -16,7 +16,7 @@ import {
     type DragOverEvent,
 } from '@dnd-kit/core';
 import { useDroppable, useDraggable } from '@dnd-kit/core';
-import { useServicesStore } from '@/stores/useServicesStore';
+import { useServicesStore, type LaundryRecord } from '@/stores/useServicesStore';
 import { useGuestsStore } from '@/stores/useGuestsStore';
 import { getGuestsMap } from '@/lib/utils/guestLookup';
 import { todayPacificDateString, pacificDateStringFrom, formatDateForDisplay } from '@/lib/utils/date';
@@ -98,7 +98,6 @@ export function LaundrySection() {
     const [backfillBagNumber, setBackfillBagNumber] = useState('');
     const [isAddingBackfill, setIsAddingBackfill] = useState(false);
     const [showAddForm, setShowAddForm] = useState(false);
-    const [showLegacySection, setShowLegacySection] = useState(true);
 
     // Check if user is admin/staff
     const userRole = (session?.user as any)?.role || '';
@@ -107,51 +106,52 @@ export function LaundrySection() {
     // Check if viewing historical data
     const isViewingPast = selectedDate !== today;
 
-    // Filter logic depends on whether viewing historical data or current
-    const activeLaundry = useMemo(() => {
-        if (isViewingPast) {
-            // When viewing past, show all records from that specific date
-            return laundryRecords.filter(r => pacificDateStringFrom(r.date) === selectedDate);
+    // Classify the history once per data/date change. Typing and dragging only
+    // need the selected day's loads and outstanding pickups.
+    const { activeLaundry, legacyLaundry, pendingOnsiteLaundry, readyCount } = useMemo(() => {
+        const activeLaundry: LaundryRecord[] = [];
+        const legacyLaundry: LaundryRecord[] = [];
+        const pendingOnsiteLaundry: LaundryRecord[] = [];
+        let readyCount = 0;
+        for (const record of laundryRecords) {
+            const day = record.dateKey || pacificDateStringFrom(record.date);
+            if (day === selectedDate) {
+                activeLaundry.push(record);
+                if (!isViewingPast && (!record.laundryType || record.laundryType === 'onsite') && record.status === 'waiting') {
+                    pendingOnsiteLaundry.push(record);
+                }
+            } else if (!isViewingPast && day < today && !['picked_up', 'offsite_picked_up', 'cancelled'].includes(record.status)) {
+                legacyLaundry.push(record);
+            } else {
+                continue;
+            }
+            if (record.status === 'done' || record.status === 'returned') readyCount++;
         }
-
-        // Current view: only today's records
-        return laundryRecords.filter(r => pacificDateStringFrom(r.date) === today);
+        legacyLaundry.sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
+        return { activeLaundry, legacyLaundry, pendingOnsiteLaundry, readyCount };
     }, [laundryRecords, selectedDate, isViewingPast, today]);
 
-    // Legacy laundry: past-day records still needing pickup (not completed/cancelled)
-    // Sorted oldest-first so the most urgent items surface at the top
-    const legacyLaundry = useMemo(() => {
-        if (isViewingPast) return [];
-        const completedStatuses = new Set(['picked_up', 'offsite_picked_up', 'cancelled']);
-        return laundryRecords
-            .filter(r => {
-                const recordDate = pacificDateStringFrom(r.date);
-                return recordDate < today && !completedStatuses.has(r.status);
-            })
-            .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-    }, [laundryRecords, isViewingPast, today]);
-
     const guestMap = useMemo(() => getGuestsMap(guests), [guests]);
-    const readyCount = [...activeLaundry, ...legacyLaundry].filter((record) => record.status === 'done' || record.status === 'returned').length;
-    const matchesSearch = useCallback((record: any) => {
+    const matchesSearch = useCallback((record: LaundryRecord) => {
         if (readyOnly && record.status !== 'done' && record.status !== 'returned') return false;
+        if (!query) return true;
         const guest = guestMap.get(record.guestId);
-        return !query || [guest?.name, guest?.preferredName, guest?.firstName, guest?.lastName, record.bagNumber].join(' ').toLowerCase().includes(query);
+        return [guest?.name, guest?.preferredName, guest?.firstName, guest?.lastName, record.bagNumber].join(' ').toLowerCase().includes(query);
     }, [guestMap, query, readyOnly]);
-    const groupedLaundry = useMemo(() => {
-        const groups: Record<string, any[]> = {};
-        for (const record of activeLaundry) {
-            if (!matchesSearch(record)) continue;
-            const type = record.laundryType === 'offsite' ? 'offsite' : 'onsite';
-            const status = type === 'offsite' && record.status === 'waiting' ? 'pending' : record.status;
-            (groups[`${type}:${status}`] ??= []).push(record);
-        }
-        for (const records of Object.values(groups)) records.sort((a, b) => (a.time || '').localeCompare(b.time || '') || (a.createdAt || '').localeCompare(b.createdAt || ''));
-        return groups;
-    }, [activeLaundry, matchesSearch]);
+    const visibleLaundry = useMemo(() => activeLaundry.filter(matchesSearch), [activeLaundry, matchesSearch]);
     const visibleLegacyLaundry = useMemo(() => legacyLaundry.filter(matchesSearch), [legacyLaundry, matchesSearch]);
-    const onsiteLaundry = activeLaundry.filter(r => (r.laundryType === 'onsite' || !r.laundryType) && matchesSearch(r));
-    const offsiteLaundry = activeLaundry.filter(r => r.laundryType === 'offsite' && matchesSearch(r));
+    const { groupedLaundry, onsiteCount, offsiteCount } = useMemo(() => {
+        const groupedLaundry: Record<string, LaundryRecord[]> = {};
+        let offsiteCount = 0;
+        for (const record of visibleLaundry) {
+            const type = record.laundryType === 'offsite' ? 'offsite' : 'onsite';
+            if (type === 'offsite') offsiteCount++;
+            const status = type === 'offsite' && record.status === 'waiting' ? 'pending' : record.status;
+            (groupedLaundry[`${type}:${status}`] ??= []).push(record);
+        }
+        for (const records of Object.values(groupedLaundry)) records.sort((a, b) => (a.time || '').localeCompare(b.time || '') || (a.createdAt || '').localeCompare(b.createdAt || ''));
+        return { groupedLaundry, onsiteCount: visibleLaundry.length - offsiteCount, offsiteCount };
+    }, [visibleLaundry]);
 
     const selectedDateLaundrySlots = useMemo(() => {
         const selectedDateObject = new Date(`${selectedDate}T12:00:00`);
@@ -175,12 +175,6 @@ export function LaundrySection() {
         return getLaundryWeeklyUsage(backfillGuestId, selectedDate);
     }, [backfillGuestId, selectedDate, getLaundryWeeklyUsage, laundryRecords]);
     const backfillWeeklyLimitReached = !!backfillWeeklyUsage?.limitReached;
-
-    // Calculate pending on-site laundry for End Service Day (only 'waiting' status, only for today)
-    const todaysRecords = laundryRecords.filter(r => pacificDateStringFrom(r.date) === today);
-    const pendingOnsiteLaundry = todaysRecords.filter(r =>
-        (r.laundryType === 'onsite' || !r.laundryType) && r.status === 'waiting'
-    );
 
     const handleEndLaundryDay = async () => {
         if (pendingOnsiteLaundry.length === 0) {
@@ -412,7 +406,7 @@ export function LaundrySection() {
                             </button>
                         </div>
                         <span className="hidden bg-slate-100 text-slate-700 font-bold px-3 py-1 rounded-full text-sm md:inline">
-                            {onsiteLaundry.length} on-site
+                            {onsiteCount} on-site
                         </span>
                     </div>
                 </div>
@@ -424,7 +418,7 @@ export function LaundrySection() {
                     </label>
                     <button type="button" aria-pressed={readyOnly} onClick={() => setReadyOnly(!readyOnly)} className={cn("min-h-11 grow rounded-lg border px-2 text-sm font-bold md:grow-0 md:px-3", readyOnly ? "bg-emerald-700 text-white border-emerald-700" : "bg-emerald-50 text-emerald-800 border-emerald-200")}>Ready for pickup ({readyCount})</button>
                     {(search || readyOnly) && <button type="button" onClick={() => { setSearch(''); setReadyOnly(false); }} className="min-h-11 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700">Clear filters</button>}
-                    {viewMode === 'kanban' && <button type="button" aria-pressed={showPickedUp} onClick={() => setShowPickedUp(!showPickedUp)} className="min-h-11 min-w-11 rounded-lg border px-4 text-base font-medium">{showPickedUp ? 'Hide picked up' : 'Show picked up'}</button>}
+                    {viewMode === 'kanban' && !query && <button type="button" aria-pressed={showPickedUp} onClick={() => setShowPickedUp(!showPickedUp)} className="min-h-11 min-w-11 rounded-lg border px-4 text-base font-medium">{showPickedUp ? 'Hide picked up' : 'Show picked up'}</button>}
                     <button type="button" onClick={() => setViewMode('auto')} aria-pressed={viewPreference === 'auto'} className="min-h-11 grow rounded-lg border border-slate-300 px-2 text-sm font-medium text-slate-700 aria-pressed:bg-slate-100 md:grow-0 md:px-4">Auto layout</button>
                 </div>
 
@@ -553,17 +547,20 @@ export function LaundrySection() {
             <div className="space-y-4">
                 <ServiceDayNote date={selectedDate} serviceType="laundry" />
 
+                {query && !visibleLaundry.length && !visibleLegacyLaundry.length && (
+                    <p role="status" className="rounded-xl border border-slate-200 bg-white p-6 text-center font-medium text-slate-700">No matching laundry bookings</p>
+                )}
                 {viewMode === 'list' ? (
-                    <CompactLaundryList readyOnly={readyOnly} viewDate={selectedDate} search={query} readOnly={isViewingPast} showOffsiteInitially />
-                ) : (
+                    <CompactLaundryList records={visibleLaundry} readyOnly={readyOnly} viewDate={selectedDate} search={query} readOnly={isViewingPast} showOffsiteInitially />
+                ) : (!query || onsiteCount > 0) && (
                     <DndContext
                         sensors={sensors}
                         collisionDetection={closestCenter}
                         onDragStart={handleDragStart}
                         onDragEnd={handleDragEnd}
                     >
-                    <div className="flex gap-4 overflow-x-auto pb-6 -mx-4 px-4 scrollbar-hide">
-                        {STATUS_COLUMNS.filter((column) => showPickedUp || isViewingPast || column.id !== 'picked_up').map((column) => {
+                    <div className={cn("flex gap-4 overflow-x-auto pb-6 -mx-4 px-4 scrollbar-hide", query && "flex-wrap")}>
+                        {STATUS_COLUMNS.filter((column) => query || showPickedUp || isViewingPast || column.id !== 'picked_up').map((column) => {
                             const columnRecords = groupedLaundry[`onsite:${column.id}`] || [];
                             const Icon = column.icon;
 
@@ -572,7 +569,8 @@ export function LaundrySection() {
                                     key={column.id}
                                     columnId={column.id}
                                     className={cn(
-                                        "flex-shrink-0 w-56 lg:flex-1 lg:min-w-[180px] rounded-xl border-2 p-4 min-h-[400px] flex flex-col transition-colors",
+                                        "flex-shrink-0 w-56 lg:flex-1 lg:min-w-[180px] rounded-xl border-2 p-4 flex flex-col transition-colors",
+                                        query ? "grow min-h-28" : "min-h-[400px]",
                                         column.bg,
                                         column.border,
                                         activeId && activeRecord?.status !== column.id && "ring-2 ring-offset-2 ring-blue-200"
@@ -605,7 +603,7 @@ export function LaundrySection() {
                                                     isUpdating={updatingIds.has(record.id)} now={now}
                                                 />
                                             ))}
-                                            {columnRecords.length === 0 && (
+                                            {!query && columnRecords.length === 0 && (
                                                 <div className="py-12 text-center">
                                                     <Icon size={32} className="mx-auto text-slate-200/50 mb-2" />
                                                     <p className="text-sm font-bold text-slate-600 uppercase tracking-widest">No laundry</p>
@@ -761,7 +759,7 @@ export function LaundrySection() {
             )}
 
             {/* Off-site Laundry Kanban */}
-            {viewMode === 'kanban' && <div className="space-y-4">
+            {viewMode === 'kanban' && (!query || offsiteCount > 0) && <div className="space-y-4">
                     <div className="flex items-center justify-between">
                         <div>
                             <h2 className="text-xl font-extrabold text-slate-900 flex items-center gap-3">
@@ -770,7 +768,7 @@ export function LaundrySection() {
                             <p className="text-sm text-slate-500 font-medium">Track laundry sent to external facility</p>
                         </div>
                         <span className="bg-slate-100 text-slate-700 font-bold px-3 py-1 rounded-full text-sm">
-                            {offsiteLaundry.length} total
+                            {offsiteCount} total
                         </span>
                     </div>
 
@@ -780,8 +778,8 @@ export function LaundrySection() {
                         onDragStart={handleDragStart}
                         onDragEnd={handleDragEnd}
                     >
-                    <div className="flex gap-4 overflow-x-auto pb-6 -mx-4 px-4 scrollbar-hide">
-                        {OFFSITE_STATUS_COLUMNS.filter((column) => showPickedUp || isViewingPast || column.id !== 'offsite_picked_up').map((column) => {
+                    <div className={cn("flex gap-4 overflow-x-auto pb-6 -mx-4 px-4 scrollbar-hide", query && "flex-wrap")}>
+                        {OFFSITE_STATUS_COLUMNS.filter((column) => query || showPickedUp || isViewingPast || column.id !== 'offsite_picked_up').map((column) => {
                             const columnRecords = groupedLaundry[`offsite:${column.id}`] || [];
                             const Icon = column.icon;
 
@@ -790,7 +788,8 @@ export function LaundrySection() {
                                     key={column.id}
                                     columnId={column.id}
                                     className={cn(
-                                        "flex-shrink-0 w-64 xl:flex-1 xl:min-w-[240px] rounded-xl border-2 p-4 min-h-[400px] flex flex-col transition-colors",
+                                        "flex-shrink-0 w-64 xl:flex-1 xl:min-w-[240px] rounded-xl border-2 p-4 flex flex-col transition-colors",
+                                        query ? "grow min-h-28" : "min-h-[400px]",
                                         column.bg,
                                         column.border,
                                         activeId && activeRecord?.status !== column.id && "ring-2 ring-offset-2 ring-blue-200"
@@ -823,7 +822,7 @@ export function LaundrySection() {
                                                     isUpdating={updatingIds.has(record.id)} now={now}
                                                 />
                                             ))}
-                                            {columnRecords.length === 0 && (
+                                            {!query && columnRecords.length === 0 && (
                                                 <div className="py-12 text-center">
                                                     <Icon size={32} className="mx-auto text-slate-200/50 mb-2" />
                                                     <p className="text-sm font-bold text-slate-600 uppercase tracking-widest">No laundry</p>

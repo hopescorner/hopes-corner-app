@@ -139,11 +139,14 @@ describe('iPad service workflows', () => {
 
     it('preserves the shower search and filter after switching away and back', () => {
         const first = render(<ShowersSection />);
+        fireEvent.click(screen.getByRole('button', { name: /completed/i }));
         fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Johnny' } });
-        fireEvent.click(screen.getAllByRole('button', { name: /completed/i })[0]);
         first.unmount();
         render(<ShowersSection />);
         expect(screen.getByRole('searchbox')).toHaveValue('Johnny');
+        expect(screen.getByText('Johnny')).toBeVisible();
+        fireEvent.click(screen.getByRole('button', { name: 'Clear shower search' }));
+        expect(screen.getByRole('button', { name: /completed/i })).toHaveAttribute('aria-pressed', 'true');
         expect(screen.queryByText('Johnny')).not.toBeInTheDocument();
     });
 

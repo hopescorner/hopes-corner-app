@@ -16,6 +16,7 @@ import { generateShowerSlots } from '@/lib/utils/serviceSlots';
 import { getEffectiveCapacity as effectiveCapacityFor } from '@/lib/utils/blockedSlots';
 import { cn } from '@/lib/utils/cn';
 import toast from 'react-hot-toast';
+import { ServiceSavedIcon } from './ServiceSavedIcon';
 import { CompactWaiverIndicator } from '@/components/ui/CompactWaiverIndicator';
 import { HousingStatusBadge } from '@/components/ui/HousingStatusBadge';
 import { WalmartGiftCardBadge } from './WalmartGiftCardBadge';
@@ -60,7 +61,7 @@ export function ShowersSection() {
     const [activeTab, setActiveTab] = useServiceViewState<'active' | 'completed' | 'waitlist' | 'cancelled'>('showers-filter', 'active', ['active', 'completed', 'waitlist', 'cancelled']);
     const [viewMode, setViewMode] = useServiceViewState<'grid' | 'list'>('showers-view', 'list', ['grid', 'list']);
     const [selectedShowerId, setSelectedShowerId] = useState<string | null>(null);
-    const selectedRecord = showerRecords.find((record) => record.id === selectedShowerId);
+    const selectedRecord = selectedShowerId ? showerRecords.find((record) => record.id === selectedShowerId) : undefined;
     const selectedGuest = selectedRecord ? guestMap.get(selectedRecord.guestId) : undefined;
     const [assignGuestId, setAssignGuestId] = useState<string | null>(null);
     const blockedSlots = useBlockedSlotsStore((s) => s.blockedSlots);
@@ -179,17 +180,10 @@ export function ShowersSection() {
     }, [guests, showAddForm]);
 
     const currentList = useMemo(() => {
-        switch (activeTab) {
-            case 'active':
-                return activeShowers.filter(matchesSearch);
-            case 'completed':
-                return completedShowers.filter(matchesSearch);
-            case 'waitlist':
-                return waitlistedShowers.filter(matchesSearch);
-            case 'cancelled':
-                return cancelledShowers.filter(matchesSearch);
-        }
-    }, [activeTab, activeShowers, completedShowers, waitlistedShowers, cancelledShowers, matchesSearch]);
+        const lists = { active: activeShowers, completed: completedShowers, waitlist: waitlistedShowers, cancelled: cancelledShowers };
+        // Search the entire day without changing the tab staff return to when they clear the search.
+        return query ? Object.values(lists).flat().filter(matchesSearch) : lists[activeTab];
+    }, [query, activeTab, activeShowers, completedShowers, waitlistedShowers, cancelledShowers, matchesSearch]);
 
     const timeCues = useMemo(() => {
         const cues = new Map<string, string>();
@@ -284,8 +278,51 @@ export function ShowersSection() {
         }
     };
 
+    const inventoryBar = showGiftCards && giftCardSeason && (
+        <div
+            data-testid="walmart-gc-inventory-bar"
+            className="rounded-xl border border-[#0053E2]/25 bg-[#0053E2]/5 px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+        >
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white border border-[#0053E2]/20 shadow-sm">
+                    <HolidayCardBrandLogo brand="walmart" className="size-6" />
+                </div>
+                <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                        <span className="text-sm font-extrabold text-[#003D99]">Walmart $25 Gift Cards</span>
+                        <span className="text-sm font-bold text-slate-900">
+                            {giftCardsRemaining} left of {giftCardLimit}
+                        </span>
+                        <span className="text-xs font-medium text-slate-600">
+                            ({giftCardsIssuedCount} given · ${giftCardsIssuedCount * WALMART_SHOWER_GC_AMOUNT} / ${giftCardLimit * WALMART_SHOWER_GC_AMOUNT})
+                        </span>
+                    </div>
+                    <div className="mt-1.5 h-2 w-full max-w-xs overflow-hidden rounded-full bg-white border border-[#0053E2]/15">
+                        <div
+                            className={cn(
+                                'h-full rounded-full transition-all duration-300',
+                                giftCardsRemaining === 0 ? 'bg-amber-600' : 'bg-[#0053E2]',
+                            )}
+                            style={{ width: `${giftCardProgressPct}%` }}
+                        />
+                    </div>
+                </div>
+            </div>
+            {canViewShowerReports && (
+                <button
+                    type="button"
+                    onClick={() => setShowGiftCardReport(true)}
+                    className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#0053E2]/35 bg-white px-3.5 text-sm font-bold text-[#003D99] hover:bg-[#0053E2]/10 transition-colors shrink-0"
+                >
+                    <FileText size={16} aria-hidden="true" />
+                    <span>Report / Print</span>
+                </button>
+            )}
+        </div>
+    );
+
     return (
-        <div className="space-y-6">
+        <div className="space-y-4 md:space-y-6">
             {/* Historical Data Warning Banner */}
             {isViewingPast && (
                 <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex items-center gap-3">
@@ -407,7 +444,7 @@ export function ShowersSection() {
                 </div>
             )}
 
-            <div data-testid="showers-toolbar" className="sticky top-0 z-20 space-y-2 rounded-xl bg-white p-2 shadow-sm">
+            <div data-testid="showers-toolbar" className="md:sticky top-0 z-20 space-y-2 rounded-xl bg-white p-2 shadow-sm">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                     <ServiceDatePicker selectedDate={selectedDate} onDateChange={setSelectedDate} isAdmin={isAdmin} />
                     <div className="flex items-center gap-2">
@@ -446,76 +483,43 @@ export function ShowersSection() {
 
                     </div>
                 </div>
-                <div className="flex gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1">
-                    {(['active', 'completed', 'waitlist', 'cancelled'] as const).map((tab) => (
-                        <button
-                            key={tab}
-                            onClick={() => setActiveTab(tab)}
-                            className={cn(
-                                'min-h-11 flex-1 shrink-0 whitespace-nowrap px-3 py-2 rounded-xl text-sm font-bold transition-all capitalize',
-                                activeTab === tab
-                                    ? 'bg-white text-sky-700 shadow-sm'
-                                    : 'text-slate-500 hover:text-slate-700'
-                            )}
-                        >
-                            {tab}
-                            <span className="ml-2 text-sm">
-                                ({tab === 'active' ? activeShowers.length : tab === 'completed' ? completedShowers.length : tab === 'waitlist' ? waitlistedShowers.length : cancelledShowers.length})
-                            </span>
-                        </button>
-                    ))}
-
-                </div>
                 <label className="block text-sm font-medium text-slate-700">
                     Find shower guest
-                    <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Guest name" className="min-h-11 mt-1 w-full rounded-lg border border-slate-300 px-3 text-base" />
+                    <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Guest name across all statuses" className="min-h-11 mt-1 w-full rounded-lg border border-slate-300 px-3 text-base" />
                 </label>
+                {query ? (
+                    <div className="flex items-center justify-between gap-2 rounded-lg bg-sky-50 px-3 text-sm font-semibold text-sky-900">
+                        <span role="status">{currentList.length} {currentList.length === 1 ? 'match' : 'matches'} across all statuses</span>
+                        <button type="button" aria-label="Clear shower search" className="min-h-11 min-w-11 underline" onClick={() => setSearch('')}>Clear</button>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1">
+                        {(['active', 'completed', 'waitlist', 'cancelled'] as const).map((tab) => (
+                            <button
+                                key={tab}
+                                type="button"
+                                aria-pressed={activeTab === tab}
+                                onClick={() => setActiveTab(tab)}
+                                className={cn(
+                                    'min-h-11 min-w-0 px-1 py-2 rounded-xl text-sm font-bold transition-all capitalize',
+                                    activeTab === tab
+                                        ? 'bg-white text-sky-700 shadow-sm'
+                                        : 'text-slate-600 hover:text-slate-800'
+                                )}
+                            >
+                                {tab}
+                                <span className="ml-1 text-sm">
+                                    ({tab === 'active' ? activeShowers.length : tab === 'completed' ? completedShowers.length : tab === 'waitlist' ? waitlistedShowers.length : cancelledShowers.length})
+                                </span>
+                            </button>
+                        ))}
+                    </div>
+                )}
             </div>
 
             <ServiceDayNote date={selectedDate} serviceType="showers" />
 
-            {showGiftCards && giftCardSeason && (
-                <div
-                    data-testid="walmart-gc-inventory-bar"
-                    className="rounded-xl border border-[#0053E2]/25 bg-[#0053E2]/5 px-4 py-3 flex flex-wrap items-center justify-between gap-3"
-                >
-                    <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white border border-[#0053E2]/20 shadow-sm">
-                            <HolidayCardBrandLogo brand="walmart" className="size-6" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                                <span className="text-sm font-extrabold text-[#003D99]">Walmart $25 Gift Cards</span>
-                                <span className="text-sm font-bold text-slate-900">
-                                    {giftCardsRemaining} left of {giftCardLimit}
-                                </span>
-                                <span className="text-xs font-medium text-slate-600">
-                                    ({giftCardsIssuedCount} given · ${giftCardsIssuedCount * WALMART_SHOWER_GC_AMOUNT} / ${giftCardLimit * WALMART_SHOWER_GC_AMOUNT})
-                                </span>
-                            </div>
-                            <div className="mt-1.5 h-2 w-full max-w-xs overflow-hidden rounded-full bg-white border border-[#0053E2]/15">
-                                <div
-                                    className={cn(
-                                        'h-full rounded-full transition-all duration-300',
-                                        giftCardsRemaining === 0 ? 'bg-amber-600' : 'bg-[#0053E2]',
-                                    )}
-                                    style={{ width: `${giftCardProgressPct}%` }}
-                                />
-                            </div>
-                        </div>
-                    </div>
-                    {canViewShowerReports && (
-                        <button
-                            type="button"
-                            onClick={() => setShowGiftCardReport(true)}
-                            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#0053E2]/35 bg-white px-3.5 text-sm font-bold text-[#003D99] hover:bg-[#0053E2]/10 transition-colors shrink-0"
-                        >
-                            <FileText size={16} aria-hidden="true" />
-                            <span>Report / Print</span>
-                        </button>
-                    )}
-                </div>
-            )}
+            {!query && inventoryBar}
 
             {/* Content */}
             {viewMode === 'list' ? (
@@ -525,7 +529,7 @@ export function ShowersSection() {
                     onGuestClick={handleGuestClick}
                     onAssignSlot={setAssignGuestId}
                     readOnly={isViewingPast}
-                    waitlistQueueMap={activeTab === 'waitlist' ? waitlistQueueMap : undefined}
+                    waitlistQueueMap={waitlistQueueMap}
                     showGiftCards={showGiftCards}
                     onIssueGiftCard={(guestId, guestName, recordId) => setGiftCardTarget({ guestId, guestName, recordId })}
                 />
@@ -543,7 +547,7 @@ export function ShowersSection() {
                                     onAssignSlot={() => setAssignGuestId(record.guestId)}
                                     onClick={() => handleGuestClick(record.guestId, record.id)}
                                     readOnly={isViewingPast}
-                                    queuePosition={activeTab === 'waitlist' ? waitlistQueueMap.get(record.id) : undefined}
+                                    queuePosition={waitlistQueueMap.get(record.id)}
                                     showGiftCards={showGiftCards}
                                     giftCard={record.guestId ? giftCardsByGuestId[record.guestId] : undefined}
                                     onIssueGiftCard={(guestId, guestName, recordId) => setGiftCardTarget({ guestId, guestName, recordId })}
@@ -556,12 +560,14 @@ export function ShowersSection() {
                                 className="col-span-full py-20 text-center"
                             >
                                 <ShowerHead size={48} className="mx-auto text-slate-200 mb-4" />
-                                <p className="text-slate-600 font-bold">No {activeTab} showers found</p>
+                                <p className="text-slate-600 font-bold">{query ? 'No matching showers' : `No ${activeTab} showers found`}</p>
                             </motion.div>
                         )}
                     </AnimatePresence>
                 </div>
             )}
+
+            {query && inventoryBar}
 
             {/* End Service Day Panel - Only show for today */}
             {!isViewingPast && (
@@ -657,8 +663,9 @@ function ShowerListItem({ record, guest, onClick, readOnly = false, queuePositio
         setIsUpdating(true);
         try {
             const ok = await updateShowerStatus(record.id, newStatus);
-            if (ok) toast.success(newStatus === 'done' ? 'Shower completed' : 'Status updated');
-            else toast.error('Failed to update status');
+            if (!ok) toast.error('Failed to update status');
+            else if (newStatus === 'done') toast.success('Shower completed', { icon: <ServiceSavedIcon service="shower" /> });
+            else toast.success('Status updated');
         } catch (error) {
             toast.error('Failed to update status');
         } finally {

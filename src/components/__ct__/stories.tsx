@@ -637,6 +637,7 @@ interface ShowersSectionStoryProps {
     time?: string | null;
     date?: string;
     dateKey?: string;
+    createdAt?: string;
     status: string;
   }>;
   guests?: Array<{

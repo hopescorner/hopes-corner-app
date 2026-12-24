@@ -6,6 +6,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useServicesStore } from '@/stores/useServicesStore';
 import { laundryBagRequired, type LaundryBagGateRecord } from '@/lib/utils/laundryBag';
 import toast from 'react-hot-toast';
+import { ServiceSavedIcon } from './ServiceSavedIcon';
 
 type Booking = LaundryBagGateRecord & { id: string; guestId?: string };
 
@@ -44,7 +45,7 @@ export function useLaundryStatusChange(readOnly: boolean) {
             setPending(null);
             const previousStatus = record.status;
             let undoing = false;
-            toast.success((notice) => <LaundryUndoNotice name={name} onUndo={async () => {
+            toast.success((notice) => <LaundryUndoNotice name={name} status={status} onUndo={async () => {
                 if (undoing || busy.current.has(record.id) || !previousStatus) return;
                 const current = useServicesStore.getState?.().laundryRecords?.find((item) => item.id === record.id);
                 if (!current || current.status !== status) {
@@ -60,7 +61,7 @@ export function useLaundryStatusChange(readOnly: boolean) {
                 } catch (cause) {
                     toast.error(cause instanceof Error ? cause.message : 'Unable to undo. Please try again.');
                 } finally { undoing = false; }
-            }} />, { duration: 10000 });
+            }} />, { duration: 10000, icon: <ServiceSavedIcon service="laundry" /> });
         } catch (cause) {
             const message = cause instanceof Error ? cause.message : 'Failed to update status';
             setError(message);
@@ -99,10 +100,16 @@ export function useLaundryStatusChange(readOnly: boolean) {
     return { changeStatus, updatingIds, bagDialog };
 }
 
-function LaundryUndoNotice({ name, onUndo }: { name: string; onUndo: () => Promise<void> }) {
+const savedStep: Record<string, string> = {
+    waiting: 'Waiting', washer: 'In washer', dryer: 'In dryer', done: 'Ready for pickup',
+    pending: 'Pending', transported: 'Transported', returned: 'Returned',
+    picked_up: 'Picked up', offsite_picked_up: 'Picked up',
+};
+
+function LaundryUndoNotice({ name, status, onUndo }: { name: string; status: string; onUndo: () => Promise<void> }) {
     const [busy, setBusy] = useState(false);
     return <div className="flex items-center gap-3 text-sm text-slate-900">
-        <span>{name}: laundry status updated</span>
+        <span>{name} · {savedStep[status] ?? 'Laundry updated'}</span>
         <button type="button" disabled={busy} className="min-h-11 rounded-lg bg-emerald-700 px-4 font-bold text-white disabled:cursor-wait"
             onClick={async () => { setBusy(true); try { await onUndo(); } finally { setBusy(false); } }}>
             {busy ? 'Undoing…' : 'Undo'}

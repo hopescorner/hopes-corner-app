@@ -2,7 +2,8 @@
 
 import React, { useMemo, useState, useCallback, memo } from "react";
 import { WashingMachine, Clock, CheckCircle, Package, Wind, Truck, ChevronDown, ChevronUp, Eye, ChevronRight, Loader2, Pencil, Save, X } from "lucide-react";
-import { useServicesStore } from '@/stores/useServicesStore';
+import { getGuestsMap } from '@/lib/utils/guestLookup';
+import { useServicesStore, type LaundryRecord } from '@/stores/useServicesStore';
 import { useGuestsStore } from '@/stores/useGuestsStore';
 import { todayPacificDateString, pacificDateStringFrom, formatPacificTimeString } from '@/lib/utils/date';
 import { HousingStatusBadge } from '@/components/ui/HousingStatusBadge';
@@ -28,6 +29,7 @@ const LAUNDRY_STATUS = {
 
 // Types
 interface CompactLaundryListProps {
+    records?: LaundryRecord[];
     viewDate?: string | null;
     onGuestClick?: (guestId: string, recordId: string) => void;
     readOnly?: boolean;
@@ -389,7 +391,7 @@ LaundryRow.displayName = "LaundryRow";
  * field); status changes still go through the shared bag-number gate.
  * Can view today's laundry or travel back in time to see laundry from past dates
  */
-const CompactLaundryList = memo(({ viewDate = null, onGuestClick, readOnly = false, search = '', showOffsiteInitially = false, readyOnly = false }: CompactLaundryListProps) => {
+const CompactLaundryList = memo(({ records, viewDate = null, onGuestClick, readOnly = false, search = '', showOffsiteInitially = false, readyOnly = false }: CompactLaundryListProps) => {
     const { laundryRecords } = useServicesStore(useShallow((s) => ({ laundryRecords: s.laundryRecords })));
     const { guests } = useGuestsStore(useShallow((s) => ({ guests: s.guests })));
 
@@ -403,12 +405,7 @@ const CompactLaundryList = memo(({ viewDate = null, onGuestClick, readOnly = fal
     // Use provided viewDate or default to today
     const displayDate = viewDate || todayString;
 
-    // Create a stable guest lookup map for efficient name resolution
-    const guestMap = useMemo(() => {
-        const map = new Map();
-        (guests || []).forEach(g => map.set(g.id, g));
-        return map;
-    }, [guests]);
+    const guestMap = getGuestsMap(guests);
 
     // Helper function to get guest name - uses memoized map for performance
     const getGuestName = useCallback((guestId: string) => {
@@ -424,12 +421,14 @@ const CompactLaundryList = memo(({ viewDate = null, onGuestClick, readOnly = fal
     // Filter target day records - only records from the selected date.
     // Past active records are surfaced by the dedicated legacy section in LaundrySection.
     const targetDayRecords = useMemo(() => {
+        if (records) return records;
         return (laundryRecords || []).filter((record) => {
+            if ((record.dateKey || pacificDateStringFrom(record.date)) !== displayDate) return false;
             const guest = guestMap.get(record.guestId);
             const matches = !search || [guest?.name, guest?.preferredName, guest?.firstName, guest?.lastName, record.bagNumber].join(' ').toLowerCase().includes(search.toLowerCase());
-            return pacificDateStringFrom(record.date) === displayDate && matches && (!readyOnly || record.status === 'done' || record.status === 'returned');
+            return matches && (!readyOnly || record.status === 'done' || record.status === 'returned');
         });
-    }, [laundryRecords, displayDate, guestMap, search, readyOnly]);
+    }, [records, laundryRecords, displayDate, guestMap, search, readyOnly]);
 
     // Group laundry records by type and status
     const laundryData = useMemo(() => {
@@ -503,6 +502,7 @@ const CompactLaundryList = memo(({ viewDate = null, onGuestClick, readOnly = fal
         : "Today";
 
     if (laundryData.total === 0) {
+        if (records && search) return null;
         return (
             <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
                 <div className="flex items-center gap-2 mb-3">
@@ -546,7 +546,7 @@ const CompactLaundryList = memo(({ viewDate = null, onGuestClick, readOnly = fal
             {/* On-site List */}
             {(laundryData.onsiteActive.length > 0 || laundryData.onsiteDone.length > 0) && (
                 <div className="divide-y divide-slate-200">
-                    {laundryData.onsiteActive.length === 0 && laundryData.onsiteDone.length > 0 && (
+                    {!search && laundryData.onsiteActive.length === 0 && laundryData.onsiteDone.length > 0 && (
                         <div className="px-4 py-8 text-center">
                             <CheckCircle size={24} className="mx-auto text-emerald-400 mb-2" />
                             <p className="text-sm text-slate-600">All on-site laundry completed</p>
@@ -568,6 +568,8 @@ const CompactLaundryList = memo(({ viewDate = null, onGuestClick, readOnly = fal
                 <div className="border-t border-emerald-200 bg-emerald-50">
                     <button
                         type="button"
+                        aria-expanded={Boolean(search || showDone)}
+                        disabled={Boolean(search)}
                         onClick={toggleDone}
                         className="min-h-11 min-w-11 w-full px-4 py-2 flex items-center justify-between text-sm font-medium text-emerald-700 hover:bg-emerald-100 transition-colors"
                     >
@@ -575,10 +577,10 @@ const CompactLaundryList = memo(({ viewDate = null, onGuestClick, readOnly = fal
                             <CheckCircle size={14} />
                             Done Laundry ({laundryData.onsiteDone.length})
                         </span>
-                        {showDone ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                        {!search && (showDone ? <ChevronUp size={16} /> : <ChevronDown size={16} />)}
                     </button>
 
-                    {showDone && (
+                    {(search || showDone) && (
                         <div className="divide-y divide-emerald-200/50 bg-white">
                             {laundryData.onsiteDone.map((booking) => (
                                 <LaundryRow
@@ -598,6 +600,8 @@ const CompactLaundryList = memo(({ viewDate = null, onGuestClick, readOnly = fal
                 <div className="border-t border-blue-200 bg-blue-50">
                     <button
                         type="button"
+                        aria-expanded={Boolean(search || showOffsite || readyOnly)}
+                        disabled={Boolean(search || readyOnly)}
                         onClick={toggleOffsite}
                         className="min-h-11 min-w-11 w-full px-4 py-2 flex items-center justify-between text-sm font-medium text-blue-700 hover:bg-blue-100 transition-colors"
                     >
@@ -605,10 +609,10 @@ const CompactLaundryList = memo(({ viewDate = null, onGuestClick, readOnly = fal
                             <Truck size={14} />
                             Off-site ({laundryData.offsiteActive.length + laundryData.offsiteDone.length})
                         </span>
-                        {showOffsite ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                        {!search && !readyOnly && (showOffsite ? <ChevronUp size={16} /> : <ChevronDown size={16} />)}
                     </button>
 
-                    {(showOffsite || readyOnly) && (
+                    {(search || showOffsite || readyOnly) && (
                         <div className="divide-y divide-blue-200/50">
                             {laundryData.offsiteActive.map((item) => (
                                 <LaundryRow

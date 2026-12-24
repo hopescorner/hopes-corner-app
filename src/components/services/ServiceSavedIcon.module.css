@@ -1,0 +1,31 @@
+@media (prefers-reduced-motion: no-preference) {
+    .drop {
+        transform-origin: 16px 30px;
+        animation: land 380ms ease-out;
+    }
+
+    .drum {
+        transform-origin: center;
+        animation: turn 500ms ease-out;
+    }
+
+    .check {
+        stroke-dasharray: 1;
+        animation: draw 230ms 160ms ease-out backwards;
+    }
+}
+
+@keyframes land {
+    from { transform: translateY(-6px) scale(.7); opacity: 0; }
+    55% { transform: scale(1.1, .85); }
+    80% { transform: scale(.96, 1.04); }
+}
+
+@keyframes turn {
+    from { transform: rotate(-120deg); }
+}
+
+@keyframes draw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+}

@@ -158,8 +158,7 @@ describe('ShowersSection Cancelled Tab', () => {
         render(<ShowersSection />);
         
         const cancelledTab = screen.getAllByRole('button', { name: /cancelled/i })[0];
-        // Active tab has specific styling classes
-        expect(cancelledTab.className).toContain('text-slate-500');
+        expect(cancelledTab).toHaveAttribute('aria-pressed', 'false');
     });
 
     it('cancelled tab becomes selected when clicked', async () => {
@@ -169,7 +168,7 @@ describe('ShowersSection Cancelled Tab', () => {
         fireEvent.click(cancelledTab);
         
         await waitFor(() => {
-            expect(cancelledTab.className).toContain('text-sky-700');
+            expect(cancelledTab).toHaveAttribute('aria-pressed', 'true');
         });
     });
 

@@ -156,3 +156,23 @@ test('a failed shower report can be retried without interrupting bookings', asyn
   await component.getByRole('button', { name: 'Try again' }).click();
   await expect(component.getByText('No completed showers in the last 90 days.')).toBeVisible();
 });
+
+test('phone search finds waitlisted guests across tabs and keeps the original queue position', async ({ page, mount }) => {
+  const date = '2026-12-23';
+  await page.clock.setFixedTime(new Date(date + 'T08:00:00-08:00'));
+  await page.setViewportSize({ width: 320, height: 640 });
+  const component = await mount(<div className="px-8"><ShowersSectionStory guests={guests} showerRecords={[
+    { id: 'one', guestId: 'g1', date, status: 'waitlisted', createdAt: date + 'T15:00:00Z' },
+    { id: 'two', guestId: 'g2', date, status: 'waitlisted', createdAt: date + 'T15:10:00Z' },
+  ]} /></div>);
+  const search = component.getByRole('searchbox');
+  await search.fill('Smith');
+  await expect(component.getByText('Jane Smith', { exact: true })).toBeVisible();
+  await expect(component.getByText('Queue #2')).toBeVisible();
+  await expect(component.getByRole('button', { name: 'Assign slot' })).toBeVisible();
+  await component.getByRole('button', { name: 'Clear shower search' }).click();
+  await expect(search).toHaveValue('');
+  await expect(component.getByText('Jane Smith', { exact: true })).toHaveCount(0);
+  const cancelled = component.getByRole('button', { name: /cancelled/i }).first();
+  await expect(cancelled).toBeInViewport({ ratio: 1 });
+});

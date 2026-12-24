@@ -227,6 +227,7 @@ test('ready pickup filter includes carryover and Undo restores a picked-up load'
     { id: 'l1', guestId: 'g1', date: today, status: 'done', laundryType: 'onsite', time: '09:00', bagNumber: 'B12' },
     { id: 'l2', guestId: 'g2', date: '2026-01-01', status: 'returned', laundryType: 'offsite', bagNumber: 'B42' },
   ]} /></>);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const ready = component.getByRole('button', { name: 'Ready for pickup (2)' });
   await ready.click();
   await expectReadableText(ready);
@@ -235,8 +236,33 @@ test('ready pickup filter includes carryover and Undo restores a picked-up load'
   const end = component.getByRole('button', { name: /^End Laundry/ });
   expect((await end.boundingBox())!.y).toBeGreaterThan((await pickup.boundingBox())!.y);
   await pickup.click();
+  const saved = page.getByRole('status').filter({ hasText: '· Picked up' });
+  await expect(saved).toBeVisible();
+  await expect(page.getByTestId('laundry-saved').locator('path')).toHaveCSS('animation-name', 'none');
   await expect(component.getByRole('button', { name: 'Ready for pickup (1)' })).toBeVisible();
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
   await expect(component.getByRole('button', { name: 'Ready for pickup (2)' })).toBeVisible();
   await expect(component.getByText('Bag #B12')).toBeVisible();
 });
+
+for (const width of [390, 1280]) {
+  test(`bag search reveals picked-up loads and restores the original view at ${width}px`, async ({ page, mount }) => {
+    const date = '2026-12-23';
+    await page.clock.setFixedTime(new Date(date + 'T08:00:00-08:00'));
+    await page.setViewportSize({ width, height: 844 });
+    const component = await mount(<LaundrySectionStory guests={guests} laundryRecords={[
+      { id: 'one', guestId: 'g1', date, status: 'picked_up', laundryType: 'onsite', bagNumber: '52' },
+      { id: 'two', guestId: 'g2', date, status: 'offsite_picked_up', laundryType: 'offsite', bagNumber: '98' },
+    ]} />);
+    const input = component.getByRole('searchbox');
+    await expect(component.getByText('Johnny', { exact: true })).toHaveCount(0);
+    await input.fill('52');
+    await expect(component.getByText('Johnny', { exact: true })).toBeVisible();
+    await input.fill('98');
+    await expect(component.getByText('Jane Smith', { exact: true })).toBeVisible();
+    await input.fill('missing');
+    await expect(component.getByText('No matching laundry bookings')).toBeVisible();
+    await component.getByRole('button', { name: 'Clear filters' }).click();
+    await expect(component.getByText('Johnny', { exact: true })).toHaveCount(0);
+  });
+}
