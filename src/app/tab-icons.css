@@ -71,6 +71,8 @@
 
     .ti-truck-drive { animation: ti-ride 1.4s; }
     .ti-truck-body { animation: ti-truck-bump 0.24s ease-in-out 5; }
+
+    .ti-package-check { animation: ti-draw 0.55s ease-out 0.35s backwards; }
   }
 }
 

@@ -280,9 +280,12 @@ test('swimlane icons animate on card moves', async ({ page, mount }) => {
   const dryerIcon = component.getByTestId('laundry-swimlane-icon-onsite:dryer');
   const doneIcon = component.getByTestId('laundry-swimlane-icon-onsite:done');
   const transportedIcon = component.getByTestId('laundry-swimlane-icon-offsite:transported');
+  const returnedIcon = component.getByTestId('laundry-swimlane-icon-offsite:returned');
   await expect(washerIcon).not.toHaveClass(/tab-icon-active/);
   await expect(transportedIcon).toHaveAttribute('data-tab-icon', 'truck');
   await expect(transportedIcon).not.toHaveClass(/tab-icon-active/);
+  await expect(returnedIcon).toHaveAttribute('data-tab-icon', 'package-check');
+  await expect(returnedIcon).not.toHaveClass(/tab-icon-active/);
 
   await component.getByRole('button', { name: 'Start washer' }).click();
   await expect(washerIcon).toHaveClass(/tab-icon-active/);
@@ -299,6 +302,10 @@ test('swimlane icons animate on card moves', async ({ page, mount }) => {
   await component.getByRole('button', { name: 'Mark transported' }).click();
   await expect(transportedIcon).toHaveClass(/tab-icon-active/);
   await expect(transportedIcon.locator('.ti-truck-drive')).toHaveCSS('animation-name', 'ti-ride');
+
+  await component.getByRole('button', { name: 'Mark returned' }).click();
+  await expect(returnedIcon).toHaveClass(/tab-icon-active/);
+  await expect(returnedIcon.locator('.ti-package-check')).toHaveCSS('animation-name', 'ti-draw');
 });
 
 test('swimlane icons respect prefers-reduced-motion: reduce', async ({ page, mount }) => {
@@ -313,6 +320,7 @@ test('swimlane icons respect prefers-reduced-motion: reduce', async ({ page, mou
 
   const washerIcon = component.getByTestId('laundry-swimlane-icon-onsite:washer');
   const transportedIcon = component.getByTestId('laundry-swimlane-icon-offsite:transported');
+  const returnedIcon = component.getByTestId('laundry-swimlane-icon-offsite:returned');
   await component.getByRole('button', { name: 'Start washer' }).click();
   await expect(washerIcon).toHaveClass(/tab-icon-active/);
   await expect(washerIcon.locator('.ti-drum')).toHaveCSS('animation-name', 'none');
@@ -320,4 +328,8 @@ test('swimlane icons respect prefers-reduced-motion: reduce', async ({ page, mou
   await component.getByRole('button', { name: 'Mark transported' }).click();
   await expect(transportedIcon).toHaveClass(/tab-icon-active/);
   await expect(transportedIcon.locator('.ti-truck-drive')).toHaveCSS('animation-name', 'none');
+
+  await component.getByRole('button', { name: 'Mark returned' }).click();
+  await expect(returnedIcon).toHaveClass(/tab-icon-active/);
+  await expect(returnedIcon.locator('.ti-package-check')).toHaveCSS('animation-name', 'none');
 });
