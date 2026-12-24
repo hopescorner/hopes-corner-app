@@ -41,6 +41,14 @@ vi.mock('next/dynamic', () => ({
     },
 }));
 
+// The dashboard also imports these tabs directly to preload them. Keep the
+// mount assertions independent of how long Vitest takes to compile each report.
+vi.mock('@/components/admin/reports/MonthlyReportGenerator', () => ({}));
+vi.mock('@/components/admin/reports/MealReport', () => ({}));
+vi.mock('@/components/admin/reports/MonthlySummaryReport', () => ({}));
+vi.mock('@/components/admin/reports/HolidayReport', () => ({}));
+vi.mock('@/components/admin/DataExportSection', () => ({}));
+
 vi.mock('framer-motion', () => ({
     motion: {
         div: ({ children, initial: _initial, animate: _animate, transition: _transition, ...rest }: React.HTMLAttributes<HTMLDivElement> & { initial?: unknown; animate?: unknown; transition?: unknown }) => <div {...rest}>{children}</div>,
@@ -156,9 +164,11 @@ describe('Dashboard tab switching performance', () => {
         render(<DashboardPage />);
 
         fireEvent.click(screen.getByTestId('dashboard-tab-monthly-report-desktop'));
+        expect(screen.getByRole('status')).toHaveTextContent(`Preparing ${new Date().getFullYear()} Report Data`);
 
         await waitFor(() => expect(screen.getByTestId('dynamic:MonthlyReportGenerator')).toBeDefined());
 
+        expect(screen.queryByRole('status')).toBeNull();
         fireEvent.click(screen.getByTestId('dashboard-tab-meal-report-desktop'));
 
         await waitFor(() => expect(screen.getByTestId('dynamic:MealReport')).toBeDefined());

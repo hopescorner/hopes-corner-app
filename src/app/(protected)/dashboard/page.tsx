@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import dynamic from 'next/dynamic';
-import { BarChart3, FileText } from 'lucide-react';
+import { BarChart3 } from 'lucide-react';
 import {
     ClipboardTabIcon,
     CompareTabIcon,
@@ -22,15 +22,11 @@ import { useDonationsStore } from '@/stores/useDonationsStore';
 import { useHolidayStore } from '@/stores/useHolidayStore';
 import { cn } from '@/lib/utils/cn';
 import { warmDashboardReportCache } from '@/lib/utils/dashboardReportCache';
+import { ReportLoader } from '@/components/admin/ReportLoader';
 import { DashboardSectionErrorBoundary } from '@/components/admin/DashboardSectionErrorBoundary';
 import { useCallback, useRef } from 'react';
 
-const TabSkeleton = () => (
-    <div className="flex flex-col items-center justify-center gap-4 h-80 w-full rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100 border border-slate-200">
-        <div className="h-10 w-10 rounded-full border-4 border-slate-200 border-t-emerald-600 animate-spin" />
-        <p className="text-sm font-semibold text-slate-500">Loading section…</p>
-    </div>
-);
+const TabSkeleton = () => <ReportLoader title="Loading section…" />;
 const AnalyticsSection = dynamic(() => import('@/components/admin/AnalyticsSection').then((m) => m.AnalyticsSection), { loading: TabSkeleton });
 const DashboardComparisonSection = dynamic(() => import('@/components/admin/DashboardComparisonSection').then((m) => m.DashboardComparisonSection), { loading: TabSkeleton });
 const DataExportSection = dynamic(() => import('@/components/admin/DataExportSection').then((m) => m.DataExportSection), { loading: TabSkeleton });
@@ -195,68 +191,10 @@ export default function DashboardPage() {
     const renderContent = () => {
         if (REPORT_TAB_IDS.has(activeTab) && (isPreparingReports || !loadedReportYears.has(preloadYear))) {
             return (
-                <motion.div
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="relative overflow-hidden rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-slate-50 px-6 py-8 md:px-10 md:py-12"
-                >
-                    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(16,185,129,0.1),transparent_45%),radial-gradient(circle_at_80%_30%,rgba(15,118,110,0.08),transparent_40%)]" />
-
-                    <div className="relative mx-auto max-w-2xl space-y-6 text-center">
-                        <motion.div
-                            animate={prefersReducedMotion ? undefined : { rotate: 360 }}
-                            transition={prefersReducedMotion ? undefined : { duration: 1.6, repeat: Infinity, ease: 'linear' }}
-                            className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border-4 border-emerald-200 border-t-emerald-600 bg-white shadow-lg"
-                        >
-                            <FileText size={28} className="text-emerald-700" />
-                        </motion.div>
-
-                        <div className="space-y-2">
-                            <h3 className="text-xl font-extrabold text-slate-900 md:text-2xl">
-                                Preparing {preloadYear} Report Data
-                            </h3>
-                            <p className="mx-auto max-w-xl text-sm font-medium text-slate-600 md:text-base">
-                                Pulling historical records and computing summaries. Your report tabs will open immediately once this finishes.
-                            </p>
-                        </div>
-
-                        <div className="space-y-3">
-                            <div className="h-3 overflow-hidden rounded-full bg-white/80 shadow-inner">
-                                <motion.div
-                                    className="h-full rounded-full bg-emerald-600"
-                                    animate={prefersReducedMotion ? { width: '65%' } : { x: ['-40%', '110%'] }}
-                                    transition={prefersReducedMotion ? undefined : { duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-                                    style={{ width: '45%' }}
-                                />
-                            </div>
-                            <div className="flex justify-center gap-2">
-                                {[0, 1, 2].map((dot) => (
-                                    <motion.span
-                                        key={dot}
-                                        className="h-2.5 w-2.5 rounded-full bg-emerald-600"
-                                        animate={prefersReducedMotion ? undefined : { opacity: [0.25, 1, 0.25], y: [0, -4, 0] }}
-                                        transition={prefersReducedMotion ? undefined : { duration: 0.9, repeat: Infinity, delay: dot * 0.15 }}
-                                    />
-                                ))}
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-3">
-                            <div className="rounded-xl border border-slate-200/80 bg-white/80 p-3 text-left">
-                                <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Step 1</p>
-                                <p className="text-sm font-semibold text-slate-700">Load Meal Records</p>
-                            </div>
-                            <div className="rounded-xl border border-slate-200/80 bg-white/80 p-3 text-left">
-                                <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Step 2</p>
-                                <p className="text-sm font-semibold text-slate-700">Load Service Records</p>
-                            </div>
-                            <div className="rounded-xl border border-slate-200/80 bg-white/80 p-3 text-left">
-                                <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Step 3</p>
-                                <p className="text-sm font-semibold text-slate-700">Build Summaries</p>
-                            </div>
-                        </div>
-                    </div>
-                </motion.div>
+                <ReportLoader
+                    title={`Preparing ${preloadYear} Report Data`}
+                    detail="Gathering records and building your summaries."
+                />
             );
         }
         return (

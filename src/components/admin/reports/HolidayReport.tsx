@@ -33,6 +33,7 @@ import {
     formatHolidayGiftCardLabel,
 } from '@/lib/holiday/giftCardBrands';
 import { HolidayCardBrandLogo } from '@/components/services/HolidayCardBrandPicker';
+import { ReportLoader } from '@/components/admin/ReportLoader';
 import { HolidayEventAnalyticsReport } from '@/components/services/HolidayEventAnalyticsReport';
 import { HolidayCardBrand, HolidayGiftCardSummary, HolidayRegistration } from '@/types/holiday';
 import { HOLIDAY_TIME_SLOTS, MAX_PARENTS_PER_HOLIDAY_SLOT } from '@/lib/holiday/constants';
@@ -381,7 +382,7 @@ export function HolidayReport() {
                 Could not load the holiday report. Check your staff access and connection.
                 <button type="button" className="ml-3 underline" onClick={() => void loadFromSupabase()}>Retry</button>
             </div>
-        ) : <p role="status">Loading holiday report…</p>;
+        ) : <ReportLoader title="Loading holiday report…" />;
     }
 
     return (
