@@ -29,6 +29,15 @@ const sampleRegistrations: HolidayRegistration[] = [
 ];
 
 describe('HolidayEventAnalyticsReport', () => {
+    it.each(['staff', 'board'] as const)('omits registration language statistics and staffing advice in %s view', (variant) => {
+        render(<HolidayEventAnalyticsReport registrations={sampleRegistrations} variant={variant} />);
+
+        expect(screen.getByText('Slot Attendance & No-Shows')).toBeInTheDocument();
+        expect(screen.queryByText(/non-English registrations/i)).toBeNull();
+        expect(screen.queryByText(/bilingual greeters/i)).toBeNull();
+        expect(screen.queryByText('Registration Languages')).toBeNull();
+    });
+
     it('shows named outliers in staff view', () => {
         render(
             <HolidayEventAnalyticsReport

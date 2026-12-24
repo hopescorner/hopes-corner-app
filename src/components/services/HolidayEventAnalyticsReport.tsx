@@ -5,7 +5,6 @@ import {
     Activity,
     AlertTriangle,
     Clock,
-    Languages,
     ShieldCheck,
     Timer,
     TrendingUp,
@@ -81,7 +80,7 @@ export function HolidayEventAnalyticsReport({
         );
     }
 
-    const { arrival, duration, attendance, waitlist, peakConcurrency, peakWave, waves, languages, insights } = analytics;
+    const { arrival, duration, attendance, waitlist, peakConcurrency, peakWave, waves, insights } = analytics;
 
     return (
         <section
@@ -297,61 +296,34 @@ export function HolidayEventAnalyticsReport({
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <div className="lg:col-span-2 rounded-xl border border-slate-200 p-4 space-y-3">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <h4 className="text-sm font-bold text-slate-900">Slot Attendance &amp; No-Shows</h4>
-                        <span className="text-xs font-semibold text-slate-600">
-                            Morning (&lt;11:20 AM): {attendance.morningNoShows} · Afternoon (≥11:20 AM): {attendance.afternoonNoShows}
-                        </span>
-                    </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
-                        {attendance.slots.map((slot) => (
-                            <div
-                                key={slot.slotId}
-                                className={`rounded-lg border p-2 text-xs ${
-                                    slot.noShows > 0
-                                        ? 'border-amber-200 bg-amber-50/60'
-                                        : 'border-slate-200 bg-slate-50'
-                                }`}
-                            >
-                                <div className="font-bold text-slate-800">{slot.label}</div>
-                                <div className="mt-0.5 tabular-nums text-slate-700">
-                                    {slot.checkedIn}/{slot.booked} ({slot.attendanceRate}%)
-                                </div>
-                                {slot.noShows > 0 && (
-                                    <div className="text-[10px] font-bold text-amber-800">
-                                        {slot.noShows} no-show{slot.noShows === 1 ? '' : 's'}
-                                    </div>
-                                )}
-                            </div>
-                        ))}
-                    </div>
+            <div className="rounded-xl border border-slate-200 p-4 space-y-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h4 className="text-sm font-bold text-slate-900">Slot Attendance &amp; No-Shows</h4>
+                    <span className="text-xs font-semibold text-slate-600">
+                        Morning (&lt;11:20 AM): {attendance.morningNoShows} · Afternoon (≥11:20 AM): {attendance.afternoonNoShows}
+                    </span>
                 </div>
-
-                <div className="rounded-xl border border-slate-200 p-4 space-y-3">
-                    <div className="flex items-center gap-1.5">
-                        <Languages className="size-4 text-slate-500 shrink-0" aria-hidden="true" />
-                        <h4 className="text-sm font-bold text-slate-900">Registration Languages</h4>
-                    </div>
-                    <div className="space-y-2.5">
-                        {languages.map((lang) => (
-                            <div key={lang.code} className="space-y-1">
-                                <div className="flex items-center justify-between text-xs">
-                                    <span className="font-semibold text-slate-700">{lang.label}</span>
-                                    <span className="font-bold text-slate-900 tabular-nums">
-                                        {lang.count} ({lang.pct}%)
-                                    </span>
-                                </div>
-                                <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
-                                    <div
-                                        className="h-full rounded-full bg-emerald-600"
-                                        style={{ width: `${lang.pct}%` }}
-                                    />
-                                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                    {attendance.slots.map((slot) => (
+                        <div
+                            key={slot.slotId}
+                            className={`rounded-lg border p-2 text-xs ${
+                                slot.noShows > 0
+                                    ? 'border-amber-200 bg-amber-50/60'
+                                    : 'border-slate-200 bg-slate-50'
+                            }`}
+                        >
+                            <div className="font-bold text-slate-800">{slot.label}</div>
+                            <div className="mt-0.5 tabular-nums text-slate-700">
+                                {slot.checkedIn}/{slot.booked} ({slot.attendanceRate}%)
                             </div>
-                        ))}
-                    </div>
+                            {slot.noShows > 0 && (
+                                <div className="text-[10px] font-bold text-amber-800">
+                                    {slot.noShows} no-show{slot.noShows === 1 ? '' : 's'}
+                                </div>
+                            )}
+                        </div>
+                    ))}
                 </div>
             </div>
 

@@ -1,4 +1,4 @@
-import type { HolidayLanguage, HolidayRegistration } from '@/types/holiday';
+import type { HolidayRegistration } from '@/types/holiday';
 import {
     HOLIDAY_TIME_SLOTS,
     HOLIDAY_WAITLIST_TIME_SLOT,
@@ -60,13 +60,6 @@ export interface HolidaySlotAttendance {
     attendanceRate: number;
 }
 
-export interface HolidayLanguageStat {
-    code: HolidayLanguage;
-    label: string;
-    count: number;
-    pct: number;
-}
-
 export interface HolidayEventAnalytics {
     checkedInCount: number;
     totalActiveRegistrations: number;
@@ -119,7 +112,6 @@ export interface HolidayEventAnalytics {
         checkedIn: number;
         remaining: number;
     };
-    languages: HolidayLanguageStat[];
     overLimit: {
         families: number;
         extraCards: number;
@@ -128,11 +120,6 @@ export interface HolidayEventAnalytics {
 }
 
 const SLOT_RANGE_PATTERN = /^(\d{1,2}):(\d{2})\s*(AM|PM)\s*-\s*(\d{1,2}):(\d{2})\s*(AM|PM)$/i;
-const LANGUAGE_LABELS: Record<HolidayLanguage, string> = {
-    en: 'English',
-    es: 'Spanish',
-    zh: 'Chinese',
-};
 
 let pacificPartsFormatter: Intl.DateTimeFormat | null = null;
 function getPacificPartsFormatter(): Intl.DateTimeFormat {
@@ -272,16 +259,12 @@ export function computeHolidayEventAnalytics(
 
     let waitlistTotal = 0;
     let waitlistCheckedIn = 0;
-    const languageCounts: Record<HolidayLanguage, number> = { en: 0, es: 0, zh: 0 };
     let overLimitFamilies = 0;
     let overLimitExtraCards = 0;
 
     for (const reg of registrations) {
         if (reg.status === 'cancelled') continue;
         totalActiveRegistrations++;
-
-        const lang: HolidayLanguage = reg.language in languageCounts ? reg.language : 'en';
-        languageCounts[lang]++;
 
         const isWaitlist = reg.timeSlot === HOLIDAY_WAITLIST_TIME_SLOT || reg.status === 'waitlisted';
         const isCheckedIn = reg.status === 'checked_in';
@@ -473,13 +456,6 @@ export function computeHolidayEventAnalytics(
         };
     });
 
-    const languages: HolidayLanguageStat[] = (['en', 'es', 'zh'] as const).map((code) => ({
-        code,
-        label: LANGUAGE_LABELS[code],
-        count: languageCounts[code],
-        pct: percent(languageCounts[code], totalActiveRegistrations),
-    }));
-
     const arrivalSample = arrivalDeltas.length;
     const earlyPct = percent(earlyCount, arrivalSample);
     const onTimePct = percent(onTimeCount, arrivalSample);
@@ -530,14 +506,6 @@ export function computeHolidayEventAnalytics(
             title: `${percent(totalScheduledCheckedIn, totalScheduledBooked)}% scheduled attendance (${totalNoShows} no-shows)`,
             detail: `${periodSummary}.${waitlistNote}`,
             tone: totalNoShows > 0 ? 'amber' : 'emerald',
-        });
-    }
-    const nonEnglishCount = languageCounts.es + languageCounts.zh;
-    if (totalActiveRegistrations > 0 && nonEnglishCount > 0) {
-        insights.push({
-            title: `${percent(nonEnglishCount, totalActiveRegistrations)}% non-English registrations`,
-            detail: `${languageCounts.es} Spanish (${percent(languageCounts.es, totalActiveRegistrations)}%) and ${languageCounts.zh} Chinese (${percent(languageCounts.zh, totalActiveRegistrations)}%) families — staff bilingual greeters and shoppers accordingly.`,
-            tone: 'sky',
         });
     }
     if (overLimitFamilies > 0) {
@@ -617,7 +585,6 @@ export function computeHolidayEventAnalytics(
             checkedIn: waitlistCheckedIn,
             remaining: waitlistTotal - waitlistCheckedIn,
         },
-        languages,
         overLimit: {
             families: overLimitFamilies,
             extraCards: overLimitExtraCards,

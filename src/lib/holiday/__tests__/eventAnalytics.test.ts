@@ -115,7 +115,7 @@ describe('computeHolidayEventAnalytics', () => {
         }),
     ];
 
-    it('computes punctuality, durations, concurrency, waves, attendance, languages, and strips identifiers by default', () => {
+    it('computes punctuality, durations, concurrency, waves, attendance, and strips identifiers by default', () => {
         const result = computeHolidayEventAnalytics(sample, { referenceDate: '2026-12-20' });
 
         expect(result.checkedInCount).toBe(5);
@@ -163,8 +163,6 @@ describe('computeHolidayEventAnalytics', () => {
         expect(result.attendance.afternoonNoShows).toBe(1);
         expect(result.waitlist).toEqual({ total: 1, checkedIn: 1, remaining: 0 });
         expect(result.overLimit).toEqual({ families: 1, extraCards: 1 });
-        expect(result.languages.find((l) => l.code === 'es')?.count).toBe(1);
-        expect(result.languages.find((l) => l.code === 'zh')?.count).toBe(1);
         expect(result.insights.length).toBeGreaterThanOrEqual(4);
     });
 
