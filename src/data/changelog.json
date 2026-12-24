@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.48",
+    "date": "December 24, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Clearer supply pictures",
+        "description": "Shower supplies now use custom color pictures for T-Shirts, Jackets, Tents, Sleeping Bags, Backpacks, Flip Flops and full-length Sweatpants. Crossed-out items show both the item name and days left on the guest row, so staff can read them at a glance on phones and desktops."
+      }
+    ]
+  },
+  {
     "version": "0.67.47",
     "date": "December 24, 2026",
     "highlights": [
