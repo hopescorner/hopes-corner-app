@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.49] - 2026-12-24
+
+### Improved
+
+- **Animated laundry lane icons.** Each column icon on the on-site and off-site Laundry boards plays a brief animation when a load moves into that lane or is updated. Icons stay still when Reduce Motion is turned on, and searching never triggers them.
+
 ## [0.67.48] - 2026-12-24
 
 ### Improved

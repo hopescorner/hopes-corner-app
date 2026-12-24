@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.49",
+    "date": "December 24, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Animated laundry lane icons",
+        "description": "Each column icon on the on-site and off-site Laundry boards plays a brief animation when a load moves into that lane or is updated. Icons stay still when Reduce Motion is turned on, and searching never triggers them."
+      }
+    ]
+  },
+  {
     "version": "0.67.48",
     "date": "December 24, 2026",
     "highlights": [
