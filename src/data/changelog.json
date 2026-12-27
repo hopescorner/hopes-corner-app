@@ -1,5 +1,41 @@
 [
   {
+    "version": "0.67.50",
+    "date": "December 26, 2026",
+    "highlights": [
+      {
+        "type": "fix",
+        "title": "Meal date arrows fixed",
+        "description": "The extra date arrows on the Meals card no longer spill outside it on phones."
+      },
+      {
+        "type": "fix",
+        "title": "Pop-ups fit small screens",
+        "description": "Ban, warning, guest, and repair pop-ups scroll cleanly and keep buttons on screen."
+      },
+      {
+        "type": "fix",
+        "title": "Holiday sign-up fixes",
+        "description": "Fixed the stretched logo and made language and ticket buttons bigger on phones."
+      },
+      {
+        "type": "improvement",
+        "title": "Less zooming when typing",
+        "description": "Form fields and dropdowns no longer zoom the screen on phones and tablets."
+      },
+      {
+        "type": "improvement",
+        "title": "Easier buttons to tap",
+        "description": "Made language switches, date arrows, and warning buttons larger and easier to tap."
+      },
+      {
+        "type": "improvement",
+        "title": "Cleaner phone layouts",
+        "description": "Bikes open in list view on phones, and donation totals and slot buttons line up."
+      }
+    ]
+  },
+  {
     "version": "0.67.49",
     "date": "December 24, 2026",
     "highlights": [

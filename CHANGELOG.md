@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.67.50] - 2026-12-26
+
+### Fixed
+
+- **Meal date arrows fixed.** The extra date arrows on the Meals card no longer spill outside it on phones.
+- **Pop-ups fit small screens.** Ban, warning, guest, and repair pop-ups scroll cleanly and keep buttons on screen.
+- **Holiday sign-up fixes.** Fixed the stretched logo and made language and ticket buttons bigger on phones.
+
+### Improved
+
+- **Less zooming when typing.** Form fields and dropdowns no longer zoom the screen on phones and tablets.
+- **Easier buttons to tap.** Made language switches, date arrows, and warning buttons larger and easier to tap.
+- **Cleaner phone layouts.** Bikes open in list view on phones, and donation totals and slot buttons line up.
+
 ## [0.67.49] - 2026-12-24
 
 ### Improved
