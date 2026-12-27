@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.53] - 2026-12-27
+
+### Added
+
+- **Year-end recap.** A quick look at this year's meals, showers, bikes, and holiday giving.
+
 ## [0.67.52] - 2026-12-27
 
 ### Improved

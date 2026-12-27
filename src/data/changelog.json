@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.53",
+    "date": "December 27, 2026",
+    "highlights": [
+      {
+        "type": "feature",
+        "title": "Year-end recap",
+        "description": "A quick look at this year's meals, showers, bikes, and holiday giving."
+      }
+    ]
+  },
+  {
     "version": "0.67.52",
     "date": "December 27, 2026",
     "highlights": [
