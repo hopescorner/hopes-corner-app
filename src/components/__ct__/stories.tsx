@@ -16,6 +16,7 @@ import { GuestCreateModal } from '@/components/guests/GuestCreateModal';
 import { ShowerBookingModal } from '@/components/modals/ShowerBookingModal';
 import { LaundryBookingModal } from '@/components/modals/LaundryBookingModal';
 import { MealsSection } from '@/components/services/MealsSection';
+import { TimelineSection } from '@/components/services/TimelineSection';
 import { DonationsSection } from '@/components/services/DonationsSection';
 import { BicycleSection } from '@/components/services/BicycleSection';
 import { ShowersSection } from '@/components/services/ShowersSection';
@@ -1306,6 +1307,61 @@ export function GuestCardListStory({ count = 30, darkMode = false }: { count?: n
           />
         ))}
       </div>
+    </div>
+  );
+}
+// ---------------------------------------------------------------------------
+// TimelineSection wrapper
+// ---------------------------------------------------------------------------
+
+export function TimelineSectionStory({
+  showerRecords = [],
+  laundryRecords = [],
+  bicycleRecords = [],
+  haircutRecords = [],
+  guests = [],
+  role = 'admin',
+  bare = false,
+}: {
+  showerRecords?: Array<Record<string, unknown>>;
+  laundryRecords?: Array<Record<string, unknown>>;
+  bicycleRecords?: Array<Record<string, unknown>>;
+  haircutRecords?: Array<Record<string, unknown>>;
+  guests?: Array<Record<string, unknown>>;
+  role?: 'checkin' | 'staff' | 'admin';
+  bare?: boolean;
+}) {
+  useLayoutEffect(() => {
+    (__setMockSession as any)({
+      data: { user: { role, email: 'test@test.com', name: 'Test User' }, expires: '2099-01-01' },
+      status: 'authenticated',
+    });
+    try {
+      for (const key of ['service-view:timeline-date', 'service-view:timeline-filter', 'service-view:timeline-show-cancelled']) {
+        sessionStorage.removeItem(key);
+      }
+      window.dispatchEvent(new Event('service-view-change'));
+    } catch { /* ignore storage errors */ }
+
+    useServicesStore.setState({
+      showerRecords: showerRecords as any,
+      laundryRecords: laundryRecords as any,
+      bicycleRecords: bicycleRecords as any,
+      haircutRecords: haircutRecords as any,
+      isLoaded: true,
+      isLoading: false,
+    } as any);
+    useGuestsStore.setState({
+      guests: guests as any,
+      isLoaded: true,
+      isLoading: false,
+    } as any);
+  }, [showerRecords, laundryRecords, bicycleRecords, haircutRecords, guests, role]);
+
+  if (bare) return <TimelineSection />;
+  return (
+    <div className="mx-auto max-w-7xl bg-emerald-50/40 px-4 py-4">
+      <TimelineSection />
     </div>
   );
 }

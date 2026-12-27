@@ -15,3 +15,20 @@ export function MainLayoutStory({ role = 'staff' }: { role?: UserRole }) {
         </PathnameContext.Provider>
     );
 }
+
+export function MainLayoutShellStory({
+    children,
+    role = 'staff',
+    pathname = '/services',
+}: {
+    children: React.ReactNode;
+    role?: UserRole;
+    pathname?: string;
+}) {
+    __setMockSession({ data: { user: { role } }, status: 'authenticated' });
+    return (
+        <PathnameContext.Provider value={pathname}>
+            <MainLayout>{children}</MainLayout>
+        </PathnameContext.Provider>
+    );
+}
