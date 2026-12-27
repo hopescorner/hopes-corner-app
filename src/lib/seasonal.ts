@@ -15,7 +15,8 @@
  * year starting with the 1st anniversary in 2027.
  *
  * Year in review: a year-end recap of meals, showers, laundry, bikes,
- * and holiday giving, active December 27–31 every year.
+ * and holiday giving, available December 27–31 every year. It never
+ * pops up on its own; it opens only from the subtle footer link.
  */
 import { todayPacificDateString } from '@/lib/utils/date';
 
@@ -141,8 +142,6 @@ export interface YearInReviewDetails {
     startDate: string;
     /** Inclusive YYYY-MM-DD end of the year-in-review window (Dec 31). */
     endDate: string;
-    /** Per-year localStorage key so each year auto-opens once. */
-    storageKey: string;
 }
 
 /** Year-end recap window: Dec 27 through Dec 31 inclusive every year. */
@@ -156,7 +155,6 @@ export function getYearInReviewDetails(date: string): YearInReviewDetails | null
         year,
         startDate,
         endDate,
-        storageKey: `hopes-corner:year-in-review:${year}`,
     };
 }
 

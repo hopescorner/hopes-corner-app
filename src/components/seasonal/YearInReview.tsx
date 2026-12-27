@@ -1,23 +1,21 @@
 'use client';
 
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentType, type CSSProperties } from 'react';
+import { Heart, PartyPopper, X } from 'lucide-react';
 import {
-    Bike,
-    Gift,
-    Heart,
-    PartyPopper,
-    ShowerHead,
-    Utensils,
-    Users,
-    WashingMachine,
-    X,
-    type LucideIcon,
-} from 'lucide-react';
+    BikeTabIcon,
+    GiftTabIcon,
+    GuestTabIcon,
+    ShowerTabIcon,
+    UtensilsTabIcon,
+    WasherTabIcon,
+} from '@/components/icons/TabIcons';
 import {
     YEAR_IN_REVIEW_OPEN_EVENT,
     getYearInReviewDetails,
     subscribeToPacificDate,
 } from '@/lib/seasonal';
+import { getCachedYearInReviewStats, loadYearInReviewStats } from '@/lib/yearInReviewStats';
 import { todayPacificDateString } from '@/lib/utils/date';
 import type { YearInReviewStats } from '@/types/yearInReview';
 import styles from './YearInReview.module.css';
@@ -25,36 +23,13 @@ import styles from './YearInReview.module.css';
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const numberFormatter = new Intl.NumberFormat('en-US');
 
-const seenListeners = new Set<() => void>();
-
-function subscribeSeenToKey(storageKey: string, notify: () => void) {
-    seenListeners.add(notify);
-    const onStorage = (event: StorageEvent) => {
-        if (event.key === null || event.key === storageKey) notify();
-    };
-    window.addEventListener('storage', onStorage);
-    return () => {
-        seenListeners.delete(notify);
-        window.removeEventListener('storage', onStorage);
-    };
-}
-
-function readSeenForKey(storageKey: string): boolean {
-    try {
-        return window.localStorage.getItem(storageKey) === 'seen';
-    } catch {
-        return false;
-    }
-}
-
-function markSeenForKey(storageKey: string) {
-    try {
-        window.localStorage.setItem(storageKey, 'seen');
-    } catch {
-        return;
-    }
-    for (const listener of seenListeners) listener();
-}
+/** Same TabIcon props the Services tabs pass (see components/icons/TabIcons.tsx). */
+type TabIconComponent = ComponentType<{
+    size?: number;
+    className?: string;
+    active?: boolean;
+    'data-testid'?: string;
+}>;
 
 function formatShortDate(iso: string): string {
     const [, month, day] = iso.split('-').map(Number);
@@ -69,7 +44,9 @@ interface StatCardConfig {
     >;
     label: string;
     caption: string;
-    icon: LucideIcon;
+    /** Animated Services-tab icon for the matching service. */
+    icon: TabIconComponent;
+    iconTestId: string;
     iconBoxClass: string;
     cardClass: string;
 }
@@ -79,7 +56,8 @@ const STAT_CARDS: StatCardConfig[] = [
         key: 'mealsServed',
         label: 'Meals served',
         caption: 'Hot & family meals',
-        icon: Utensils,
+        icon: UtensilsTabIcon,
+        iconTestId: 'yir-icon-mealsServed',
         iconBoxClass: 'bg-amber-100 text-amber-700',
         cardClass: 'border-amber-200/80 bg-amber-50/60',
     },
@@ -87,7 +65,8 @@ const STAT_CARDS: StatCardConfig[] = [
         key: 'showersGiven',
         label: 'Showers given',
         caption: 'Warm showers',
-        icon: ShowerHead,
+        icon: ShowerTabIcon,
+        iconTestId: 'yir-icon-showersGiven',
         iconBoxClass: 'bg-sky-100 text-sky-700',
         cardClass: 'border-sky-200/80 bg-sky-50/60',
     },
@@ -95,7 +74,8 @@ const STAT_CARDS: StatCardConfig[] = [
         key: 'laundryLoads',
         label: 'Laundry loads',
         caption: 'Loads washed & dried',
-        icon: WashingMachine,
+        icon: WasherTabIcon,
+        iconTestId: 'yir-icon-laundryLoads',
         iconBoxClass: 'bg-cyan-100 text-cyan-700',
         cardClass: 'border-cyan-200/80 bg-cyan-50/60',
     },
@@ -103,7 +83,8 @@ const STAT_CARDS: StatCardConfig[] = [
         key: 'bikesRepaired',
         label: 'Bikes repaired',
         caption: 'Back on the road',
-        icon: Bike,
+        icon: BikeTabIcon,
+        iconTestId: 'yir-icon-bikesRepaired',
         iconBoxClass: 'bg-emerald-100 text-emerald-700',
         cardClass: 'border-emerald-200/80 bg-emerald-50/60',
     },
@@ -111,7 +92,8 @@ const STAT_CARDS: StatCardConfig[] = [
         key: 'holidayToys',
         label: 'Holiday toys',
         caption: 'Toys handed out',
-        icon: Gift,
+        icon: GiftTabIcon,
+        iconTestId: 'yir-icon-holidayToys',
         iconBoxClass: 'bg-rose-100 text-rose-700',
         cardClass: 'border-rose-200/80 bg-rose-50/60',
     },
@@ -119,87 +101,78 @@ const STAT_CARDS: StatCardConfig[] = [
         key: 'holidayFamilies',
         label: 'Holiday families',
         caption: 'Families served',
-        icon: Users,
+        icon: GuestTabIcon,
+        iconTestId: 'yir-icon-holidayFamilies',
         iconBoxClass: 'bg-violet-100 text-violet-700',
         cardClass: 'border-violet-200/80 bg-violet-50/60',
     },
 ];
 
-export function YearInReview({ active }: { active?: boolean }) {
+/**
+ * Optional year-end recap. It never opens on its own: the footer link
+ * dispatches YEAR_IN_REVIEW_OPEN_EVENT. `autoOpen` is only for the lazy
+ * mount in ProtectedOverlays, which renders this after the first click.
+ * Stats are fetched on open (or earlier, on footer hover/focus) and
+ * reused from a short-lived cache on reopen.
+ */
+export function YearInReview({ active, autoOpen = false }: { active?: boolean; autoOpen?: boolean }) {
     const date = useSyncExternalStore(subscribeToPacificDate, todayPacificDateString, () => '');
     const windowDetails = getYearInReviewDetails(date);
     const year = windowDetails?.year ?? (Number(date.slice(0, 4)) || new Date().getFullYear());
-    const storageKey = windowDetails?.storageKey ?? `hopes-corner:year-in-review:${year}`;
     const isActive = active ?? windowDetails !== null;
 
-    const subscribeSeen = useCallback(
-        (notify: () => void) => subscribeSeenToKey(storageKey, notify),
-        [storageKey],
-    );
-    const readSeen = useCallback(() => readSeenForKey(storageKey), [storageKey]);
-    const hasSeen = useSyncExternalStore(subscribeSeen, readSeen, () => true);
-
-    const [sessionMode, setSessionMode] = useState<'auto' | 'open' | 'closed'>('auto');
-    const [stats, setStats] = useState<YearInReviewStats | null>(null);
-    const [loading, setLoading] = useState(true);
+    const [isSessionOpen, setIsSessionOpen] = useState(autoOpen);
+    const [iconRunId, setIconRunId] = useState(0);
+    const [stats, setStats] = useState<YearInReviewStats | null>(() => getCachedYearInReviewStats(year));
+    const [loading, setLoading] = useState(() => getCachedYearInReviewStats(year) === null);
     const [loadError, setLoadError] = useState(false);
-    const [retryToken, setRetryToken] = useState(0);
 
     const titleId = useId();
     const dialogRef = useRef<HTMLDialogElement>(null);
+    const isOpen = isActive && isSessionOpen;
 
-    // Reset when the calendar rolls into another year so that year's recap auto-opens.
-    const [lastStorageKey, setLastStorageKey] = useState(storageKey);
-    if (lastStorageKey !== storageKey) {
-        setLastStorageKey(storageKey);
-        setSessionMode('auto');
-        setStats(null);
-        setLoading(true);
-        setLoadError(false);
-    }
-
-    const isOpen = isActive && (sessionMode === 'open' || (sessionMode === 'auto' && !hasSeen));
+    const [fetchNonce, setFetchNonce] = useState(0);
+    const forceNextFetchRef = useRef(false);
 
     const handleClose = useCallback(() => {
-        markSeenForKey(storageKey);
-        setSessionMode('closed');
-    }, [storageKey]);
+        setIsSessionOpen(false);
+    }, []);
 
     useEffect(() => {
         const onOpen = () => {
             if (!isActive) return;
-            setLoading(true);
+            // Remount the tab icons so their one-shot scenes replay, like
+            // reselecting a Services tab.
+            setIconRunId((prev) => prev + 1);
+            setIsSessionOpen(true);
+            if (getCachedYearInReviewStats(year) === null) setLoading(true);
             setLoadError(false);
-            setRetryToken((prev) => prev + 1);
-            setSessionMode('open');
         };
         window.addEventListener(YEAR_IN_REVIEW_OPEN_EVENT, onOpen);
         return () => window.removeEventListener(YEAR_IN_REVIEW_OPEN_EVENT, onOpen);
-    }, [isActive]);
+    }, [isActive, year]);
 
     useEffect(() => {
         if (!isOpen) return;
-        const controller = new AbortController();
-
-        fetch('/api/year-in-review', { signal: controller.signal, cache: 'no-store' })
-            .then((response) => {
-                if (!response.ok) throw new Error('Request failed');
-                return response.json() as Promise<YearInReviewStats>;
-            })
+        const force = forceNextFetchRef.current;
+        forceNextFetchRef.current = false;
+        let cancelled = false;
+        loadYearInReviewStats({ force, year })
             .then((data) => {
-                if (controller.signal.aborted) return;
+                if (cancelled) return;
                 setStats(data);
                 setLoading(false);
                 setLoadError(false);
             })
-            .catch((error: unknown) => {
-                if (controller.signal.aborted || (error instanceof DOMException && error.name === 'AbortError')) return;
+            .catch(() => {
+                if (cancelled) return;
                 setLoading(false);
                 setLoadError(true);
             });
-
-        return () => controller.abort();
-    }, [isOpen, retryToken]);
+        return () => {
+            cancelled = true;
+        };
+    }, [fetchNonce, isOpen, year]);
 
     useLayoutEffect(() => {
         if (!isOpen) return;
@@ -253,7 +226,8 @@ export function YearInReview({ active }: { active?: boolean }) {
     const handleRetry = () => {
         setLoading(true);
         setLoadError(false);
-        setRetryToken((prev) => prev + 1);
+        forceNextFetchRef.current = true;
+        setFetchNonce((prev) => prev + 1);
     };
 
     return (
@@ -333,7 +307,12 @@ export function YearInReview({ active }: { active?: boolean }) {
                                         <span
                                             className={`inline-flex h-9 w-9 items-center justify-center rounded-xl short:h-7 short:w-7 ${card.iconBoxClass}`}
                                         >
-                                            <Icon size={19} aria-hidden="true" />
+                                            <Icon
+                                                key={iconRunId}
+                                                data-testid={card.iconTestId}
+                                                size={22}
+                                                active={stats !== null}
+                                            />
                                         </span>
                                     </div>
                                     {stats ? (

@@ -11,6 +11,9 @@ vi.mock('@/lib/utils/appVersion', () => ({
     hasUnseenUpdates: vi.fn(),
 }));
 
+const preloadYearInReviewStats = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/yearInReviewStats', () => ({ preloadYearInReviewStats }));
+
 // Mock the modal
 vi.mock('@/components/modals/WhatsNewModal', () => ({
     WhatsNewModal: ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) =>
@@ -111,16 +114,24 @@ describe('AppVersion', () => {
         }
     });
 
-    it('shows the Year in Review replay button from Dec 27 through Dec 31 and dispatches its event', () => {
+    it('shows a subtle Year in Review link from Dec 27 through Dec 31, prefetches on hover/focus, and opens on click', () => {
         vi.useFakeTimers();
         vi.setSystemTime(new Date('2026-12-28T18:00:00Z'));
         vi.mocked(appVersionUtils.hasUnseenUpdates).mockReturnValue(false);
+        preloadYearInReviewStats.mockClear();
         const listener = vi.fn();
         window.addEventListener(YEAR_IN_REVIEW_OPEN_EVENT, listener);
 
         render(<AppVersion />);
         const button = screen.getByRole('button', { name: /Year in Review/i });
         expect(button).toBeInTheDocument();
+        expect(button).not.toHaveClass('bg-emerald-100');
+
+        fireEvent.mouseEnter(button);
+        fireEvent.focus(button);
+        expect(preloadYearInReviewStats).toHaveBeenCalledTimes(2);
+        expect(preloadYearInReviewStats).toHaveBeenCalledWith(2026);
+
         fireEvent.click(button);
         expect(listener).toHaveBeenCalledTimes(1);
 

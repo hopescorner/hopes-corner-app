@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { YearInReview } from '../YearInReview';
-import { getYearInReviewDetails, openYearInReview } from '@/lib/seasonal';
+import { openYearInReview } from '@/lib/seasonal';
+import { clearYearInReviewStatsCache } from '@/lib/yearInReviewStats';
 import type { YearInReviewStats } from '@/types/yearInReview';
 
 let mockPacificDate = '2026-12-28';
@@ -27,8 +28,6 @@ const sampleStats: YearInReviewStats = {
     holidayGiftCards: 890,
 };
 
-const storageKeyForYear = (year: number) => getYearInReviewDetails(`${year}-12-28`)!.storageKey;
-
 function jsonResponse(body: unknown, status = 200) {
     return Promise.resolve(new Response(JSON.stringify(body), {
         status,
@@ -36,11 +35,18 @@ function jsonResponse(body: unknown, status = 200) {
     }));
 }
 
+function openModal() {
+    act(() => {
+        openYearInReview();
+    });
+}
+
 describe('YearInReview', () => {
     const fetchMock = vi.fn();
 
     beforeEach(() => {
         mockPacificDate = '2026-12-28';
+        clearYearInReviewStatsCache();
         window.localStorage.clear();
         fetchMock.mockReset().mockImplementation(() => jsonResponse(sampleStats));
         vi.stubGlobal('fetch', fetchMock);
@@ -54,26 +60,55 @@ describe('YearInReview', () => {
     afterEach(() => {
         vi.unstubAllGlobals();
         vi.restoreAllMocks();
+        clearYearInReviewStatsCache();
         window.localStorage.clear();
     });
 
-    it('renders nothing outside the Dec 27–31 window', () => {
-        mockPacificDate = '2026-12-26';
+    it('never opens on its own in the window and does not fetch until the open event', async () => {
         const { container } = render(<YearInReview />);
         expect(container.querySelector('dialog')).toBeNull();
         expect(fetchMock).not.toHaveBeenCalled();
 
-        mockPacificDate = '2027-01-01';
-        const second = render(<YearInReview />);
-        expect(second.container.querySelector('dialog')).toBeNull();
+        openModal();
+
+        expect(screen.getByRole('heading', { name: 'A year of showing up, together' })).toBeInTheDocument();
+        expect(await screen.findByTestId('yir-value-mealsServed')).toHaveTextContent('45,210');
+        expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
-    it('auto-opens during the window, loads stats from the API, and formats all totals', async () => {
+    it('renders nothing and ignores the open event outside the Dec 27–31 window', () => {
+        mockPacificDate = '2026-12-26';
+        const { container } = render(<YearInReview />);
+        openModal();
+        expect(container.querySelector('dialog')).toBeNull();
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('plays the Services tab icon scenes when stats arrive', async () => {
         render(<YearInReview />);
+        openModal();
+        expect(await screen.findByTestId('yir-value-mealsServed')).toBeInTheDocument();
+
+        const expectedIcons: Record<string, string> = {
+            'yir-icon-mealsServed': 'utensils',
+            'yir-icon-showersGiven': 'shower',
+            'yir-icon-laundryLoads': 'washer',
+            'yir-icon-bikesRepaired': 'bike',
+            'yir-icon-holidayToys': 'gift',
+            'yir-icon-holidayFamilies': 'guest',
+        };
+        for (const [testId, iconName] of Object.entries(expectedIcons)) {
+            const svg = screen.getByTestId(testId);
+            expect(svg).toHaveAttribute('data-tab-icon', iconName);
+            expect(svg).toHaveClass('tab-icon-active');
+        }
+    });
+
+    it('formats all totals, reuses cached stats on reopen/remount, and caches per year', async () => {
+        const first = render(<YearInReview />);
+        openModal();
 
         expect(screen.getByText('2026 Year in Review')).toBeInTheDocument();
-        expect(screen.getByRole('heading', { name: 'A year of showing up, together' })).toBeInTheDocument();
-
         expect(await screen.findByTestId('yir-value-mealsServed')).toHaveTextContent('45,210');
         expect(screen.getByTestId('yir-value-showersGiven')).toHaveTextContent('8,910');
         expect(screen.getByTestId('yir-value-laundryLoads')).toHaveTextContent('5,432');
@@ -82,41 +117,34 @@ describe('YearInReview', () => {
         expect(screen.getByTestId('yir-value-holidayFamilies')).toHaveTextContent('512');
         expect(screen.getByText('Plus 890 holiday gift cards handed out')).toBeInTheDocument();
         expect(screen.getByText(/Jan 1 – Dec 28, 2026/)).toBeInTheDocument();
-        expect(fetchMock).toHaveBeenCalledWith(
-            '/api/year-in-review',
-            expect.objectContaining({ cache: 'no-store' }),
-        );
-    });
-
-    it('marks seen per year when closed and stays closed for that year, not the next', async () => {
-        const { unmount } = render(<YearInReview />);
-        await screen.findByTestId('yir-value-mealsServed');
 
         fireEvent.click(screen.getByRole('button', { name: 'Close year in review' }));
         expect(screen.queryByRole('dialog')).toBeNull();
-        expect(window.localStorage.getItem(storageKeyForYear(2026))).toBe('seen');
-        unmount();
+        expect(window.localStorage.length).toBe(0);
+        first.unmount();
 
-        render(<YearInReview />);
-        expect(screen.queryByRole('dialog')).toBeNull();
+        // Remount + reopen within the cache window: no second fetch.
+        const second = render(<YearInReview />);
+        openModal();
+        expect(await screen.findByTestId('yir-value-mealsServed')).toHaveTextContent('45,210');
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        second.unmount();
 
-        act(() => {
-            openYearInReview();
-        });
-        expect(screen.getByRole('heading', { name: 'A year of showing up, together' })).toBeInTheDocument();
-
-        // Next year's window has its own seen key and auto-opens fresh.
-        unmount();
+        // A different year has its own cache entry and fetches fresh numbers.
         mockPacificDate = '2027-12-28';
         fetchMock.mockImplementation(() => jsonResponse({ ...sampleStats, year: 2027, endDate: '2027-12-28', mealsServed: 99999 }));
-        render(<YearInReview />);
+        const third = render(<YearInReview />);
+        openModal();
         expect(screen.getByText('2027 Year in Review')).toBeInTheDocument();
         expect(await screen.findByTestId('yir-value-mealsServed')).toHaveTextContent('99,999');
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        third.unmount();
     });
 
     it('shows an error state with a working retry button when the API fails', async () => {
         fetchMock.mockImplementationOnce(() => jsonResponse({ error: 'fail' }, 500));
         render(<YearInReview />);
+        openModal();
 
         expect(await screen.findByRole('alert')).toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', { name: 'Try again' }));

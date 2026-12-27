@@ -4,6 +4,7 @@ import { useState, useEffect, useSyncExternalStore } from 'react';
 import { Sparkles } from 'lucide-react';
 import { APP_VERSION, hasUnseenUpdates } from '@/lib/utils/appVersion';
 import { getAnniversaryDetails, getYearInReviewDetails, openAnniversaryPinata, openYearInReview, subscribeToPacificDate } from '@/lib/seasonal';
+import { preloadYearInReviewStats } from '@/lib/yearInReviewStats';
 import { todayPacificDateString } from '@/lib/utils/date';
 import { WhatsNewModal } from '@/components/modals/WhatsNewModal';
 
@@ -67,9 +68,11 @@ export function AppVersion() {
                         <button
                             type="button"
                             onClick={openYearInReview}
-                            className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 font-medium text-emerald-900 transition-colors hover:bg-emerald-200"
+                            onMouseEnter={() => preloadYearInReviewStats(yearInReview.year)}
+                            onFocus={() => preloadYearInReviewStats(yearInReview.year)}
+                            className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-emerald-600"
                         >
-                            <span aria-hidden="true">✨</span>
+                            <Sparkles size={12} aria-hidden="true" />
                             <span>Year in Review</span>
                         </button>
                     </>

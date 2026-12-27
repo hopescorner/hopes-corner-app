@@ -14,11 +14,18 @@ const mockStats = {
     holidayGiftCards: 890,
 };
 
-test('shows 2026 year-in-review totals from the API and closes via the close button', async ({ mount, page }) => {
+test('stays closed until the footer open event, then shows totals with animated tab icons', async ({ mount, page }) => {
     await page.clock.setFixedTime(new Date('2026-12-28T18:00:00Z'));
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.route('**/api/year-in-review', (route) => route.fulfill({ json: mockStats }));
 
     await mount(<YearInReview />);
+
+    await expect(page.getByTestId('yir-value-mealsServed')).toHaveCount(0);
+
+    await page.evaluate(() => {
+        window.dispatchEvent(new Event('hopes-corner:open-year-in-review'));
+    });
 
     await expect(page.getByText('2026 Year in Review')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'A year of showing up, together' })).toBeVisible();
@@ -29,6 +36,21 @@ test('shows 2026 year-in-review totals from the API and closes via the close but
     await expect(page.getByTestId('yir-value-holidayToys')).toHaveText('2,340');
     await expect(page.getByTestId('yir-value-holidayFamilies')).toHaveText('512');
     await expect(page.getByText('Plus 890 holiday gift cards handed out')).toBeVisible();
+
+    // Same one-shot scenes as the active Services tab icons.
+    const animatedParts: Array<[string, string, string]> = [
+        ['yir-icon-mealsServed', '.ti-fork', 'ti-clink'],
+        ['yir-icon-showersGiven', '.ti-drop', 'ti-drop'],
+        ['yir-icon-laundryLoads', '.ti-drum', 'ti-unwind'],
+        ['yir-icon-bikesRepaired', '.ti-ride', 'ti-ride'],
+        ['yir-icon-holidayToys', '.ti-lid', 'ti-lid'],
+        ['yir-icon-holidayFamilies', '.ti-nod', 'ti-hop'],
+    ];
+    for (const [testId, partSelector, animationName] of animatedParts) {
+        const icon = page.getByTestId(testId);
+        await expect(icon).toHaveClass(/tab-icon-active/);
+        await expect(icon.locator(partSelector).first()).toHaveCSS('animation-name', animationName);
+    }
 
     await page.getByRole('button', { name: 'Close year in review' }).click();
     await expect(page.getByTestId('yir-value-mealsServed')).toHaveCount(0);
@@ -43,7 +65,7 @@ for (const [label, width, height] of [
         await page.route('**/api/year-in-review', (route) => route.fulfill({ json: mockStats }));
         await page.setViewportSize({ width, height });
 
-        await mount(<YearInReview />);
+        await mount(<YearInReview autoOpen />);
 
         await expect(page.getByTestId('yir-value-mealsServed')).toHaveText('45,210');
         const closeButton = page.getByRole('button', { name: 'Close year in review' });

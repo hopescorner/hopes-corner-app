@@ -187,12 +187,11 @@ describe('isYearInReviewSeason', () => {
         }
     });
 
-    it('returns per-year details and storage keys only inside the window', () => {
+    it('returns per-year details only inside the window', () => {
         expect(getYearInReviewDetails('2026-12-28')).toEqual({
             year: 2026,
             startDate: '2026-12-27',
             endDate: '2026-12-31',
-            storageKey: 'hopes-corner:year-in-review:2026',
         });
         expect(getYearInReviewDetails('2027-12-31')?.year).toBe(2027);
         expect(getYearInReviewDetails('2026-12-26')).toBeNull();
