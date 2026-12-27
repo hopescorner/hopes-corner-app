@@ -451,10 +451,16 @@ export function MealsSectionStory({
   lunchBagRecords = [],
   guests = [],
   autoMealAdditionsEnabled = true,
-}: MealsSectionStoryProps) {
+  role = 'admin',
+}: MealsSectionStoryProps & { role?: 'checkin' | 'staff' | 'admin' }) {
   // Use layout effect so the store is seeded before MealsSection's own useEffects run.
   // Otherwise CT will execute the real store actions (Supabase client creation) on mount.
   useLayoutEffect(() => {
+    (__setMockSession as any)({
+      data: { user: { role, email: 'test@test.com', name: 'Test User' }, expires: '2099-01-01' },
+      status: 'authenticated',
+    });
+
     useSettingsStore.setState({
       autoMealAdditionsEnabled,
       loadSettings: (async () => {}) as any,
@@ -496,6 +502,7 @@ export function MealsSectionStory({
     lunchBagRecords,
     guests,
     autoMealAdditionsEnabled,
+    role,
   ]);
 
   return <MealsSection />;

@@ -847,7 +847,7 @@ const proxyPickerIds = new Set<string>();
     return (
         <div className="space-y-6">
             {/* Toolbar: title, date navigation, service timer, add button */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div data-testid="meals-toolbar" className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                 <div className="flex items-center gap-3 min-w-0">
                     <div className="p-2.5 bg-emerald-50 rounded-xl text-emerald-600 shrink-0">
                         <Utensils size={22} />
@@ -858,40 +858,38 @@ const proxyPickerIds = new Set<string>();
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                    {/* Date navigation */}
-                    <div className="flex items-center gap-2">
-                        <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
-                            <button
-                                onClick={() => shiftDate(-1)}
-                                aria-label="Previous day"
-                                className="p-2 rounded-lg hover:bg-white transition-all text-slate-500 hover:text-slate-900"
-                            >
-                                <ChevronLeft size={18} />
-                            </button>
-                            <div className="text-center px-2 sm:px-3 min-w-[8rem]">
-                                <p className="text-sm font-bold text-slate-900 leading-tight">{new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</p>
-                                <p className={cn(
-                                    "text-[11px] font-bold mt-0.5",
-                                    isToday ? 'text-emerald-600' : 'text-slate-400'
-                                )}>
-                                    {isToday ? 'Active Service Day' : 'Archived Records'}
-                                </p>
-                            </div>
-                            <button
-                                onClick={() => shiftDate(1)}
-                                aria-label="Next day"
-                                className="p-2 rounded-lg hover:bg-white transition-all text-slate-500 hover:text-slate-900"
-                            >
-                                <ChevronRight size={18} />
-                            </button>
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
+                    {/* Date navigation (one set of day arrows + compact calendar popup trigger) */}
+                    <div data-testid="meals-date-nav" className="flex max-w-full items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+                        <button
+                            onClick={() => shiftDate(-1)}
+                            aria-label="Previous day"
+                            className="shrink-0 p-2 rounded-lg hover:bg-white transition-all text-slate-500 hover:text-slate-900"
+                        >
+                            <ChevronLeft size={18} />
+                        </button>
+                        <div className="text-center px-1.5 sm:px-3 min-w-0 sm:min-w-[8rem]">
+                            <p className="text-sm font-bold text-slate-900 leading-tight whitespace-nowrap">{new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</p>
+                            <p className={cn(
+                                "text-[11px] font-bold mt-0.5 whitespace-nowrap",
+                                isToday ? 'text-emerald-600' : 'text-slate-400'
+                            )}>
+                                {isToday ? 'Active Service Day' : 'Archived Records'}
+                            </p>
                         </div>
-                        <ServiceDatePicker selectedDate={selectedDate} onDateChange={setSelectedDate} isAdmin={canUseCalendarPicker} />
+                        <button
+                            onClick={() => shiftDate(1)}
+                            aria-label="Next day"
+                            className="shrink-0 p-2 rounded-lg hover:bg-white transition-all text-slate-500 hover:text-slate-900"
+                        >
+                            <ChevronRight size={18} />
+                        </button>
+                        <ServiceDatePicker selectedDate={selectedDate} onDateChange={setSelectedDate} isAdmin={canUseCalendarPicker} calendarOnly />
                     </div>
                     {!isToday && (
                         <button
                             onClick={() => setSelectedDate(todayPacificDateString())}
-                            className="px-3 py-2 text-xs font-bold bg-white border border-slate-200 text-slate-600 rounded-lg hover:border-emerald-300 hover:text-emerald-700 transition-colors"
+                            className="shrink-0 px-3 py-2 text-xs font-bold bg-white border border-slate-200 text-slate-600 rounded-lg hover:border-emerald-300 hover:text-emerald-700 transition-colors"
                         >
                             Today
                         </button>

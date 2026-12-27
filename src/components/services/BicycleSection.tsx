@@ -221,7 +221,7 @@ export function BicycleSection() {
                     </p>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                     {/* Date Navigation */}
                     <div className="flex items-center gap-2 bg-white rounded-xl border border-slate-200 px-2 py-1">
                         <button

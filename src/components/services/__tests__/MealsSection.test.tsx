@@ -161,6 +161,13 @@ describe('MealsSection Component', () => {
             expect(buttons.length).toBeGreaterThan(0);
         });
 
+        it('renders only one set of day navigation arrows for admins with a calendar trigger', () => {
+            render(<MealsSection />);
+            expect(screen.getAllByLabelText('Previous day')).toHaveLength(1);
+            expect(screen.getAllByLabelText('Next day')).toHaveLength(1);
+            expect(screen.getByLabelText('Toggle calendar')).toBeInTheDocument();
+        });
+
         it('shows the meal note for the selected date', () => {
             render(<MealsSection />);
             expect(screen.getByTestId('service-day-note')).toHaveTextContent('meals:2026-01-08');

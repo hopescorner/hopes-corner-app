@@ -176,3 +176,30 @@ test('phone search finds waitlisted guests across tabs and keeps the original qu
   const cancelled = component.getByRole('button', { name: /cancelled/i }).first();
   await expect(cancelled).toBeInViewport({ ratio: 1 });
 });
+
+test.describe('Mobile showers toolbar layout', () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test('date picker arrows and Back to Today wrap inside the card without bleeding out', async ({ mount, page }) => {
+    const component = await mount(<ShowersSectionStory />);
+    const toolbar = component.getByTestId('showers-toolbar');
+
+    // Navigate to yesterday so Yesterday label and Back to Today button appear
+    await toolbar.getByRole('button', { name: 'Previous day', exact: true }).first().click();
+    await expect(component.getByText('Back to Today')).toBeVisible();
+
+    const cardBox = await toolbar.boundingBox();
+    const buttons = toolbar.locator('button:visible');
+    const count = await buttons.count();
+    for (let i = 0; i < count; i++) {
+      const box = await buttons.nth(i).boundingBox();
+      expect(box!.x).toBeGreaterThanOrEqual(cardBox!.x);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(cardBox!.x + cardBox!.width + 1);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+    await toolbar.getByRole('button', { name: 'Toggle calendar' }).click();
+    await expect(component.getByTestId('service-date-picker-dropdown')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+});

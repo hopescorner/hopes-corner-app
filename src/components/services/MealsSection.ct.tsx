@@ -450,3 +450,61 @@ test.describe('MealsSection', () => {
     });
   });
 });
+
+test.describe('Mobile toolbar layout', () => {
+  for (const width of [375, 320]) {
+    test.describe(`at ${width}px`, () => {
+      test.use({ viewport: { width, height: 812 } });
+
+      test('arrows and date controls stay inside the card for admins', async ({ mount, page }) => {
+        const component = await mount(<MealsSectionStory />);
+        const toolbar = component.getByTestId('meals-toolbar');
+
+        // Single set of day arrows even when calendar popup is enabled
+        await expect(toolbar.getByRole('button', { name: 'Previous day', exact: true })).toHaveCount(1);
+        await expect(toolbar.getByRole('button', { name: 'Next day', exact: true })).toHaveCount(1);
+        await expect(component.getByText('Active Service Day')).toBeVisible();
+
+        const expectButtonsInsideToolbar = async () => {
+          const cardBox = await toolbar.boundingBox();
+          expect(cardBox).not.toBeNull();
+          const buttons = toolbar.locator('button:visible');
+          const count = await buttons.count();
+          for (let i = 0; i < count; i++) {
+            const box = await buttons.nth(i).boundingBox();
+            expect(box).not.toBeNull();
+            expect(box!.x).toBeGreaterThanOrEqual(cardBox!.x);
+            expect(box!.x + box!.width).toBeLessThanOrEqual(cardBox!.x + cardBox!.width + 1);
+          }
+          const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+          expect(overflow).toBe(false);
+        };
+
+        await expectButtonsInsideToolbar();
+
+        // Past date adds the extra "Today" button — still must fit
+        await toolbar.getByRole('button', { name: 'Previous day', exact: true }).click();
+        await expect(component.getByText('Archived Records')).toBeVisible();
+        await expectButtonsInsideToolbar();
+
+        // Calendar dropdown and its day cells must stay inside the viewport
+        await toolbar.getByRole('button', { name: 'Toggle calendar' }).click();
+        const dropdown = component.getByTestId('service-date-picker-dropdown');
+        await expect(dropdown).toBeVisible();
+        const ddBox = await dropdown.boundingBox();
+        expect(ddBox!.x).toBeGreaterThanOrEqual(0);
+        expect(ddBox!.x + ddBox!.width).toBeLessThanOrEqual(width);
+
+        const dayButtons = dropdown.locator('.grid-cols-7.gap-1 button');
+        const dayCount = await dayButtons.count();
+        expect(dayCount).toBe(42);
+        for (let i = 0; i < dayCount; i++) {
+          const box = await dayButtons.nth(i).boundingBox();
+          expect(box!.x).toBeGreaterThanOrEqual(ddBox!.x);
+          expect(box!.x + box!.width).toBeLessThanOrEqual(ddBox!.x + ddBox!.width + 1);
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      });
+    });
+  }
+});

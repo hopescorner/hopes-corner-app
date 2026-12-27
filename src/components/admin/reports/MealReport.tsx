@@ -328,7 +328,7 @@ export const MealReport = () => {
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                         {/* Go to Current Month button */}
                         {!isCurrentMonth && (
                             <button

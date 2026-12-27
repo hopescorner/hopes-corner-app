@@ -152,6 +152,48 @@ describe('ServiceDatePicker', () => {
         });
     });
 
+    describe('calendarOnly mode', () => {
+        it('should not render when user is not admin/staff', () => {
+            const { container } = render(
+                <ServiceDatePicker
+                    selectedDate="2024-01-10"
+                    onDateChange={mockOnDateChange}
+                    isAdmin={false}
+                    calendarOnly
+                />
+            );
+            expect(container.firstChild).toBeNull();
+        });
+
+        it('renders only a calendar trigger and no day navigation arrows', () => {
+            render(
+                <ServiceDatePicker
+                    selectedDate="2024-01-10"
+                    onDateChange={mockOnDateChange}
+                    isAdmin={true}
+                    calendarOnly
+                />
+            );
+            expect(screen.getByLabelText('Toggle calendar')).toBeInTheDocument();
+            expect(screen.queryByLabelText('Previous day')).toBeNull();
+            expect(screen.queryByLabelText('Next day')).toBeNull();
+            expect(screen.queryByText('Back to Today')).toBeNull();
+        });
+
+        it('opens the calendar dropdown from the compact trigger', () => {
+            render(
+                <ServiceDatePicker
+                    selectedDate="2024-01-10"
+                    onDateChange={mockOnDateChange}
+                    isAdmin={true}
+                    calendarOnly
+                />
+            );
+            fireEvent.click(screen.getByLabelText('Toggle calendar'));
+            expect(screen.getByLabelText('Previous month')).toBeInTheDocument();
+        });
+    });
+
     describe('Calendar Toggle', () => {
         it('should open calendar dropdown when clicking calendar button', () => {
             render(
