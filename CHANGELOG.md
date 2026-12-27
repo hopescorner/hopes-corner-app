@@ -4,7 +4,7 @@
 
 ### Improved
 
-- **Footer and dialog polish.** Version footer and pop-up spacing look cleaner across screen sizes.
+- **Footer and dialog polish.** Footer links and pop-up spacing look cleaner across screen sizes.
 
 ## [0.67.51] - 2026-12-26
 
