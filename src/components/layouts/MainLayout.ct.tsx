@@ -92,3 +92,31 @@ test('the New Year surprise stays inside the staff logo and leaves navigation us
     await page.clock.fastForward(300_000);
     await expect(scene).toHaveCount(0);
 });
+
+test('year in review sits beside the role pill and animates until clicked', async ({ mount, page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-28T18:00:00Z'));
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.route('**/hope-corner-*', (route) =>
+        route.fulfill({ path: `public${new URL(route.request().url()).pathname}` }));
+    await page.setViewportSize({ width: 1366, height: 1024 });
+
+    await mount(<MainLayoutStory />);
+
+    const banner = page.getByRole('banner');
+    const button = banner.getByRole('button', { name: 'Year in Review' });
+    await expect(button).toBeVisible();
+    await expect(button).toHaveAttribute('data-attention', 'true');
+    await expect(button).toHaveCSS('animation-name', /yir-invite/);
+
+    const rolePill = banner.getByText('Staff', { exact: true });
+    await expect(rolePill).toBeVisible();
+    const buttonBox = (await button.boundingBox())!;
+    const pillBox = (await rolePill.boundingBox())!;
+    // Immediately left of the role pill, on the same header row.
+    expect(buttonBox.x + buttonBox.width).toBeLessThanOrEqual(pillBox.x + 24);
+    expect(Math.abs(buttonBox.y - pillBox.y)).toBeLessThan(44);
+
+    await button.click();
+    await expect(button).toHaveAttribute('data-attention', 'false');
+    await expect(button).not.toHaveCSS('animation-name', /yir-invite/);
+});

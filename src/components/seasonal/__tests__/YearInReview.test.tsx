@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { YearInReview } from '../YearInReview';
-import { openYearInReview } from '@/lib/seasonal';
+import { getYearInReviewClickedStorageKey, openYearInReview } from '@/lib/seasonal';
 import { clearYearInReviewStatsCache } from '@/lib/yearInReviewStats';
 import type { YearInReviewStats } from '@/types/yearInReview';
 
@@ -120,7 +120,7 @@ describe('YearInReview', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Close year in review' }));
         expect(screen.queryByRole('dialog')).toBeNull();
-        expect(window.localStorage.length).toBe(0);
+        expect(window.localStorage.getItem(getYearInReviewClickedStorageKey(2026))).toBe('clicked');
         first.unmount();
 
         // Remount + reopen within the cache window: no second fetch.

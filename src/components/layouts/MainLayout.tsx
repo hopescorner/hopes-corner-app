@@ -9,6 +9,7 @@ import { BarsTabIcon, ClipboardTabIcon, GuestTabIcon } from '@/components/icons/
 import { getDefaultRoute, getRoleLabel, ROLE_ACCESS, type UserRole } from '@/lib/auth/types';
 import { AppVersion } from '@/components/pwa/AppVersion';
 import { AppLogo } from '@/components/layouts/AppLogo';
+import { YearInReviewHeaderButton } from '@/components/layouts/YearInReviewHeaderButton';
 import { isHalloweenSeason } from '@/lib/seasonal';
 import { useCheckInStore } from '@/stores/useCheckInStore';
 import { useServicesStore } from '@/stores/useServicesStore';
@@ -248,6 +249,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
 
                         {/* Right Zone: User Controls (label collapses to an icon below lg) */}
                         <div className="ml-auto flex shrink-0 items-center gap-1 lg:ml-0 lg:flex-1 lg:justify-end lg:gap-2">
+                            <YearInReviewHeaderButton />
                             <span className="hidden whitespace-nowrap rounded-full bg-emerald-900 px-3 py-1 text-xs font-semibold text-emerald-100 lg:block">
                                 {roleLabel}
                             </span>

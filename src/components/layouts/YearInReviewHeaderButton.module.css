@@ -1,0 +1,39 @@
+@media (prefers-reduced-motion: no-preference) {
+    .attention {
+        animation: yir-invite 2.8s ease-in-out infinite;
+    }
+
+    .attentionIcon {
+        animation: yir-sparkle 2.8s ease-in-out infinite;
+        transform-origin: center;
+    }
+}
+
+@keyframes yir-invite {
+    0%,
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgb(251 191 36 / 0.45);
+    }
+    12% {
+        transform: scale(1.05);
+        box-shadow: 0 0 0 8px rgb(251 191 36 / 0);
+    }
+    24% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgb(251 191 36 / 0);
+    }
+}
+
+@keyframes yir-sparkle {
+    0%,
+    100% {
+        transform: rotate(0deg) scale(1);
+    }
+    12% {
+        transform: rotate(-10deg) scale(1.2);
+    }
+    24% {
+        transform: rotate(0deg) scale(1);
+    }
+}

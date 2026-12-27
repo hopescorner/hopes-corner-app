@@ -67,7 +67,7 @@ export function AppVersion() {
                         <span className="text-slate-300">•</span>
                         <button
                             type="button"
-                            onClick={openYearInReview}
+                            onClick={() => openYearInReview(yearInReview.year)}
                             onMouseEnter={() => preloadYearInReviewStats(yearInReview.year)}
                             onFocus={() => preloadYearInReviewStats(yearInReview.year)}
                             className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-emerald-600"

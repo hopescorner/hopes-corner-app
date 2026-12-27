@@ -16,7 +16,8 @@
  *
  * Year in review: a year-end recap of meals, showers, laundry, bikes,
  * and holiday giving, available December 27–31 every year. It never
- * pops up on its own; it opens only from the subtle footer link.
+ * pops up on its own; it opens only from the header pill by the role
+ * label (or the subtle footer link).
  */
 import { todayPacificDateString } from '@/lib/utils/date';
 
@@ -162,8 +163,24 @@ export function isYearInReviewSeason(date = todayPacificDateString()): boolean {
     return getYearInReviewDetails(date) !== null;
 }
 
-export function openYearInReview(): void {
+export function getYearInReviewClickedStorageKey(year: number): string {
+    return `hopes-corner:year-in-review-clicked:${year}`;
+}
+
+/** Records that the recap entry point was used, so its invite animation can stop. */
+export function markYearInReviewClicked(year?: number): void {
+    if (typeof window === 'undefined') return;
+    const resolvedYear = year ?? Number(todayPacificDateString().slice(0, 4));
+    try {
+        window.localStorage.setItem(getYearInReviewClickedStorageKey(resolvedYear), 'clicked');
+    } catch {
+        return;
+    }
+}
+
+export function openYearInReview(year?: number): void {
     if (typeof window !== 'undefined') {
+        markYearInReviewClicked(year);
         window.dispatchEvent(new Event(YEAR_IN_REVIEW_OPEN_EVENT));
     }
 }
