@@ -228,18 +228,18 @@ export function GuestEditModal({ guest, onClose }: GuestEditModalProps) {
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.95, opacity: 0 }}
-                className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
+                className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] max-h-[90dvh] overflow-hidden flex flex-col"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
-                <div className="p-6 border-b border-slate-100 bg-emerald-50/50 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-2xl bg-emerald-600 flex items-center justify-center text-white shadow-md">
-                            <User size={28} />
+                <div className="shrink-0 p-4 sm:p-6 border-b border-slate-100 bg-emerald-50/50 flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-md">
+                            <User size={24} />
                         </div>
                         <div>
-                            <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Edit Guest</h2>
-                            <p className="text-sm text-slate-500 font-medium">
+                            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Edit Guest</h2>
+                            <p className="text-sm text-slate-500 font-medium break-words">
                                 Editing <span className="text-emerald-700 font-bold">{guest.preferredName || guest.name}</span>
                             </p>
                         </div>
@@ -247,14 +247,15 @@ export function GuestEditModal({ guest, onClose }: GuestEditModalProps) {
                     <button
                         onClick={onClose}
                         disabled={isPending}
-                        className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-all"
+                        aria-label="Close edit guest"
+                        className="min-h-11 min-w-11 shrink-0 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-all"
                     >
                         <X size={24} />
                     </button>
                 </div>
 
                 {/* Form */}
-                <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
+                <form onSubmit={handleSubmit} className="min-h-0 flex-1 space-y-6 overflow-y-auto p-4 sm:p-6">
                     {/* Name Fields */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
@@ -486,22 +487,22 @@ export function GuestEditModal({ guest, onClose }: GuestEditModalProps) {
                 </form>
 
                 {/* Footer */}
-                <div className="p-6 border-t border-slate-100 bg-slate-50 flex items-center justify-between">
+                <div className="shrink-0 p-4 sm:p-6 border-t border-slate-100 bg-slate-50 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
                     <button
                         type="button"
                         onClick={() => setShowDeleteModal(true)}
                         disabled={isPending}
-                        className="px-4 py-2.5 rounded-xl text-sm font-bold text-red-600 hover:bg-red-50 border-2 border-red-200 hover:border-red-300 transition-all disabled:opacity-50 flex items-center gap-2"
+                        className="whitespace-nowrap px-3 sm:px-4 py-2.5 rounded-xl text-sm font-bold text-red-600 hover:bg-red-50 border-2 border-red-200 hover:border-red-300 transition-all disabled:opacity-50 flex items-center gap-2"
                     >
                         <Trash2 size={16} />
                         Delete Guest
                     </button>
-                    <div className="flex items-center gap-3">
+                    <div className="ml-auto flex items-center gap-2 sm:gap-3">
                         <button
                             type="button"
                             onClick={onClose}
                             disabled={isPending}
-                            className="px-6 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-200 transition-all disabled:opacity-50"
+                            className="whitespace-nowrap px-4 sm:px-6 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-200 transition-all disabled:opacity-50"
                         >
                             Cancel
                         </button>
@@ -509,7 +510,7 @@ export function GuestEditModal({ guest, onClose }: GuestEditModalProps) {
                             type="submit"
                             onClick={handleSubmit}
                             disabled={isPending}
-                            className="px-6 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-all disabled:opacity-50 flex items-center gap-2"
+                            className="whitespace-nowrap px-4 sm:px-6 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-all disabled:opacity-50 flex items-center gap-2"
                         >
                             {isPending && <Loader2 size={16} className="animate-spin" />}
                             Save Changes

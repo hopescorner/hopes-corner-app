@@ -135,10 +135,10 @@ export function GuestCreateModal({ onClose, initialName = '', defaultLocation = 
                 initial={prefersReducedMotion ? false : { scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={prefersReducedMotion ? undefined : { scale: 0.95, opacity: 0 }}
-                className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
+                className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] max-h-[90dvh] overflow-hidden flex flex-col"
             >
                 {/* Header */}
-                <div className="p-6 border-b border-slate-100 bg-emerald-50/50 flex items-center justify-between">
+                <div className="shrink-0 p-4 sm:p-6 border-b border-slate-100 bg-emerald-50/50 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600">
                             <UserPlus size={24} />
@@ -157,7 +157,7 @@ export function GuestCreateModal({ onClose, initialName = '', defaultLocation = 
                 </div>
 
                 {/* Form */}
-                <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
+                <form onSubmit={handleSubmit} className="min-h-0 flex-1 space-y-6 overflow-y-auto p-4 sm:p-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {/* Name Section */}
                         <div className="space-y-4">
@@ -368,7 +368,7 @@ export function GuestCreateModal({ onClose, initialName = '', defaultLocation = 
                                             <select
                                                 value={formData.familyId}
                                                 onChange={(e) => setFormData({ ...formData, familyId: e.target.value })}
-                                                className="w-full px-4 py-2.5 rounded-xl border border-teal-200 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all outline-none bg-white text-sm font-semibold"
+                                                className="w-full px-4 py-2.5 rounded-xl border border-teal-200 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all outline-none bg-white text-[16px] font-semibold"
                                                 aria-label="Family household"
                                             >
                                                 <option value="">Select household</option>
@@ -416,7 +416,7 @@ export function GuestCreateModal({ onClose, initialName = '', defaultLocation = 
                 </form>
 
                 {/* Footer */}
-                <div className="p-6 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-3">
+                <div className="shrink-0 p-4 sm:p-6 border-t border-slate-100 bg-slate-50 flex flex-wrap items-center justify-end gap-2 sm:gap-3">
                     <button
                         type="button"
                         onClick={onClose}

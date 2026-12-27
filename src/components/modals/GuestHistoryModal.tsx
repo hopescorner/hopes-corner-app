@@ -81,10 +81,10 @@ export function GuestHistoryModal({ guest, onClose }: GuestHistoryModalProps) {
                 role="dialog"
                 aria-modal="true"
                 aria-label={`History for ${guestName}`}
-                className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl"
+                className="flex max-h-[85vh] max-h-[85dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl"
                 onClick={(event) => event.stopPropagation()}
             >
-                <header className="flex items-center justify-between border-b border-slate-100 p-5">
+                <header className="flex shrink-0 items-center justify-between border-b border-slate-100 p-4 sm:p-5">
                     <div>
                         <p className="text-xs font-bold uppercase tracking-wider text-emerald-600">Guest history</p>
                         <h2 className="text-xl font-bold text-slate-900">{guestName}</h2>
@@ -93,7 +93,7 @@ export function GuestHistoryModal({ guest, onClose }: GuestHistoryModalProps) {
                         type="button"
                         aria-label="Close history"
                         onClick={onClose}
-                        className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                        className="min-h-11 min-w-11 rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
                     >
                         <X size={20} />
                     </button>
@@ -107,7 +107,7 @@ export function GuestHistoryModal({ guest, onClose }: GuestHistoryModalProps) {
                             aria-label="History range"
                             value={range}
                             onChange={(event) => setRange(event.target.value as '30' | '90' | 'all')}
-                            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+                            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-[16px]"
                         >
                             <option value="30">Last 30 days</option>
                             <option value="90">Last 90 days</option>
@@ -121,7 +121,7 @@ export function GuestHistoryModal({ guest, onClose }: GuestHistoryModalProps) {
                     )}
                 </div>
 
-                <div className="min-h-52 overflow-y-auto p-5">
+                <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
                     {isLoading ? (
                         <div role="status" className="flex min-h-40 items-center justify-center gap-2 text-sm text-slate-500">
                             <Loader2 size={18} className="animate-spin" />

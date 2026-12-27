@@ -73,28 +73,28 @@ export function BanManagementModal({ guest, onClose }: BanManagementModalProps) 
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
             <motion.div
                 initial={{ opacity: 0, scale: 0.95, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                className="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-xl border border-slate-100"
+                className="bg-white rounded-2xl sm:rounded-3xl max-w-lg w-full flex max-h-[calc(100dvh-1.5rem)] sm:max-h-[92dvh] flex-col overflow-hidden shadow-xl border border-slate-100"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
-                <div className="p-6 border-b border-slate-100 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
+                <div className="shrink-0 p-4 sm:p-6 border-b border-slate-100 flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
                         <div className={cn(
-                            "w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-lg",
+                            "w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-2xl flex items-center justify-center text-white shadow-lg",
                             isBanned ? "bg-red-500 shadow-red-200" : "bg-amber-500 shadow-amber-200"
                         )}>
-                            <Ban size={28} />
+                            <Ban size={24} />
                         </div>
                         <div>
-                            <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+                            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
                                 {isBanned ? 'Manage Ban' : 'Ban Guest'}
                             </h2>
-                            <p className="text-sm text-slate-500 font-medium">
+                            <p className="text-sm text-slate-500 font-medium break-words">
                                 {guest.preferredName || guest.name}
                             </p>
                         </div>
@@ -102,14 +102,15 @@ export function BanManagementModal({ guest, onClose }: BanManagementModalProps) 
                     <button
                         onClick={onClose}
                         disabled={isPending}
-                        className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-all"
+                        aria-label="Close ban dialog"
+                        className="min-h-11 min-w-11 shrink-0 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-all"
                     >
                         <X size={24} />
                     </button>
                 </div>
 
                 {/* Content */}
-                <div className="p-6 space-y-6">
+                <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:space-y-6 sm:p-6">
                     {isBanned && (
                         <GuestBanNotice guest={guest} title="Currently Banned" />
                     )}
@@ -207,28 +208,28 @@ export function BanManagementModal({ guest, onClose }: BanManagementModalProps) 
                 </div>
 
                 {/* Footer */}
-                <div className="p-6 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-3">
+                <div className="shrink-0 p-4 sm:p-6 border-t border-slate-100 bg-slate-50 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
                     {isBanned && (
                         <button
                             onClick={handleLiftBan}
                             disabled={isPending}
-                            className="px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-700 transition-all disabled:opacity-50"
+                            className="whitespace-nowrap px-4 sm:px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-700 transition-all disabled:opacity-50"
                         >
                             Lift Ban
                         </button>
                     )}
-                    <div className="flex items-center gap-3 ml-auto">
+                    <div className="ml-auto flex items-center gap-2 sm:gap-3">
                         <button
                             onClick={onClose}
                             disabled={isPending}
-                            className="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-200 transition-all disabled:opacity-50"
+                            className="whitespace-nowrap px-4 sm:px-5 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-200 transition-all disabled:opacity-50"
                         >
                             Cancel
                         </button>
                         <button
                             onClick={handleBan}
                             disabled={isPending}
-                            className="px-5 py-2.5 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-700 text-white transition-all disabled:opacity-50 flex items-center gap-2"
+                            className="whitespace-nowrap px-4 sm:px-5 py-2.5 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-700 text-white transition-all disabled:opacity-50 flex items-center gap-2"
                         >
                             {isPending && <Loader2 size={16} className="animate-spin" />}
                             {isBanned ? 'Update Ban' : 'Ban Guest'}

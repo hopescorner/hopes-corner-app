@@ -145,32 +145,33 @@ export function ReminderManagementModal({ guest, onClose }: ReminderManagementMo
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.95, opacity: 0 }}
-                className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col"
+                className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] max-h-[90dvh] overflow-hidden flex flex-col"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
-                <div className="p-6 border-b border-emerald-100 bg-emerald-50/60 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-2xl bg-emerald-600 flex items-center justify-center text-white shadow-sm">
-                            <Bell size={28} />
+                <div className="shrink-0 p-4 sm:p-6 border-b border-emerald-100 bg-emerald-50/60 flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-sm">
+                            <Bell size={24} />
                         </div>
                         <div>
-                            <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Reminders</h2>
-                            <p className="text-sm text-slate-500 font-medium">
+                            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Reminders</h2>
+                            <p className="text-sm text-slate-500 font-medium break-words">
                                 {guest.preferredName || guest.name}
                             </p>
                         </div>
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-all"
+                        aria-label="Close reminders"
+                        className="min-h-11 min-w-11 shrink-0 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-all"
                     >
                         <X size={24} />
                     </button>
                 </div>
 
                 {/* Content */}
-                <div className="flex-1 overflow-y-auto p-6 space-y-6">
+                <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
                     {/* Add New Reminder */}
                     <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
                         <h3 className="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Add New Reminder</h3>
@@ -196,7 +197,7 @@ export function ReminderManagementModal({ guest, onClose }: ReminderManagementMo
                                             key={option.id}
                                             onClick={() => toggleService(option.id)}
                                             className={cn(
-                                                "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all border",
+                                                "flex min-h-10 items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all border",
                                                 isSelected
                                                     ? option.color
                                                     : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
@@ -215,7 +216,7 @@ export function ReminderManagementModal({ guest, onClose }: ReminderManagementMo
                             <button
                                 onClick={handleAddReminder}
                                 disabled={isPending || !newMessage.trim()}
-                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-all disabled:opacity-50 shadow-sm"
+                                className="inline-flex min-h-10 items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-all disabled:opacity-50 shadow-sm"
                             >
                                 {isPending ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
                                 Add Reminder
@@ -340,7 +341,7 @@ export function ReminderManagementModal({ guest, onClose }: ReminderManagementMo
                 </div>
 
                 {/* Footer */}
-                <div className="p-6 border-t border-slate-100 bg-slate-50 flex items-center justify-end">
+                <div className="shrink-0 p-4 sm:p-6 border-t border-slate-100 bg-slate-50 flex items-center justify-end">
                     <button
                         onClick={onClose}
                         className="px-6 py-2.5 rounded-xl text-sm font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 transition-all"

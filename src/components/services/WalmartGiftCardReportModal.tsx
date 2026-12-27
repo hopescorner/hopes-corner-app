@@ -196,7 +196,7 @@ export function WalmartGiftCardReportModal({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="walmart-gc-report-title"
-                className="w-full max-w-4xl max-h-[90vh] overflow-hidden rounded-2xl bg-white shadow-xl border border-slate-200 flex flex-col"
+                className="w-full max-w-4xl max-h-[90vh] max-h-[90dvh] overflow-hidden rounded-2xl bg-white shadow-xl border border-slate-200 flex flex-col"
             >
                 <div className="flex items-center justify-between bg-[#0053E2] px-5 py-4 text-white">
                     <div className="flex items-center gap-3 min-w-0">

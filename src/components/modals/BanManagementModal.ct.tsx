@@ -96,9 +96,7 @@ test.describe('BanManagementModal', () => {
 
   test('X button closes the modal', async ({ mount, page }) => {
     const component = await mount(<BanManagementStory guest={unbannedGuest} />);
-    // X button is in the header
-    const headerButtons = component.locator('.p-6.border-b button');
-    await headerButtons.last().click();
+    await component.getByRole('button', { name: 'Close ban dialog' }).click();
     await expect(page.getByTestId('modal-closed')).toBeVisible();
   });
 
@@ -116,4 +114,32 @@ test.describe('BanManagementModal', () => {
     const component = await mount(<BanManagementStory guest={unbannedGuest} />);
     await expect(component.getByText(/Leave all unchecked for a blanket ban/)).toBeVisible();
   });
+});
+
+test.describe('BanManagementModal mobile fit', () => {
+  for (const vp of [
+    { name: 'small phone', width: 320, height: 568 },
+    { name: 'landscape phone', width: 844, height: 390 },
+  ]) {
+    test('header and action buttons stay reachable on ' + vp.name, async ({ mount, page }) => {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      const component = await mount(<BanManagementStory guest={unbannedGuest} />);
+
+      const closeBtn = component.getByRole('button', { name: 'Close ban dialog' });
+      const banBtn = component.getByRole('button', { name: 'Ban Guest', exact: true });
+      await expect(closeBtn).toBeVisible();
+      await expect(banBtn).toBeVisible();
+
+      for (const btn of [closeBtn, banBtn]) {
+        const box = await btn.boundingBox();
+        expect(box).not.toBeNull();
+        expect(box!.y).toBeGreaterThanOrEqual(0);
+        expect(box!.y + box!.height).toBeLessThanOrEqual(vp.height);
+        expect(box!.x).toBeGreaterThanOrEqual(0);
+        expect(box!.x + box!.width).toBeLessThanOrEqual(vp.width);
+      }
+
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    });
+  }
 });

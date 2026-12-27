@@ -64,34 +64,35 @@ export function WarningManagementModal({ guest, onClose }: WarningManagementModa
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.95, opacity: 0 }}
-                className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col"
+                className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] max-h-[90dvh] overflow-hidden flex flex-col"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
-                <div className="p-6 border-b border-amber-100 bg-amber-50/50 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-2xl bg-amber-500 flex items-center justify-center text-white shadow-lg shadow-amber-200">
-                            <AlertTriangle size={28} />
+                <div className="shrink-0 p-4 sm:p-6 border-b border-amber-100 bg-amber-50/50 flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-500 text-white shadow-lg shadow-amber-200">
+                            <AlertTriangle size={24} />
                         </div>
                         <div>
-                            <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Manage Warnings</h2>
-                            <p className="text-sm text-slate-500 font-medium">
+                            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Manage Warnings</h2>
+                            <p className="text-sm text-slate-500 font-medium break-words">
                                 {guest.preferredName || guest.name}
                             </p>
                         </div>
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-all"
+                        aria-label="Close warnings"
+                        className="min-h-11 min-w-11 shrink-0 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-all"
                     >
                         <X size={24} />
                     </button>
                 </div>
 
                 {/* Content */}
-                <div className="flex-1 overflow-y-auto p-6 space-y-6">
+                <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
                     {/* Add New Warning */}
-                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+                    <div className="p-3.5 sm:p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
                         <h3 className="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Add New Warning</h3>
                         <textarea
                             value={newMessage}
@@ -100,16 +101,16 @@ export function WarningManagementModal({ guest, onClose }: WarningManagementModa
                             placeholder="Describe the warning..."
                             className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 transition-all font-medium outline-none resize-none"
                         />
-                        <div className="flex items-center justify-between gap-4">
-                            <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex flex-wrap items-center gap-2">
                                 <span className="text-xs font-bold text-slate-500">Severity:</span>
-                                <div className="flex items-center gap-1">
+                                <div className="flex flex-wrap items-center gap-1.5">
                                     {[1, 2, 3].map((level) => (
                                         <button
                                             key={level}
                                             onClick={() => setNewSeverity(level)}
                                             className={cn(
-                                                "px-3 py-1.5 rounded-lg text-xs font-bold transition-all",
+                                                "min-h-10 px-2.5 sm:px-3 rounded-lg text-xs font-bold transition-all",
                                                 newSeverity === level
                                                     ? SEVERITY_LABELS[level].bgColor + ' border'
                                                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -123,7 +124,7 @@ export function WarningManagementModal({ guest, onClose }: WarningManagementModa
                             <button
                                 onClick={handleAddWarning}
                                 disabled={isPending || !newMessage.trim()}
-                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition-all disabled:opacity-50"
+                                className="inline-flex min-h-10 w-full sm:w-auto items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition-all disabled:opacity-50"
                             >
                                 {isPending ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
                                 Add
@@ -174,7 +175,7 @@ export function WarningManagementModal({ guest, onClose }: WarningManagementModa
                                             <button
                                                 onClick={() => handleRemoveWarning(warning.id)}
                                                 disabled={deletingId === warning.id}
-                                                className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all disabled:opacity-50"
+                                                className="min-h-10 min-w-10 shrink-0 p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all disabled:opacity-50"
                                             >
                                                 {deletingId === warning.id ? (
                                                     <Loader2 size={16} className="animate-spin" />
@@ -191,7 +192,7 @@ export function WarningManagementModal({ guest, onClose }: WarningManagementModa
                 </div>
 
                 {/* Footer */}
-                <div className="p-6 border-t border-slate-100 bg-slate-50 flex items-center justify-end">
+                <div className="shrink-0 p-4 sm:p-6 border-t border-slate-100 bg-slate-50 flex items-center justify-end">
                     <button
                         onClick={onClose}
                         className="px-6 py-2.5 rounded-xl text-sm font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 transition-all"

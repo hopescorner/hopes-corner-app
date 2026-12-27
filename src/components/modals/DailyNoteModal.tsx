@@ -143,10 +143,10 @@ export function DailyNoteModal() {
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.95, opacity: 0 }}
-                className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
+                className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] max-h-[90dvh] overflow-hidden flex flex-col"
             >
                 {/* Header */}
-                <div className={cn("p-6 border-b flex items-center justify-between", config.bgColor, config.borderColor)}>
+                <div className={cn("shrink-0 p-4 sm:p-6 border-b flex items-center justify-between gap-3", config.bgColor, config.borderColor)}>
                     <div className="flex items-center gap-4">
                         <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-lg", 
                             selectedServiceType === 'meals' && 'bg-orange-500 shadow-orange-200',
@@ -176,7 +176,7 @@ export function DailyNoteModal() {
                 </div>
 
                 {/* Content */}
-                <div className="flex-1 overflow-y-auto p-6 space-y-6">
+                <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
                     {/* Date Picker */}
                     <div>
                         <label className="block text-sm font-bold text-slate-700 mb-2">
@@ -323,7 +323,7 @@ export function DailyNoteModal() {
                 </div>
 
                 {/* Footer */}
-                <div className="p-6 border-t border-slate-100 bg-slate-50 flex items-center justify-between">
+                <div className="shrink-0 p-4 sm:p-6 border-t border-slate-100 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
                     <div>
                         {isEditMode && (
                             <button

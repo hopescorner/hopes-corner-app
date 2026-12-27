@@ -143,7 +143,7 @@ const WalkInChildRow = memo(function WalkInChildRow({
                     value={child.name}
                     onChange={(e) => onNameChange(index, e.target.value)}
                     onBlur={() => onNameChange(index, normalizeHolidayChildName(child.name))}
-                    className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900"
+                    className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-[16px] text-slate-900"
                 />
                 <input
                     type="date"
@@ -153,7 +153,7 @@ const WalkInChildRow = memo(function WalkInChildRow({
                     max={maxBirthdate}
                     value={child.birthdate}
                     onChange={(e) => onBirthdateChange(index, e.target.value)}
-                    className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900"
+                    className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-[16px] text-slate-900"
                 />
                 <div className="sm:col-span-2 space-y-1">
                     <input
@@ -163,7 +163,7 @@ const WalkInChildRow = memo(function WalkInChildRow({
                         disabled={child.notInSchool}
                         value={child.notInSchool ? '' : child.school}
                         onChange={(e) => onSchoolChange(index, e.target.value)}
-                        className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
+                        className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-[16px] text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
                     />
                     <label className="flex items-center gap-2 text-[11px] text-slate-600">
                         <input
@@ -179,7 +179,7 @@ const WalkInChildRow = memo(function WalkInChildRow({
                     aria-label={`Child ${index + 1} gender`}
                     value={child.gender}
                     onChange={(e) => onGenderChange(index, e.target.value)}
-                    className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900"
+                    className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-[16px] text-slate-900"
                 >
                     <option value="">Select gender</option>
                     {HOLIDAY_CHILD_GENDER_OPTIONS.map((option) => (
@@ -789,7 +789,7 @@ export const HolidayCheckInModal = memo(function HolidayCheckInModal({
                             value={checkInNotes}
                             onChange={(e) => setCheckInNotes(e.target.value)}
                             placeholder="Enter notes, jacket pickup, or proxy details..."
-                            className="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                            className="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-[16px] text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                         />
                     </div>
 
@@ -1109,7 +1109,7 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                 {savedRegistration ? (
                     <div
                         data-testid="walkin-confirmation-view"
-                        className="p-6 space-y-5 max-h-[80vh] overflow-y-auto"
+                        className="p-6 space-y-5 max-h-[80vh] max-h-[80dvh] overflow-y-auto"
                     >
                         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center space-y-3">
                             <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
@@ -1182,7 +1182,7 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                         </div>
                     </div>
                 ) : (
-                <form onSubmit={handleWalkInSubmit} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                <form onSubmit={handleWalkInSubmit} className="p-6 space-y-4 max-h-[80vh] max-h-[80dvh] overflow-y-auto">
                     {/* Live Ticket & Selected Arrival Window Summary */}
                     <div
                         data-testid="walkin-ticket-slot-preview"
@@ -1223,7 +1223,7 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                                 required
                                 value={walkInParentName}
                                 onChange={(e) => setWalkInParentName(e.target.value)}
-                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
+                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-[16px] text-slate-900"
                             />
                         </div>
                         <div className="space-y-1">
@@ -1239,7 +1239,7 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                                 value={walkInPhone}
                                 onChange={(e) => setWalkInPhone(formatHolidayPhone(e.target.value))}
                                 placeholder="e.g. (650) 555-0123"
-                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
+                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-[16px] text-slate-900"
                             />
                         </div>
                     </div>
@@ -1251,7 +1251,7 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                                 id={walkinCityId}
                                 value={walkInCity}
                                 onChange={(e) => setWalkInCity(e.target.value)}
-                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
+                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-[16px] text-slate-900"
                             >
                                 {HOLIDAY_CITIES.map((c) => (
                                     <option key={c} value={c}>
@@ -1266,7 +1266,7 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                                 id={walkinHousingId}
                                 value={walkInHousing}
                                 onChange={(e) => setWalkInHousing(e.target.value as HolidayHousingStatus)}
-                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
+                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-[16px] text-slate-900"
                             >
                                 <option value="house_apartment">House / Apartment</option>
                                 <option value="vehicle_rv_camper">Vehicle / RV / Camper</option>
@@ -1283,7 +1283,7 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                                 id={walkinIncomeId}
                                 value={walkInIncome}
                                 onChange={(e) => setWalkInIncome(e.target.value as HolidayIncomeRange)}
-                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
+                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-[16px] text-slate-900"
                             >
                                 <option value="0_40k">$0 - $40,000</option>
                                 <option value="41_65k">$41,000 - $65,000</option>
@@ -1298,7 +1298,7 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                                     id={walkinTimeSlotId}
                                     value={walkInSlot}
                                     onChange={(e) => setWalkInSlot(e.target.value)}
-                                    className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
+                                    className="w-full border border-slate-300 rounded-xl px-3 py-2 text-[16px] text-slate-900"
                                 >
                                     {HOLIDAY_TIME_SLOTS.map((s) => {
                                         const booked = slotCounts[s.id] || 0;
@@ -1319,7 +1319,7 @@ export const HolidayWalkInModal = memo(function HolidayWalkInModal({
                                 id={walkinLanguageId}
                                 value={walkInLanguage}
                                 onChange={(e) => setWalkInLanguage(e.target.value as HolidayLanguage)}
-                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
+                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-[16px] text-slate-900"
                             >
                                 <option value="en">English</option>
                                 <option value="es">Español</option>
@@ -1452,7 +1452,7 @@ const EditChildRow = memo(function EditChildRow({
                 value={child.name}
                 onChange={(e) => onNameChange(index, e.target.value)}
                 onBlur={() => onNameChange(index, normalizeHolidayChildName(child.name))}
-                className="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-900"
+                className="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-[16px] text-slate-900"
             />
             <input
                 type="number"
@@ -1472,7 +1472,7 @@ const EditChildRow = memo(function EditChildRow({
                     if (hasBirthdate) return;
                     onAgeChange(index, e.target.value);
                 }}
-                className={`w-16 border rounded-lg px-2 py-1.5 text-xs text-center ${
+                className={`w-16 border rounded-lg px-2 py-1.5 text-[16px] text-center ${
                     hasBirthdate
                         ? 'border-slate-200 bg-slate-100 font-semibold text-slate-700 select-none cursor-not-allowed'
                         : 'border-slate-300 text-slate-900'
@@ -1485,7 +1485,7 @@ const EditChildRow = memo(function EditChildRow({
                 max={maxBirthdate}
                 value={child.birthdate}
                 onChange={(e) => onBirthdateChange(index, e.target.value)}
-                className={`border rounded-lg px-2 py-1.5 text-xs text-slate-900 ${
+                className={`border rounded-lg px-2 py-1.5 text-[16px] text-slate-900 ${
                     isFlagged
                         ? 'border-amber-400 bg-amber-50/60'
                         : 'border-slate-300'
@@ -1495,7 +1495,7 @@ const EditChildRow = memo(function EditChildRow({
                 aria-label={`Child ${index + 1} gender`}
                 value={child.gender}
                 onChange={(e) => onGenderChange(index, e.target.value)}
-                className="w-36 border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-slate-900"
+                className="w-36 border border-slate-300 rounded-lg px-2 py-1.5 text-[16px] text-slate-900"
             >
                 <option value="">Select gender</option>
                 {HOLIDAY_CHILD_GENDER_OPTIONS.map((option) => (
@@ -1714,7 +1714,7 @@ export const HolidayEditRegistrationModal = memo(function HolidayEditRegistratio
                     </button>
                 </div>
 
-                <form onSubmit={handleEditSubmit} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                <form onSubmit={handleEditSubmit} className="p-6 space-y-4 max-h-[80vh] max-h-[80dvh] overflow-y-auto">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="space-y-1">
                             <label htmlFor={editParentNameId} className="block text-xs font-bold uppercase text-slate-600">
@@ -1726,7 +1726,7 @@ export const HolidayEditRegistrationModal = memo(function HolidayEditRegistratio
                                 required
                                 value={editParentName}
                                 onChange={(e) => setEditParentName(e.target.value)}
-                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
+                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-[16px] text-slate-900"
                             />
                         </div>
                         <div className="space-y-1">
@@ -1742,7 +1742,7 @@ export const HolidayEditRegistrationModal = memo(function HolidayEditRegistratio
                                 value={editPhone}
                                 onChange={(e) => setEditPhone(formatHolidayPhone(e.target.value))}
                                 placeholder="e.g. (650) 555-0123"
-                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
+                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-[16px] text-slate-900"
                             />
                         </div>
                     </div>
@@ -1754,7 +1754,7 @@ export const HolidayEditRegistrationModal = memo(function HolidayEditRegistratio
                                 id={editCityId}
                                 value={HOLIDAY_CITIES.includes(editCity as (typeof HOLIDAY_CITIES)[number]) ? editCity : 'Other'}
                                 onChange={(e) => setEditCity(e.target.value)}
-                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
+                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-[16px] text-slate-900"
                             >
                                 {HOLIDAY_CITIES.map((c) => (
                                     <option key={c} value={c}>
@@ -1769,7 +1769,7 @@ export const HolidayEditRegistrationModal = memo(function HolidayEditRegistratio
                                 id={editHousingId}
                                 value={editHousing}
                                 onChange={(e) => setEditHousing(e.target.value as HolidayHousingStatus)}
-                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
+                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-[16px] text-slate-900"
                             >
                                 <option value="house_apartment">House / Apartment</option>
                                 <option value="vehicle_rv_camper">Vehicle / RV / Camper</option>
@@ -1786,7 +1786,7 @@ export const HolidayEditRegistrationModal = memo(function HolidayEditRegistratio
                                 id={editIncomeId}
                                 value={editIncome}
                                 onChange={(e) => setEditIncome(e.target.value as HolidayIncomeRange)}
-                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"
+                                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-[16px] text-slate-900"
                             >
                                 <option value="0_40k">$0 - $40,000</option>
                                 <option value="41_65k">$41,000 - $65,000</option>

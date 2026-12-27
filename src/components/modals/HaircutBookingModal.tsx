@@ -195,11 +195,11 @@ export function HaircutBookingModal() {
                 }
                 pressedOutsideRef.current = false;
             }}
-            className="m-auto w-full max-w-4xl max-h-[90vh] rounded-2xl bg-white p-0 shadow-xl backdrop:bg-black/60 backdrop:backdrop-blur-xs open:flex open:flex-col overflow-hidden dark:bg-slate-900 dark:text-slate-100"
+            className="m-auto w-[calc(100%-2rem)] max-w-4xl max-h-[90vh] max-h-[90dvh] rounded-2xl bg-white p-0 shadow-xl backdrop:bg-black/60 backdrop:backdrop-blur-xs open:flex open:flex-col overflow-hidden dark:bg-slate-900 dark:text-slate-100"
         >
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 bg-emerald-50/70 px-6 py-4 dark:border-slate-800 dark:bg-emerald-950/40">
-                <div className="flex items-center gap-3.5">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-md shadow-emerald-200 dark:shadow-none">
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-emerald-50/70 px-4 sm:px-6 py-3.5 sm:py-4 dark:border-slate-800 dark:bg-emerald-950/40">
+                <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-md shadow-emerald-200 dark:shadow-none">
                         <Scissors size={24} aria-hidden="true" />
                     </div>
                     <div>
@@ -222,7 +222,7 @@ export function HaircutBookingModal() {
                             value={serviceDate}
                             max={today}
                             onChange={(e) => setServiceDate(e.target.value || today)}
-                            className="bg-transparent text-xs font-bold focus:outline-none"
+                            className="bg-transparent text-[16px] font-bold focus:outline-none"
                         />
                     </label>
                     <button
@@ -236,7 +236,7 @@ export function HaircutBookingModal() {
                 </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-6 space-y-5">
+            <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
                 <ServiceCardReminder guestId={haircutPickerGuest.id} serviceType="all" />
 
                 {guestActiveRecord ? (
@@ -374,7 +374,7 @@ export function HaircutBookingModal() {
                                                                 disabled={isPending}
                                                                 onClick={() => void handleBookSlot(slot, stylist)}
                                                                 className={cn(
-                                                                    'w-full min-h-[38px] rounded-lg border px-2.5 py-1.5 text-left text-xs font-bold transition-all active:scale-95 disabled:opacity-50',
+                                                                    'w-full min-h-11 rounded-lg border px-2.5 py-1.5 text-left text-xs font-bold transition-all active:scale-95 disabled:opacity-50',
                                                                     isNext
                                                                         ? 'border-emerald-400 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-200'
                                                                         : 'border-dashed border-slate-200 text-slate-500 hover:border-emerald-400 hover:bg-emerald-50/70 hover:text-emerald-700 dark:border-slate-700 dark:text-slate-400 dark:hover:border-emerald-600 dark:hover:text-emerald-200',
@@ -395,7 +395,7 @@ export function HaircutBookingModal() {
                 )}
             </div>
 
-            <div className="flex items-center justify-end gap-3 border-t border-slate-100 bg-slate-50 px-6 py-3.5 dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex shrink-0 items-center justify-end gap-3 border-t border-slate-100 bg-slate-50 px-4 py-3 sm:px-6 sm:py-3.5 dark:border-slate-800 dark:bg-slate-900">
                 <button
                     type="button"
                     onClick={closeModal}

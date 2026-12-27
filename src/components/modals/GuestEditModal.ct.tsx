@@ -107,3 +107,24 @@ test.describe('GuestEditModal', () => {
     await expect(ageSelect.locator('option', { hasText: 'Child 0-17' })).toBeAttached();
   });
 });
+
+test.describe('GuestEditModal mobile fit', () => {
+  test.use({ viewport: { width: 320, height: 568 } });
+
+  test('footer buttons stay on one line and inside the modal on a 320px phone', async ({ mount, page }) => {
+    const component = await mount(<GuestEditStory guest={sampleGuest} />);
+    const modalBox = await component.locator('form').boundingBox();
+    const cardRight = modalBox!.x + modalBox!.width;
+
+    for (const name of ['Delete Guest', 'Cancel', 'Save Changes']) {
+      const btn = component.getByRole('button', { name });
+      const box = await btn.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(cardRight + 1);
+      expect(await btn.evaluate((el) => getComputedStyle(el).whiteSpace)).toBe('nowrap');
+    }
+
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+});

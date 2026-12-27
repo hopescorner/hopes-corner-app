@@ -452,7 +452,7 @@ export function WalmartGiftCardModal({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="walmart-gc-modal-title"
-                className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-xl border border-slate-200"
+                className="w-full max-w-md max-h-[90vh] max-h-[90dvh] overflow-y-auto rounded-2xl bg-white shadow-xl border border-slate-200"
             >
                 <div className="flex items-center justify-between bg-[#0053E2] px-5 py-4 text-white">
                     <div className="flex items-center gap-3 min-w-0">
@@ -727,7 +727,7 @@ export function WalmartGiftCardModal({
                             autoComplete="off"
                             autoCapitalize="none"
                             spellCheck={false}
-                            className="w-full min-h-11 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 font-mono text-sm font-semibold text-slate-900 placeholder:font-sans placeholder:text-slate-500 focus:border-[#0053E2] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0053E2]/20"
+                            className="w-full min-h-11 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 font-mono text-[16px] font-semibold text-slate-900 placeholder:font-sans placeholder:text-slate-500 focus:border-[#0053E2] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0053E2]/20"
                         />
                         <p className="text-[11px] font-medium text-slate-600">
                             Limit 1 Walmart $25 gift card per guest per Dec–Jan season.

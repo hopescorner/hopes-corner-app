@@ -205,11 +205,11 @@ export function HaircutQuickAddModal({
                 }
                 pressedOutsideRef.current = false;
             }}
-            className="m-auto w-full max-w-2xl max-h-[90vh] rounded-2xl bg-white p-0 shadow-xl backdrop:bg-black/60 backdrop:backdrop-blur-xs open:flex open:flex-col overflow-hidden dark:bg-slate-900 dark:text-slate-100"
+            className="m-auto w-[calc(100%-2rem)] max-w-2xl max-h-[90vh] max-h-[90dvh] rounded-2xl bg-white p-0 shadow-xl backdrop:bg-black/60 backdrop:backdrop-blur-xs open:flex open:flex-col overflow-hidden dark:bg-slate-900 dark:text-slate-100"
         >
-            <div className="flex items-center justify-between border-b border-slate-100 bg-emerald-50/70 px-6 py-4 dark:border-slate-800 dark:bg-emerald-950/40">
-                <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white">
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 bg-emerald-50/70 px-4 sm:px-6 py-4 dark:border-slate-800 dark:bg-emerald-950/40">
+                <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white">
                         <UserPlus size={20} aria-hidden="true" />
                     </div>
                     <div>
@@ -233,7 +233,8 @@ export function HaircutQuickAddModal({
                 </button>
             </div>
 
-            <form onSubmit={(e) => void handleSubmit(e)} className="flex-1 overflow-y-auto p-6 space-y-5">
+            <form onSubmit={(e) => void handleSubmit(e)} className="flex min-h-0 flex-1 flex-col">
+            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
                 {initialSlotTime && initialStylistName && waitingQueue.length > 0 && (
                     <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-3.5 space-y-2 dark:border-amber-800 dark:bg-amber-950/40">
                         <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-amber-800 dark:text-amber-200">
@@ -280,7 +281,7 @@ export function HaircutQuickAddModal({
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="Search by name or guest ID…"
-                            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm font-medium focus:border-emerald-400 focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+                            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-[16px] font-medium focus:border-emerald-400 focus:outline-none dark:border-slate-700 dark:bg-slate-800"
                         />
                     </div>
 
@@ -386,7 +387,7 @@ export function HaircutQuickAddModal({
                                     id="quick-add-stylist"
                                     value={stylistName}
                                     onChange={(e) => setStylistName(e.target.value)}
-                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium dark:border-slate-700 dark:bg-slate-800"
+                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[16px] font-medium dark:border-slate-700 dark:bg-slate-800"
                                 >
                                     {HAIRCUT_STYLISTS.map((s) => (
                                         <option key={s} value={s}>
@@ -403,7 +404,7 @@ export function HaircutQuickAddModal({
                                     id="quick-add-slot"
                                     value={slotTime}
                                     onChange={(e) => setSlotTime(e.target.value)}
-                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium dark:border-slate-700 dark:bg-slate-800"
+                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[16px] font-medium dark:border-slate-700 dark:bg-slate-800"
                                 >
                                     {slots.map((s) => (
                                         <option key={s} value={s}>
@@ -421,7 +422,7 @@ export function HaircutQuickAddModal({
                                     id="quick-add-status"
                                     value={initialStatus}
                                     onChange={(e) => setInitialStatus(e.target.value as HaircutStatusEnum)}
-                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium dark:border-slate-700 dark:bg-slate-800"
+                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[16px] font-medium dark:border-slate-700 dark:bg-slate-800"
                                 >
                                     <option value="assigned">Assigned</option>
                                     <option value="waiting">Waiting (Checked In)</option>
@@ -447,12 +448,14 @@ export function HaircutQuickAddModal({
                             value={notes}
                             onChange={(e) => setNotes(e.target.value)}
                             placeholder="Trim, clipper #2, etc."
-                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[16px] dark:border-slate-700 dark:bg-slate-800"
                         />
                     </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+                </div>
+
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-slate-100 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-900 sm:px-6">
                     <button
                         type="button"
                         onClick={onClose}

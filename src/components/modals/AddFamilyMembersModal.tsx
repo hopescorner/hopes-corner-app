@@ -243,9 +243,9 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
             <motion.div
                 initial={{ scale: 0.97, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl"
+                className="flex max-h-[92vh] max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl"
             >
-                <header className="flex items-start justify-between gap-3 border-b border-teal-100 bg-teal-50/70 p-5">
+                <header className="flex shrink-0 items-start justify-between gap-3 border-b border-teal-100 bg-teal-50/70 p-4 sm:p-5">
                     <div className="flex items-start gap-3">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-100 text-teal-700">
                             <Users size={22} />
@@ -267,7 +267,7 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
                     </button>
                 </header>
 
-                <div className="flex-1 overflow-y-auto p-5">
+                <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
                     {!family.enrolledInFamilyMeal && (
                         <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs font-semibold text-amber-900">
                             Adding a member enrolls this household in the Family Meal Program.
@@ -346,27 +346,27 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
                                                     onChange={(event) => updateRow(row.id, 'firstName', titleCase(event.target.value))}
                                                     placeholder="First name"
                                                     aria-label={`First name ${index + 1}`}
-                                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[16px] font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
                                                 />
                                                 <input
                                                     value={row.lastName}
                                                     onChange={(event) => updateRow(row.id, 'lastName', titleCase(event.target.value))}
                                                     placeholder="Last name"
                                                     aria-label={`Last name ${index + 1}`}
-                                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[16px] font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
                                                 />
                                                 <input
                                                     value={row.preferredName}
                                                     onChange={(event) => updateRow(row.id, 'preferredName', titleCase(event.target.value))}
                                                     placeholder="Preferred name (optional)"
                                                     aria-label={`Preferred name ${index + 1}`}
-                                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[16px] font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
                                                 />
                                                 <select
                                                     value={row.age}
                                                     onChange={(event) => updateRow(row.id, 'age', event.target.value)}
                                                     aria-label={`Age group ${index + 1}`}
-                                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                                                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[16px] font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
                                                 >
                                                     {AGE_GROUPS.map((group) => (
                                                         <option key={group} value={group}>{group}</option>
@@ -389,7 +389,7 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
                                                         value={row.gender}
                                                         onChange={(event) => updateRow(row.id, 'gender', event.target.value)}
                                                         aria-label={`Gender ${index + 1}`}
-                                                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                                                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[16px] font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
                                                     >
                                                         {GENDERS.map((gender) => (
                                                             <option key={gender} value={gender}>{gender}</option>
@@ -399,7 +399,7 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
                                                         value={row.housingStatus}
                                                         onChange={(event) => updateRow(row.id, 'housingStatus', event.target.value)}
                                                         aria-label={`Housing status ${index + 1}`}
-                                                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                                                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[16px] font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
                                                     >
                                                         {HOUSING_STATUSES.map((status) => (
                                                             <option key={status} value={status}>{status}</option>
@@ -410,7 +410,7 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
                                                         onChange={(event) => updateRow(row.id, 'location', event.target.value)}
                                                         placeholder="Location"
                                                         aria-label={`Location ${index + 1}`}
-                                                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 sm:col-span-2"
+                                                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[16px] font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 sm:col-span-2"
                                                     />
                                                     <textarea
                                                         value={row.notes}
@@ -418,7 +418,7 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
                                                         placeholder="Notes (optional)"
                                                         aria-label={`Notes ${index + 1}`}
                                                         rows={2}
-                                                        className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 sm:col-span-2"
+                                                        className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[16px] font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 sm:col-span-2"
                                                     />
                                                 </div>
                                             )}
@@ -471,7 +471,7 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
                                             onChange={(event) => setSearchQuery(event.target.value)}
                                             placeholder="Search by name to add an existing guest"
                                             aria-label="Search existing guests"
-                                            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                                            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-[16px] font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
                                         />
                                     </div>
 
@@ -539,7 +539,7 @@ export function AddFamilyMembersModal({ familyId, onClose, onAdded }: AddFamilyM
                 </div>
 
                 {addedCount === 0 && mode === 'new' && (
-                    <footer className="flex items-center justify-end gap-2 border-t border-slate-100 bg-slate-50 p-4">
+                    <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-slate-100 bg-slate-50 p-4">
                         <button
                             type="button"
                             onClick={onClose}

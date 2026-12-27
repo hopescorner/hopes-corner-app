@@ -93,36 +93,37 @@ export function BicycleRepairBookingModal() {
     };
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm">
             <motion.div
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.95, opacity: 0 }}
-                className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
+                className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] max-h-[90dvh] overflow-hidden flex flex-col"
             >
                 {/* Header */}
-                <div className="p-6 border-b border-slate-100 bg-amber-50/50 flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-2xl bg-amber-500 flex items-center justify-center text-white shadow-lg shadow-amber-200">
-                            <Bike size={28} />
+                <div className="shrink-0 p-4 sm:p-6 border-b border-slate-100 bg-amber-50/50 flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+                        <div className="flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-500 text-white shadow-lg shadow-amber-200">
+                            <Bike size={24} />
                         </div>
-                        <div>
-                            <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Bicycle Repair</h2>
-                            <p className="text-sm text-slate-500 font-medium">
+                        <div className="min-w-0">
+                            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Bicycle Repair</h2>
+                            <p className="text-sm text-slate-500 font-medium break-words">
                                 Logging for <span className="text-amber-600 font-bold">{guest.preferredName || guest.name}</span>
                             </p>
                         </div>
                     </div>
                     <button
                         onClick={() => setBicyclePickerGuest(null)}
-                        className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-all"
+                        aria-label="Close bicycle repair dialog"
+                        className="min-h-11 min-w-11 shrink-0 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-all"
                     >
                         <X size={24} />
                     </button>
                 </div>
 
                 {/* Content */}
-                <div className="flex-1 overflow-y-auto p-6 space-y-6">
+                <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:space-y-6 sm:p-6">
                     {/* Guest Reminders */}
                     <ServiceCardReminder guestId={guest.id} serviceType="bicycle" />
                     
@@ -156,7 +157,7 @@ export function BicycleRepairBookingModal() {
                             <ClipboardList size={14} /> Select Repair Items
                         </h3>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             {REPAIR_TYPES.map((type) => {
                                 const isSelected = selectedRepairTypes.includes(type);
                                 const isNew = type === "New Bicycle";
@@ -166,7 +167,7 @@ export function BicycleRepairBookingModal() {
                                         key={type}
                                         onClick={() => toggleRepairType(type)}
                                         className={cn(
-                                            'flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left',
+                                            'flex min-h-12 items-center gap-3 p-3 rounded-xl border-2 transition-all text-left',
                                             isSelected
                                                 ? isNew
                                                     ? 'bg-amber-50 border-amber-400 text-amber-900 shadow-sm'
@@ -213,17 +214,17 @@ export function BicycleRepairBookingModal() {
                 </div>
 
                 {/* Footer */}
-                <div className="p-6 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-3">
+                <div className="shrink-0 p-4 sm:p-6 border-t border-slate-100 bg-slate-50 flex flex-wrap items-center justify-end gap-2 sm:gap-3">
                     <button
                         onClick={() => setBicyclePickerGuest(null)}
-                        className="px-6 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition-all"
+                        className="whitespace-nowrap px-4 sm:px-6 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition-all"
                     >
                         Cancel
                     </button>
                     <button
                         onClick={handleBook}
                         disabled={isPending || !bikeDescription || selectedRepairTypes.length === 0 || (selectedRepairTypes.includes("Other") && !notes.trim())}
-                        className="px-8 py-2.5 rounded-xl bg-amber-600 text-white text-sm font-extrabold shadow-lg shadow-amber-200 hover:bg-amber-700 hover:shadow-amber-300 transition-all flex items-center gap-2 disabled:opacity-50 disabled:grayscale disabled:shadow-none"
+                        className="whitespace-nowrap px-5 sm:px-8 py-2.5 rounded-xl bg-amber-600 text-white text-sm font-extrabold shadow-lg shadow-amber-200 hover:bg-amber-700 hover:shadow-amber-300 transition-all flex items-center gap-2 disabled:opacity-50 disabled:grayscale disabled:shadow-none"
                     >
                         {isPending ? <Loader2 size={18} className="animate-spin" /> : <Bike size={18} />}
                         Log Repair
