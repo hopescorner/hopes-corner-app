@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.57",
+    "date": "December 27, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Header recap shortcut",
+        "description": "The holiday recap is now easier to find from the top of the app."
+      }
+    ]
+  },
+  {
     "version": "0.67.56",
     "date": "December 27, 2026",
     "highlights": [

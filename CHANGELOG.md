@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.57] - 2026-12-27
+
+### Improved
+
+- **Header recap shortcut.** The holiday recap is now easier to find from the top of the app.
+
 ## [0.67.56] - 2026-12-27
 
 ### Improved
