@@ -341,9 +341,9 @@ export function YearInReview({ active, autoOpen = false }: { active?: boolean; a
                                 Plus {numberFormatter.format(stats.holidayGiftCards)} holiday gift cards handed out
                             </p>
                         )}
-                        <div className="rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 px-4 py-3 text-center text-white shadow-sm short:py-2">
+                        <div className="rounded-2xl border border-amber-300/70 bg-gradient-to-r from-emerald-800 via-emerald-600 to-emerald-500 px-4 py-3 text-center text-white shadow-sm shadow-emerald-700/20 short:py-2">
                             <p className="text-sm font-bold short:text-xs">
-                                Thank you to our staff, volunteers, and donors — here&apos;s to another year of community.
+                                Thank you to our staff, volunteers, and donors. We hope to keep this going together next year.
                             </p>
                         </div>
                     </div>
