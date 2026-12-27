@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.67.51] - 2026-12-26
+
+### Added
+
+- **New Timeline schedule chart.** Timeline now shows showers, laundry, haircuts, and bikes on a color-coded schedule.
+
+### Improved
+
+- **Peak times and past days.** See busiest 30-minute windows and pick past dates with the shared date picker.
+- **Tap bars for details.** Tap or hover bars for guest and time details, with a clean list below for phones.
+
+### Fixed
+
+- **Landscape calendar popup.** Date picker calendars now stay scrollable on sideways phone screens.
+
 ## [0.67.50] - 2026-12-26
 
 ### Fixed

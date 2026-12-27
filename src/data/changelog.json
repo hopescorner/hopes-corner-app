@@ -1,5 +1,31 @@
 [
   {
+    "version": "0.67.51",
+    "date": "December 26, 2026",
+    "highlights": [
+      {
+        "type": "feature",
+        "title": "New Timeline schedule chart",
+        "description": "Timeline now shows showers, laundry, haircuts, and bikes on a color-coded schedule."
+      },
+      {
+        "type": "improvement",
+        "title": "Peak times and past days",
+        "description": "See busiest 30-minute windows and pick past dates with the shared date picker."
+      },
+      {
+        "type": "improvement",
+        "title": "Tap bars for details",
+        "description": "Tap or hover bars for guest and time details, with a clean list below for phones."
+      },
+      {
+        "type": "fix",
+        "title": "Landscape calendar popup",
+        "description": "Date picker calendars now stay scrollable on sideways phone screens."
+      }
+    ]
+  },
+  {
     "version": "0.67.50",
     "date": "December 26, 2026",
     "highlights": [
