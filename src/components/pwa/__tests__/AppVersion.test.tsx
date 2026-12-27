@@ -3,7 +3,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import React from 'react';
 import { AppVersion } from '../AppVersion';
 import * as appVersionUtils from '@/lib/utils/appVersion';
-import { ANNIVERSARY_OPEN_EVENT } from '@/lib/seasonal';
+import { ANNIVERSARY_OPEN_EVENT, YEAR_IN_REVIEW_OPEN_EVENT } from '@/lib/seasonal';
 
 // Mock the utils
 vi.mock('@/lib/utils/appVersion', () => ({
@@ -107,6 +107,34 @@ describe('AppVersion', () => {
             vi.setSystemTime(new Date(isoDate));
             const { unmount } = render(<AppVersion />);
             expect(screen.queryByRole('button', { name: /Turning \d+!/i })).toBeNull();
+            unmount();
+        }
+    });
+
+    it('shows the Year in Review replay button from Dec 27 through Dec 31 and dispatches its event', () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date('2026-12-28T18:00:00Z'));
+        vi.mocked(appVersionUtils.hasUnseenUpdates).mockReturnValue(false);
+        const listener = vi.fn();
+        window.addEventListener(YEAR_IN_REVIEW_OPEN_EVENT, listener);
+
+        render(<AppVersion />);
+        const button = screen.getByRole('button', { name: /Year in Review/i });
+        expect(button).toBeInTheDocument();
+        fireEvent.click(button);
+        expect(listener).toHaveBeenCalledTimes(1);
+
+        window.removeEventListener(YEAR_IN_REVIEW_OPEN_EVENT, listener);
+    });
+
+    it('hides the Year in Review button outside Dec 27–31', () => {
+        vi.useFakeTimers();
+        vi.mocked(appVersionUtils.hasUnseenUpdates).mockReturnValue(false);
+
+        for (const isoDate of ['2026-12-26T18:00:00Z', '2027-01-01T18:00:00Z', '2027-12-25T18:00:00Z']) {
+            vi.setSystemTime(new Date(isoDate));
+            const { unmount } = render(<AppVersion />);
+            expect(screen.queryByRole('button', { name: /Year in Review/i })).toBeNull();
             unmount();
         }
     });

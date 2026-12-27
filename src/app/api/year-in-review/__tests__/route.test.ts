@@ -1,0 +1,124 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { GET } from '../route';
+
+const auth = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/auth/config', () => ({ auth }));
+
+const rpcRow = {
+    meals_served: 45210,
+    lunch_bags: 1234,
+    showers_given: 8910,
+    laundry_loads: 5432,
+    bikes_repaired: 678,
+};
+
+describe('GET /api/year-in-review', () => {
+    const request = vi.fn();
+
+    beforeEach(() => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date('2026-12-27T20:00:00Z')); // Dec 27, 2026 12:00 PM Pacific
+        auth.mockReset().mockResolvedValue({ user: { role: 'staff' } });
+        vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example.supabase.co');
+        vi.stubEnv('SUPABASE_SECRET_KEY', 'test-secret');
+        request.mockReset();
+        vi.stubGlobal('fetch', request);
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.unstubAllEnvs();
+        vi.unstubAllGlobals();
+    });
+
+    function mockBackend(holidayRows: unknown[], rpcBody: unknown = [rpcRow]) {
+        request.mockImplementation((url: string | URL | Request) => {
+            const href = typeof url === 'string' ? url : url instanceof URL ? url.href : url.url;
+            if (href.includes('/rest/v1/rpc/get_year_in_review_totals')) {
+                return Promise.resolve(Response.json(rpcBody));
+            }
+            if (href.includes('/rest/v1/holiday_registrations')) {
+                return Promise.resolve(Response.json(holidayRows));
+            }
+            return Promise.resolve(Response.json({ message: 'unexpected url' }, { status: 500 }));
+        });
+    }
+
+    it('returns 401 when unauthenticated without querying data', async () => {
+        auth.mockResolvedValue(null);
+        const response = await GET();
+        expect(response.status).toBe(401);
+        expect(request).not.toHaveBeenCalled();
+    });
+
+    it('returns RPC totals and computes holiday toys, families, and gift cards for checked-in families', async () => {
+        mockBackend([
+            {
+                id: 'r1',
+                checked_in_at: '2026-12-20T18:00:00Z',
+                holiday_children: [
+                    { birthdate: '2020-03-10', age: 6 }, // child -> 3 toys
+                    { birthdate: '2024-06-01', age: 2 }, // toddler -> 4 toys
+                    { birthdate: null, age: 16 }, // teen 16-18 -> 2 toys
+                ],
+                holiday_gift_cards: [{ kind: 'grocery' }, { kind: 'teen' }],
+            },
+            {
+                id: 'r2',
+                checked_in_at: '2026-12-21T18:00:00Z',
+                holiday_children: [{ birthdate: null, age: 1 }], // infant -> 3 toys
+                holiday_gift_cards: [{ kind: 'grocery' }],
+            },
+        ]);
+
+        const response = await GET();
+        expect(response.status).toBe(200);
+        expect(response.headers.get('cache-control')).toContain('no-store');
+
+        const body = await response.json();
+        expect(body).toEqual({
+            year: 2026,
+            startDate: '2026-01-01',
+            endDate: '2026-12-27',
+            mealsServed: 45210,
+            showersGiven: 8910,
+            laundryLoads: 5432,
+            bikesRepaired: 678,
+            holidayToys: 12,
+            holidayFamilies: 2,
+            holidayGiftCards: 3,
+        });
+
+        const urls = request.mock.calls.map(([url]) => String(url));
+        const rpcCall = request.mock.calls.find(([url]) => String(url).includes('/rpc/get_year_in_review_totals'));
+        expect(rpcCall).toBeDefined();
+        expect(JSON.parse(String(rpcCall![1]?.body))).toEqual({ p_year: 2026, p_end_date: '2026-12-27' });
+
+        const holidayUrl = new URL(urls.find((u) => u.includes('holiday_registrations'))!);
+        expect(holidayUrl.searchParams.get('event_year')).toBe('eq.2026');
+        expect(holidayUrl.searchParams.get('status')).toBe('eq.checked_in');
+        // No parent names, phones, or notes requested from holiday_registrations.
+        expect(holidayUrl.searchParams.get('select')).not.toContain('parent_name');
+        expect(holidayUrl.searchParams.get('select')).not.toContain('phone');
+    });
+
+    it('allows other signed-in roles to read aggregate counts', async () => {
+        auth.mockResolvedValue({ user: { role: 'checkin' } });
+        mockBackend([]);
+        const response = await GET();
+        expect(response.status).toBe(200);
+        expect((await response.json()).holidayFamilies).toBe(0);
+    });
+
+    it('returns 500 when the totals RPC fails', async () => {
+        request.mockImplementation((url: string | URL | Request) => {
+            const href = String(url);
+            if (href.includes('/rpc/get_year_in_review_totals')) {
+                return Promise.resolve(Response.json({ message: 'boom' }, { status: 400 }));
+            }
+            return Promise.resolve(Response.json([]));
+        });
+        const response = await GET();
+        expect(response.status).toBe(500);
+    });
+});

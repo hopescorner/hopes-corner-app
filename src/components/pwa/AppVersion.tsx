@@ -3,13 +3,14 @@
 import { useState, useEffect, useSyncExternalStore } from 'react';
 import { Sparkles } from 'lucide-react';
 import { APP_VERSION, hasUnseenUpdates } from '@/lib/utils/appVersion';
-import { getAnniversaryDetails, openAnniversaryPinata, subscribeToPacificDate } from '@/lib/seasonal';
+import { getAnniversaryDetails, getYearInReviewDetails, openAnniversaryPinata, openYearInReview, subscribeToPacificDate } from '@/lib/seasonal';
 import { todayPacificDateString } from '@/lib/utils/date';
 import { WhatsNewModal } from '@/components/modals/WhatsNewModal';
 
 export function AppVersion() {
     const date = useSyncExternalStore(subscribeToPacificDate, todayPacificDateString, () => '');
     const anniversary = getAnniversaryDetails(date);
+    const yearInReview = getYearInReviewDetails(date);
     const [showModal, setShowModal] = useState(false);
     const [hasUpdates, setHasUpdates] = useState(false);
 
@@ -57,6 +58,19 @@ export function AppVersion() {
                         >
                             <span aria-hidden="true">🪅</span>
                             <span>{anniversary.turningLabel}</span>
+                        </button>
+                    </>
+                )}
+                {yearInReview && (
+                    <>
+                        <span className="text-slate-300">•</span>
+                        <button
+                            type="button"
+                            onClick={openYearInReview}
+                            className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 font-medium text-emerald-900 transition-colors hover:bg-emerald-200"
+                        >
+                            <span aria-hidden="true">✨</span>
+                            <span>Year in Review</span>
                         </button>
                     </>
                 )}

@@ -8,6 +8,8 @@ import {
     getAnniversaryForYear,
     getOrdinalSuffix,
     isAnniversarySeason,
+    getYearInReviewDetails,
+    isYearInReviewSeason,
 } from '@/lib/seasonal';
 
 describe('isHalloweenSeason', () => {
@@ -172,5 +174,28 @@ describe('anniversary details', () => {
         );
         expect(getAnniversaryDetails('2028-01-20')?.years).toBe(2);
         expect(getAnniversaryDetails('2028-02-01')).toBeNull();
+    });
+});
+
+describe('isYearInReviewSeason', () => {
+    it('is active Dec 27 through Dec 31 inclusive every year', () => {
+        for (const year of [2026, 2027, 2030]) {
+            expect(isYearInReviewSeason(`${year}-12-26`)).toBe(false);
+            expect(isYearInReviewSeason(`${year}-12-27`)).toBe(true);
+            expect(isYearInReviewSeason(`${year}-12-31`)).toBe(true);
+            expect(isYearInReviewSeason(`${year}-01-01`)).toBe(false);
+        }
+    });
+
+    it('returns per-year details and storage keys only inside the window', () => {
+        expect(getYearInReviewDetails('2026-12-28')).toEqual({
+            year: 2026,
+            startDate: '2026-12-27',
+            endDate: '2026-12-31',
+            storageKey: 'hopes-corner:year-in-review:2026',
+        });
+        expect(getYearInReviewDetails('2027-12-31')?.year).toBe(2027);
+        expect(getYearInReviewDetails('2026-12-26')).toBeNull();
+        expect(getYearInReviewDetails('2027-01-01')).toBeNull();
     });
 });

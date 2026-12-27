@@ -13,6 +13,9 @@
  * Anniversary piñata: celebrates the app's launch anniversary (Jan 21)
  * from 2 days before through 7 days after (Jan 19–28 inclusive) every
  * year starting with the 1st anniversary in 2027.
+ *
+ * Year in review: a year-end recap of meals, showers, laundry, bikes,
+ * and holiday giving, active December 27–31 every year.
  */
 import { todayPacificDateString } from '@/lib/utils/date';
 
@@ -127,6 +130,43 @@ export function subscribeToPacificDate(notify: () => void): () => void {
 export function openAnniversaryPinata(): void {
     if (typeof window !== 'undefined') {
         window.dispatchEvent(new Event(ANNIVERSARY_OPEN_EVENT));
+    }
+}
+
+export const YEAR_IN_REVIEW_OPEN_EVENT = 'hopes-corner:open-year-in-review';
+
+export interface YearInReviewDetails {
+    year: number;
+    /** Inclusive YYYY-MM-DD start of the year-in-review window. */
+    startDate: string;
+    /** Inclusive YYYY-MM-DD end of the year-in-review window (Dec 31). */
+    endDate: string;
+    /** Per-year localStorage key so each year auto-opens once. */
+    storageKey: string;
+}
+
+/** Year-end recap window: Dec 27 through Dec 31 inclusive every year. */
+export function getYearInReviewDetails(date: string): YearInReviewDetails | null {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    const year = Number(date.slice(0, 4));
+    const startDate = `${year}-12-27`;
+    const endDate = `${year}-12-31`;
+    if (date < startDate || date > endDate) return null;
+    return {
+        year,
+        startDate,
+        endDate,
+        storageKey: `hopes-corner:year-in-review:${year}`,
+    };
+}
+
+export function isYearInReviewSeason(date = todayPacificDateString()): boolean {
+    return getYearInReviewDetails(date) !== null;
+}
+
+export function openYearInReview(): void {
+    if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event(YEAR_IN_REVIEW_OPEN_EVENT));
     }
 }
 

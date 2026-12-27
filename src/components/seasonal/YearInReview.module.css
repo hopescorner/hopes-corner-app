@@ -1,0 +1,30 @@
+.dialog {
+    color: #0f172a;
+}
+
+.dialog::backdrop {
+    background: rgb(15 23 42 / 0.58);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .cardEnter {
+        animation: yir-card-enter 480ms cubic-bezier(0.2, 0.85, 0.3, 1) var(--delay, 0ms) both;
+    }
+
+    .bannerEnter {
+        animation: yir-card-enter 560ms cubic-bezier(0.2, 0.85, 0.3, 1) 260ms both;
+    }
+}
+
+@keyframes yir-card-enter {
+    0% {
+        opacity: 0;
+        transform: translateY(12px) scale(0.96);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}

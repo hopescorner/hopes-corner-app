@@ -1,0 +1,107 @@
+import { NextResponse } from 'next/server';
+import { createClient } from '@supabase/supabase-js';
+import { auth } from '@/lib/auth/config';
+import { pacificDateStringFrom, todayPacificDateString } from '@/lib/utils/date';
+import { fetchAllPaginated } from '@/lib/utils/supabasePagination';
+import { getHolidayAgeGroup, getToysForAgeGroup, resolveHolidayChildAge } from '@/lib/holiday/ageGroups';
+import type { YearInReviewStats } from '@/types/yearInReview';
+
+export const dynamic = 'force-dynamic';
+
+interface HolidayChildRow {
+    birthdate: string | null;
+    age: number | null;
+}
+
+interface CheckedInHolidayRow {
+    id: string;
+    checked_in_at: string | null;
+    holiday_children: HolidayChildRow[] | null;
+    holiday_gift_cards: Array<{ kind: string }> | null;
+}
+
+interface TotalsRow {
+    meals_served: number | string | null;
+    lunch_bags: number | string | null;
+    showers_given: number | string | null;
+    laundry_loads: number | string | null;
+    bikes_repaired: number | string | null;
+}
+
+export async function GET() {
+    const session = await auth();
+    if (!session?.user) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const endDate = todayPacificDateString();
+    const year = Number(endDate.slice(0, 4));
+    const startDate = `${year}-01-01`;
+
+    try {
+        const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
+            auth: { persistSession: false },
+        });
+
+        const [totalsResult, checkedInRows] = await Promise.all([
+            client.rpc('get_year_in_review_totals', { p_year: year, p_end_date: endDate }),
+            fetchAllPaginated(client, {
+                table: 'holiday_registrations',
+                select: 'id, checked_in_at, holiday_children(birthdate, age), holiday_gift_cards(kind)',
+                orderBy: 'id',
+                cursorColumn: 'id',
+                ascending: true,
+                pageSize: 1000,
+                filters: [
+                    { column: 'event_year', op: 'eq', value: year },
+                    { column: 'status', op: 'eq', value: 'checked_in' },
+                ],
+            }) as Promise<CheckedInHolidayRow[]>,
+        ]);
+
+        if (totalsResult.error) {
+            console.error('[year-in-review] RPC error:', totalsResult.error);
+            return NextResponse.json({ error: 'Could not load year in review totals.' }, { status: 500 });
+        }
+
+        const totals: TotalsRow = (Array.isArray(totalsResult.data) ? totalsResult.data[0] : totalsResult.data) ?? {
+            meals_served: 0,
+            lunch_bags: 0,
+            showers_given: 0,
+            laundry_loads: 0,
+            bikes_repaired: 0,
+        };
+
+        let holidayToys = 0;
+        let holidayGiftCards = 0;
+        for (const row of checkedInRows) {
+            // Matches holidayAllocationDate / holidayToyCount so toys agree with the Holiday Report.
+            const referenceDate = row.checked_in_at ? pacificDateStringFrom(row.checked_in_at) : endDate;
+            for (const child of row.holiday_children ?? []) {
+                const age = resolveHolidayChildAge({ birthdate: child.birthdate, age: child.age }, referenceDate);
+                holidayToys += getToysForAgeGroup(getHolidayAgeGroup(age)) ?? 0;
+            }
+            for (const card of row.holiday_gift_cards ?? []) {
+                if (card.kind === 'grocery' || card.kind === 'teen') holidayGiftCards += 1;
+            }
+        }
+
+        const stats: YearInReviewStats = {
+            year,
+            startDate,
+            endDate,
+            mealsServed: Number(totals.meals_served) || 0,
+            showersGiven: Number(totals.showers_given) || 0,
+            laundryLoads: Number(totals.laundry_loads) || 0,
+            bikesRepaired: Number(totals.bikes_repaired) || 0,
+            holidayToys,
+            holidayFamilies: checkedInRows.length,
+            holidayGiftCards,
+        };
+
+        return NextResponse.json(stats, { headers: { 'Cache-Control': 'private, no-store' } });
+    } catch (error) {
+        console.error('[year-in-review] Unexpected error:', error);
+        return NextResponse.json({ error: 'Could not load year in review totals.' }, { status: 500 });
+    }
+}
