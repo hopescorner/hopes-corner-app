@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.52",
+    "date": "December 27, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Footer and dialog polish",
+        "description": "Version footer and pop-up spacing look cleaner across screen sizes."
+      }
+    ]
+  },
+  {
     "version": "0.67.51",
     "date": "December 26, 2026",
     "highlights": [
