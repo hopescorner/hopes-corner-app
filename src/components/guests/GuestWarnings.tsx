@@ -66,7 +66,7 @@ export function GuestWarningBadge({
                 onExpand();
             }}
             className={cn(
-                'inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-bold transition-colors cursor-pointer',
+                'inline-flex min-h-7 items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-bold transition-colors cursor-pointer',
                 severityStyle,
                 maxSeverity >= 3 && 'animate-pulse'
             )}

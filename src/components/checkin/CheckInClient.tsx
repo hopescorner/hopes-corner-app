@@ -815,7 +815,7 @@ export default function CheckInClient({
                                     type="button"
                                     onClick={() => setLanguage('en')}
                                     className={cn(
-                                        'px-2.5 py-1 rounded-lg transition-all',
+                                        'min-h-10 min-w-11 px-2.5 py-2 rounded-lg transition-all',
                                         language === 'en' ? 'bg-white text-emerald-800 shadow-xs' : 'text-slate-500 hover:text-slate-700'
                                     )}
                                     aria-label="Switch to English"
@@ -826,7 +826,7 @@ export default function CheckInClient({
                                     type="button"
                                     onClick={() => setLanguage('es')}
                                     className={cn(
-                                        'px-2.5 py-1 rounded-lg transition-all',
+                                        'min-h-10 min-w-11 px-2.5 py-2 rounded-lg transition-all',
                                         language === 'es' ? 'bg-white text-emerald-800 shadow-xs' : 'text-slate-500 hover:text-slate-700'
                                     )}
                                     aria-label="Cambiar a Español"

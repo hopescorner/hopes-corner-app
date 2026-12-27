@@ -267,3 +267,31 @@ test.describe('DonationsSection', () => {
     expect(sticky).toBe('sticky');
   });
 });
+
+test.describe('DonationsSection mobile summary', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('summary stat tiles align without a lone orphan tile or page overflow', async ({ mount, page }) => {
+    const component = await mount(
+      <DonationsSectionStory
+        donationRecords={[
+          { id: 'd1', type: 'Protein', itemName: 'Chicken Breast', trays: 2, weightLbs: 10, servings: 40, donor: 'Waymo', date: todayISO, dateKey: todayKey, donatedAt: todayISO, createdAt: todayISO },
+          { id: 'd2', type: 'Carbs', itemName: 'Rice', trays: 3, weightLbs: 15, servings: 60, donor: 'LinkedIn', date: todayISO, dateKey: todayKey, donatedAt: todayISO, createdAt: todayISO },
+        ]}
+      />
+    );
+
+    await expect(component.getByText('donation value')).toBeVisible();
+    // All 6 stat labels should occupy at most 3 rows (3 per row), never 5+1 orphan rows
+    const labels = ['lbs total', 'donation value', 'trays', 'servings', 'unique items', 'donors'];
+    const ys: number[] = [];
+    for (const label of labels) {
+      const box = await component.getByText(label, { exact: true }).first().boundingBox();
+      expect(box).not.toBeNull();
+      ys.push(Math.round(box!.y));
+    }
+    const uniqueRows = Array.from(new Set(ys));
+    expect(uniqueRows.length).toBeLessThanOrEqual(3);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+});

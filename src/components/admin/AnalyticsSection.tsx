@@ -1328,7 +1328,7 @@ export function AnalyticsSection() {
                                 value={customStartDate}
                                 onChange={(e) => setCustomStartDate(e.target.value)}
                                 max={customEndDate}
-                                className="px-3 py-2 rounded-lg border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                className="px-3 py-2 rounded-lg border border-slate-200 text-[16px] font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
                             />
                         </div>
                         <div className="flex items-center gap-2">
@@ -1339,7 +1339,7 @@ export function AnalyticsSection() {
                                 onChange={(e) => setCustomEndDate(e.target.value)}
                                 min={customStartDate}
                                 max={todayPacificDateString()}
-                                className="px-3 py-2 rounded-lg border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                className="px-3 py-2 rounded-lg border border-slate-200 text-[16px] font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
                             />
                         </div>
                         <span className="text-sm text-slate-500">
@@ -1350,12 +1350,12 @@ export function AnalyticsSection() {
 
                 {/* Compare to previous period toggle */}
                 <div className="flex items-center gap-4 mt-4 pt-4 border-t border-slate-100">
-                    <label className="flex items-center gap-2 text-sm text-slate-600">
+                    <label className="flex min-h-10 cursor-pointer items-center gap-2 text-sm text-slate-600">
                         <input
                             type="checkbox"
                             checked={showComparison}
                             onChange={(e) => setShowComparison(e.target.checked)}
-                            className="rounded"
+                            className="h-5 w-5 rounded"
                         />
                         Compare to previous period
                     </label>
@@ -1401,10 +1401,10 @@ export function AnalyticsSection() {
                         <p className="text-xs font-extrabold text-slate-600 uppercase tracking-widest">Meal Types</p>
                     </div>
                     <div className="flex gap-3">
-                        <button onClick={selectAllDemoMealTypes} className="text-xs text-emerald-700 hover:underline flex items-center gap-1 font-medium">
+                        <button onClick={selectAllDemoMealTypes} className="min-h-10 text-xs text-emerald-700 hover:underline flex items-center gap-1 px-2 py-1 rounded-md font-medium hover:bg-emerald-50">
                             <Check size={12} /> All
                         </button>
-                        <button onClick={clearDemoMealTypes} className="text-xs text-slate-600 hover:underline flex items-center gap-1 font-medium">
+                        <button onClick={clearDemoMealTypes} className="min-h-10 text-xs text-slate-600 hover:underline flex items-center gap-1 px-2 py-1 rounded-md font-medium hover:bg-slate-100">
                             <X size={12} /> Clear
                         </button>
                     </div>
@@ -1417,7 +1417,7 @@ export function AnalyticsSection() {
                                 key={type.key}
                                 onClick={() => toggleDemoMealType(type.key)}
                                 className={cn(
-                                    "px-3 py-1.5 rounded-lg text-xs font-bold border transition-all",
+                                    "min-h-10 px-3 py-1.5 rounded-lg text-xs font-bold border transition-all",
                                     isSelected
                                         ? "text-white border-transparent"
                                         : "bg-white text-slate-400 border-slate-200"
@@ -1441,7 +1441,7 @@ export function AnalyticsSection() {
                     {hasActiveDemoFilters && (
                         <button
                             onClick={clearDemographicFilters}
-                            className="text-xs text-red-500 hover:underline flex items-center gap-1 font-medium"
+                            className="min-h-10 text-xs text-red-500 hover:underline flex items-center gap-1 px-2 py-1 rounded-md font-medium hover:bg-red-50"
                         >
                             <X size={12} /> Clear Filters
                         </button>
@@ -1457,7 +1457,7 @@ export function AnalyticsSection() {
                             value={filterLocation[0] || 'all'}
                             onChange={e => setFilterLocation(prev => nextSelectedFilter(prev, e.target.value))}
                             className={cn(
-                                "w-full px-3 py-2 rounded-lg border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors",
+                                "w-full px-3 py-2 rounded-lg border text-[16px] font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors",
                                 filterLocation.length > 0
                                     ? "border-emerald-300 bg-emerald-50 text-emerald-800"
                                     : "border-slate-200 bg-white text-slate-700"
@@ -1480,7 +1480,7 @@ export function AnalyticsSection() {
                             value={filterAgeGroup[0] || 'all'}
                             onChange={e => setFilterAgeGroup(prev => nextSelectedFilter(prev, e.target.value))}
                             className={cn(
-                                "w-full px-3 py-2 rounded-lg border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors",
+                                "w-full px-3 py-2 rounded-lg border text-[16px] font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors",
                                 filterAgeGroup.length > 0
                                     ? "border-emerald-300 bg-emerald-50 text-emerald-800"
                                     : "border-slate-200 bg-white text-slate-700"
@@ -1503,7 +1503,7 @@ export function AnalyticsSection() {
                             value={filterGender[0] || 'all'}
                             onChange={e => setFilterGender(prev => nextSelectedFilter(prev, e.target.value))}
                             className={cn(
-                                "w-full px-3 py-2 rounded-lg border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors",
+                                "w-full px-3 py-2 rounded-lg border text-[16px] font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors",
                                 filterGender.length > 0
                                     ? "border-emerald-300 bg-emerald-50 text-emerald-800"
                                     : "border-slate-200 bg-white text-slate-700"
@@ -1525,7 +1525,7 @@ export function AnalyticsSection() {
                             value={filterHousing[0] || 'all'}
                             onChange={e => setFilterHousing(prev => nextSelectedFilter(prev, e.target.value))}
                             className={cn(
-                                "w-full px-3 py-2 rounded-lg border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors",
+                                "w-full px-3 py-2 rounded-lg border text-[16px] font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors",
                                 filterHousing.length > 0
                                     ? "border-emerald-300 bg-emerald-50 text-emerald-800"
                                     : "border-slate-200 bg-white text-slate-700"

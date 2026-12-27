@@ -555,7 +555,7 @@ export default function MonthlySummaryReport() {
                     <select
                         value={selectedYear}
                         onChange={(e) => setSelectedYear(Number(e.target.value))}
-                        className="text-sm font-medium bg-slate-50 border-slate-200 rounded-md py-1 px-2"
+                        className="text-[16px] font-medium bg-slate-50 border-slate-200 rounded-md py-1 px-2"
                     >
                         {availableYears.map(year => (
                             <option key={year} value={year}>{year}</option>
@@ -571,7 +571,7 @@ export default function MonthlySummaryReport() {
                             setRangeStart(v);
                             if (v !== null && rangeEnd !== null && v > rangeEnd) setRangeEnd(v);
                         }}
-                        className="text-xs font-medium bg-slate-50 border-slate-200 rounded-md py-1 px-2"
+                        className="text-[16px] font-medium bg-slate-50 border-slate-200 rounded-md py-1 px-2"
                         aria-label="Start month"
                     >
                         <option value="">Start month</option>
@@ -587,7 +587,7 @@ export default function MonthlySummaryReport() {
                             setRangeEnd(v);
                             if (v !== null && rangeStart !== null && v < rangeStart) setRangeStart(v);
                         }}
-                        className="text-xs font-medium bg-slate-50 border-slate-200 rounded-md py-1 px-2"
+                        className="text-[16px] font-medium bg-slate-50 border-slate-200 rounded-md py-1 px-2"
                         aria-label="End month"
                     >
                         <option value="">End month</option>

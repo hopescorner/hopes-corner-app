@@ -195,7 +195,7 @@ const HolidayChildFieldsCard = memo(function HolidayChildFieldsCard({
                         placeholder={t.childNamePlaceholder}
                         aria-invalid={errorField === nameId || undefined}
                         aria-describedby={errorField === nameId ? 'holiday-form-error' : undefined}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-500 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[16px] text-slate-900 placeholder-slate-500 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
                     />
                 </div>
 
@@ -215,7 +215,7 @@ const HolidayChildFieldsCard = memo(function HolidayChildFieldsCard({
                             onChange={(e) => onChange(index, 'birthdate', e.target.value)}
                             aria-invalid={errorField === birthdateId || undefined}
                             aria-describedby={errorField === birthdateId ? 'holiday-form-error' : undefined}
-                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-[16px] text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
                         />
                     </div>
                     <div className="space-y-1">
@@ -229,7 +229,7 @@ const HolidayChildFieldsCard = memo(function HolidayChildFieldsCard({
                             tabIndex={-1}
                             value={hasValidBirthdate ? `${displayAge}` : '—'}
                             aria-label={`${t.childAgeLabel}: ${hasValidBirthdate ? displayAge : '—'}`}
-                            className="w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-center text-sm font-semibold text-slate-700 select-none cursor-not-allowed"
+                            className="w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-center text-[16px] font-semibold text-slate-700 select-none cursor-not-allowed"
                         />
                     </div>
                 </div>
@@ -248,7 +248,7 @@ const HolidayChildFieldsCard = memo(function HolidayChildFieldsCard({
                         placeholder={t.childSchoolPlaceholder}
                         aria-invalid={errorField === schoolId || undefined}
                         aria-describedby={errorField === schoolId ? 'holiday-form-error' : undefined}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-500 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[16px] text-slate-900 placeholder-slate-500 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
                     />
                     <label className="mt-1 flex items-center gap-2 text-xs text-slate-600">
                         <input
@@ -481,7 +481,7 @@ const HolidayTicketLookupModal = memo(function HolidayTicketLookupModal({
                                 autoComplete="name"
                                 value={lookupParentName}
                                 onChange={(e) => setLookupParentName(e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-[16px] text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
                             />
                         </div>
 
@@ -498,7 +498,7 @@ const HolidayTicketLookupModal = memo(function HolidayTicketLookupModal({
                                 required
                                 value={lookupPhone}
                                 onChange={(e) => setLookupPhone(formatHolidayPhone(e.target.value))}
-                                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-[16px] text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
                             />
                         </div>
 
@@ -1211,7 +1211,7 @@ export default function HolidayRegistrationClient() {
                                         <button
                                             type="button"
                                             onClick={() => downloadHolidayEventIcs(language, eventDate)}
-                                            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50"
+                                            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50"
                                         >
                                             <CalendarDays className="h-3.5 w-3.5" />
                                             {t.addToCalendarButton}
@@ -1266,13 +1266,13 @@ export default function HolidayRegistrationClient() {
                     <AppLogo
                         width={155}
                         height={90}
-                        className="h-14 w-auto"
+                        className="h-14 w-auto self-start sm:self-auto"
                     />
                     <div className="flex flex-wrap items-center gap-3">
                         <button
                             type="button"
                             onClick={openLookup}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50"
+                            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50"
                         >
                             <Search className="h-3.5 w-3.5" />
                             {t.findTicketButton}
@@ -1287,7 +1287,7 @@ export default function HolidayRegistrationClient() {
                                         type="button"
                                         onClick={() => setLanguage(lang)}
                                         aria-pressed={language === lang}
-                                        className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${language === lang
+                                        className={`min-h-11 whitespace-nowrap rounded-md px-2.5 py-2 text-xs font-semibold transition-colors sm:px-3 sm:text-sm ${language === lang
                                             ? 'bg-emerald-700 text-white'
                                             : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                                             }`}
@@ -1428,7 +1428,7 @@ export default function HolidayRegistrationClient() {
                                     placeholder={t.parentNamePlaceholder}
                                     aria-invalid={errorField === parentNameId || undefined}
                                     aria-describedby={errorField === parentNameId ? 'holiday-form-error' : undefined}
-                                    className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder-slate-500 transition-colors focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-[16px] text-slate-900 placeholder-slate-500 transition-colors focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
                                 />
                             </div>
 
@@ -1449,7 +1449,7 @@ export default function HolidayRegistrationClient() {
                                     placeholder={t.phonePlaceholder}
                                     aria-invalid={errorField === phoneId || undefined}
                                     aria-describedby={errorField === phoneId ? 'holiday-form-error' : undefined}
-                                    className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder-slate-500 transition-colors focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-[16px] text-slate-900 placeholder-slate-500 transition-colors focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
                                 />
                                 {duplicateWarning && (
                                     <p role="status" className="flex items-start gap-1.5 text-xs leading-5 text-amber-800">
@@ -1491,7 +1491,7 @@ export default function HolidayRegistrationClient() {
                                     placeholder={t.otherCityPlaceholder}
                                     aria-invalid={errorField === otherCityId || undefined}
                                     aria-describedby={errorField === otherCityId ? 'holiday-form-error' : undefined}
-                                    className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder-slate-500 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                                    className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-[16px] text-slate-900 placeholder-slate-500 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
                                 />
                             )}
                         </fieldset>

@@ -279,7 +279,7 @@ export default function DashboardPage() {
                             id="report-preload-year"
                             value={preloadYear}
                             onChange={(e) => setPreloadYear(Number(e.target.value))}
-                            className="rounded-md border border-slate-200 bg-white px-2 py-1 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500"
+                            className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[16px] font-semibold text-slate-700 outline-none focus:border-emerald-500"
                         >
                             {preloadYearOptions.map((year) => (
                                 <option key={year} value={year}>{year}</option>
@@ -324,7 +324,7 @@ export default function DashboardPage() {
                     id="report-preload-year-mobile"
                     value={preloadYear}
                     onChange={(e) => setPreloadYear(Number(e.target.value))}
-                    className="rounded-md border border-slate-200 bg-white px-2 py-1 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500"
+                    className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[16px] font-semibold text-slate-700 outline-none focus:border-emerald-500"
                 >
                     {preloadYearOptions.map((year) => (
                         <option key={year} value={year}>{year}</option>

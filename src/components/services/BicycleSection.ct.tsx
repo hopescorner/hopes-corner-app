@@ -203,3 +203,28 @@ test.describe('BicycleSection', () => {
     await expect(component.getByText('0 repairs today')).toBeVisible();
   });
 });
+
+test.describe('BicycleSection mobile layout', () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test('defaults to list view on phones, can switch to board, and has large date arrows', async ({ mount, page }) => {
+    const component = await mount(
+      <BicycleSectionStory bicycleRecords={[pendingRepair, inProgressRepair]} guests={sampleGuests} />
+    );
+
+    // List view by default on a phone (no kanban columns)
+    await expect(component.getByRole('button', { name: 'List view' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(component.getByRole('button', { name: 'Grid view' })).toHaveAttribute('aria-pressed', 'false');
+
+    // Date arrows are >= 44px touch targets
+    const prev = component.locator('button').filter({ has: page.locator('svg.lucide-chevron-left') }).first();
+    const prevBox = await prev.boundingBox();
+    expect(prevBox!.width).toBeGreaterThanOrEqual(44);
+    expect(prevBox!.height).toBeGreaterThanOrEqual(44);
+
+    // Switching to board works and stays contained horizontally
+    await component.getByRole('button', { name: 'Grid view' }).click();
+    await expect(component.getByRole('button', { name: 'Grid view' })).toHaveAttribute('aria-pressed', 'true');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+});

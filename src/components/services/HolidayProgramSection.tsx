@@ -612,7 +612,7 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
                     <a
                         href={`tel:${reg.phone}`}
-                        className="min-h-7 inline-flex items-center gap-1.5 font-semibold text-slate-800 hover:text-emerald-700 underline decoration-slate-300"
+                        className="min-h-10 inline-flex items-center gap-1.5 font-semibold text-slate-800 hover:text-emerald-700 underline decoration-slate-300"
                     >
                         <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
                         <span>{reg.phone}</span>
@@ -773,7 +773,7 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
                         <button
                             type="button"
                             onClick={() => onOpenShopperQR(reg)}
-                            className="min-h-11 flex-1 inline-flex items-center justify-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-2.5 rounded-xl text-xs font-bold transition-all shadow-2xs active:scale-95"
+                            className="min-h-11 flex-1 whitespace-nowrap inline-flex items-center justify-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 sm:px-3 py-2.5 rounded-xl text-xs font-bold transition-all shadow-2xs active:scale-95"
                             title="View Volunteer Shopper QR Code (Non-PII)"
                         >
                             <ShoppingBag className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
@@ -816,17 +816,17 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
                     </div>
                 </div>
             ) : (
-                <div className="flex items-center gap-2 pt-3 border-t border-slate-100">
+                <div className="flex flex-col gap-2 pt-3 border-t border-slate-100 sm:flex-row sm:items-center">
                     <button
                         type="button"
                         onClick={() => onOpenShopperQR(reg)}
-                        className="min-h-11 flex-1 inline-flex items-center justify-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-2.5 rounded-xl text-xs font-bold transition-all shadow-2xs active:scale-95"
+                        className="min-h-11 flex-1 whitespace-nowrap inline-flex items-center justify-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 sm:px-3 py-2.5 rounded-xl text-xs font-bold transition-all shadow-2xs active:scale-95"
                         title="View Volunteer Shopper QR Code (Non-PII)"
                     >
                         <ShoppingBag className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
                         <span>Shopper QR</span>
                     </button>
-                    <div className="flex flex-1 items-center gap-2">
+                    <div className="flex w-full min-w-0 items-center gap-2 sm:flex-1">
                         <button
                             type="button"
                             onClick={() => onOpenEdit(reg)}
@@ -841,7 +841,7 @@ const HolidayMobileCard = memo(function HolidayMobileCard({
                             onClick={() => onOpenCheckIn(reg)}
                             disabled={needsReview}
                             title={needsReview ? 'Approve or cancel this registration before checking in' : undefined}
-                            className="min-h-11 flex-1 inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3 py-2.5 rounded-xl shadow-sm transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-emerald-600 disabled:active:scale-100"
+                            className="min-h-11 flex-1 whitespace-nowrap inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-2.5 sm:px-3 py-2.5 rounded-xl shadow-sm transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-emerald-600 disabled:active:scale-100"
                         >
                             <UserCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
                             <span>Check In</span>
@@ -1703,7 +1703,7 @@ export const HolidayProgramSection = memo(function HolidayProgramSection() {
                                 setCurrentPage(1);
                             }}
                             placeholder="Search by ticket #, parent, phone, child, city..."
-                            className="w-full min-h-10 pl-9 pr-8 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
+                            className="w-full min-h-10 pl-9 pr-8 py-2 text-[16px] bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
                         />
                         {searchQuery && (
                             <button

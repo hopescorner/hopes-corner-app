@@ -13,6 +13,7 @@ import { todayPacificDateString, pacificDateStringFrom } from '@/lib/utils/date'
 import { cn } from '@/lib/utils/cn';
 import toast from 'react-hot-toast';
 import { CompactWaiverIndicator } from '@/components/ui/CompactWaiverIndicator';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import { ReminderIndicator } from '@/components/ui/ReminderIndicator';
 import { BICYCLE_REPAIR_STATUS } from '@/lib/constants/constants';
 
@@ -52,8 +53,11 @@ export function BicycleSection() {
     const deleteBicycleRecord = useServicesStore((s) => s.deleteBicycleRecord);
     const guests = useGuestsStore((s) => s.guests);
 
-    // View mode state
-    const [viewMode, setViewMode] = useState<'kanban' | 'list'>('kanban');
+    // View mode state — phones default to list unless staff switch to board
+    const isMobile = useIsMobile();
+    const [viewModeOverride, setViewModeOverride] = useState<'kanban' | 'list' | null>(null);
+    const viewMode = viewModeOverride ?? (isMobile ? 'list' : 'kanban');
+    const setViewMode = (mode: 'kanban' | 'list') => setViewModeOverride(mode);
 
     // Date navigation state
     const today = todayPacificDateString();
@@ -223,15 +227,15 @@ export function BicycleSection() {
 
                 <div className="flex flex-wrap items-center gap-3">
                     {/* Date Navigation */}
-                    <div className="flex items-center gap-2 bg-white rounded-xl border border-slate-200 px-2 py-1">
+                    <div className="flex flex-wrap items-center gap-1 bg-white rounded-xl border border-slate-200 px-2 py-1">
                         <button
                             onClick={() => navigateDate('prev')}
-                            className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 transition-colors"
+                            className="min-h-11 min-w-11 shrink-0 p-2 rounded-lg hover:bg-slate-100 text-slate-500 transition-colors"
                         >
                             <ChevronLeft size={16} />
                         </button>
                         <span className={cn(
-                            "text-sm font-bold min-w-[100px] text-center",
+                            "text-sm font-bold min-w-[88px] sm:min-w-[100px] text-center",
                             isViewingPast ? "text-amber-600" : "text-slate-700"
                         )}>
                             {formatDateLabel(viewDate)}
@@ -242,7 +246,7 @@ export function BicycleSection() {
                         <button
                             onClick={() => navigateDate('next')}
                             disabled={isViewingToday}
-                            className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 transition-colors disabled:opacity-30"
+                            className="min-h-11 min-w-11 shrink-0 p-2 rounded-lg hover:bg-slate-100 text-slate-500 transition-colors disabled:opacity-30"
                         >
                             <ChevronRight size={16} />
                         </button>
@@ -260,8 +264,10 @@ export function BicycleSection() {
                     <div className="flex p-1 bg-slate-100 rounded-xl">
                         <button
                             onClick={() => setViewMode('kanban')}
+                            aria-label="Grid view"
+                            aria-pressed={viewMode === 'kanban'}
                             className={cn(
-                                'p-2 rounded-lg transition-all',
+                                'min-h-11 min-w-11 p-2 rounded-lg transition-all',
                                 viewMode === 'kanban' ? 'bg-white text-amber-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'
                             )}
                         >
@@ -269,8 +275,10 @@ export function BicycleSection() {
                         </button>
                         <button
                             onClick={() => setViewMode('list')}
+                            aria-label="List view"
+                            aria-pressed={viewMode === 'list'}
                             className={cn(
-                                'p-2 rounded-lg transition-all',
+                                'min-h-11 min-w-11 p-2 rounded-lg transition-all',
                                 viewMode === 'list' ? 'bg-white text-amber-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'
                             )}
                         >
@@ -282,7 +290,7 @@ export function BicycleSection() {
 
             {/* Kanban View */}
             {viewMode === 'kanban' ? (
-                <div className="flex gap-4 overflow-x-auto pb-4 -mx-4 px-4">
+                <div className="flex max-w-full gap-4 overflow-x-auto pb-4">
                     {STATUS_COLUMNS.map((column) => {
                         const records = groupedRecords[column.id] || [];
                         const Icon = column.icon;
@@ -345,7 +353,7 @@ export function BicycleSection() {
                 </div>
             ) : (
                 /* List View */
-                <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+                <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-3 sm:p-6">
                     <div className="space-y-3">
                         {dateFilteredRecords.length === 0 ? (
                             <div className="py-16 text-center">
@@ -440,7 +448,7 @@ function BicycleCard({
                     <div className="flex items-center gap-2 flex-shrink-0">
                         {!isDone && <ReminderIndicator guestId={record.guestId} serviceType="bicycle" compact />}
                         {!isDone && <CompactWaiverIndicator guestId={record.guestId} serviceType="bicycle" />}
-                        <button onClick={onToggle} className="text-slate-400 hover:text-slate-600 transition-colors">
+                        <button onClick={onToggle} aria-label={isExpanded ? 'Collapse repair details' : 'Expand repair details'} className="flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors">
                             {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                         </button>
                     </div>
@@ -465,7 +473,7 @@ function BicycleCard({
                             return (
                                 <label
                                     key={`${record.id}-${type}-${index}`}
-                                    className="flex items-center gap-2 text-xs cursor-pointer hover:bg-white px-2 py-1.5 rounded transition-colors"
+                                    className="flex min-h-11 items-center gap-2.5 text-xs sm:text-sm cursor-pointer hover:bg-white px-2 py-2 rounded-lg transition-colors"
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         onRepairToggle(type);
@@ -475,7 +483,7 @@ function BicycleCard({
                                         type="checkbox"
                                         checked={isCompleted}
                                         onChange={() => { }}
-                                        className="w-3.5 h-3.5 text-sky-600 border-slate-300 rounded flex-shrink-0"
+                                        className="h-5 w-5 shrink-0 text-sky-600 border-slate-300 rounded"
                                     />
                                     <span className={isCompleted ? 'line-through text-slate-600' : 'text-slate-700'}>
                                         {type}
@@ -502,7 +510,7 @@ function BicycleCard({
                             <select
                                 value={record.status || BICYCLE_REPAIR_STATUS.PENDING}
                                 onChange={(e) => onStatusChange(e.target.value)}
-                                className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400"
+                                className="w-full border border-slate-200 rounded-lg px-3 py-2 text-[16px] focus:outline-none focus:ring-2 focus:ring-sky-400"
                             >
                                 <option value={BICYCLE_REPAIR_STATUS.PENDING}>Pending</option>
                                 <option value={BICYCLE_REPAIR_STATUS.IN_PROGRESS}>In Progress</option>
@@ -517,7 +525,7 @@ function BicycleCard({
                                     toast.success('Repair record deleted');
                                 }
                             }}
-                            className="w-full flex items-center justify-center gap-1.5 text-xs font-bold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg px-3 py-2 transition-colors"
+                            className="min-h-11 w-full flex items-center justify-center gap-1.5 text-xs font-bold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg px-3 py-2 transition-colors"
                         >
                             <Trash2 size={12} />
                             Delete

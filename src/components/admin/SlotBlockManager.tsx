@@ -368,7 +368,7 @@ export function SlotBlockManager({ serviceType }: SlotBlockManagerProps) {
                             value={rangeFrom}
                             onChange={(e) => setRangeFromOverride(e.target.value)}
                             disabled={bulkProcessing || !!processingSlot || !isTodayOrFuture}
-                            className="min-h-[40px] min-w-[110px] rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 disabled:opacity-50"
+                            className="min-h-[40px] min-w-[110px] rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[16px] font-semibold text-slate-700 disabled:opacity-50"
                         >
                             {slotOptions.map((slot) => (
                                 <option key={slot} value={slot}>{formatSlotLabel(slot)}</option>
@@ -383,7 +383,7 @@ export function SlotBlockManager({ serviceType }: SlotBlockManagerProps) {
                             value={rangeTo}
                             onChange={(e) => setRangeToOverride(e.target.value)}
                             disabled={bulkProcessing || !!processingSlot || !isTodayOrFuture}
-                            className="min-h-[40px] min-w-[110px] rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 disabled:opacity-50"
+                            className="min-h-[40px] min-w-[110px] rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[16px] font-semibold text-slate-700 disabled:opacity-50"
                         >
                             {slotOptions.map((slot) => (
                                 <option key={slot} value={slot}>{formatSlotLabel(slot)}</option>
@@ -452,7 +452,7 @@ export function SlotBlockManager({ serviceType }: SlotBlockManagerProps) {
                         <Loader2 className="animate-spin" />
                     </div>
                 ) : (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                         {slots.map((slot) => {
                             const blockedCount = getBlockedCountFn(serviceType, slot, dateStr);
                             const openSpots = Math.max(0, capacity - blockedCount);
@@ -513,7 +513,7 @@ export function SlotBlockManager({ serviceType }: SlotBlockManagerProps) {
                                                     disabled={!!processingSlot || bulkProcessing}
                                                     aria-pressed={active}
                                                     className={cn(
-                                                        'flex-1 min-h-[44px] px-1 text-[11px] font-bold transition-colors disabled:opacity-50',
+                                                        'flex-1 min-w-0 min-h-[44px] whitespace-nowrap px-1 text-xs font-bold transition-colors disabled:opacity-50',
                                                         active ? tone.active : 'text-slate-500 hover:bg-white'
                                                     )}
                                                 >

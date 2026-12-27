@@ -995,7 +995,7 @@ const proxyPickerIds = new Set<string>();
                                                     placeholder="Search guests…"
                                                     value={individualGuestSearch}
                                                     onChange={(e) => setIndividualGuestSearch(e.target.value)}
-                                                    className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
+                                                    className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-[16px] font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
                                                     aria-label="Search guests for individual meal add"
                                                 />
                                             </div>
@@ -1012,7 +1012,7 @@ const proxyPickerIds = new Set<string>();
                                                     type="button"
                                                     onClick={() => setSelectedIndividualGuestIds(new Set(filteredIndividualGuests.map((g) => g.id)))}
                                                     disabled={filteredIndividualGuests.length === 0}
-                                                    className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 hover:text-emerald-700 disabled:text-slate-400 disabled:cursor-not-allowed transition-colors"
+                                                    className="inline-flex min-h-9 items-center px-1 text-[11px] font-bold uppercase tracking-wider text-emerald-600 hover:text-emerald-700 disabled:text-slate-400 disabled:cursor-not-allowed transition-colors"
                                                     aria-label="Select all visible guests"
                                                 >
                                                     Select All
@@ -1088,7 +1088,7 @@ const proxyPickerIds = new Set<string>();
                                                     min={1}
                                                     value={individualMealCount}
                                                     onChange={(e) => setIndividualMealCount(Math.max(1, parseInt(e.target.value) || 1))}
-                                                    className="w-20 p-2 rounded-xl border border-slate-200 bg-white text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
+                                                    className="w-20 p-2 rounded-xl border border-slate-200 bg-white text-[16px] font-bold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
                                                     aria-label="Meals per guest"
                                                 />
                                                 <button
@@ -1129,7 +1129,7 @@ const proxyPickerIds = new Set<string>();
                                             placeholder="Search guests…"
                                             value={bulkGuestSearch}
                                             onChange={(e) => setBulkGuestSearch(e.target.value)}
-                                            className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
+                                            className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-[16px] font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
                                             aria-label="Search guests for bulk meal add"
                                         />
                                     </div>
@@ -1141,7 +1141,7 @@ const proxyPickerIds = new Set<string>();
                                                 setBulkGuestMealFilter(value);
                                             }
                                         }}
-                                        className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
+                                        className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-[16px] font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
                                         aria-label="Filter by meal status"
                                     >
                                         <option value="all">All from This Date</option>
@@ -1161,7 +1161,7 @@ const proxyPickerIds = new Set<string>();
                                             type="button"
                                             onClick={() => setSelectedGuestIds(new Set(filteredBulkGuests.map((g) => g.id)))}
                                             disabled={filteredBulkGuests.length === 0}
-                                            className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 hover:text-emerald-700 disabled:text-slate-400 disabled:cursor-not-allowed transition-colors"
+                                            className="inline-flex min-h-9 items-center px-1 text-[11px] font-bold uppercase tracking-wider text-emerald-600 hover:text-emerald-700 disabled:text-slate-400 disabled:cursor-not-allowed transition-colors"
                                             aria-label="Select all visible guests"
                                         >
                                             Select All
@@ -1237,7 +1237,7 @@ const proxyPickerIds = new Set<string>();
                                             min={1}
                                             value={bulkGuestMealCount}
                                             onChange={(e) => setBulkGuestMealCount(Math.max(1, parseInt(e.target.value) || 1))}
-                                            className="w-20 p-2 rounded-xl border border-slate-200 bg-white text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
+                                            className="w-20 p-2 rounded-xl border border-slate-200 bg-white text-[16px] font-bold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
                                             aria-label="Meals per guest"
                                         />
                                         <button
@@ -1288,7 +1288,7 @@ const proxyPickerIds = new Set<string>();
                                             placeholder="Search enrolled families..."
                                             value={familySearch}
                                             onChange={(event) => setFamilySearch(event.target.value)}
-                                            className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
+                                            className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-[16px] font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
                                             aria-label="Search family meal program households"
                                         />
                                     </div>
@@ -1334,7 +1334,7 @@ const proxyPickerIds = new Set<string>();
                                             min={1}
                                             value={bulkFamilyMealCount}
                                             onChange={(event) => setBulkFamilyMealCount(event.target.value.replace(/[^\d]/g, ''))}
-                                            className="w-16 rounded-lg border border-emerald-200 bg-white p-2 text-center text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
+                                            className="w-16 rounded-lg border border-emerald-200 bg-white p-2 text-center text-[16px] font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400"
                                             aria-label="Bulk meals per member for selected households"
                                         />
                                         <button
@@ -1437,7 +1437,7 @@ const proxyPickerIds = new Set<string>();
                                                                         const next = Math.max(1, parseInt(event.target.value) || 1);
                                                                         setFamilyMealCounts((prev) => ({ ...prev, [row.family.id]: next }));
                                                                     }}
-                                                                    className="w-16 rounded-lg border border-slate-200 bg-white p-2 text-center text-sm font-bold tabular-nums text-slate-900 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                                                    className="w-16 rounded-lg border border-slate-200 bg-white p-2 text-center text-[16px] font-bold tabular-nums text-slate-900 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                                                                     aria-label={`Meals per member for ${displayName} household`}
                                                                 />
                                                             </div>
@@ -1526,12 +1526,12 @@ const proxyPickerIds = new Set<string>();
                                                 </div>
                                             </div>
 
-                                            <div className="flex items-center gap-2 sm:shrink-0">
+                                            <div className="flex w-full items-center gap-2 sm:w-auto sm:shrink-0">
                                                 <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-0.5">
                                                     <button
                                                         onClick={() => setQuantities(prev => ({ ...prev, [category.id]: Math.max(0, qty - 10) }))}
                                                         aria-label={`Decrease ${category.label} quantity by 10`}
-                                                        className="p-2 rounded-lg hover:bg-white text-slate-400 hover:text-slate-900 transition-colors shrink-0"
+                                                        className="min-h-10 min-w-10 shrink-0 p-1.5 rounded-lg hover:bg-white text-slate-400 hover:text-slate-900 transition-colors"
                                                     >
                                                         <Minus size={14} />
                                                     </button>
@@ -1539,7 +1539,7 @@ const proxyPickerIds = new Set<string>();
                                                         type="number"
                                                         value={qty || ''}
                                                         onChange={(e) => setQuantities(prev => ({ ...prev, [category.id]: parseInt(e.target.value) || 0 }))}
-                                                        className="w-16 text-center font-bold text-base text-slate-900 bg-transparent focus:outline-none placeholder-slate-200"
+                                                        className="w-12 min-w-0 text-center font-bold text-base text-slate-900 bg-transparent focus:outline-none placeholder-slate-200 sm:w-16"
                                                         placeholder="0"
                                                         min={0}
                                                         aria-label={`${category.label} quantity`}
@@ -1547,7 +1547,7 @@ const proxyPickerIds = new Set<string>();
                                                     <button
                                                         onClick={() => setQuantities(prev => ({ ...prev, [category.id]: qty + 10 }))}
                                                         aria-label={`Increase ${category.label} quantity by 10`}
-                                                        className="p-2 rounded-lg hover:bg-white text-slate-400 hover:text-slate-900 transition-colors shrink-0"
+                                                        className="min-h-10 min-w-10 shrink-0 p-1.5 rounded-lg hover:bg-white text-slate-400 hover:text-slate-900 transition-colors"
                                                     >
                                                         <Plus size={14} />
                                                     </button>
@@ -1557,7 +1557,7 @@ const proxyPickerIds = new Set<string>();
                                                     onClick={() => handleAddBulkMeal(category.id)}
                                                     disabled={qty <= 0 || isAdding}
                                                     className={cn(
-                                                        "w-24 py-2.5 rounded-xl font-bold text-xs transition-all shrink-0",
+                                                        "min-h-10 min-w-0 flex-1 rounded-xl py-2.5 text-xs font-bold transition-all sm:w-24 sm:flex-none",
                                                         qty > 0
                                                             ? "bg-slate-900 text-white hover:bg-slate-800 active:scale-95"
                                                             : "bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200"
@@ -1736,7 +1736,7 @@ const proxyPickerIds = new Set<string>();
                             <select
                                 value={activityFilter}
                                 onChange={(e) => setActivityFilter(e.target.value)}
-                                className="text-xs font-bold text-slate-700 bg-transparent border-none outline-none cursor-pointer pr-1"
+                                className="text-[16px] font-bold text-slate-700 bg-transparent border-none outline-none cursor-pointer pr-1"
                                 aria-label="Filter activity log"
                             >
                                 <option value="all">All Types</option>
@@ -1827,7 +1827,7 @@ const proxyPickerIds = new Set<string>();
                                                     type="number"
                                                     value={editValue}
                                                     onChange={(e) => setEditValue(parseInt(e.target.value) || 0)}
-                                                    className="w-16 px-2 py-1 text-xs font-bold border border-slate-300 rounded focus:border-emerald-500 outline-none"
+                                                    className="w-16 px-2 py-1 text-[16px] font-bold border border-slate-300 rounded focus:border-emerald-500 outline-none"
                                                     autoFocus
                                                 />
                                                 <button onClick={() => handleSaveEdit(record)} className="text-emerald-600 hover:text-emerald-700 font-bold text-xs">Save</button>
@@ -1854,7 +1854,7 @@ const proxyPickerIds = new Set<string>();
                                         <div className="flex items-center gap-1 opacity-40 group-hover:opacity-100 focus-within:opacity-100 transition-opacity shrink-0">
                                             <button
                                                 onClick={() => handleEdit(record)}
-                                                className="p-2 text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-all"
+                                                className="min-h-10 min-w-10 p-2 text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-all"
                                                 title="Edit Record"
                                                 aria-label="Edit Record"
                                             >
@@ -1862,7 +1862,7 @@ const proxyPickerIds = new Set<string>();
                                             </button>
                                             <button
                                                 onClick={() => handleDelete(record)}
-                                                className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
+                                                className="min-h-10 min-w-10 p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
                                                 title="Delete Record"
                                                 aria-label="Delete Record"
                                             >

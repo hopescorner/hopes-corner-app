@@ -192,7 +192,7 @@ export function DashboardComparisonSection() {
                                 value={firstRange.start}
                                 max={firstRange.end}
                                 onChange={(event) => setFirstRange((current) => ({ ...current, start: event.target.value }))}
-                                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-[16px] font-semibold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                             />
                         </div>
                         <div className="space-y-1.5">
@@ -204,7 +204,7 @@ export function DashboardComparisonSection() {
                                 value={firstRange.end}
                                 min={firstRange.start}
                                 onChange={(event) => setFirstRange((current) => ({ ...current, end: event.target.value }))}
-                                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-[16px] font-semibold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                             />
                         </div>
                     </div>
@@ -222,7 +222,7 @@ export function DashboardComparisonSection() {
                                 value={secondRange.start}
                                 max={secondRange.end}
                                 onChange={(event) => setSecondRange((current) => ({ ...current, start: event.target.value }))}
-                                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-[16px] font-semibold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                             />
                         </div>
                         <div className="space-y-1.5">
@@ -234,7 +234,7 @@ export function DashboardComparisonSection() {
                                 value={secondRange.end}
                                 min={secondRange.start}
                                 onChange={(event) => setSecondRange((current) => ({ ...current, end: event.target.value }))}
-                                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-[16px] font-semibold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                             />
                         </div>
                     </div>
@@ -262,7 +262,7 @@ export function DashboardComparisonSection() {
                         aria-label="Filter by location"
                         value={filters.location}
                         onChange={(event) => updateFilter('location', event.target.value)}
-                        className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                        className="rounded-xl border border-slate-200 px-3 py-2 text-[16px] font-semibold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                     >
                         <option value="all">All Locations</option>
                         {locationOptions.map((location) => <option key={location} value={location}>{location}</option>)}
@@ -272,7 +272,7 @@ export function DashboardComparisonSection() {
                         aria-label="Filter by age group"
                         value={filters.ageGroup}
                         onChange={(event) => updateFilter('ageGroup', event.target.value)}
-                        className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                        className="rounded-xl border border-slate-200 px-3 py-2 text-[16px] font-semibold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                     >
                         <option value="all">All Age Groups</option>
                         {AGE_GROUPS.map((age) => <option key={age} value={age}>{age}</option>)}
@@ -282,7 +282,7 @@ export function DashboardComparisonSection() {
                         aria-label="Filter by gender"
                         value={filters.gender}
                         onChange={(event) => updateFilter('gender', event.target.value)}
-                        className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                        className="rounded-xl border border-slate-200 px-3 py-2 text-[16px] font-semibold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                     >
                         <option value="all">All Genders</option>
                         {GENDERS.map((gender) => <option key={gender} value={gender}>{gender}</option>)}
@@ -291,7 +291,7 @@ export function DashboardComparisonSection() {
                         aria-label="Filter by housing status"
                         value={filters.housingStatus}
                         onChange={(event) => updateFilter('housingStatus', event.target.value)}
-                        className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                        className="rounded-xl border border-slate-200 px-3 py-2 text-[16px] font-semibold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                     >
                         <option value="all">All Housing Statuses</option>
                         {HOUSING_STATUSES.map((status) => <option key={status} value={status}>{status}</option>)}

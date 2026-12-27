@@ -649,3 +649,30 @@ test('defaults to Registered / Waiting, hides checked-in families, and remembers
   await expect(remounted.getByTestId('mobile-reg-card-140')).toBeVisible();
   await expect(remounted.getByTestId('mobile-reg-card-139')).toHaveCount(0);
 });
+
+test.describe('HolidayProgramSection mobile actions', () => {
+  test('card action buttons stay inside the card and page never scrolls sideways on phones', async ({ mount, page }) => {
+    await page.setViewportSize({ width: 320, height: 812 });
+    const component = await mount(<HolidayProgramSectionStory registrations={sampleRegistrations} />);
+    const card = component.locator('[data-testid^="mobile-reg-card-"]').first();
+    await expect(card).toBeVisible();
+
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 812 });
+      const cardBox = await card.boundingBox();
+      const buttons = card.locator('button:visible');
+      const n = await buttons.count();
+      for (let i = 0; i < n; i++) {
+        const box = await buttons.nth(i).boundingBox();
+        expect(box!.x).toBeGreaterThanOrEqual(cardBox!.x);
+        expect(box!.x + box!.width).toBeLessThanOrEqual(cardBox!.x + cardBox!.width + 1);
+      }
+
+      const scanBtn = await component.getByRole('button', { name: 'Scan Ticket QR', exact: true }).boundingBox();
+      expect(scanBtn!.x).toBeGreaterThanOrEqual(0);
+      expect(scanBtn!.x + scanBtn!.width).toBeLessThanOrEqual(width);
+
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    }
+  });
+});

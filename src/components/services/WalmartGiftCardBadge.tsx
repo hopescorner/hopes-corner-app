@@ -71,7 +71,7 @@ export const WalmartGiftCardBadge = memo(function WalmartGiftCardBadge({
                 aria-label="Walmart $25 gift card pending — tap to scan and issue"
                 title="Walmart $25 gift card pending"
                 className={cn(
-                    'inline-flex min-h-7 items-center gap-1.5 rounded-full border border-[#0053E2]/35 bg-[#0053E2]/10 px-2 py-0.5 text-[11px] font-bold text-[#003D99] transition-colors hover:bg-[#0053E2]/15 active:scale-95 whitespace-nowrap',
+                    'inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#0053E2]/35 bg-[#0053E2]/10 px-2 py-0.5 text-[11px] font-bold text-[#003D99] transition-colors hover:bg-[#0053E2]/15 active:scale-95 whitespace-nowrap',
                     className,
                 )}
             >

@@ -159,7 +159,7 @@ export function HaircutPhotosGallery({
                             aria-label="Filter photos by haircut day"
                             value={selectedDateFilter}
                             onChange={(e) => setSelectedDateFilter(e.target.value)}
-                            className="bg-transparent text-xs font-bold focus:outline-none dark:bg-slate-800"
+                            className="bg-transparent text-[16px] font-bold focus:outline-none dark:bg-slate-800"
                         >
                             <option value="all">All Haircut Days</option>
                             {dates.map((summary) => (
@@ -184,7 +184,7 @@ export function HaircutPhotosGallery({
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="Search by guest name or filename…"
-                            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-8 text-xs font-medium text-slate-900 placeholder:text-slate-500 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-8 text-[16px] font-medium text-slate-900 placeholder:text-slate-500 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                         />
                         {searchQuery && (
                             <button

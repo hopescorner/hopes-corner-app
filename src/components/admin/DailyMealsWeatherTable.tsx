@@ -110,14 +110,14 @@ function HeadlineCell({ fullDate, headlines }: { fullDate: string; headlines: Da
                             onChange={(e) => setDraft(i, 'headline', e.target.value)}
                             placeholder={`Headline ${i + 1}`}
                             aria-label={`Headline ${i + 1} for ${fullDate}`}
-                            className="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-900 focus:border-sky-500 focus:outline-none"
+                            className="w-full rounded-lg border border-slate-300 px-2 py-1 text-[16px] text-slate-900 focus:border-sky-500 focus:outline-none"
                         />
                         <input
                             value={draft.source}
                             onChange={(e) => setDraft(i, 'source', e.target.value)}
                             placeholder="Outlet"
                             aria-label={`Headline ${i + 1} source for ${fullDate}`}
-                            className="w-24 flex-shrink-0 rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
+                            className="w-24 flex-shrink-0 rounded-lg border border-slate-300 px-2 py-1 text-[16px] text-slate-900 focus:border-emerald-500 focus:outline-none"
                         />
                     </div>
                 ))}

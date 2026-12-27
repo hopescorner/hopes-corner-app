@@ -1433,32 +1433,32 @@ export const DonationsSection = () => {
             {/* Daily Summary */}
             {displayed.length > 0 && (
                 <div className="rounded-xl p-3 lg:p-4 bg-emerald-50 border border-emerald-200 sticky top-2 z-20 shadow-sm">
-                    <div className="flex flex-wrap gap-3 lg:gap-6 items-center justify-center">
-                        <div className="text-center">
+                    <div className="flex flex-wrap gap-x-3 gap-y-3 items-center justify-center lg:gap-6">
+                        <div className="flex-1 basis-24 text-center">
                             <p className="text-lg lg:text-2xl font-bold text-slate-900">{totals.totalWeight.toFixed(1)}</p>
                             <p className="text-[10px] lg:text-xs font-medium text-slate-500 uppercase">lbs total</p>
                         </div>
-                        <div className="text-center">
+                        <div className="flex-1 basis-24 text-center">
                             <p className="text-lg lg:text-2xl font-bold text-emerald-700">{formatDonationCurrency(totals.donationValue)}</p>
                             <p className="text-[10px] lg:text-xs font-medium text-slate-500 uppercase">donation value</p>
                         </div>
                         {totals.totalTrays > 0 && (
-                            <div className="text-center">
+                            <div className="flex-1 basis-24 text-center">
                                 <p className="text-lg lg:text-2xl font-bold text-slate-900">{totals.totalTrays}</p>
                                 <p className="text-[10px] lg:text-xs font-medium text-slate-500 uppercase">trays</p>
                             </div>
                         )}
                         {totals.totalServings > 0 && (
-                            <div className="text-center">
+                            <div className="flex-1 basis-24 text-center">
                                 <p className="text-lg lg:text-2xl font-bold text-emerald-600">~{totals.totalServings}</p>
                                 <p className="text-[10px] lg:text-xs font-medium text-slate-500 uppercase">servings</p>
                             </div>
                         )}
-                        <div className="text-center">
+                        <div className="flex-1 basis-24 text-center">
                             <p className="text-lg lg:text-2xl font-bold text-slate-900">{totals.uniqueItems}</p>
                             <p className="text-[10px] lg:text-xs font-medium text-slate-500 uppercase">unique items</p>
                         </div>
-                        <div className="text-center">
+                        <div className="flex-1 basis-24 text-center">
                             <p className="text-lg lg:text-2xl font-bold text-slate-900">{totals.uniqueDonors}</p>
                             <p className="text-[10px] lg:text-xs font-medium text-slate-500 uppercase">donors</p>
                         </div>

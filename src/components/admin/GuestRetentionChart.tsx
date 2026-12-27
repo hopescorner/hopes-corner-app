@@ -186,7 +186,7 @@ export function GuestRetentionChart({ isMounted = true }: Props) {
                             key={opt.value}
                             onClick={() => setMonthSpan(opt.value)}
                             className={cn(
-                                'px-3 py-1.5 rounded-lg text-xs font-bold transition-all',
+                                'min-h-10 px-3 py-1.5 rounded-lg text-xs font-bold transition-all',
                                 monthSpan === opt.value
                                     ? 'bg-emerald-600 text-white'
                                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'

@@ -86,3 +86,35 @@ test('blocking both spots for a period closes every time in that period', async 
   await expect(component.getByText('0 of 2 spots open').first()).toBeVisible();
   await expect(component.getByText('2 of 2 spots open')).toHaveCount(0);
 });
+
+test.describe('SlotBlockManager mobile fit', () => {
+  test('per-time state buttons stay inside their segmented control and selects avoid iOS zoom', async ({ mount, page }) => {
+    const component = await mount(<SlotBlockManagerStory serviceType="shower" />);
+
+    for (const width of [320, 375, 390]) {
+      await page.setViewportSize({ width, height: 812 });
+      const groups = component.getByRole('group', { name: /Blocked spots at/ });
+      const count = await groups.count();
+      expect(count).toBeGreaterThan(0);
+
+      for (let i = 0; i < Math.min(count, 6); i++) {
+        const group = groups.nth(i);
+        const gBox = await group.boundingBox();
+        const buttons = group.locator('button');
+        const bCount = await buttons.count();
+        for (let j = 0; j < bCount; j++) {
+          const bBox = await buttons.nth(j).boundingBox();
+          expect(bBox!.x).toBeGreaterThanOrEqual(gBox!.x - 1);
+          expect(bBox!.x + bBox!.width).toBeLessThanOrEqual(gBox!.x + gBox!.width + 1);
+        }
+      }
+
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    }
+
+    for (const label of ['From', 'To']) {
+      const fontSize = await component.getByRole('combobox', { name: label }).evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+      expect(fontSize).toBeGreaterThanOrEqual(16);
+    }
+  });
+});

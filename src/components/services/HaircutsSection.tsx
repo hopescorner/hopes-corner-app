@@ -502,7 +502,7 @@ export function HaircutsSection() {
                                         onChange={(e) => {
                                             if (e.target.value) setSelectedDate(e.target.value);
                                         }}
-                                        className="bg-transparent text-xs font-bold focus:outline-none dark:bg-slate-800"
+                                        className="bg-transparent text-[16px] font-bold focus:outline-none dark:bg-slate-800"
                                     >
                                         <option value="" disabled>
                                             Past Haircut Days ({pastHaircutDays.length})
@@ -733,7 +733,7 @@ export function HaircutsSection() {
                                                             'waiting',
                                                         )
                                                     }
-                                                    className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                                                    className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
                                                 >
                                                     Assign {displayHaircutSlotTime(nextAvailableSlot.slotTime)}
                                                 </button>
@@ -745,7 +745,7 @@ export function HaircutsSection() {
                                                     setMovingRecordId(isMovingThis ? null : record.id);
                                                     setViewMode('board');
                                                 }}
-                                                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                                className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                             >
                                                 <ArrowLeftRight size={12} aria-hidden="true" />
                                                 Pick Slot
@@ -755,7 +755,7 @@ export function HaircutsSection() {
                                                 disabled={isBusy}
                                                 onClick={() => void handleStatusChange(record.id, 'done', guestName)}
                                                 aria-label={`Mark ${guestName} done`}
-                                                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
+                                                className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
                                             >
                                                 <Check size={12} aria-hidden="true" />
                                                 Done
@@ -765,7 +765,7 @@ export function HaircutsSection() {
                                                 onClick={() => setMediaTarget({ record })}
                                                 aria-label={`Photo waiver and photos for ${guestName}`}
                                                 title="Photo waiver & before/after photos (optional)"
-                                                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                                                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
                                             >
                                                 <Camera size={14} aria-hidden="true" />
                                             </button>
@@ -775,7 +775,7 @@ export function HaircutsSection() {
                                                 onClick={() => void handleStatusChange(record.id, 'no_show', guestName)}
                                                 aria-label={`Mark ${guestName} no-show`}
                                                 title="Mark no-show"
-                                                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:bg-slate-800"
+                                                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:bg-slate-800"
                                             >
                                                 <UserX size={14} aria-hidden="true" />
                                             </button>
@@ -785,7 +785,7 @@ export function HaircutsSection() {
                                                 onClick={() => void handleStatusChange(record.id, 'cancelled', guestName)}
                                                 aria-label={`Cancel ${guestName} haircut`}
                                                 title="Cancel slot"
-                                                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600 dark:border-slate-700 dark:bg-slate-800"
+                                                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600 dark:border-slate-700 dark:bg-slate-800"
                                             >
                                                 <XCircle size={14} aria-hidden="true" />
                                             </button>
@@ -893,7 +893,7 @@ export function HaircutsSection() {
                                                                     onClick={() =>
                                                                         void handleMoveOrSwap(movingRecord.id, slot, stylist)
                                                                     }
-                                                                    className="w-full min-h-[36px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                                                                    className="w-full min-h-11 inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
                                                                 >
                                                                     <ArrowLeftRight size={13} aria-hidden="true" />
                                                                     Swap with {guestName}
@@ -1124,7 +1124,7 @@ export function HaircutsSection() {
                                                             type="button"
                                                             disabled={isBusy}
                                                             onClick={() => void handleRebookCancelled(record)}
-                                                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
+                                                            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
                                                         >
                                                             <RefreshCw size={12} aria-hidden="true" />
                                                             Re-book
@@ -1135,7 +1135,7 @@ export function HaircutsSection() {
                                                                 disabled={isBusy}
                                                                 onClick={() => void handleDelete(record.id)}
                                                                 aria-label={`Delete ${guestName} cancelled haircut`}
-                                                                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-400 hover:text-red-600 dark:border-slate-700 dark:bg-slate-800"
+                                                                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-400 hover:text-red-600 dark:border-slate-700 dark:bg-slate-800"
                                                             >
                                                                 <Trash2 size={14} aria-hidden="true" />
                                                             </button>
@@ -1192,7 +1192,7 @@ export function HaircutsSection() {
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 placeholder="Filter by guest, stylist, notes…"
                                 aria-label="Filter haircut list"
-                                className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm dark:border-slate-700 dark:bg-slate-800"
+                                className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-[16px] dark:border-slate-700 dark:bg-slate-800"
                             />
                         </div>
                     </div>
@@ -1375,7 +1375,7 @@ export function HaircutsSection() {
                                                         onChange={(e) => setNotesDraft(e.target.value)}
                                                         placeholder="Add haircut notes…"
                                                         aria-label={`Notes for ${guestName}`}
-                                                        className="flex-1 min-w-[200px] rounded-lg border border-slate-200 px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                                                        className="flex-1 min-w-[200px] rounded-lg border border-slate-200 px-3 py-1.5 text-[16px] dark:border-slate-700 dark:bg-slate-800"
                                                     />
                                                     <button
                                                         type="button"
