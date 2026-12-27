@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.56",
+    "date": "December 27, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Small holiday touches",
+        "description": "A few more small fixes and polish for the holiday recap."
+      }
+    ]
+  },
+  {
     "version": "0.67.55",
     "date": "December 27, 2026",
     "highlights": [
