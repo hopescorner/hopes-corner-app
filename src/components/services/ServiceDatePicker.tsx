@@ -167,7 +167,7 @@ export function ServiceDatePicker({ selectedDate, onDateChange, isAdmin, calenda
             ref={dropdownRef}
             data-testid="service-date-picker-dropdown"
             style={{ left: dropdownOffset }}
-            className="absolute top-full mt-2 bg-white rounded-xl shadow-xl border border-slate-200 p-4 z-50 w-[352px] max-w-[calc(100vw-2rem)]"
+            className="absolute top-full mt-2 bg-white rounded-xl shadow-xl border border-slate-200 p-3 sm:p-4 z-50 w-[352px] max-w-[calc(100vw-2rem)] max-h-[80dvh] overflow-y-auto"
         >
             {/* Month Navigation */}
             <div className="flex items-center justify-between mb-4">
