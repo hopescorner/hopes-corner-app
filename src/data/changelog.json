@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.54",
+    "date": "December 27, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Holiday recap polish",
+        "description": "Year-end recap icons and opening feel smoother and load faster."
+      }
+    ]
+  },
+  {
     "version": "0.67.53",
     "date": "December 27, 2026",
     "highlights": [

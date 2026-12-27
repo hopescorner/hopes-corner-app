@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.54] - 2026-12-27
+
+### Improved
+
+- **Holiday recap polish.** Year-end recap icons and opening feel smoother and load faster.
+
 ## [0.67.53] - 2026-12-27
 
 ### Added
