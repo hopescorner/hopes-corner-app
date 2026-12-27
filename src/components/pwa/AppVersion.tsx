@@ -1,11 +1,15 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useSyncExternalStore } from 'react';
 import { Sparkles } from 'lucide-react';
 import { APP_VERSION, hasUnseenUpdates } from '@/lib/utils/appVersion';
+import { getAnniversaryDetails, openAnniversaryPinata, subscribeToPacificDate } from '@/lib/seasonal';
+import { todayPacificDateString } from '@/lib/utils/date';
 import { WhatsNewModal } from '@/components/modals/WhatsNewModal';
 
 export function AppVersion() {
+    const date = useSyncExternalStore(subscribeToPacificDate, todayPacificDateString, () => '');
+    const anniversary = getAnniversaryDetails(date);
     const [showModal, setShowModal] = useState(false);
     const [hasUpdates, setHasUpdates] = useState(false);
 
@@ -27,7 +31,7 @@ export function AppVersion() {
 
     return (
         <>
-            <div className="flex items-center justify-center gap-2 text-xs text-slate-500">
+            <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500">
                 <span>v{APP_VERSION}</span>
                 <span className="text-slate-300">•</span>
                 <button
@@ -43,6 +47,19 @@ export function AppVersion() {
                         <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
                     )}
                 </button>
+                {anniversary && (
+                    <>
+                        <span className="text-slate-300">•</span>
+                        <button
+                            type="button"
+                            onClick={openAnniversaryPinata}
+                            className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 font-medium text-amber-900 transition-colors hover:bg-amber-200"
+                        >
+                            <span aria-hidden="true">🪅</span>
+                            <span>{anniversary.turningLabel}</span>
+                        </button>
+                    </>
+                )}
             </div>
 
             <WhatsNewModal isOpen={showModal} onClose={handleCloseModal} />

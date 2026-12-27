@@ -4,6 +4,10 @@ import {
     isTurkeySeason,
     getLastThursdayOfNovember,
     getTurkeySeasonEnd,
+    getAnniversaryDetails,
+    getAnniversaryForYear,
+    getOrdinalSuffix,
+    isAnniversarySeason,
 } from '@/lib/seasonal';
 
 describe('isHalloweenSeason', () => {
@@ -92,5 +96,81 @@ describe('isTurkeySeason', () => {
             }
             expect(isTurkeySeason(new Date(year, 11, 1))).toBe(false);
         }
+    });
+});
+
+describe('isAnniversarySeason', () => {
+    it('is active from Jan 19 through Jan 28 inclusive every year starting 2027', () => {
+        for (let year = 2027; year <= 2045; year++) {
+            expect(isAnniversarySeason(`${year}-01-18`)).toBe(false);
+            expect(isAnniversarySeason(`${year}-01-19`)).toBe(true);
+            expect(isAnniversarySeason(`${year}-01-21`)).toBe(true);
+            expect(isAnniversarySeason(`${year}-01-28`)).toBe(true);
+            expect(isAnniversarySeason(`${year}-01-29`)).toBe(false);
+            expect(isAnniversarySeason(`${year}-07-04`)).toBe(false);
+        }
+    });
+
+    it('is inactive before the first anniversary and for invalid dates', () => {
+        expect(isAnniversarySeason('2026-01-21')).toBe(false);
+        expect(isAnniversarySeason('2026-12-27')).toBe(false);
+        expect(isAnniversarySeason('')).toBe(false);
+        expect(isAnniversarySeason('not-a-date')).toBe(false);
+    });
+});
+
+describe('anniversary details', () => {
+    it('formats ordinal suffixes including 11th/12th/13th exceptions', () => {
+        const expected: Record<number, string> = {
+            1: 'st', 2: 'nd', 3: 'rd', 4: 'th', 10: 'th',
+            11: 'th', 12: 'th', 13: 'th', 21: 'st', 22: 'nd', 23: 'rd',
+            101: 'st', 111: 'th', 112: 'th', 113: 'th',
+        };
+        for (const [value, suffix] of Object.entries(expected)) {
+            expect(getOrdinalSuffix(Number(value))).toBe(suffix);
+        }
+    });
+
+    it('builds dynamic text for the 1st, 2nd, 3rd, and later anniversaries', () => {
+        const first = getAnniversaryForYear(2027)!;
+        expect(first.years).toBe(1);
+        expect(first.heading).toBe('We are celebrating turning one!');
+        expect(first.badgeLabel).toBe('Jan 21 • 1st Anniversary');
+        expect(first.turningLabel).toBe('Turning 1!');
+        expect(first.yearsLabel).toBe('1 Year!');
+        expect(first.message).toBe("Happy 1st Anniversary, Hope's Corner App! One year of meals, showers, laundry, bikes, and community.");
+        expect(first.startDate).toBe('2027-01-19');
+        expect(first.endDate).toBe('2027-01-28');
+
+        for (const [year, years, ordinal] of [
+            [2028, 2, '2nd'],
+            [2029, 3, '3rd'],
+            [2030, 4, '4th'],
+            [2037, 11, '11th'],
+            [2047, 21, '21st'],
+        ] as const) {
+            const details = getAnniversaryForYear(year)!;
+            expect(details.years).toBe(years);
+            expect(details.ordinal).toBe(ordinal);
+            expect(details.heading).toBe(`We are celebrating turning ${years}!`);
+            expect(details.badgeLabel).toBe(`Jan 21 • ${ordinal} Anniversary`);
+            expect(details.turningLabel).toBe(`Turning ${years}!`);
+            expect(details.yearsLabel).toBe(`${years} Years!`);
+            expect(details.message).toBe(`Happy ${ordinal} Anniversary, Hope's Corner App! ${years} years of meals, showers, laundry, bikes, and community.`);
+            expect(details.imageAlt).toBe(`Colorful ${ordinal} anniversary fiesta piñata`);
+            expect(details.storageKey).toBe(`hopes-corner:anniversary-pinata:${year}`);
+            expect(details.startDate).toBe(`${year}-01-19`);
+            expect(details.endDate).toBe(`${year}-01-28`);
+        }
+    });
+
+    it('gives each year its own storage key and returns null outside windows or before launch', () => {
+        expect(getAnniversaryForYear(2026)).toBeNull();
+        expect(getAnniversaryForYear(2025)).toBeNull();
+        expect(getAnniversaryDetails('2027-01-21')?.storageKey).not.toBe(
+            getAnniversaryDetails('2028-01-21')?.storageKey,
+        );
+        expect(getAnniversaryDetails('2028-01-20')?.years).toBe(2);
+        expect(getAnniversaryDetails('2028-02-01')).toBeNull();
     });
 });

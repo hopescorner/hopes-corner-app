@@ -1,5 +1,6 @@
 /**
- * Seasonal UI helpers. Halloween and the turkey Easter egg repeat yearly.
+ * Seasonal UI helpers. Halloween, the turkey Easter egg, and the app
+ * anniversary piñata repeat yearly.
  *
  * Halloween special: during October the header brand swaps the "o" in
  * "Hope's" for a pumpkin. Automatically reverts on November 1st.
@@ -8,6 +9,10 @@
  * check-in page when the user scrolls to the bottom. Active from
  * November 15 through the last Thursday of November inclusive, then
  * disappears the next day. The last Thursday is computed per year.
+ *
+ * Anniversary piñata: celebrates the app's launch anniversary (Jan 21)
+ * from 2 days before through 7 days after (Jan 19–28 inclusive) every
+ * year starting with the 1st anniversary in 2027.
  */
 import { todayPacificDateString } from '@/lib/utils/date';
 
@@ -18,6 +23,111 @@ export function isChristmasLogoSeason(date = todayPacificDateString()): boolean 
 // Closed on New Year's Day. The first two services are Saturday and Monday.
 export function isNewYearServiceDay(date = todayPacificDateString()): boolean {
     return date === '2027-01-02' || date === '2027-01-04';
+}
+
+/** Pacific YYYY-MM-DD launch date of the app; Jan 21 of each later year is an anniversary. */
+export const APP_LAUNCH_DATE = '2026-01-21';
+export const ANNIVERSARY_OPEN_EVENT = 'hopes-corner:open-anniversary-pinata';
+
+const ANNIVERSARY_WINDOW_DAYS_BEFORE = 2;
+const ANNIVERSARY_WINDOW_DAYS_AFTER = 7;
+
+export interface AnniversaryDetails {
+    /** Calendar year of this anniversary (e.g. 2028). */
+    year: number;
+    /** How many years since launch (1, 2, 3, ...). */
+    years: number;
+    /** Ordinal label such as "1st", "2nd", "3rd", "11th", "21st". */
+    ordinal: string;
+    heading: string;
+    badgeLabel: string;
+    turningLabel: string;
+    yearsLabel: string;
+    message: string;
+    imageAlt: string;
+    /** Per-year localStorage key so each anniversary auto-opens once. */
+    storageKey: string;
+    /** Inclusive YYYY-MM-DD start of the celebration window. */
+    startDate: string;
+    /** Inclusive YYYY-MM-DD end of the celebration window. */
+    endDate: string;
+}
+
+function shiftIsoDate(isoDate: string, deltaDays: number): string {
+    const [year, month, day] = isoDate.split('-').map(Number);
+    return new Date(Date.UTC(year, month - 1, day + deltaDays)).toISOString().slice(0, 10);
+}
+
+export function getOrdinalSuffix(value: number): string {
+    const mod100 = value % 100;
+    if (mod100 >= 11 && mod100 <= 13) return 'th';
+    switch (value % 10) {
+        case 1:
+            return 'st';
+        case 2:
+            return 'nd';
+        case 3:
+            return 'rd';
+        default:
+            return 'th';
+    }
+}
+
+/** Anniversary details for a calendar year, regardless of whether the window is open. */
+export function getAnniversaryForYear(year: number): AnniversaryDetails | null {
+    const launchYear = Number(APP_LAUNCH_DATE.slice(0, 4));
+    if (!Number.isInteger(year) || year <= launchYear) return null;
+
+    const years = year - launchYear;
+    const celebrationDate = `${year}-${APP_LAUNCH_DATE.slice(5)}`;
+    const ordinal = `${years}${getOrdinalSuffix(years)}`;
+    const dateLabel = new Intl.DateTimeFormat('en-US', {
+        month: 'short',
+        day: 'numeric',
+        timeZone: 'UTC',
+    }).format(new Date(`${celebrationDate}T00:00:00Z`));
+
+    return {
+        year,
+        years,
+        ordinal,
+        heading: years === 1 ? 'We are celebrating turning one!' : `We are celebrating turning ${years}!`,
+        badgeLabel: `${dateLabel} • ${ordinal} Anniversary`,
+        turningLabel: `Turning ${years}!`,
+        yearsLabel: years === 1 ? '1 Year!' : `${years} Years!`,
+        message: `Happy ${ordinal} Anniversary, Hope's Corner App! ${years === 1 ? 'One year' : `${years} years`} of meals, showers, laundry, bikes, and community.`,
+        imageAlt: `Colorful ${ordinal} anniversary fiesta piñata`,
+        storageKey: `hopes-corner:anniversary-pinata:${year}`,
+        startDate: shiftIsoDate(celebrationDate, -ANNIVERSARY_WINDOW_DAYS_BEFORE),
+        endDate: shiftIsoDate(celebrationDate, ANNIVERSARY_WINDOW_DAYS_AFTER),
+    };
+}
+
+/** Anniversary details when `date` falls inside the celebration window, otherwise null. */
+export function getAnniversaryDetails(date: string): AnniversaryDetails | null {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    const details = getAnniversaryForYear(Number(date.slice(0, 4)));
+    if (!details) return null;
+    return date >= details.startDate && date <= details.endDate ? details : null;
+}
+
+export function isAnniversarySeason(date = todayPacificDateString()): boolean {
+    return getAnniversaryDetails(date) !== null;
+}
+
+export function subscribeToPacificDate(notify: () => void): () => void {
+    const timer = window.setInterval(notify, 60_000);
+    document.addEventListener('visibilitychange', notify);
+    return () => {
+        window.clearInterval(timer);
+        document.removeEventListener('visibilitychange', notify);
+    };
+}
+
+export function openAnniversaryPinata(): void {
+    if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event(ANNIVERSARY_OPEN_EVENT));
+    }
 }
 
 export function isHalloweenSeason(date: Date = new Date()): boolean {

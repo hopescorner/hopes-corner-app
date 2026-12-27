@@ -1,12 +1,28 @@
 'use client';
 
+import { useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
+import { getAnniversaryDetails, subscribeToPacificDate } from '@/lib/seasonal';
+import { todayPacificDateString } from '@/lib/utils/date';
 
 const ModalContainer = dynamic(
     () => import('@/components/modals/ModalContainer').then((module) => module.ModalContainer),
     { ssr: false },
 );
 
+const AnniversaryPinata = dynamic(
+    () => import('@/components/seasonal/AnniversaryPinata').then((module) => module.AnniversaryPinata),
+    { ssr: false },
+);
+
 export function ProtectedOverlays() {
-    return <ModalContainer />;
+    const date = useSyncExternalStore(subscribeToPacificDate, todayPacificDateString, () => '');
+    const anniversary = getAnniversaryDetails(date);
+
+    return (
+        <>
+            <ModalContainer />
+            {anniversary && <AnniversaryPinata key={anniversary.year} />}
+        </>
+    );
 }

@@ -1,8 +1,9 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import React from 'react';
 import { AppVersion } from '../AppVersion';
 import * as appVersionUtils from '@/lib/utils/appVersion';
+import { ANNIVERSARY_OPEN_EVENT } from '@/lib/seasonal';
 
 // Mock the utils
 vi.mock('@/lib/utils/appVersion', () => ({
@@ -21,6 +22,10 @@ vi.mock('@/components/modals/WhatsNewModal', () => ({
 }));
 
 describe('AppVersion', () => {
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
     it('renders current version correctly', async () => {
         vi.mocked(appVersionUtils.hasUnseenUpdates).mockReturnValue(false);
 
@@ -59,5 +64,50 @@ describe('AppVersion', () => {
         fireEvent.click(closeButton);
 
         expect(screen.queryByTestId('whats-new-modal')).toBeNull();
+    });
+
+    it('shows the Turning 1! replay button during the anniversary window and dispatches the open event', () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date('2027-01-21T18:00:00Z'));
+        vi.mocked(appVersionUtils.hasUnseenUpdates).mockReturnValue(false);
+        const listener = vi.fn();
+        window.addEventListener(ANNIVERSARY_OPEN_EVENT, listener);
+
+        render(<AppVersion />);
+
+        const replayButton = screen.getByRole('button', { name: /Turning 1!/i });
+        expect(replayButton).toBeInTheDocument();
+        fireEvent.click(replayButton);
+        expect(listener).toHaveBeenCalledTimes(1);
+
+        window.removeEventListener(ANNIVERSARY_OPEN_EVENT, listener);
+    });
+
+    it('shows dynamic Turning N! replay buttons in later anniversary years', () => {
+        vi.useFakeTimers();
+        vi.mocked(appVersionUtils.hasUnseenUpdates).mockReturnValue(false);
+
+        for (const [isoDate, label] of [
+            ['2028-01-21T18:00:00Z', 'Turning 2!'],
+            ['2029-01-19T18:00:00Z', 'Turning 3!'],
+            ['2035-01-28T18:00:00Z', 'Turning 9!'],
+        ]) {
+            vi.setSystemTime(new Date(isoDate));
+            const { unmount } = render(<AppVersion />);
+            expect(screen.getByRole('button', { name: label })).toBeInTheDocument();
+            unmount();
+        }
+    });
+
+    it('hides the anniversary replay button outside the anniversary window', () => {
+        vi.useFakeTimers();
+        vi.mocked(appVersionUtils.hasUnseenUpdates).mockReturnValue(false);
+
+        for (const isoDate of ['2026-12-27T18:00:00Z', '2027-01-18T18:00:00Z', '2028-01-29T18:00:00Z', '2028-06-15T18:00:00Z']) {
+            vi.setSystemTime(new Date(isoDate));
+            const { unmount } = render(<AppVersion />);
+            expect(screen.queryByRole('button', { name: /Turning \d+!/i })).toBeNull();
+            unmount();
+        }
     });
 });
