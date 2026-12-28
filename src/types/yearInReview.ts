@@ -11,6 +11,7 @@ export interface YearInReviewStats {
     showersGiven: number;
     laundryLoads: number;
     bikesRepaired: number;
+    haircutsGiven: number;
     holidayToys: number;
     holidayFamilies: number;
     holidayGiftCards: number;

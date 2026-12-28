@@ -31,11 +31,14 @@ describe('GET /api/year-in-review', () => {
         vi.unstubAllGlobals();
     });
 
-    function mockBackend(holidayRows: unknown[], distributions: unknown[] = []) {
+    function mockBackend(holidayRows: unknown[], distributions: unknown[] = [], haircuts: unknown[] = []) {
         request.mockImplementation((url: string | URL | Request) => {
             const href = typeof url === 'string' ? url : url instanceof URL ? url.href : url.url;
             if (href.includes('/rest/v1/rpc/get_year_in_review_totals')) {
                 return Promise.resolve(Response.json([rpcRow]));
+            }
+            if (href.includes('/rest/v1/haircut_visits')) {
+                return Promise.resolve(Response.json(haircuts));
             }
             if (href.includes('/rest/v1/family_meal_distributions')) {
                 return Promise.resolve(Response.json(distributions));
@@ -89,6 +92,7 @@ describe('GET /api/year-in-review', () => {
             showersGiven: 8910,
             laundryLoads: 5432,
             bikesRepaired: 678,
+            haircutsGiven: 0,
             holidayToys: 12,
             holidayFamilies: 2,
             holidayGiftCards: 3,
@@ -117,6 +121,20 @@ describe('GET /api/year-in-review', () => {
         expect(body).toMatchObject({ mealsServed: 45210, familyMeals: 13, familyHouseholds: 2 });
         const url = new URL(String(request.mock.calls.find(([url]) => String(url).includes('family_meal_distributions'))![0]));
         expect(url.searchParams.getAll('served_on')).toEqual(['gte.2026-01-01', 'lte.2026-12-27']);
+    });
+
+    it('counts completed haircuts by service date with a Pacific fallback for legacy visits', async () => {
+        mockBackend([], [], [
+            { id: '1', service_date: '2026-01-01', served_at: '2025-12-30T18:00:00Z' },
+            { id: '2', service_date: null, served_at: '2026-01-01T07:59:59Z' },
+            { id: '3', service_date: null, served_at: '2026-12-28T07:59:59Z' },
+            { id: '4', service_date: null, served_at: '2026-12-28T08:00:00Z' },
+        ]);
+        const body = await (await GET()).json();
+        expect(body.haircutsGiven).toBe(2);
+        const url = new URL(String(request.mock.calls.find(([url]) => String(url).includes('haircut_visits'))![0]));
+        expect(url.searchParams.get('status')).toBe('eq.done');
+        expect(url.searchParams.get('or')).toBe('(service_date.is.null,and(service_date.gte.2026-01-01,service_date.lte.2026-12-27))');
     });
 
     it('allows other signed-in roles to read aggregate counts', async () => {

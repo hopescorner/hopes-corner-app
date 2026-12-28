@@ -59,7 +59,7 @@ export async function GET() {
             auth: { persistSession: false },
         });
 
-        const [totalsResult, checkedInRows, distributions] = await Promise.all([
+        const [totalsResult, checkedInRows, distributions, haircuts] = await Promise.all([
             client.rpc('get_year_in_review_totals', { p_year: year, p_end_date: endDate }),
             fetchAllPaginated(client, {
                 table: 'holiday_registrations',
@@ -85,6 +85,18 @@ export async function GET() {
                     { column: 'served_on', op: 'lte', value: endDate },
                 ],
             }) as Promise<Array<{ family_id: string; total_meals: number }>>,
+            fetchAllPaginated(client, {
+                table: 'haircut_visits',
+                select: 'id, service_date, served_at',
+                orderBy: 'id',
+                cursorColumn: 'id',
+                ascending: true,
+                filters: [
+                    { column: 'status', op: 'eq', value: 'done' },
+                    // Older visits have no service_date. Resolve those in Pacific time below.
+                    { column: `service_date.is.null,and(service_date.gte.${startDate},service_date.lte.${endDate})`, op: 'or' },
+                ],
+            }) as Promise<Array<{ service_date: string | null; served_at: string }>>,
         ]);
 
         if (totalsResult.error) {
@@ -123,6 +135,10 @@ export async function GET() {
             familyHouseholds: new Set(distributions.map(row => row.family_id)).size,
             showersGiven: Number(totals.showers_given) || 0,
             laundryLoads: Number(totals.laundry_loads) || 0,
+            haircutsGiven: haircuts.filter(visit => {
+                const day = visit.service_date ?? pacificDateStringFrom(visit.served_at);
+                return day >= startDate && day <= endDate;
+            }).length,
             bikesRepaired: Number(totals.bikes_repaired) || 0,
             holidayToys,
             holidayFamilies: checkedInRows.length,

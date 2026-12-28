@@ -16,6 +16,7 @@ const statsForYear = (year: number): YearInReviewStats => ({
     showersGiven: 1,
     laundryLoads: 2,
     bikesRepaired: 3,
+    haircutsGiven: 315,
     holidayToys: 4,
     holidayFamilies: 5,
     holidayGiftCards: 6,

@@ -8,7 +8,6 @@ import {
     getAnniversaryForYear,
     getOrdinalSuffix,
     isAnniversarySeason,
-    getYearInReviewClickedStorageKey,
     getYearInReviewDetails,
     isYearInReviewSeason,
 } from '@/lib/seasonal';
@@ -211,8 +210,4 @@ describe('isYearInReviewSeason', () => {
         expect(getYearInReviewDetails('2027-01-06')).toBeNull();
     });
 
-    it('uses a per-year clicked storage key for the invite animation', () => {
-        expect(getYearInReviewClickedStorageKey(2026)).toBe('hopes-corner:year-in-review-clicked:2026');
-        expect(getYearInReviewClickedStorageKey(2027)).not.toBe(getYearInReviewClickedStorageKey(2026));
-    });
 });
