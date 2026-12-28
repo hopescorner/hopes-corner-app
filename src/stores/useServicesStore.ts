@@ -26,6 +26,7 @@ import {
 import { todayPacificDateString, pacificDateStringFrom, weekStartPacificDateString, nextWeekStartPacificDateString } from '@/lib/utils/date';
 import { isHaircutActiveStatus, normalizeHaircutSlotTime } from '@/lib/utils/haircutSlots';
 import { MAX_GUESTS_PER_LAUNDRY_SLOT, LAUNDRY_SLOT_OCCUPYING_STATUSES, MAX_LAUNDRY_LOADS_PER_WEEK, LAUNDRY_WEEKLY_COUNT_STATUSES, LAUNDRY_WEEKLY_VOID_STATUSES } from '@/lib/constants/constants';
+import { mergeDayRecords, mergeRefreshedRecords } from '@/lib/utils/mergeRefreshedRecords';
 import { useBlockedSlotsStore } from '@/stores/useBlockedSlotsStore';
 import type { HaircutStatusEnum } from '@/types/database';
 
@@ -37,19 +38,17 @@ const getOperationalSince = () => {
     return d.toISOString();
 };
 
-// A refresh must not replace changes received after its requests started.
-function mergeRefreshedRecords<T extends { id: string }>(loaded: T[], before: T[], current: T[]): T[] {
-    const beforeById = new Map(before.map(record => [record.id, record]));
-    const currentById = new Map(current.map(record => [record.id, record]));
-    const loadedIds = new Set(loaded.map(record => record.id));
-    const result: T[] = [];
-    for (const record of loaded) {
-        if (beforeById.has(record.id) && !currentById.has(record.id)) continue;
-        const latest = currentById.get(record.id);
-        result.push(latest && latest !== beforeById.get(record.id) ? latest : record);
+const fetchMissingGuests = (...rowGroups: (any[] | null | undefined)[]) => {
+    const guestStore = useGuestsStore.getState();
+    const loadedGuestIds = new Set(guestStore.guests.map(g => g.id));
+    const missingGuestIds = new Set<string>();
+    for (const row of rowGroups.flatMap((rows) => rows || [])) {
+        if (row?.guestId && !loadedGuestIds.has(row.guestId)) missingGuestIds.add(row.guestId);
     }
-    return result.concat(current.filter(record => !loadedIds.has(record.id) && record !== beforeById.get(record.id)));
-}
+    Promise.all(Array.from(missingGuestIds, id => guestStore.fetchGuestById(id))).catch(err => {
+        console.error('Failed to fetch missing guests:', err);
+    });
+};
 
 // Client-side blocked-slot guard (defense in depth: the database triggers
 // and the shower RPC are authoritative, but failing fast here avoids a
@@ -168,6 +167,10 @@ interface ServicesState {
     isLoading: boolean;
     lastLoadedAt?: string;
     loadError: string | null;
+    /** Pacific date of the load cutoff. Later dates are complete; this date may be partial. */
+    loadedSince: string | null;
+    /** Dates fetched individually because the windowed load does not cover them. */
+    loadedDates: string[];
 
     addShowerRecord: (guestId: string, time?: string, serviceDate?: string, initialStatus?: 'booked' | 'done') => Promise<ShowerRecord | Partial<ShowerRecord>>;
     addShowerWaitlist: (guestId: string, serviceDate?: string) => Promise<ShowerRecord | Partial<ShowerRecord>>;
@@ -209,6 +212,8 @@ interface ServicesState {
     deleteHolidayRecord: (recordId: string) => Promise<void>;
     ensureLoaded: (options?: { force?: boolean; since?: string }) => Promise<void>;
     loadFromSupabase: () => Promise<void>;
+    /** Load one day of showers, laundry and bicycle repairs, whatever its age. Rejects when the fetch fails. */
+    loadDate: (serviceDate: string) => Promise<void>;
     clearServiceRecords: () => void;
     getTodayShowers: () => ShowerRecord[];
     getTodayLaundry: () => LaundryRecord[];
@@ -235,6 +240,8 @@ export const useServicesStore = create<ServicesState>()(
                     isLoading: false,
                     lastLoadedAt: undefined,
                     loadError: null,
+                    loadedSince: null,
+                    loadedDates: [],
 
                     // Shower Actions
                     addShowerRecord: async (guestId: string, time: string | null = null, serviceDate?: string, initialStatus: 'booked' | 'done' = 'booked') => {
@@ -1334,34 +1341,27 @@ export const useServicesStore = create<ServicesState>()(
                             ]);
 
                             const current = get();
+                            const loadedSince = pacificDateStringFrom(effectiveSince);
+                            // This load runs every couple of minutes. Carry over older days
+                            // that were fetched on their own, or they would vanish on screen.
+                            const olderDates = new Set(current.loadedDates.filter((date) => date <= loadedSince));
+                            const withOlderDays = <T extends { id: string; date: string; dateKey?: string }>(rows: T[], before: T[]): T[] => {
+                                if (olderDates.size === 0) return rows;
+                                const ids = new Set(rows.map((r) => r.id));
+                                return rows.concat(before.filter((r) => !ids.has(r.id) && olderDates.has(r.dateKey || pacificDateStringFrom(r.date))));
+                            };
                             set((state) => {
-                                state.showerRecords = mergeRefreshedRecords(showerRows || [], beforeLoad.showerRecords, current.showerRecords);
-                                state.laundryRecords = mergeRefreshedRecords(laundryRows || [], beforeLoad.laundryRecords, current.laundryRecords);
-                                state.bicycleRecords = mergeRefreshedRecords(bicycleRows || [], beforeLoad.bicycleRecords, current.bicycleRecords);
+                                state.showerRecords = mergeRefreshedRecords(withOlderDays(showerRows || [], beforeLoad.showerRecords), beforeLoad.showerRecords, current.showerRecords);
+                                state.laundryRecords = mergeRefreshedRecords(withOlderDays(laundryRows || [], beforeLoad.laundryRecords), beforeLoad.laundryRecords, current.laundryRecords);
+                                state.bicycleRecords = mergeRefreshedRecords(withOlderDays(bicycleRows || [], beforeLoad.bicycleRecords), beforeLoad.bicycleRecords, current.bicycleRecords);
+                                state.loadedSince = loadedSince;
                                 state.haircutRecords = mergeRefreshedRecords(haircutRows || [], beforeLoad.haircutRecords, current.haircutRecords);
                                 state.holidayRecords = mergeRefreshedRecords(holidayRows || [], beforeLoad.holidayRecords, current.holidayRecords);
                                 state.isLoaded = true;
                                 state.lastLoadedAt = new Date().toISOString();
                             });
 
-                            const guestIds = new Set<string>();
-                            const addGuestId = (r: any) => { if (r?.guestId) guestIds.add(r.guestId); };
-                            (showerRows || []).forEach(addGuestId);
-                            (laundryRows || []).forEach(addGuestId);
-                            (bicycleRows || []).forEach(addGuestId);
-                            (haircutRows || []).forEach(addGuestId);
-                            (holidayRows || []).forEach(addGuestId);
-
-                            if (guestIds.size > 0) {
-                                const guestStore = useGuestsStore.getState();
-                                const loadedGuestIds = new Set(guestStore.guests.map(g => g.id));
-                                const missingGuestIds = Array.from(guestIds).filter(id => !loadedGuestIds.has(id));
-                                if (missingGuestIds.length > 0) {
-                                    Promise.all(missingGuestIds.map(id => guestStore.fetchGuestById(id))).catch(err => {
-                                        console.error('Failed to fetch missing guests in ensureLoaded:', err);
-                                    });
-                                }
-                            }
+                            fetchMissingGuests(showerRows, laundryRows, bicycleRows, haircutRows, holidayRows);
                         } catch (error) {
                             console.error('Failed to load service records from Supabase:', error);
                             set({ loadError: 'Unable to load service bookings. Please try again.' });
@@ -1374,6 +1374,25 @@ export const useServicesStore = create<ServicesState>()(
 
                     loadFromSupabase: async () => {
                         await get().ensureLoaded({ force: true });
+                    },
+
+                    loadDate: async (serviceDate: string) => {
+                        const before = get();
+                        const options = { servedOn: serviceDate, pageSize: 500 };
+                        const [showerRows, laundryRows, bicycleRows] = await Promise.all([
+                            getCachedShowerRecords(options),
+                            getCachedLaundryRecords(options),
+                            getCachedBicycleRecords(options),
+                        ]);
+
+                        const current = get();
+                        set((state) => {
+                            state.showerRecords = mergeDayRecords(serviceDate, showerRows || [], before.showerRecords, current.showerRecords);
+                            state.laundryRecords = mergeDayRecords(serviceDate, laundryRows || [], before.laundryRecords, current.laundryRecords);
+                            state.bicycleRecords = mergeDayRecords(serviceDate, bicycleRows || [], before.bicycleRecords, current.bicycleRecords);
+                            if (!state.loadedDates.includes(serviceDate)) state.loadedDates.push(serviceDate);
+                        });
+                        fetchMissingGuests(showerRows, laundryRows, bicycleRows);
                     },
 
                     clearServiceRecords: () => {

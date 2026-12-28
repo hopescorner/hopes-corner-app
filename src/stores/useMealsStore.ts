@@ -17,6 +17,7 @@ import {
 } from '@/lib/utils/mappers';
 import { todayPacificDateString, pacificDateStringFrom, parsePacificDateParts } from '@/lib/utils/date';
 import { MAX_BASE_MEALS_PER_DAY, MAX_EXTRA_MEALS_PER_DAY, MAX_TOTAL_MEALS_PER_DAY } from '@/lib/constants/constants';
+import { mergeDayRecords } from '@/lib/utils/mergeRefreshedRecords';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 
 const OPERATIONAL_WINDOW_DAYS = 45;
@@ -26,6 +27,16 @@ const getOperationalSince = () => {
     d.setDate(d.getDate() - OPERATIONAL_WINDOW_DAYS);
     return d.toISOString();
 };
+
+const bucketMealRecords = (rows: MealRecord[]) => ({
+    mealRecords: rows.filter(r => r.type === 'guest' || !r.type),
+    rvMealRecords: rows.filter(r => r.type === 'rv'),
+    extraMealRecords: rows.filter(r => r.type === 'extra'),
+    dayWorkerMealRecords: rows.filter(r => r.type === 'day_worker'),
+    shelterMealRecords: rows.filter(r => r.type === 'shelter'),
+    unitedEffortMealRecords: rows.filter(r => r.type === 'united_effort'),
+    lunchBagRecords: rows.filter(r => r.type === 'lunch_bag'),
+});
 
 const resolveAutoMealAdditionsEnabled = async () => {
     const settingsStore = useSettingsStore.getState();
@@ -232,6 +243,12 @@ interface MealsState {
     isLoaded: boolean;
     isLoading: boolean;
     lastLoadedAt?: string;
+    /** The last windowed load failed, so missing records do not mean none were served. */
+    loadFailed: boolean;
+    /** Pacific date of the load cutoff. Later dates are complete; this date may be partial. */
+    loadedSince: string | null;
+    /** Dates fetched individually because the windowed load does not cover them. */
+    loadedDates: string[];
 
     addMealRecord: (guestId: string, quantity?: number, pickedUpByGuestId?: string | null, serviceDate?: string) => Promise<MealRecord>;
     deleteMealRecord: (recordId: string) => Promise<void>;
@@ -268,6 +285,8 @@ interface MealsState {
     getTodayMealCountsForGuest: (guestId: string, serviceDate?: string) => { baseMeals: number; extraMeals: number; totalMeals: number };
 
     ensureLoaded: (options?: { force?: boolean; since?: string }) => Promise<void>;
+    /** Load one service day in full, whatever its age. Rejects when the fetch fails. */
+    loadDate: (serviceDate: string) => Promise<void>;
     loadFromSupabase: () => Promise<void>;
     clearMealRecords: () => void;
     // Getters for specific days are useful helpers
@@ -302,6 +321,9 @@ export const useMealsStore = create<MealsState>()(
                     isLoaded: false,
                     isLoading: false,
                     lastLoadedAt: undefined,
+                    loadFailed: false,
+                    loadedSince: null,
+                    loadedDates: [],
 
                     // Helper: count today's meals for a guest
                     getTodayMealCountsForGuest: (guestId: string, serviceDate?: string) => {
@@ -1016,30 +1038,53 @@ export const useMealsStore = create<MealsState>()(
                             ]);
 
                             set((state) => {
-                                // Distribute ALL meal rows into buckets
-                                const allMeals = (mealRows || []).map(r => r as MealRecord);
-
-                                state.mealRecords = allMeals.filter(r => r.type === 'guest' || !r.type);
-                                state.rvMealRecords = allMeals.filter(r => r.type === 'rv');
-                                state.extraMealRecords = allMeals.filter(r => r.type === 'extra');
-                                state.dayWorkerMealRecords = allMeals.filter(r => r.type === 'day_worker');
-                                state.shelterMealRecords = allMeals.filter(r => r.type === 'shelter');
-                                state.unitedEffortMealRecords = allMeals.filter(r => r.type === 'united_effort');
-                                state.lunchBagRecords = allMeals.filter(r => r.type === 'lunch_bag');
+                                Object.assign(state, bucketMealRecords((mealRows || []) as MealRecord[]));
                                 state.familyMealRecords = (familyMealRows || []) as any;
 
                                 state.holidayRecords = (holidayRows || []) as any;
                                 state.haircutRecords = (haircutRows || []) as any;
                                 state.isLoaded = true;
+                                state.loadFailed = false;
+                                state.loadedSince = pacificDateStringFrom(effectiveSince);
+                                // This load replaced every record, including days fetched on their own.
+                                state.loadedDates = [];
                                 state.lastLoadedAt = new Date().toISOString();
                             });
                         } catch (error) {
                             console.error('Failed to load meal records from Supabase:', error);
+                            set((state) => {
+                                state.loadFailed = true;
+                            });
                         } finally {
                             set((state) => {
                                 state.isLoading = false;
                             });
                         }
+                    },
+
+                    loadDate: async (serviceDate: string) => {
+                        const before = get();
+                        const [mealRows, familyMealRows] = await Promise.all([
+                            getCachedMealRecords({ servedOn: serviceDate, pageSize: 500 }),
+                            getCachedFamilyMealRecords({ servedOn: serviceDate, pageSize: 500 }),
+                        ]);
+
+                        const current = get();
+                        const loaded = bucketMealRecords((mealRows || []) as MealRecord[]);
+                        const buckets = Object.keys(loaded) as (keyof typeof loaded)[];
+
+                        set((state) => {
+                            for (const key of buckets) {
+                                state[key] = mergeDayRecords<MealRecord>(serviceDate, loaded[key], before[key], current[key]);
+                            }
+                            state.familyMealRecords = mergeDayRecords(
+                                serviceDate,
+                                (familyMealRows || []) as FamilyMealRecord[],
+                                before.familyMealRecords,
+                                current.familyMealRecords,
+                            );
+                            if (!state.loadedDates.includes(serviceDate)) state.loadedDates.push(serviceDate);
+                        });
                     },
 
                     loadFromSupabase: async () => {

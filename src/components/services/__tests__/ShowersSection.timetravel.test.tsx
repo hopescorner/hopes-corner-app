@@ -43,6 +43,8 @@ vi.mock('@/stores/useServicesStore', () => ({
     useServicesStore: (selector: any) => {
         const state = {
             showerRecords: mockShowerRecords,
+            loadedSince: '2000-01-01',
+            loadedDates: [],
             cancelMultipleShowers: vi.fn(),
             addShowerRecord: mockAddShowerRecord,
             addShowerWaitlist: mockAddShowerWaitlist,

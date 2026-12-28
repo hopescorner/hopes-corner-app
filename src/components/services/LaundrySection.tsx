@@ -45,6 +45,8 @@ import { Search, LayoutGrid, List, Settings } from 'lucide-react';
 import { SlotBlockModal } from '../admin/SlotBlockModal';
 import { EndServiceDayPanel } from './EndServiceDayPanel';
 import { ServiceDatePicker } from './ServiceDatePicker';
+import { useServicesDateLoad } from '@/hooks/useDateLoad';
+import { DateLoadStatus } from './DateLoadStatus';
 import { ServiceDayNote } from './ServiceDayNote';
 import { useSession } from 'next-auth/react';
 
@@ -89,8 +91,8 @@ const formatTimeElapsed = (isoTimestamp: string | null, nowMs: number): string |
 
 export function LaundrySection() {
     useServiceScrollPosition('laundry');
-    const { laundryRecords, updateLaundryStatus, cancelMultipleLaundry, addLaundryRecord, getLaundryWeeklyUsage, isLoaded } = useServicesStore(useShallow((s) => ({
-        laundryRecords: s.laundryRecords, updateLaundryStatus: s.updateLaundryStatus, cancelMultipleLaundry: s.cancelMultipleLaundry, addLaundryRecord: s.addLaundryRecord, getLaundryWeeklyUsage: s.getLaundryWeeklyUsage, isLoaded: s.isLoaded,
+    const { laundryRecords, updateLaundryStatus, cancelMultipleLaundry, addLaundryRecord, getLaundryWeeklyUsage, isLoaded, loadedSince, loadedDates } = useServicesStore(useShallow((s) => ({
+        laundryRecords: s.laundryRecords, updateLaundryStatus: s.updateLaundryStatus, cancelMultipleLaundry: s.cancelMultipleLaundry, addLaundryRecord: s.addLaundryRecord, getLaundryWeeklyUsage: s.getLaundryWeeklyUsage, isLoaded: s.isLoaded, loadedSince: s.loadedSince, loadedDates: s.loadedDates,
     })));
     const now = useServiceClock();
     const { guests } = useGuestsStore(useShallow((s) => ({ guests: s.guests })));
@@ -115,6 +117,7 @@ export function LaundrySection() {
 
     // Check if viewing historical data
     const isViewingPast = selectedDate !== today;
+    const dateLoad = useServicesDateLoad(selectedDate, today);
 
     // Classify the history once per data/date change. Typing and dragging only
     // need the selected day's loads and outstanding pickups.
@@ -130,6 +133,9 @@ export function LaundrySection() {
                 if (!isViewingPast && (!record.laundryType || record.laundryType === 'onsite') && record.status === 'waiting') {
                     pendingOnsiteLaundry.push(record);
                 }
+            } else if (loadedSince && day < loadedSince && loadedDates.includes(day)) {
+                // Looking up an old day must not add its loads to today's pickup alert.
+                continue;
             } else if (!isViewingPast && day < today && !['picked_up', 'offsite_picked_up', 'cancelled'].includes(record.status)) {
                 legacyLaundry.push(record);
             } else {
@@ -139,8 +145,8 @@ export function LaundrySection() {
         }
         legacyLaundry.sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
         return { activeLaundry, legacyLaundry, pendingOnsiteLaundry, readyCount };
-    }, [laundryRecords, selectedDate, isViewingPast, today]);
-    const swimlaneActivity = useLaundrySwimlaneActivity(activeLaundry, selectedDate, isLoaded !== false);
+    }, [laundryRecords, selectedDate, isViewingPast, today, loadedSince, loadedDates]);
+    const swimlaneActivity = useLaundrySwimlaneActivity(activeLaundry, selectedDate, isLoaded !== false && dateLoad.isReady);
 
     const guestMap = useMemo(() => getGuestsMap(guests), [guests]);
     const matchesSearch = useCallback((record: LaundryRecord) => {
@@ -418,7 +424,7 @@ export function LaundrySection() {
                             </button>
                         </div>
                         <span className="hidden bg-slate-100 text-slate-700 font-bold px-3 py-1 rounded-full text-sm md:inline">
-                            {onsiteCount} on-site
+                            {dateLoad.isReady ? onsiteCount : '…'} on-site
                         </span>
                     </div>
                 </div>
@@ -431,7 +437,7 @@ export function LaundrySection() {
                             <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Guest name or bag number" className="staff-search" />
                         </span>
                     </label>
-                    <button type="button" aria-pressed={readyOnly} onClick={() => setReadyOnly(!readyOnly)} className={cn("min-h-11 grow rounded-lg border px-2 text-sm font-bold md:grow-0 md:px-3", readyOnly ? "bg-emerald-700 text-white border-emerald-700" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50")}>Ready for pickup ({readyCount})</button>
+                    <button type="button" aria-pressed={readyOnly} onClick={() => setReadyOnly(!readyOnly)} className={cn("min-h-11 grow rounded-lg border px-2 text-sm font-bold md:grow-0 md:px-3", readyOnly ? "bg-emerald-700 text-white border-emerald-700" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50")}>Ready for pickup ({dateLoad.isReady ? readyCount : '…'})</button>
                     {(search || readyOnly) && <button type="button" onClick={() => { setSearch(''); setReadyOnly(false); }} className="min-h-11 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700">Clear filters</button>}
                     {viewMode === 'kanban' && !query && <button type="button" aria-pressed={showPickedUp} onClick={() => setShowPickedUp(!showPickedUp)} className="min-h-11 min-w-11 rounded-lg border px-4 text-base font-medium">{showPickedUp ? 'Hide picked up' : 'Show picked up'}</button>}
                 </div>
@@ -560,10 +566,12 @@ export function LaundrySection() {
             {/* On-site Laundry Kanban */}
             <div className="space-y-4">
 
-                {query && !visibleLaundry.length && !visibleLegacyLaundry.length && (
+                {dateLoad.isReady && query && !visibleLaundry.length && !visibleLegacyLaundry.length && (
                     <p role="status" className="rounded-xl border border-slate-200 bg-white p-6 text-center font-medium text-slate-700">No matching laundry bookings</p>
                 )}
-                {viewMode === 'list' ? (
+                {!dateLoad.isReady ? (
+                    <DateLoadStatus status={dateLoad.status} label="laundry" onRetry={dateLoad.retry} />
+                ) : viewMode === 'list' ? (
                     <CompactLaundryList records={visibleLaundry} readyOnly={readyOnly} viewDate={selectedDate} search={query} readOnly={isViewingPast} showOffsiteInitially />
                 ) : (!query || onsiteCount > 0) && (
                     <DndContext
@@ -780,7 +788,7 @@ export function LaundrySection() {
             )}
 
             {/* Off-site Laundry Kanban */}
-            {viewMode === 'kanban' && (!query || offsiteCount > 0) && <div className="space-y-4">
+            {dateLoad.isReady && viewMode === 'kanban' && (!query || offsiteCount > 0) && <div className="space-y-4">
                     <div className="flex items-center justify-between">
                         <div>
                             <h2 className="text-xl font-extrabold text-slate-900 flex items-center gap-3">

@@ -19,7 +19,19 @@ import {
 interface QueryWindowOptions {
     since?: string;
     pageSize?: number;
+    /** Limit the query to one service day (YYYY-MM-DD). Bicycle queries may include neighboring days. */
+    servedOn?: string;
 }
+
+// Repairs have a timestamp and no service date. This UTC range always contains
+// the whole Pacific day, in or out of daylight saving; callers drop the rest.
+const pacificDayBounds = (column: string, serviceDate: string) => {
+    const start = Date.parse(`${serviceDate}T00:00:00Z`);
+    return [
+        { column, op: 'gte', value: new Date(start).toISOString() },
+        { column, op: 'lt', value: new Date(start + 2 * 86_400_000).toISOString() },
+    ];
+};
 
 /**
  * Cached Supabase query functions to prevent duplicate fetches during parallel loads.
@@ -103,6 +115,7 @@ export const getCachedMealRecords = cache(async (options?: QueryWindowOptions) =
         pageSize: options?.pageSize || 1000,
         sinceColumn: 'recorded_at',
         sinceValue: options?.since,
+        filters: options?.servedOn ? [{ column: 'served_on', op: 'eq', value: options.servedOn }] : [],
         mapper: mapMealRow,
     });
 });
@@ -117,6 +130,7 @@ export const getCachedFamilyMealRecords = cache(async (options?: QueryWindowOpti
         pageSize: options?.pageSize || 1000,
         sinceColumn: 'recorded_at',
         sinceValue: options?.since,
+        filters: options?.servedOn ? [{ column: 'served_on', op: 'eq', value: options.servedOn }] : [],
         mapper: mapFamilyMealRow,
     });
 });
@@ -163,6 +177,7 @@ export const getCachedShowerRecords = cache(async (options?: QueryWindowOptions)
         pageSize: options?.pageSize || 1000,
         sinceColumn: 'created_at',
         sinceValue: options?.since,
+        filters: options?.servedOn ? [{ column: 'scheduled_for', op: 'eq', value: options.servedOn }] : [],
         mapper: mapShowerRow,
     });
 });
@@ -177,6 +192,7 @@ export const getCachedLaundryRecords = cache(async (options?: QueryWindowOptions
         pageSize: options?.pageSize || 1000,
         sinceColumn: 'created_at',
         sinceValue: options?.since,
+        filters: options?.servedOn ? [{ column: 'scheduled_for', op: 'eq', value: options.servedOn }] : [],
         mapper: mapLaundryRow,
     });
 });
@@ -191,6 +207,7 @@ export const getCachedBicycleRecords = cache(async (options?: QueryWindowOptions
         pageSize: options?.pageSize || 1000,
         sinceColumn: 'requested_at',
         sinceValue: options?.since,
+        filters: options?.servedOn ? pacificDayBounds('requested_at', options.servedOn) : [],
         mapper: mapBicycleRow,
     });
 });

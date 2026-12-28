@@ -472,6 +472,7 @@ export function MealsSectionStory({
 
     useMealsStore.setState({
       isLoaded: true,
+      loadedSince: '2000-01-01',
       mealRecords: mealRecords as any,
       rvMealRecords: rvMealRecords as any,
       extraMealRecords: extraMealRecords as any,
@@ -606,6 +607,7 @@ export function BicycleSectionStory({
 }: BicycleSectionStoryProps) {
   useEffect(() => {
     useServicesStore.setState({
+      loadedSince: '2000-01-01',
       bicycleRecords: bicycleRecords as any,
       updateBicycleRecord: (async () => {}) as any,
       deleteBicycleRecord: (async () => {}) as any,
@@ -715,6 +717,7 @@ export function ShowersSectionStory({
     });
 
     useServicesStore.setState({
+      loadedSince: '2000-01-01',
       showerRecords: showerRecords as any,
       cancelMultipleShowers: (async () => true) as any,
       updateShowerStatus: (async () => true) as any,
@@ -805,6 +808,7 @@ export function LaundrySectionStory({
 
     useServicesStore.setState({
       isLoaded: true,
+      loadedSince: '2000-01-01',
       laundryRecords: laundryRecords as any,
       updateLaundryStatus: (async (id: string, status: string) => {
         useServicesStore.setState((state) => ({ laundryRecords: state.laundryRecords.map((record) => record.id === id ? { ...record, status } : record) }));
@@ -1348,6 +1352,7 @@ export function TimelineSectionStory({
       laundryRecords: laundryRecords as any,
       bicycleRecords: bicycleRecords as any,
       haircutRecords: haircutRecords as any,
+      loadedSince: '2000-01-01',
       isLoaded: true,
       isLoading: false,
     } as any);

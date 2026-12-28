@@ -20,6 +20,9 @@ const mockUpdateAutoMealAdditionsEnabled = vi.fn().mockResolvedValue(undefined);
 const mockLoadSettings = vi.fn().mockResolvedValue(undefined);
 let mockAutoMealAdditionsEnabled = true;
 let mockMealsDataIsLoaded = true;
+let mockMealsLoadFailed = false;
+let mockLoadedDates: string[] = [];
+const mockLoadDate = vi.fn();
 let mockMealRecords: Array<{
     id: string;
     guestId: string;
@@ -54,6 +57,10 @@ vi.mock('@/stores/useMealsStore', () => ({
     useMealsStore: vi.fn((selector) => {
         const state = {
             isLoaded: mockMealsDataIsLoaded,
+            loadFailed: mockMealsLoadFailed,
+            loadedSince: mockMealsDataIsLoaded ? '2025-11-24' : null,
+            loadedDates: mockLoadedDates,
+            loadDate: mockLoadDate,
             mealRecords: mockMealRecords,
             extraMealRecords: [],
             rvMealRecords: [
@@ -115,7 +122,7 @@ vi.mock('@/stores/useSettingsStore', () => ({
 
 vi.mock('@/lib/utils/date', () => ({
     todayPacificDateString: () => '2026-01-08',
-    pacificDateStringFrom: (date: string) => date ? date.slice(0, 10) : null,
+    pacificDateStringFrom: (date: string | Date) => date ? (typeof date === 'string' ? date : date.toISOString()).slice(0, 10) : null,
     formatTimeInPacific: () => '12:00 PM',
     formatPacificTimeString: (timeStr: string) => timeStr,
     parsePacificDateParts: (dateStr: string) => {
@@ -135,6 +142,9 @@ describe('MealsSection Component', () => {
         vi.clearAllMocks();
         mockAutoMealAdditionsEnabled = true;
         mockMealsDataIsLoaded = true;
+        mockMealsLoadFailed = false;
+        mockLoadedDates = [];
+        mockLoadDate.mockReset().mockResolvedValue(undefined);
         mockMealRecords = [
             { id: 'm1', guestId: 'g1', pickedUpByGuestId: 'g2', count: 2, date: '2026-01-08', type: 'guest' },
         ];
@@ -325,6 +335,61 @@ describe('MealsSection Component', () => {
 
             expect(screen.getByText('Loading pickup activity…')).toBeDefined();
             expect(screen.queryByText('No proxy pickups logged for this date.')).toBeNull();
+        });
+    });
+
+    describe('Dates outside the loaded window', () => {
+        const openOldDate = () => {
+            // Nov 24 is the cutoff day, 45 days before the mocked today.
+            for (let i = 0; i < 45; i++) fireEvent.click(screen.getByLabelText('Previous day'));
+        };
+
+        it('does not refetch dates inside the loaded window', () => {
+            render(<MealsSection />);
+            fireEvent.click(screen.getByLabelText('Previous day'));
+            expect(mockLoadDate).not.toHaveBeenCalled();
+            expect(screen.getByRole('region', { name: 'Meal summary' })).toBeInTheDocument();
+        });
+
+        it('fetches the cutoff day and shows loading instead of zeros', () => {
+            mockLoadDate.mockReturnValue(new Promise(() => {}));
+            render(<MealsSection />);
+            openOldDate();
+            expect(mockLoadDate).toHaveBeenCalledTimes(1);
+            expect(mockLoadDate).toHaveBeenCalledWith('2025-11-24');
+            expect(screen.getByRole('status')).toHaveTextContent('Loading meals for this date');
+            expect(screen.queryByRole('region', { name: 'Meal summary' })).toBeNull();
+            expect(screen.queryByText('No meals logged for this date')).toBeNull();
+        });
+
+        it('shows records once the date has been fetched', () => {
+            mockLoadedDates = ['2025-11-24'];
+            mockMealRecords = [{ id: 'old', guestId: 'g1', count: 2, date: '2025-11-24', type: 'guest' }];
+            render(<MealsSection />);
+            openOldDate();
+            expect(mockLoadDate).not.toHaveBeenCalled();
+            expect(screen.getByText(/Activity Log \(1\)/)).toBeInTheDocument();
+        });
+
+        it('offers a retry when the fetch fails', async () => {
+            const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+            mockLoadDate.mockRejectedValueOnce(new Error('offline')).mockReturnValue(new Promise(() => {}));
+            render(<MealsSection />);
+            openOldDate();
+            expect(await screen.findByRole('alert')).toHaveTextContent('Could not load meals');
+            fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+            expect(screen.getByRole('status')).toBeInTheDocument();
+            expect(mockLoadDate).toHaveBeenCalledTimes(2);
+            spy.mockRestore();
+        });
+
+        it('fetches today on its own when the main load failed', () => {
+            mockMealsDataIsLoaded = false;
+            mockMealsLoadFailed = true;
+            mockLoadDate.mockReturnValue(new Promise(() => {}));
+            render(<MealsSection />);
+            expect(mockLoadDate).toHaveBeenCalledWith('2026-01-08');
+            expect(screen.queryByRole('region', { name: 'Meal summary' })).toBeNull();
         });
     });
 

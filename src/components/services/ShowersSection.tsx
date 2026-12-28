@@ -36,6 +36,8 @@ import { ShowerDetailModal } from './ShowerDetailModal';
 import { SlotBlockModal } from '../admin/SlotBlockModal';
 import { EndServiceDayPanel } from './EndServiceDayPanel';
 import { ServiceDatePicker } from './ServiceDatePicker';
+import { useServicesDateLoad } from '@/hooks/useDateLoad';
+import { DateLoadStatus } from './DateLoadStatus';
 import { ServiceDayNote } from './ServiceDayNote';
 import { FileText, Search, LayoutGrid, List, Settings, ChevronDown } from 'lucide-react';
 import { useServiceViewDate, useServiceViewState } from '@/hooks/useServiceViewState';
@@ -93,6 +95,7 @@ export function ShowersSection() {
 
     // Check if viewing historical data
     const isViewingPast = selectedDate !== today;
+    const dateLoad = useServicesDateLoad(selectedDate, today);
 
     const getRecordDateKey = useCallback(
         (record: any) => record?.dateKey || pacificDateStringFrom(record?.date),
@@ -390,7 +393,7 @@ export function ShowersSection() {
                 </label>
                 {query ? (
                     <div className="flex items-center justify-between gap-2 rounded-lg bg-emerald-50 px-3 text-sm font-semibold text-emerald-900">
-                        <span role="status">{currentList.length} {currentList.length === 1 ? 'match' : 'matches'} across all statuses</span>
+                        <span role="status">{!dateLoad.isReady ? 'Loading matches' : <>{currentList.length} {currentList.length === 1 ? 'match' : 'matches'} across all statuses</>}</span>
                         <button type="button" aria-label="Clear shower search" className="min-h-11 min-w-11 underline" onClick={() => setSearch('')}>Clear</button>
                     </div>
                 ) : (
@@ -410,7 +413,7 @@ export function ShowersSection() {
                             >
                                 {tab}
                                 <span className="ml-1 text-sm">
-                                    ({tab === 'active' ? activeShowers.length : tab === 'completed' ? completedShowers.length : tab === 'waitlist' ? waitlistedShowers.length : cancelledShowers.length})
+                                    ({!dateLoad.isReady ? '…' : tab === 'active' ? activeShowers.length : tab === 'completed' ? completedShowers.length : tab === 'waitlist' ? waitlistedShowers.length : cancelledShowers.length})
                                 </span>
                             </button>
                         ))}
@@ -421,7 +424,9 @@ export function ShowersSection() {
             {!query && inventoryBar}
 
             {/* Content */}
-            {viewMode === 'list' ? (
+            {!dateLoad.isReady ? (
+                <DateLoadStatus status={dateLoad.status} label="showers" onRetry={dateLoad.retry} />
+            ) : viewMode === 'list' ? (
                 <CompactShowerList
                     records={currentList}
                     timeCues={timeCues}

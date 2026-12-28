@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.67.66] - 2026-12-28
+
+### Fixed
+
+- **Past service records.** Meals, Showers, Laundry, Bicycles, and Timeline showed nothing for days more than about 45 days back. They now load the records for any past day you open.
+- **Clearer loading on past days.** While a past day loads, you see a loading message instead of zeros. If it cannot load, select Try again.
+
 ## [0.67.65] - 2026-12-28
 
 ### Improved

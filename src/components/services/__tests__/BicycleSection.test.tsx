@@ -18,6 +18,8 @@ vi.mock('@/stores/useServicesStore', () => ({
                 { id: 'b1', guestId: 'g1', status: 'pending', repairType: 'flat_tire', date: '2026-01-08', createdAt: '2026-01-08T10:00:00Z' },
                 { id: 'b2', guestId: 'g2', status: 'in_progress', repairType: 'brakes', date: '2026-01-08', createdAt: '2026-01-08T11:00:00Z' },
             ],
+            loadedSince: '2000-01-01',
+            loadedDates: [],
             updateBicycleRecord: vi.fn().mockResolvedValue(true),
             deleteBicycleRecord: vi.fn().mockResolvedValue(true),
         };

@@ -28,7 +28,8 @@ vi.mock('@/lib/utils/date', () => ({
 }));
 
 // Mock stores
-const { mockDeleteLaundryRecord, mockLaundryRecords, mockAddLaundryRecord } = vi.hoisted(() => ({
+const { mockDeleteLaundryRecord, mockLaundryRecords, mockAddLaundryRecord, mockLoadedDates } = vi.hoisted(() => ({
+    mockLoadedDates: [] as string[], // Stable, as it is in the real store
     mockDeleteLaundryRecord: vi.fn(),
     mockAddLaundryRecord: vi.fn().mockResolvedValue({ id: 'new-laundry' }),
     mockLaundryRecords: [
@@ -44,6 +45,8 @@ const { mockDeleteLaundryRecord, mockLaundryRecords, mockAddLaundryRecord } = vi
 vi.mock('@/stores/useServicesStore', () => ({
     useServicesStore: () => ({
         laundryRecords: mockLaundryRecords,
+        loadedSince: '2000-01-01',
+        loadedDates: mockLoadedDates,
         addLaundryRecord: mockAddLaundryRecord,
         updateLaundryStatus: vi.fn(),
         updateLaundryBagNumber: vi.fn(),

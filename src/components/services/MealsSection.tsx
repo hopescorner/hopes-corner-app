@@ -28,6 +28,8 @@ import {
     UserPlus,
 } from 'lucide-react';
 import { useMealsStore } from '@/stores/useMealsStore';
+import { useDateLoad } from '@/hooks/useDateLoad';
+import { DateLoadStatus } from './DateLoadStatus';
 import { useGuestsStore } from '@/stores/useGuestsStore';
 import { getGuestsMap } from '@/lib/utils/guestLookup';
 import { useSettingsStore } from '@/stores/useSettingsStore';
@@ -115,8 +117,16 @@ export function MealsSection() {
         checkAndAddAutomaticMeals,
         addMealRecord,
         mealsDataIsLoaded,
+        mealsLoadFailed,
+        loadedSince,
+        loadedDates,
+        loadDate,
     } = useMealsStore(useShallow((s) => ({
         mealsDataIsLoaded: s.isLoaded,
+        mealsLoadFailed: s.loadFailed,
+        loadedSince: s.loadedSince,
+        loadedDates: s.loadedDates,
+        loadDate: s.loadDate,
         mealRecords: s.mealRecords,
         rvMealRecords: s.rvMealRecords,
         extraMealRecords: s.extraMealRecords,
@@ -198,6 +208,15 @@ export function MealsSection() {
     }, [guestFamilyMembers]);
 
     const isToday = selectedDate === todayPacificDateString();
+
+    const dateLoad = useDateLoad({
+        selectedDate,
+        isToday,
+        isSettled: mealsDataIsLoaded || mealsLoadFailed,
+        loadedSince,
+        loadedDates,
+        loadDate,
+    });
 
     const familyMealRecordByFamilyId = useMemo(() => {
         const map = new Map<string, any>();
@@ -1555,6 +1574,9 @@ const proxyPickerIds = new Set<string>();
                 )}
             </AnimatePresence>
 
+            {!dateLoad.isReady ? (
+                <DateLoadStatus status={dateLoad.status} label="meals" onRetry={dateLoad.retry} />
+            ) : (<>
             <section aria-label="Meal summary" className="staff-panel bg-white px-4 sm:px-5">
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-3 py-4 sm:grid-cols-3 lg:grid-cols-6">
                     {[
@@ -1829,6 +1851,8 @@ const proxyPickerIds = new Set<string>();
                     )}
                 </div>
             </div>
+
+            </>)}
 
             {addMembersFamilyId && (
                 <AddFamilyMembersModal

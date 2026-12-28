@@ -17,6 +17,8 @@ const mockServices = {
     laundryRecords: [] as any[],
     bicycleRecords: [] as any[],
     haircutRecords: [] as any[],
+    loadedSince: '2000-01-01',
+    loadedDates: [] as string[],
 };
 const mockGuests: any[] = [
     { id: 'g1', name: 'John Smith', preferredName: 'Johnny', firstName: 'John', lastName: 'Smith' },

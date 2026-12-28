@@ -48,6 +48,8 @@ beforeEach(() => {
     vi.clearAllMocks();
     sessionStorage.clear();
     services.current.setState({
+        loadedSince: '2000-01-01',
+        loadedDates: [],
         laundryRecords: laundry,
         showerRecords: [{ id: 's1', guestId: 'g1', status: 'booked', date: '2026-10-10', time: '09:00' }],
         updateLaundryStatus: vi.fn().mockResolvedValue(true),

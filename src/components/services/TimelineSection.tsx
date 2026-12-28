@@ -20,6 +20,8 @@ import { useShallow } from 'zustand/react/shallow';
 import { useServicesStore } from '@/stores/useServicesStore';
 import { useGuestsStore } from '@/stores/useGuestsStore';
 import { ServiceDatePicker } from './ServiceDatePicker';
+import { useServicesDateLoad } from '@/hooks/useDateLoad';
+import { DateLoadStatus } from './DateLoadStatus';
 import { useServiceViewDate, useServiceViewState } from '@/hooks/useServiceViewState';
 import { usePacificServiceDate, useServiceClock } from '@/hooks/useServiceClock';
 import { isPrivilegedServiceRole } from '@/lib/auth/types';
@@ -104,6 +106,7 @@ export function TimelineSection() {
     const today = usePacificServiceDate();
     const nowMs = useServiceClock();
     const [selectedDate, setSelectedDate] = useServiceViewDate('timeline-date', today);
+    const dateLoad = useServicesDateLoad(selectedDate, today);
     const [filter, setFilter] = useServiceViewState<TimelineFilter>(
         'timeline-filter',
         'all',
@@ -423,7 +426,7 @@ export function TimelineSection() {
                                 )}
                                 <span>{label}</span>
                                 <span className={cn('text-[11px]', isActive ? 'text-emerald-100' : 'text-slate-400')}>
-                                    {count}
+                                    {dateLoad.isReady ? count : '…'}
                                 </span>
                             </button>
                         );
@@ -445,6 +448,10 @@ export function TimelineSection() {
                 </div>
             </div>
 
+            <DateLoadStatus status={dateLoad.status} label="services" onRetry={dateLoad.retry} />
+
+            {/* Hidden, not unmounted, so the chart keeps measuring its width */}
+            <div hidden={!dateLoad.isReady} className="space-y-4 md:space-y-6">
             {/* KPI summary cards */}
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3 short:grid-cols-4">
                 <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4 short:p-2.5">
@@ -866,6 +873,7 @@ export function TimelineSection() {
                     )}
                 </div>
             )}
+            </div>
         </div>
     );
 }

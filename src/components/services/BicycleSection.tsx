@@ -7,6 +7,8 @@ import {
     ChevronLeft, ChevronRight, GripVertical, LayoutGrid, List
 } from 'lucide-react';
 import { useServicesStore } from '@/stores/useServicesStore';
+import { useServicesDateLoad } from '@/hooks/useDateLoad';
+import { DateLoadStatus } from './DateLoadStatus';
 import { useGuestsStore } from '@/stores/useGuestsStore';
 import { getGuestsMap } from '@/lib/utils/guestLookup';
 import { todayPacificDateString, pacificDateStringFrom } from '@/lib/utils/date';
@@ -64,6 +66,7 @@ export function BicycleSection() {
     const [viewDate, setViewDate] = useState(today);
     const isViewingToday = viewDate === today;
     const isViewingPast = viewDate < today;
+    const dateLoad = useServicesDateLoad(viewDate, today);
 
     // Drag state
     const [draggedItem, setDraggedItem] = useState<any>(null);
@@ -221,7 +224,7 @@ export function BicycleSection() {
                         <Bike className="text-amber-600" /> Bicycle Repairs
                     </h2>
                     <p className="text-sm text-slate-500 font-medium mt-1">
-                        {dateFilteredRecords.length} repair{dateFilteredRecords.length !== 1 ? 's' : ''} {isViewingToday ? 'today' : 'on this day'}
+                        {dateLoad.isReady ? dateFilteredRecords.length : '…'} repair{dateFilteredRecords.length !== 1 ? 's' : ''} {isViewingToday ? 'today' : 'on this day'}
                     </p>
                 </div>
 
@@ -289,7 +292,9 @@ export function BicycleSection() {
             </div>
 
             {/* Kanban View */}
-            {viewMode === 'kanban' ? (
+            {!dateLoad.isReady ? (
+                <DateLoadStatus status={dateLoad.status} label="bicycle repairs" onRetry={dateLoad.retry} />
+            ) : viewMode === 'kanban' ? (
                 <div className="flex max-w-full gap-4 overflow-x-auto pb-4">
                     {STATUS_COLUMNS.map((column) => {
                         const records = groupedRecords[column.id] || [];
