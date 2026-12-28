@@ -1,10 +1,14 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
 import React from 'react';
 import { ShowerIneligibleSupplies } from '../ShowerIneligibleSupplies';
 import { useItemsStore } from '@/stores/useItemsStore';
 
 describe('ShowerIneligibleSupplies', () => {
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
     beforeEach(() => {
         useItemsStore.setState({
             distributedItems: [],
@@ -41,6 +45,10 @@ describe('ShowerIneligibleSupplies', () => {
     });
 
     it('renders every supply key with its custom image and readable label when unavailable', () => {
+        // Pin to a Wednesday: T-shirts reset on Mondays, so a real Monday
+        // run makes yesterday's T-shirt eligible again and its badge vanishes.
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date(2026, 11, 23, 12));
         const recent = new Date();
         recent.setDate(recent.getDate() - 1);
         const expected: Record<string, { label: string; src: string }> = {
