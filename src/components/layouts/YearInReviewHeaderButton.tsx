@@ -1,9 +1,7 @@
 'use client';
 
-import { useCallback, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import {
-    YEAR_IN_REVIEW_OPEN_EVENT,
-    getYearInReviewClickedStorageKey,
     getYearInReviewDetails,
     openYearInReview,
     subscribeToPacificDate,
@@ -21,49 +19,16 @@ function Firework() {
     );
 }
 
-// Keep the fireworks still once this year's recap has been opened.
 export function YearInReviewHeaderButton() {
     const date = useSyncExternalStore(subscribeToPacificDate, todayPacificDateString, () => '');
     const details = getYearInReviewDetails(date);
-    const storageKey = details ? getYearInReviewClickedStorageKey(details.year) : null;
-
-    const subscribeClicked = useCallback((notify: () => void) => {
-        if (!storageKey) return () => {};
-        const onStorage = (event: StorageEvent) => {
-            if (event.key === null || event.key === storageKey) notify();
-        };
-        window.addEventListener(YEAR_IN_REVIEW_OPEN_EVENT, notify);
-        window.addEventListener('storage', onStorage);
-        return () => {
-            window.removeEventListener(YEAR_IN_REVIEW_OPEN_EVENT, notify);
-            window.removeEventListener('storage', onStorage);
-        };
-    }, [storageKey]);
-
-    const readClicked = useCallback(() => {
-        if (!storageKey) return true;
-        try {
-            return window.localStorage.getItem(storageKey) === 'clicked';
-        } catch {
-            return false;
-        }
-    }, [storageKey]);
-
-    // Server snapshot assumes clicked so there is no animation flash before hydration.
-    const hasClicked = useSyncExternalStore(subscribeClicked, readClicked, () => true);
-
     if (!details) return null;
-
-    const handleClick = () => {
-        openYearInReview(details.year);
-    };
 
     return (
         <button
             type="button"
             data-testid="year-in-review-header-button"
-            data-attention={!hasClicked ? 'true' : 'false'}
-            onClick={handleClick}
+            onClick={openYearInReview}
             onMouseEnter={() => preloadYearInReviewStats(details.year)}
             onFocus={() => preloadYearInReviewStats(details.year)}
             aria-label="Year in Review"

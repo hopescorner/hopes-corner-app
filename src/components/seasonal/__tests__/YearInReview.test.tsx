@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { YearInReview } from '../YearInReview';
-import { getYearInReviewClickedStorageKey, openYearInReview } from '@/lib/seasonal';
+import { openYearInReview } from '@/lib/seasonal';
 import { clearYearInReviewStatsCache } from '@/lib/yearInReviewStats';
 import type { YearInReviewStats } from '@/types/yearInReview';
 
@@ -25,6 +25,7 @@ const sampleStats: YearInReviewStats = {
     showersGiven: 8910,
     laundryLoads: 5432,
     bikesRepaired: 678,
+    haircutsGiven: 315,
     holidayToys: 2340,
     holidayFamilies: 512,
     holidayGiftCards: 890,
@@ -95,6 +96,7 @@ describe('YearInReview', () => {
             'yir-icon-mealsServed': 'utensils',
             'yir-icon-showersGiven': 'shower',
             'yir-icon-laundryLoads': 'washer',
+            'yir-icon-haircutsGiven': 'scissors',
             'yir-icon-bikesRepaired': 'bike',
             'yir-icon-holidayToys': 'gift',
             'yir-icon-holidayFamilies': 'guest',
@@ -117,6 +119,7 @@ describe('YearInReview', () => {
         expect(screen.getByText('Family meals are included in Meals served.')).toBeInTheDocument();
         expect(screen.getByTestId('yir-value-showersGiven')).toHaveTextContent('8,910');
         expect(screen.getByTestId('yir-value-laundryLoads')).toHaveTextContent('5,432');
+        expect(screen.getByTestId('yir-value-haircutsGiven')).toHaveTextContent('315');
         expect(screen.getByTestId('yir-value-bikesRepaired')).toHaveTextContent('678');
         expect(screen.getByTestId('yir-value-holidayToys')).toHaveTextContent('2,340');
         expect(screen.getByTestId('yir-value-holidayFamilies')).toHaveTextContent('512');
@@ -125,7 +128,6 @@ describe('YearInReview', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Close year in review' }));
         expect(screen.queryByRole('dialog')).toBeNull();
-        expect(window.localStorage.getItem(getYearInReviewClickedStorageKey(2026))).toBe('clicked');
         first.unmount();
 
         // Remount + reopen within the cache window: no second fetch.

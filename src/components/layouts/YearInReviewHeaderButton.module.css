@@ -1,30 +1,30 @@
 @media (prefers-reduced-motion: no-preference) {
-    [data-attention="true"] .burst {
+    .burst {
         transform-box: fill-box;
         transform-origin: center;
-        animation: yir-burst 3.2s ease-out infinite;
+        animation: yir-burst 3.6s ease-out infinite;
     }
 
-    [data-attention="true"] .secondary .burst {
-        animation-delay: 550ms;
+    .secondary .burst {
+        animation-delay: -1.8s;
     }
 }
 
 @keyframes yir-burst {
-    0%, 55%, 100% {
+    0% {
+        opacity: 0;
+        transform: translateY(3px) scale(0.2);
+    }
+    15% {
+        opacity: 1;
+        transform: scale(1.12);
+    }
+    42%, 70% {
         opacity: 1;
         transform: scale(1);
     }
-    9% {
+    100% {
         opacity: 0;
-        transform: translateY(2px) scale(1.1);
-    }
-    10% {
-        opacity: 0;
-        transform: scale(0.1);
-    }
-    22% {
-        opacity: 1;
-        transform: scale(1.12);
+        transform: translateY(1px) scale(1.08);
     }
 }

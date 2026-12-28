@@ -93,19 +93,19 @@ test('the New Year surprise stays inside the staff logo and leaves navigation us
     await expect(scene).toHaveCount(0);
 });
 
-test('year in review sits beside the role pill and animates until clicked', async ({ mount, page }) => {
+test('year in review sits beside the role pill and keeps animating after clicks on shared devices', async ({ mount, page }) => {
     await page.clock.setFixedTime(new Date('2026-12-28T18:00:00Z'));
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.route('**/hope-corner-*', (route) =>
         route.fulfill({ path: `public${new URL(route.request().url()).pathname}` }));
     await page.setViewportSize({ width: 1366, height: 1024 });
 
+    await page.addInitScript(() => localStorage.setItem('hopes-corner:year-in-review-clicked:2026', 'clicked'));
     await mount(<MainLayoutStory />);
 
     const banner = page.getByRole('banner');
     const button = banner.getByRole('button', { name: 'Year in Review' });
     await expect(button).toBeVisible();
-    await expect(button).toHaveAttribute('data-attention', 'true');
     await expect(button).toHaveText('');
     const burst = button.locator('svg g g').first();
     await expect(burst).toHaveCSS('animation-name', /yir-burst/);
@@ -122,8 +122,8 @@ test('year in review sits beside the role pill and animates until clicked', asyn
     expect(Math.abs(buttonBox.y - pillBox.y)).toBeLessThan(44);
 
     await button.click();
-    await expect(button).toHaveAttribute('data-attention', 'false');
-    await expect(burst).toHaveCSS('animation-name', 'none');
+    await expect(burst).toHaveCSS('animation-name', /yir-burst/);
+    await expect(burst).toHaveCSS('animation-iteration-count', 'infinite');
 });
 for (const [device, width, height] of [
     ['phone portrait', 390, 844],
@@ -141,7 +141,6 @@ for (const [device, width, height] of [
         const banner = page.getByRole('banner');
         const button = banner.getByRole('button', { name: 'Year in Review' });
         await expect(button).toBeVisible();
-        await expect(button).toHaveAttribute('data-attention', 'true');
         const box = (await button.boundingBox())!;
         expect(box.x).toBeGreaterThanOrEqual(0);
         expect(box.x + box.width).toBeLessThanOrEqual(width);

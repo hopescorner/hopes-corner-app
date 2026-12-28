@@ -6,6 +6,7 @@ import {
     BikeTabIcon,
     GiftTabIcon,
     GuestTabIcon,
+    ScissorsTabIcon,
     ShowerTabIcon,
     UtensilsTabIcon,
     WasherTabIcon,
@@ -47,6 +48,7 @@ const SERVICES: Metric[] = [
     { key: 'mealsServed', label: 'Meals served', icon: UtensilsTabIcon },
     { key: 'showersGiven', label: 'Showers given', icon: ShowerTabIcon },
     { key: 'laundryLoads', label: 'Laundry loads', icon: WasherTabIcon },
+    { key: 'haircutsGiven', label: 'Haircuts given', icon: ScissorsTabIcon },
     { key: 'bikesRepaired', label: 'Bikes repaired', icon: BikeTabIcon },
 ];
 
@@ -265,16 +267,16 @@ export function YearInReview({ active, autoOpen = false }: { active?: boolean; a
                     </div>
                 ) : (
                     <div aria-busy={loading && !stats} className="px-5 py-4 sm:px-7 sm:py-5">
-                        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 sm:grid-cols-4">
+                        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 sm:grid-cols-5">
                             {SERVICES.map(({ key, label, icon: Icon }) => (
-                                <div key={key} className="flex flex-col items-center bg-white px-1 py-3 sm:py-5">
+                                <div key={key} className="flex flex-col items-center bg-white px-1 py-3 first:col-span-2 sm:py-5 sm:first:col-span-1">
                                     <dt className="contents">
                                         <span className="text-emerald-700">
                                             <Icon key={iconRunId} data-testid={`yir-icon-${key}`} size={23} active={!!stats} />
                                         </span>
-                                        <span className="order-last text-xs font-medium text-slate-600 sm:text-sm">{label}</span>
+                                        <span className="order-last text-center text-xs font-medium text-slate-600">{label}</span>
                                     </dt>
-                                    <dd data-testid={stats ? `yir-value-${key}` : undefined} className="mt-1 font-metric text-2xl font-semibold tracking-tight sm:text-3xl">
+                                    <dd data-testid={stats ? `yir-value-${key}` : undefined} className="mt-1 font-metric text-2xl font-semibold tracking-tight sm:text-[1.6rem]">
                                         {stats ? numberFormatter.format(stats[key]) : '—'}
                                     </dd>
                                 </div>

@@ -14,7 +14,7 @@
  * from 2 days before through 7 days after (Jan 19–28 inclusive) every
  * year starting with the 1st anniversary in 2027.
  *
- * Year in review: a year-end recap of meals, showers, laundry, bikes,
+ * Year in review: a year-end recap of meals, showers, laundry, bikes, haircuts,
  * and holiday giving, available December 27–January 5. January shows
  * the finished previous year. It never pops up on its own; it opens
  * only from the header pill by the role label.
@@ -179,24 +179,8 @@ export function isYearInReviewSeason(date = todayPacificDateString()): boolean {
     return getYearInReviewDetails(date) !== null;
 }
 
-export function getYearInReviewClickedStorageKey(year: number): string {
-    return `hopes-corner:year-in-review-clicked:${year}`;
-}
-
-/** Records that the recap entry point was used, so its invite animation can stop. */
-export function markYearInReviewClicked(year?: number): void {
-    if (typeof window === 'undefined') return;
-    const resolvedYear = year ?? Number(todayPacificDateString().slice(0, 4));
-    try {
-        window.localStorage.setItem(getYearInReviewClickedStorageKey(resolvedYear), 'clicked');
-    } catch {
-        return;
-    }
-}
-
-export function openYearInReview(year?: number): void {
+export function openYearInReview(): void {
     if (typeof window !== 'undefined') {
-        markYearInReviewClicked(year);
         window.dispatchEvent(new Event(YEAR_IN_REVIEW_OPEN_EVENT));
     }
 }

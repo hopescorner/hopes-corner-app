@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.63] - 2026-12-28
+
+### Improved
+
+- **Haircuts in Year in Review.** The recap now counts completed haircuts. The header fireworks keep animating after someone opens the recap, so the next volunteer on a shared device can spot it too.
+
 ## [0.67.62] - 2026-12-28
 
 ### Improved
