@@ -823,17 +823,17 @@ function PureGuestCard({
         <div
             className={cn(
                 'staff-row group relative border',
-                compact ? 'rounded-lg' : 'rounded-2xl',
+                compact ? 'rounded-lg' : 'rounded-xl',
                 isBanned
                     ? 'border-red-200 bg-red-50/40 dark:border-red-800 dark:bg-red-950/30'
                     : pendingSync ? 'border-amber-300 bg-amber-50/40'
                     : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900',
-                isSelected ? 'ring-2 ring-emerald-500/60 border-emerald-400 shadow-lg dark:border-emerald-500' : 'shadow-sm hover:shadow-md'
+                isSelected ? 'ring-2 ring-emerald-500/60 border-emerald-400 dark:border-emerald-500' : 'shadow-none'
             )}
         >
             <div
                 className={cn(
-                    'cursor-pointer',
+                    'guest-identity cursor-pointer',
                     compact && 'flex items-center justify-between gap-3 p-3'
                 )}
                 onClick={toggleExpand}
@@ -883,7 +883,7 @@ function PureGuestCard({
                 <div
                     role="group"
                     aria-label={`Quick check-in actions for ${displayName}`}
-                    className="flex flex-wrap items-center gap-2 max-sm:[&>button]:flex-1 border-t border-slate-100 bg-slate-50/60 px-4 py-3 sm:px-5 dark:border-slate-800 dark:bg-slate-800/40"
+                    className="guest-actions flex flex-wrap items-center gap-2 max-sm:[&>button]:flex-1 border-t border-slate-100 bg-slate-50/60 px-4 py-3 sm:px-5 dark:border-slate-800 dark:bg-slate-800/40"
                 >
                     <GuestMealActions
                         guest={guest}
@@ -909,7 +909,7 @@ function PureGuestCard({
                             e.stopPropagation();
                             setShowMobileSheet(true);
                         }}
-                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-bold text-sky-800 transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation md:hidden dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-200"
+                        className="staff-action inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 touch-manipulation md:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                         title="Quick Add Services"
                         aria-label="Quick add services"
                     >
@@ -946,7 +946,7 @@ function PureGuestCard({
                         onClick={toggleExpand}
                         aria-expanded={isExpanded}
                         aria-controls={`guest-details-${guest.id}`}
-                        className="ml-auto inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-700 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-200"
+                        className="ml-auto inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 transition-colors hover:bg-emerald-50 hover:text-emerald-800 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-700 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-200"
                     >
                         <span>Details</span>
                         {isExpanded ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}

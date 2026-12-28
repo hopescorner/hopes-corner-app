@@ -186,6 +186,7 @@ describe('MealsSection Component', () => {
         it('renders the meal automation switch', () => {
             render(<MealsSection />);
 
+            screen.getByText('Meal Automation').click();
             expect(screen.getByRole('switch', { name: 'Automatic RV, lunch bag, and day worker additions' })).toBeDefined();
             expect(screen.getByText('Meal Automation')).toBeDefined();
         });
@@ -196,6 +197,7 @@ describe('MealsSection Component', () => {
             const user = userEvent.setup();
             render(<MealsSection />);
 
+            await user.click(screen.getByText('Meal Automation'));
             await user.click(screen.getByRole('switch', { name: 'Automatic RV, lunch bag, and day worker additions' }));
 
             expect(mockUpdateAutoMealAdditionsEnabled).toHaveBeenCalledWith(false);
@@ -208,6 +210,7 @@ describe('MealsSection Component', () => {
 
             mockCheckAndAddAutomaticMeals.mockClear();
 
+            await user.click(screen.getByText('Meal Automation'));
             await user.click(screen.getByRole('switch', { name: 'Automatic RV, lunch bag, and day worker additions' }));
 
             expect(mockUpdateAutoMealAdditionsEnabled).toHaveBeenCalledWith(true);
@@ -237,11 +240,11 @@ describe('MealsSection Component', () => {
 
             render(<MealsSection />);
 
-            const guestsServedStat = screen.getByLabelText('Guests Served icon').closest('div');
+            const guestsServedStat = screen.getByText('Guests Served').closest('div');
             expect(guestsServedStat).not.toBeNull();
             expect(within(guestsServedStat as HTMLElement).getByText('2')).toBeDefined();
 
-            const guestMealsStat = screen.getByLabelText('Guest Meals icon').closest('div');
+            const guestMealsStat = within(screen.getByRole('region', { name: 'Meal summary' })).getByText('Guest Meals').closest('div');
             expect(within(guestMealsStat as HTMLElement).getByText('4')).toBeDefined();
         });
 
@@ -259,18 +262,10 @@ describe('MealsSection Component', () => {
             expect(within(shelterStat as HTMLElement).queryByText('389')).toBeNull();
         });
 
-        it('shows professional icons in meal summary cards', () => {
+        it('groups the six totals and separates the service breakdown', () => {
             render(<MealsSection />);
-
+            expect(within(screen.getByRole('region', { name: 'Meal summary' })).getAllByRole('definition')).toHaveLength(6);
             [
-                'Total Meals icon',
-                'Guests Served icon',
-                'Guest Meals icon',
-                'Proxy Pickups icon',
-                'Lunch Bags icon',
-                'Proxy Pickers icon',
-                'Self Meals icon',
-                'Collective Pickups icon',
                 'Extra icon',
                 'RV icon',
                 'Day Worker icon',
@@ -292,9 +287,10 @@ describe('MealsSection Component', () => {
             // 1 picker (g2), 2 collective pickups, 3 self meals, 40% of 5 guest meals
             expect(screen.getByText('1 person picked up 2 meals for others')).toBeDefined();
             expect(screen.getByText('3 meals also collected for themselves · 40% of guest meals.')).toBeDefined();
-            expect(screen.getByText('Proxy Pickers')).toBeDefined();
-            expect(screen.getByText('Self Meals')).toBeDefined();
-            expect(screen.getByText('Collective Pickups')).toBeDefined();
+            const pickup = screen.getByText('1 person picked up 2 meals for others');
+            expect(pickup.closest('details')).not.toHaveAttribute('open');
+            pickup.click();
+            expect(pickup.closest('details')).toHaveAttribute('open');
         });
 
         it('tracks multiple proxy pickers in a single day', () => {
@@ -342,7 +338,9 @@ describe('MealsSection Component', () => {
             render(<MealsSection />);
 
             expect(screen.getByText('Lunch Bag Assignments')).toBeDefined();
-            expect(screen.getByText('26 lunch bags handed out')).toBeDefined();
+            const bags = within(screen.getByRole('region', { name: 'Meal summary' })).getByText('Lunch Bags');
+            expect(bags.closest('div')).toHaveTextContent('26');
+            screen.getByText('Lunch Bag Assignments').click();
             expect(screen.getByText('1 assigned to guests · 25 from bulk entries.')).toBeDefined();
             expect(screen.getByText('Bulk entry')).toBeDefined();
         });

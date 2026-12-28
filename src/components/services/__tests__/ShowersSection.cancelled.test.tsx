@@ -130,7 +130,7 @@ describe('ShowersSection Cancelled Tab', () => {
         
         const listViewButton = screen.getByTitle('List View');
         // List view button should have the active styling
-        expect(listViewButton.className).toContain('text-sky-700');
+        expect(listViewButton).toHaveAttribute('aria-pressed', 'true');
     });
 
     it('displays correct count in cancelled tab', () => {

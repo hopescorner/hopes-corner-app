@@ -14,7 +14,6 @@ import {
     Legend
 } from 'recharts';
 import {
-    Activity,
     Users,
     TrendingUp,
     BarChart3,
@@ -24,7 +23,6 @@ import {
     Bike,
     Scissors,
     Gift,
-    Calendar,
     ArrowUp,
     ArrowDown,
     StickyNote,
@@ -124,6 +122,18 @@ const matchesSelectedFilter = (selected: string[], value: string) =>
 
 const nextSelectedFilter = (selected: string[], value: string) =>
     value === 'all' ? [] : selected.includes(value) ? selected.filter(v => v !== value) : [...selected, value];
+
+function PeriodChange({ value, currency = false }: { value: number; currency?: boolean }) {
+    if (value === 0) return <p className="mt-2 text-xs text-slate-500">No change</p>;
+    const Arrow = value > 0 ? ArrowUp : ArrowDown;
+    return (
+        <p className={cn("mt-2 flex items-center gap-1 text-xs font-medium", value > 0 ? "text-emerald-700" : "text-rose-700")}>
+            <Arrow size={12} aria-hidden="true" />
+            <span className="sr-only">{value > 0 ? 'Up' : 'Down'}</span>
+            {currency ? formatDonationCurrency(Math.abs(value)) : Math.abs(value).toLocaleString()} vs prev
+        </p>
+    );
+}
 
 export function AnalyticsSection() {
     const {
@@ -768,135 +778,101 @@ export function AnalyticsSection() {
     const renderOverview = () => (
         <div className="space-y-6">
             {/* Summary Cards */}
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-4">
+            <p className="text-sm text-slate-600">
+                {dateRange.days} day{dateRange.days !== 1 ? 's' : ''} from {new Date(dateRange.start + 'T12:00:00').toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles' })} to {new Date(dateRange.end + 'T12:00:00').toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles' })}
+            </p>
+            <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
                 {selectedPrograms.includes('meals') && (
-                    <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+                    <div role="group" aria-label="Meals" className="staff-panel bg-white p-3">
                         <div className="flex items-center gap-2 text-slate-600 mb-2">
                             <Utensils size={16} className="text-emerald-700" />
-                            <span className="font-bold text-xs uppercase tracking-wider">Meals</span>
+                            <span className="font-medium text-sm">Meals</span>
                         </div>
-                        <p className="text-3xl font-extrabold text-slate-900 font-metric">{metrics.meals.toLocaleString()}</p>
-                        {comparison && (
-                            <div className={cn("flex items-center gap-1 mt-2 text-xs font-bold", comparison.meals >= 0 ? "text-emerald-700" : "text-rose-700")}>
-                                {comparison.meals >= 0 ? <ArrowUp size={12} /> : <ArrowDown size={12} />}
-                                {Math.abs(comparison.meals)} vs prev
-                            </div>
-                        )}
+                        <p className="text-2xl font-semibold text-slate-900 font-metric">{metrics.meals.toLocaleString()}</p>
+                        {comparison && <PeriodChange value={comparison.meals} />}
                     </div>
                 )}
 
                 {selectedPrograms.includes('showers') && (
-                    <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+                    <div role="group" aria-label="Showers" className="staff-panel bg-white p-3">
                         <div className="flex items-center gap-2 text-slate-600 mb-2">
                             <ShowerHead size={16} className="text-emerald-700" />
-                            <span className="font-bold text-xs uppercase tracking-wider">Showers</span>
+                            <span className="font-medium text-sm">Showers</span>
                         </div>
-                        <p className="text-3xl font-extrabold text-slate-900 font-metric">{metrics.showers.toLocaleString()}</p>
-                        {comparison && (
-                            <div className={cn("flex items-center gap-1 mt-2 text-xs font-bold", comparison.showers >= 0 ? "text-emerald-700" : "text-rose-700")}>
-                                {comparison.showers >= 0 ? <ArrowUp size={12} /> : <ArrowDown size={12} />}
-                                {Math.abs(comparison.showers)} vs prev
-                            </div>
-                        )}
+                        <p className="text-2xl font-semibold text-slate-900 font-metric">{metrics.showers.toLocaleString()}</p>
+                        {comparison && <PeriodChange value={comparison.showers} />}
                     </div>
                 )}
 
                 {selectedPrograms.includes('laundry') && (
-                    <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+                    <div role="group" aria-label="Laundry" className="staff-panel bg-white p-3">
                         <div className="flex items-center gap-2 text-slate-600 mb-2">
                             <WashingMachine size={16} className="text-emerald-700" />
-                            <span className="font-bold text-xs uppercase tracking-wider">Laundry</span>
+                            <span className="font-medium text-sm">Laundry</span>
                         </div>
-                        <p className="text-3xl font-extrabold text-slate-900 font-metric">{metrics.laundry.toLocaleString()}</p>
-                        {comparison && (
-                            <div className={cn("flex items-center gap-1 mt-2 text-xs font-bold", comparison.laundry >= 0 ? "text-emerald-700" : "text-rose-700")}>
-                                {comparison.laundry >= 0 ? <ArrowUp size={12} /> : <ArrowDown size={12} />}
-                                {Math.abs(comparison.laundry)} vs prev
-                            </div>
-                        )}
+                        <p className="text-2xl font-semibold text-slate-900 font-metric">{metrics.laundry.toLocaleString()}</p>
+                        {comparison && <PeriodChange value={comparison.laundry} />}
                     </div>
                 )}
 
                 {selectedPrograms.includes('bicycles') && (
-                    <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+                    <div role="group" aria-label="Bicycles" className="staff-panel bg-white p-3">
                         <div className="flex items-center gap-2 text-slate-600 mb-2">
                             <Bike size={16} className="text-emerald-700" />
-                            <span className="font-bold text-xs uppercase tracking-wider">Bicycles</span>
+                            <span className="font-medium text-sm">Bicycles</span>
                         </div>
                         <div className="flex items-baseline gap-1.5">
-                            <p className="text-3xl font-extrabold text-slate-900 font-metric">{metrics.bicycleServices.toLocaleString()}</p>
+                            <p className="text-2xl font-semibold text-slate-900 font-metric">{metrics.bicycleServices.toLocaleString()}</p>
                             <span className="text-xs font-bold text-slate-500">services</span>
                         </div>
                         <p className="text-xs text-slate-500 font-medium mt-0.5">{metrics.bicycles.toLocaleString()} {metrics.bicycles === 1 ? 'visit' : 'visits'}</p>
-                        {comparison && (
-                            <div className={cn("flex items-center gap-1 mt-2 text-xs font-bold", comparison.bicycleServices >= 0 ? "text-emerald-700" : "text-rose-700")}>
-                                {comparison.bicycleServices >= 0 ? <ArrowUp size={12} /> : <ArrowDown size={12} />}
-                                {Math.abs(comparison.bicycleServices)} vs prev
-                            </div>
-                        )}
+                        {comparison && <PeriodChange value={comparison.bicycleServices} />}
                     </div>
                 )}
 
                 {selectedPrograms.includes('haircuts') && (
-                    <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+                    <div role="group" aria-label="Haircuts" className="staff-panel bg-white p-3">
                         <div className="flex items-center gap-2 text-slate-600 mb-2">
                             <Scissors size={16} className="text-emerald-700" />
-                            <span className="font-bold text-xs uppercase tracking-wider">Haircuts</span>
+                            <span className="font-medium text-sm">Haircuts</span>
                         </div>
-                        <p className="text-3xl font-extrabold text-slate-900 font-metric">{metrics.haircuts.toLocaleString()}</p>
+                        <p className="text-2xl font-semibold text-slate-900 font-metric">{metrics.haircuts.toLocaleString()}</p>
                     </div>
                 )}
 
                 {selectedPrograms.includes('holidays') && (
-                    <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+                    <div role="group" aria-label="Holidays" className="staff-panel bg-white p-3">
                         <div className="flex items-center gap-2 text-slate-600 mb-2">
                             <Gift size={16} className="text-emerald-700" />
-                            <span className="font-bold text-xs uppercase tracking-wider">Holidays</span>
+                            <span className="font-medium text-sm">Holidays</span>
                         </div>
-                        <p className="text-3xl font-extrabold text-slate-900 font-metric">{metrics.holidays.toLocaleString()}</p>
+                        <p className="text-2xl font-semibold text-slate-900 font-metric">{metrics.holidays.toLocaleString()}</p>
                         {metrics.holidayFamilies > 0 && (
                             <p className="text-xs text-slate-500 font-medium mt-0.5">
                                 {metrics.holidayFamilies.toLocaleString()} {metrics.holidayFamilies === 1 ? 'family' : 'families'} · {metrics.holidayChildren.toLocaleString()} {metrics.holidayChildren === 1 ? 'child' : 'children'}
                             </p>
                         )}
-                        {comparison && (metrics.holidays > 0 || comparison.holidays !== 0) && (
-                            <div className={cn("flex items-center gap-1 mt-2 text-xs font-bold", comparison.holidays >= 0 ? "text-emerald-700" : "text-rose-700")}>
-                                {comparison.holidays >= 0 ? <ArrowUp size={12} /> : <ArrowDown size={12} />}
-                                {Math.abs(comparison.holidays)} vs prev
-                            </div>
-                        )}
+                        {comparison && (metrics.holidays > 0 || comparison.holidays !== 0) && <PeriodChange value={comparison.holidays} />}
                     </div>
                 )}
 
                 {selectedPrograms.includes('donations') && (
-                    <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+                    <div role="group" aria-label="Donations" className="staff-panel bg-white p-3">
                         <div className="flex items-center gap-2 text-slate-600 mb-2">
                             <DollarSign size={16} className="text-emerald-700" />
-                            <span className="font-bold text-xs uppercase tracking-wider">Donations</span>
+                            <span className="font-medium text-sm">Donations</span>
                         </div>
-                        <p className="text-2xl xl:text-3xl font-extrabold text-slate-900 font-metric">{formatDonationCurrency(metrics.donationValue)}</p>
-                        {comparison && (
-                            <div className={cn("flex items-center gap-1 mt-2 text-xs font-bold", comparison.donationValue >= 0 ? "text-emerald-700" : "text-rose-700")}>
-                                {comparison.donationValue >= 0 ? <ArrowUp size={12} /> : <ArrowDown size={12} />}
-                                {formatDonationCurrency(Math.abs(comparison.donationValue))} vs prev
-                            </div>
-                        )}
+                        <p className="text-2xl font-semibold text-slate-900 font-metric">{formatDonationCurrency(metrics.donationValue)}</p>
+                        {comparison && <PeriodChange value={comparison.donationValue} currency />}
                     </div>
                 )}
-            </div>
-
-            {/* Unique Guests Card */}
-            <div className="bg-gradient-to-br from-emerald-800 to-emerald-900 rounded-2xl p-6 text-white shadow-sm">
-                <div className="flex items-center gap-3">
-                    <Users size={24} className="text-emerald-200" />
-                    <div>
-                        <p className="text-emerald-200 text-sm font-bold uppercase tracking-wider">Unique Guests Served</p>
-                        <p className="text-4xl font-extrabold font-metric">{metrics.uniqueGuests.toLocaleString()}</p>
+                <div role="group" aria-label="Unique Guests Served" className="staff-panel bg-white p-3">
+                    <div className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-600">
+                        <Users size={16} className="shrink-0 text-emerald-700" />
+                        <span>Unique Guests Served</span>
                     </div>
+                    <p className="text-2xl font-semibold text-slate-900 font-metric">{metrics.uniqueGuests.toLocaleString()}</p>
                 </div>
-                <p className="text-emerald-100/80 text-sm mt-2">
-                    {dateRange.days} day{dateRange.days !== 1 ? 's' : ''} from {new Date(dateRange.start + 'T12:00:00').toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles' })} to {new Date(dateRange.end + 'T12:00:00').toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles' })}
-                </p>
             </div>
 
             {/* Peak Times Heatmap */}
@@ -1078,8 +1054,8 @@ export function AnalyticsSection() {
     // Render Trends
     const renderTrends = () => (
         <div className="space-y-6">
-            <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
-                <h3 className="text-sm font-extrabold text-slate-600 uppercase tracking-widest mb-6 flex items-center gap-2">
+            <div className="staff-panel bg-white p-5">
+                <h3 className="text-base font-semibold text-slate-800 mb-6 flex items-center gap-2">
                     <TrendingUp size={16} /> Service Trends
                     {dailyData.some(d => d.hasNote) && (
                         <span className="text-amber-700 flex items-center gap-1 text-[10px] font-bold bg-amber-50 px-2 py-0.5 rounded-full">
@@ -1145,8 +1121,8 @@ export function AnalyticsSection() {
             </div>
 
             {weatherImpact.hasAnyWeatherData && (
-                <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
-                    <h3 className="text-sm font-extrabold text-slate-600 uppercase tracking-widest mb-4 flex items-center gap-2">
+                <div className="staff-panel bg-white p-5">
+                    <h3 className="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
                         <CloudRain size={16} className="text-sky-500" /> Weather &amp; Guest Attendance Impact
                     </h3>
                     <p className="text-xs text-slate-500 mb-4">
@@ -1287,40 +1263,18 @@ export function AnalyticsSection() {
     );
 
     return (
-        <div className="space-y-6">
-            {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h2 className="text-2xl font-extrabold text-slate-900 flex items-center gap-3">
-                        <Activity className="text-emerald-700" /> Analytics & Reports
-                    </h2>
-                    <p className="text-sm text-slate-500 font-medium mt-1">Comprehensive insights and time-based visualizations</p>
-                </div>
-            </div>
-
-            {/* Time Range Selector */}
-            <div className="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm">
-                <div className="flex flex-wrap items-center gap-2">
-                    <Calendar size={16} className="text-slate-400" />
-                    {TIME_PRESETS.map(preset => (
-                        <button
-                            key={preset.id}
-                            onClick={() => setSelectedPreset(preset.id)}
-                            className={cn(
-                                "px-4 py-2 rounded-xl text-sm font-bold transition-all",
-                                selectedPreset === preset.id
-                                    ? "bg-emerald-600 text-white"
-                                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                            )}
-                        >
-                            {preset.label}
-                        </button>
-                    ))}
-                </div>
-
+        <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
+                    Period
+                    <select value={selectedPreset} onChange={event => setSelectedPreset(event.target.value)}
+                        className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-base">
+                        {TIME_PRESETS.map(preset => <option key={preset.id} value={preset.id}>{preset.label}</option>)}
+                    </select>
+                </label>
                 {/* Custom Date Range Inputs */}
                 {selectedPreset === 'custom' && (
-                    <div className="flex flex-wrap items-center gap-4 mt-4 pt-4 border-t border-slate-100">
+                    <div className="flex flex-wrap items-center gap-3">
                         <div className="flex items-center gap-2">
                             <label className="text-sm font-medium text-slate-600">From:</label>
                             <input
@@ -1349,13 +1303,13 @@ export function AnalyticsSection() {
                 )}
 
                 {/* Compare to previous period toggle */}
-                <div className="flex items-center gap-4 mt-4 pt-4 border-t border-slate-100">
+                <div className="flex flex-wrap items-center gap-x-3">
                     <label className="flex min-h-10 cursor-pointer items-center gap-2 text-sm text-slate-600">
                         <input
                             type="checkbox"
                             checked={showComparison}
                             onChange={(e) => setShowComparison(e.target.checked)}
-                            className="h-5 w-5 rounded"
+                            className="h-5 w-5 rounded accent-emerald-700"
                         />
                         Compare to previous period
                     </label>
@@ -1367,9 +1321,19 @@ export function AnalyticsSection() {
                 </div>
             </div>
 
-            {/* Program Selector */}
-            <div className="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm">
-                <p className="text-xs font-extrabold text-slate-600 uppercase tracking-widest mb-3">Select Programs</p>
+            <details className="staff-panel bg-white">
+                <summary className="min-h-11 px-4 py-3 text-sm font-semibold text-slate-700">
+                    Filters
+                    <span className="ml-3 font-normal text-slate-600">
+                        {selectedPrograms.length === PROGRAMS.length ? 'All programs' : selectedPrograms.length === 0 ? 'No programs' :
+                            PROGRAMS.filter(program => selectedPrograms.includes(program.id)).map(program => program.label).join(', ')}
+                        {hasActiveMealTypeFilters && selectedPrograms.includes('meals') && ' · Meal types filtered'}
+                        {hasActiveDemoFilters && ' · Demographics filtered'}
+                    </span>
+                </summary>
+                {/* Program Selector */}
+            <div className="border-t border-slate-100 p-4">
+                <p className="text-sm font-semibold text-slate-700 mb-3">Select Programs</p>
                 <div className="flex flex-wrap gap-2">
                     {PROGRAMS.map(program => {
                         const Icon = program.icon;
@@ -1377,16 +1341,17 @@ export function AnalyticsSection() {
                         return (
                             <button
                                 key={program.id}
+                                aria-pressed={isSelected}
                                 onClick={() => toggleProgram(program.id)}
                                 className={cn(
-                                    "flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all border-2",
+                                    "flex items-center gap-2 px-3 min-h-11 rounded-lg text-sm font-medium transition-colors border",
                                     isSelected
                                         ? `${program.bgColor} ${program.textColor} ${program.borderColor}`
                                         : "bg-slate-50 text-slate-500 border-slate-200 hover:border-slate-300"
                                 )}
                             >
                                 <Icon size={16} />
-                                {program.label}
+                                {program.label}{isSelected && <span aria-hidden="true">✓</span>}
                             </button>
                         );
                     })}
@@ -1394,11 +1359,11 @@ export function AnalyticsSection() {
             </div>
 
             {/* Meal Type Filters — visible when Meals program is selected */}
-            {selectedPrograms.includes('meals') && <div className="bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 shadow-sm">
+            {selectedPrograms.includes('meals') && <div className="border-t border-slate-100 p-4">
                 <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
                         <Utensils size={16} className="text-slate-400" />
-                        <p className="text-xs font-extrabold text-slate-600 uppercase tracking-widest">Meal Types</p>
+                        <p className="text-sm font-semibold text-slate-700">Meal Types</p>
                     </div>
                     <div className="flex gap-3">
                         <button onClick={selectAllDemoMealTypes} className="min-h-10 text-xs text-emerald-700 hover:underline flex items-center gap-1 px-2 py-1 rounded-md font-medium hover:bg-emerald-50">
@@ -1432,11 +1397,11 @@ export function AnalyticsSection() {
             </div>}
 
             {/* Demographic Filters */}
-            <div className="bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 shadow-sm">
+            <div className="border-t border-slate-100 p-4">
                 <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2">
                         <Filter size={16} className="text-slate-400" />
-                        <p className="text-xs font-extrabold text-slate-600 uppercase tracking-widest">Demographic Filters</p>
+                        <p className="text-sm font-semibold text-slate-700">Demographic Filters</p>
                     </div>
                     {hasActiveDemoFilters && (
                         <button
@@ -1450,10 +1415,10 @@ export function AnalyticsSection() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     {/* Location Filter */}
                     <div>
-                        <label className="flex items-center gap-1.5 text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                        <label htmlFor="filter-location" className="mb-2 flex items-center gap-1.5 text-sm font-medium text-slate-700">
                             <MapPin size={12} /> Location
                         </label>
-                        <select
+                        <select id="filter-location"
                             value={filterLocation[0] || 'all'}
                             onChange={e => setFilterLocation(prev => nextSelectedFilter(prev, e.target.value))}
                             className={cn(
@@ -1473,10 +1438,10 @@ export function AnalyticsSection() {
 
                     {/* Age Group Filter */}
                     <div>
-                        <label className="flex items-center gap-1.5 text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                        <label htmlFor="filter-age-group" className="mb-2 flex items-center gap-1.5 text-sm font-medium text-slate-700">
                             <Users size={12} /> Age Group
                         </label>
-                        <select
+                        <select id="filter-age-group"
                             value={filterAgeGroup[0] || 'all'}
                             onChange={e => setFilterAgeGroup(prev => nextSelectedFilter(prev, e.target.value))}
                             className={cn(
@@ -1496,10 +1461,10 @@ export function AnalyticsSection() {
 
                     {/* Gender Filter */}
                     <div>
-                        <label className="flex items-center gap-1.5 text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                        <label htmlFor="filter-gender" className="mb-2 flex items-center gap-1.5 text-sm font-medium text-slate-700">
                             <UserCheck size={12} /> Gender
                         </label>
-                        <select
+                        <select id="filter-gender"
                             value={filterGender[0] || 'all'}
                             onChange={e => setFilterGender(prev => nextSelectedFilter(prev, e.target.value))}
                             className={cn(
@@ -1518,10 +1483,10 @@ export function AnalyticsSection() {
 
                     {/* Housing Status Filter */}
                     <div>
-                        <label className="flex items-center gap-1.5 text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                        <label htmlFor="filter-housing-status" className="mb-2 flex items-center gap-1.5 text-sm font-medium text-slate-700">
                             <Home size={12} /> Housing Status
                         </label>
-                        <select
+                        <select id="filter-housing-status"
                             value={filterHousing[0] || 'all'}
                             onChange={e => setFilterHousing(prev => nextSelectedFilter(prev, e.target.value))}
                             className={cn(
@@ -1542,25 +1507,25 @@ export function AnalyticsSection() {
                 {(hasActiveDemoFilters || hasActiveMealTypeFilters) && (
                     <div className="mt-3 flex flex-wrap gap-2">
                         {filterLocation.map(location => (
-                            <span key={`location-${location}`} className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                            <span key={`location-${location}`} className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold text-emerald-800 border-b-2 border-emerald-700">
                                 <MapPin size={10} /> {location}
                                 <button onClick={() => setFilterLocation(prev => prev.filter(v => v !== location))} className="ml-0.5 hover:text-emerald-950"><X size={10} /></button>
                             </span>
                         ))}
                         {filterAgeGroup.map(ageGroup => (
-                            <span key={`age-${ageGroup}`} className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                            <span key={`age-${ageGroup}`} className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold text-emerald-800 border-b-2 border-emerald-700">
                                 <Users size={10} /> {ageGroup}
                                 <button onClick={() => setFilterAgeGroup(prev => prev.filter(v => v !== ageGroup))} className="ml-0.5 hover:text-emerald-950"><X size={10} /></button>
                             </span>
                         ))}
                         {filterGender.map(gender => (
-                            <span key={`gender-${gender}`} className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                            <span key={`gender-${gender}`} className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold text-emerald-800 border-b-2 border-emerald-700">
                                 <UserCheck size={10} /> {gender}
                                 <button onClick={() => setFilterGender(prev => prev.filter(v => v !== gender))} className="ml-0.5 hover:text-emerald-950"><X size={10} /></button>
                             </span>
                         ))}
                         {filterHousing.map(housing => (
-                            <span key={`housing-${housing}`} className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                            <span key={`housing-${housing}`} className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold text-emerald-800 border-b-2 border-emerald-700">
                                 <Home size={10} /> {housing}
                                 <button onClick={() => setFilterHousing(prev => prev.filter(v => v !== housing))} className="ml-0.5 hover:text-emerald-950"><X size={10} /></button>
                             </span>
@@ -1569,19 +1534,22 @@ export function AnalyticsSection() {
                 )}
             </div>
 
+            </details>
+
             {/* View Tabs */}
-            <div className="bg-white rounded-2xl border border-slate-100 p-1.5 sm:p-2 shadow-sm">
+            <div className="border-b border-slate-200">
                 <nav className="grid grid-cols-3 gap-1">
                     {VIEWS.map(view => {
                         const Icon = view.icon;
                         return (
                             <button
                                 key={view.id}
+                                aria-pressed={activeView === view.id}
                                 onClick={() => setActiveView(view.id)}
                                 className={cn(
-                                    "flex min-w-0 items-center justify-center gap-1 sm:gap-2 px-2 sm:px-6 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold transition-all",
+                                    "flex min-w-0 items-center justify-center gap-1 sm:gap-2 min-h-11 px-1 text-xs sm:text-sm font-semibold transition-colors",
                                     activeView === view.id
-                                        ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                                        ? "text-emerald-800 border-b-2 border-emerald-700"
                                         : "text-slate-500 hover:bg-slate-100"
                                 )}
                             >

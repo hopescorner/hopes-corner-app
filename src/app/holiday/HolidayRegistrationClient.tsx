@@ -13,7 +13,6 @@ import {
     Trash2,
     Globe,
     Gift,
-    Info,
     Download,
     FileText,
     CalendarDays,
@@ -1211,7 +1210,7 @@ export default function HolidayRegistrationClient() {
                                         <button
                                             type="button"
                                             onClick={() => downloadHolidayEventIcs(language, eventDate)}
-                                            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50"
+                                            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1 py-2 text-xs sm:text-sm font-semibold text-emerald-800 hover:bg-emerald-50"
                                         >
                                             <CalendarDays className="h-3.5 w-3.5" />
                                             {t.addToCalendarButton}
@@ -1260,15 +1259,15 @@ export default function HolidayRegistrationClient() {
     }
 
     return (
-        <div data-testid="holiday-registration-page" className="min-h-screen bg-slate-50 text-slate-900 px-4 py-6 sm:px-6 sm:py-10">
+        <div data-testid="holiday-registration-page" className="min-h-screen bg-slate-50 text-slate-900 px-4 py-3 sm:px-6 sm:py-6">
             <div className="mx-auto max-w-3xl space-y-5">
-                <div className="flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                     <AppLogo
                         width={155}
                         height={90}
-                        className="h-14 w-auto self-start sm:self-auto"
+                        className="h-11 w-auto sm:h-14"
                     />
-                    <div className="flex flex-wrap items-center gap-3">
+                    <div className="contents sm:flex sm:flex-wrap sm:items-center sm:gap-3">
                         <button
                             type="button"
                             onClick={openLookup}
@@ -1277,17 +1276,17 @@ export default function HolidayRegistrationClient() {
                             <Search className="h-3.5 w-3.5" />
                             {t.findTicketButton}
                         </button>
-                        <div className="flex items-center gap-2">
+                        <div className="flex max-sm:w-full items-center gap-2">
                             <Globe className="h-4 w-4 shrink-0 text-slate-500" />
                             <span className="sr-only">{t.languageLabel}</span>
-                            <div className="inline-flex rounded-lg border border-slate-300 bg-white p-1" aria-label={t.languageLabel}>
+                            <div className="inline-flex max-sm:flex-1 rounded-lg border border-slate-300 bg-white p-1" aria-label={t.languageLabel}>
                                 {(['en', 'es', 'zh'] as HolidayLanguage[]).map((lang) => (
                                     <button
                                         key={lang}
                                         type="button"
                                         onClick={() => setLanguage(lang)}
                                         aria-pressed={language === lang}
-                                        className={`min-h-11 whitespace-nowrap rounded-md px-2.5 py-2 text-xs font-semibold transition-colors sm:px-3 sm:text-sm ${language === lang
+                                        className={`min-h-11 flex-1 whitespace-nowrap rounded-md px-1.5 py-2 text-xs font-semibold transition-colors sm:px-3 sm:text-sm ${language === lang
                                             ? 'bg-emerald-700 text-white'
                                             : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                                             }`}
@@ -1300,24 +1299,20 @@ export default function HolidayRegistrationClient() {
                     </div>
                 </div>
 
-                <header className="rounded-2xl border border-slate-200 border-t-4 border-t-emerald-700 bg-white p-6 shadow-sm sm:p-8">
-                    <div className="flex items-center gap-2">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
-                            <Gift className="h-4 w-4" data-testid="holiday-gift-icon" />
-                        </span>
-                        <p className="text-sm font-semibold text-emerald-700">{t.registrationTitle}</p>
-                    </div>
-                    <h1 className="mt-3 max-w-2xl text-2xl font-bold leading-tight tracking-tight text-slate-950 sm:text-3xl">
-                        {t.programTitle}
+                <header className="staff-panel space-y-4 bg-white p-4 sm:p-6">
+                    <h1 className="flex items-start gap-3 text-2xl font-bold leading-tight tracking-tight text-green-950 sm:text-3xl">
+                        <Gift className="mt-1 size-6 shrink-0 text-emerald-700" aria-hidden="true" data-testid="holiday-gift-icon" />
+                        {t.registrationTitle}
                     </h1>
-                    <div className="mt-5 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
-                        <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
-                        <p className="leading-6">{t.registrationNotice}</p>
-                    </div>
-                </header>
-
-                {/* Helpful Instructions & How It Works */}
-                <section aria-labelledby="instructions-heading" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-4">
+                    <p className="text-base leading-relaxed text-slate-700">{t.registrationNotice}</p>
+                    <button type="button" className="min-h-12 w-full rounded-lg bg-emerald-700 px-5 py-3 font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+                        onClick={() => {
+                            const field = document.getElementById(parentNameId);
+                            field?.focus({ preventScroll: true });
+                            field?.scrollIntoView?.({ block: 'center' });
+                        }}>
+                        {t.startRegistration}
+                    </button>
                     <Image
                         src="/toy-drive-explainer.png"
                         alt={t.howItWorksImageAlt}
@@ -1328,15 +1323,8 @@ export default function HolidayRegistrationClient() {
                         className="h-auto w-full rounded-xl"
                         data-testid="how-it-works-illustration"
                     />
-                    <div className="flex items-center gap-2">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold">
-                            <Info className="h-3.5 w-3.5" />
-                        </span>
-                        <h2 id="instructions-heading" className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-900">
-                            {t.howItWorksTitle}
-                        </h2>
-                    </div>
-
+                    <details>
+                        <summary className="min-h-11 cursor-pointer py-2 font-semibold text-emerald-800">{t.howItWorksTitle}</summary>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3.5 space-y-1.5">
                             <div className="flex items-center gap-2">
@@ -1375,17 +1363,18 @@ export default function HolidayRegistrationClient() {
                         </div>
                     </div>
 
-                    <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3.5 space-y-2">
-                        <h3 className="text-[11px] font-bold text-emerald-950 uppercase tracking-wider">
+                    </details>
+                    <div className="border-t border-slate-200 pt-3 space-y-2">
+                        <h3 className="text-sm font-semibold text-slate-900">
                             {t.guidelinesTitle}
                         </h3>
-                        <ul className="text-xs text-emerald-900/90 space-y-1 list-disc pl-4 leading-relaxed">
+                        <ul className="text-sm text-slate-600 space-y-1 list-disc pl-4 leading-relaxed">
                             <li>{t.guidelineScreenshot}</li>
                             <li>{t.guidelineArrival}</li>
                             <li>{t.guidelineHousehold}</li>
                         </ul>
                     </div>
-                </section>
+                </header>
 
                 <form onSubmit={handleSubmit} className="space-y-5" noValidate>
                     <div className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
@@ -1408,7 +1397,7 @@ export default function HolidayRegistrationClient() {
                         </div>
                     )}
 
-                    <section className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                    <section className="space-y-6 staff-panel bg-white p-4 sm:p-6">
                         <div className="border-b border-slate-200 pb-4">
                             <h2 className="text-xl font-semibold text-slate-950">{t.parentSectionTitle}</h2>
                         </div>
@@ -1550,7 +1539,7 @@ export default function HolidayRegistrationClient() {
                         </fieldset>
                     </section>
 
-                    <section className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                    <section className="space-y-6 staff-panel bg-white p-4 sm:p-6">
                         <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
                             <div>
                                 <h2 className="text-xl font-semibold text-slate-950">{t.childSectionTitle}</h2>

@@ -178,7 +178,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     return (
         <div className="min-h-screen staff-workspace flex flex-col pb-[var(--bottom-nav-height)] md:pb-0">
             {/* Header */}
-            <header className="bg-green-950 text-white shadow-lg">
+            <header className="bg-green-950 text-white shadow-sm">
                 <div className="container mx-auto px-4">
                     <div className="flex h-16 items-center gap-3 md:h-20 short:h-14">
                         {/* Left Zone: Brand */}

@@ -349,7 +349,7 @@ export function LaundrySection() {
     }, [visibleLegacyLaundry, updateLaundryStatus, getGuestNameDetails]);
 
     return (
-        <div className="space-y-4 md:space-y-8">
+        <div className="space-y-3">
             {/* Historical Data Warning Banner */}
             {isViewingPast && (
                 <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex items-center gap-3">
@@ -364,18 +364,14 @@ export function LaundrySection() {
                 </div>
             )}
 
-            <div>
-                <h2 className="text-xl font-extrabold text-slate-900 flex items-center gap-3">
-                    <WashingMachine className="text-emerald-600" />
-                    {viewMode === 'list' ? 'Laundry Overview' : 'On-site Laundry - Kanban Board'}
-                </h2>
-                <p className="text-sm text-slate-600 font-medium">
-                    {isViewingPast ? 'Historical view - status updates disabled' : viewMode === 'list' ? 'Use the next-step buttons to update loads' : 'Drag and drop cards between columns to update status'}
-                </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="staff-title">Laundry</h2>
+                <ServiceDayNote date={selectedDate} serviceType="laundry" />
             </div>
+            {isViewingPast && <p className="text-sm text-amber-800">Historical view - status updates disabled</p>}
 
-            <div data-testid="laundry-toolbar" className="staff-panel relative z-20 space-y-2 bg-white p-2 md:sticky md:top-0 short:static">
-                <div className="flex flex-wrap items-center justify-around gap-2 md:justify-between md:rounded-xl md:border md:border-slate-200 md:p-2">
+            <div data-testid="laundry-toolbar" className="staff-panel relative z-20 space-y-3 bg-white p-3 md:sticky md:top-0 short:static">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2 flex-wrap empty:hidden">
                         {/* Date Picker for time travel */}
                         <ServiceDatePicker
@@ -394,22 +390,27 @@ export function LaundrySection() {
                                 Manage Slots
                             </button>
                         )}
-                        <div className="flex bg-slate-100 p-1 rounded-lg">
+                        <div role="group" aria-label="Laundry layout" className="flex rounded-lg bg-slate-100 p-1">
+                            <button type="button" onClick={() => setViewMode('auto')} aria-pressed={viewPreference === 'auto'}
+                                title="Auto layout" aria-label="Auto layout"
+                                className="min-h-11 min-w-11 rounded-md px-2 text-sm font-medium text-slate-600 aria-pressed:bg-white aria-pressed:text-emerald-800 aria-pressed:shadow-sm">
+                                Auto
+                            </button>
                             <button
-                                onClick={() => setViewMode('kanban')}
+                                aria-pressed={viewPreference === 'kanban'} onClick={() => setViewMode('kanban')}
                                 className={cn(
                                     "min-h-11 min-w-11 flex items-center justify-center p-2 rounded-md transition-all",
-                                    viewMode === 'kanban' ? "bg-white shadow text-emerald-600" : "text-slate-500 hover:text-slate-700"
+                                    viewPreference === 'kanban' ? "bg-white shadow-sm text-emerald-700" : "text-slate-500 hover:text-slate-700"
                                 )}
                                 title="Kanban View"
                             >
                                 <LayoutGrid size={16} />
                             </button>
                             <button
-                                onClick={() => setViewMode('list')}
+                                aria-pressed={viewPreference === 'list'} onClick={() => setViewMode('list')}
                                 className={cn(
                                     "min-h-11 min-w-11 flex items-center justify-center p-2 rounded-md transition-all",
-                                    viewMode === 'list' ? "bg-white shadow text-emerald-600" : "text-slate-500 hover:text-slate-700"
+                                    viewPreference === 'list' ? "bg-white shadow-sm text-emerald-700" : "text-slate-500 hover:text-slate-700"
                                 )}
                                 title="List View"
                             >
@@ -422,10 +423,10 @@ export function LaundrySection() {
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 md:gap-3 md:rounded-xl md:border md:border-slate-200 md:p-3">
+                <div className="flex flex-wrap items-center gap-2 md:gap-3">
                     <label className="w-full min-w-0 text-sm font-medium text-slate-700 md:min-w-48 md:flex-1">
-                        <span className="max-md:sr-only">Find laundry</span>
-                        <span className="relative flex items-center md:mt-1">
+                        <span className="sr-only">Find laundry</span>
+                        <span className="relative flex items-center">
                             <Search aria-hidden="true" size={20} className="pointer-events-none absolute left-3 text-slate-500" />
                             <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Guest name or bag number" className="staff-search" />
                         </span>
@@ -433,7 +434,6 @@ export function LaundrySection() {
                     <button type="button" aria-pressed={readyOnly} onClick={() => setReadyOnly(!readyOnly)} className={cn("min-h-11 grow rounded-lg border px-2 text-sm font-bold md:grow-0 md:px-3", readyOnly ? "bg-emerald-700 text-white border-emerald-700" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50")}>Ready for pickup ({readyCount})</button>
                     {(search || readyOnly) && <button type="button" onClick={() => { setSearch(''); setReadyOnly(false); }} className="min-h-11 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700">Clear filters</button>}
                     {viewMode === 'kanban' && !query && <button type="button" aria-pressed={showPickedUp} onClick={() => setShowPickedUp(!showPickedUp)} className="min-h-11 min-w-11 rounded-lg border px-4 text-base font-medium">{showPickedUp ? 'Hide picked up' : 'Show picked up'}</button>}
-                    <button type="button" onClick={() => setViewMode('auto')} aria-pressed={viewPreference === 'auto'} className="min-h-11 grow rounded-lg border border-slate-300 px-2 text-sm font-medium text-slate-700 aria-pressed:bg-slate-100 md:grow-0 md:px-4">Auto layout</button>
                 </div>
 
             </div>
@@ -559,7 +559,6 @@ export function LaundrySection() {
 
             {/* On-site Laundry Kanban */}
             <div className="space-y-4">
-                <ServiceDayNote date={selectedDate} serviceType="laundry" />
 
                 {query && !visibleLaundry.length && !visibleLegacyLaundry.length && (
                     <p role="status" className="rounded-xl border border-slate-200 bg-white p-6 text-center font-medium text-slate-700">No matching laundry bookings</p>

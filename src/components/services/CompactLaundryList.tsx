@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState, useCallback, memo } from "react";
-import { WashingMachine, Clock, CheckCircle, Package, Wind, Truck, ChevronDown, ChevronUp, Eye, ChevronRight, Loader2, Pencil, Save, X } from "lucide-react";
+import { WashingMachine, Clock, CheckCircle, Package, Wind, Truck, ChevronDown, ChevronUp, ChevronRight, Loader2, Pencil, Save, X } from "lucide-react";
 import { getGuestsMap } from '@/lib/utils/guestLookup';
 import { useServicesStore, type LaundryRecord } from '@/stores/useServicesStore';
 import { useGuestsStore } from '@/stores/useGuestsStore';
@@ -504,44 +504,17 @@ const CompactLaundryList = memo(({ records, viewDate = null, onGuestClick, readO
     if (laundryData.total === 0) {
         if (records && search) return null;
         return (
-            <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
-                <div className="flex items-center gap-2 mb-3">
-                    <WashingMachine size={18} className="text-emerald-600" />
-                    <h3 className="font-semibold text-slate-900 text-sm">
-                        Laundry {isViewingPastDate ? `(${dateLabel})` : "Today"}
-                    </h3>
-                    <span className="text-xs text-slate-600 ml-auto flex items-center gap-1">
-                        <Eye size={12} /> Quick View
-                    </span>
-                </div>
-                <p className="text-sm text-slate-600 text-center py-4">
-                    No laundry bookings for {dateLabel.toLowerCase()}
-                </p>
-            </div>
+            <p className="py-6 text-center text-sm text-slate-600">
+                No laundry bookings for {dateLabel.toLowerCase()}
+            </p>
         );
     }
 
     return (
-        <div className="@container overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            {/* Header */}
-            <div className="bg-gradient-to-r from-emerald-50/60 to-white px-4 py-3 border-b border-slate-100">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                        <WashingMachine size={18} className="text-emerald-600" />
-                        <h3 className="font-semibold text-slate-900 text-sm">
-                            {isViewingPastDate ? `Laundry (${dateLabel})` : "All Laundry (Today)"}
-                        </h3>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-3">
-                        <span className="hidden text-xs text-slate-600 @2xl:flex items-center gap-1">
-                            <Eye size={12} /> Quick View
-                        </span>
-                        <span className="text-xs font-medium bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">
-                            {laundryData.total} total
-                        </span>
-                    </div>
-                </div>
-            </div>
+        <div className="@container staff-panel overflow-hidden bg-white">
+            <h3 className="border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-700">
+                {laundryData.total} {laundryData.total === 1 ? 'load' : 'loads'}{isViewingPastDate && ` · ${dateLabel}`}
+            </h3>
 
             {/* On-site List */}
             {(laundryData.onsiteActive.length > 0 || laundryData.onsiteDone.length > 0) && (

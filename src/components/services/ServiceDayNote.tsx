@@ -13,30 +13,9 @@ interface ServiceDayNoteProps {
 }
 
 const SERVICE_NOTE_CONFIG = {
-    meals: {
-        label: 'Meal',
-        ariaLabel: 'meal',
-        accent: 'text-orange-700',
-        background: 'bg-orange-50',
-        border: 'border-orange-200',
-        button: 'text-orange-700 hover:bg-orange-100',
-    },
-    showers: {
-        label: 'Shower',
-        ariaLabel: 'shower',
-        accent: 'text-sky-700',
-        background: 'bg-sky-50',
-        border: 'border-sky-200',
-        button: 'text-sky-700 hover:bg-sky-100',
-    },
-    laundry: {
-        label: 'Laundry',
-        ariaLabel: 'laundry',
-        accent: 'text-emerald-800',
-        background: 'bg-emerald-50',
-        border: 'border-emerald-200',
-        button: 'text-emerald-800 hover:bg-emerald-100',
-    },
+    meals: { label: 'Meal', ariaLabel: 'meal' },
+    showers: { label: 'Shower', ariaLabel: 'shower' },
+    laundry: { label: 'Laundry', ariaLabel: 'laundry' },
 } as const;
 
 const formatNoteDate = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString('en-US', {
@@ -63,35 +42,22 @@ export function ServiceDayNote({ date, serviceType }: ServiceDayNoteProps) {
 
     if (!note) {
         return (
-            <div className={cn('flex items-center justify-between gap-3 rounded-xl border border-dashed px-4 py-3', config.border, config.background)}>
-                <div className="flex min-w-0 items-center gap-3">
-                    <StickyNote size={18} className={config.accent} />
-                    <div>
-                        <p className={cn('text-sm font-bold', config.accent)}>No {config.label.toLowerCase()} note</p>
-                        <p className="text-xs text-slate-500">Add context for {formatNoteDate(date)}.</p>
-                    </div>
-                </div>
-                <button
-                    type="button"
-                    aria-label={`Add ${config.ariaLabel} note`}
-                    onClick={() => openNoteModal(date, serviceType)}
-                    className={cn('flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-colors', config.button)}
-                >
-                    <Plus size={14} />
-                    Add note
-                </button>
-            </div>
+            <button type="button" aria-label={`Add ${config.ariaLabel} note`}
+                onClick={() => openNoteModal(date, serviceType)}
+                className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium text-emerald-800 hover:bg-emerald-50">
+                <Plus size={16} aria-hidden="true" /> Add note
+            </button>
         );
     }
 
     return (
-        <div className={cn('rounded-xl border px-4 py-3', config.border, config.background)}>
+        <div className="w-full rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
             <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-start gap-3">
-                    <StickyNote size={18} className={cn('mt-0.5 shrink-0', config.accent)} />
+                    <StickyNote size={18} className={cn('mt-0.5 shrink-0', 'text-emerald-900')} />
                     <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                            <p className={cn('text-sm font-bold', config.accent)}>{config.label} note</p>
+                            <p className={cn('text-sm font-bold', 'text-emerald-900')}>{config.label} note</p>
                             {note.noteEndDate && (
                                 <span className="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-semibold text-slate-500">
                                     {formatNoteDate(note.noteDate)} – {formatNoteDate(note.noteEndDate)}
@@ -105,7 +71,7 @@ export function ServiceDayNote({ date, serviceType }: ServiceDayNoteProps) {
                     type="button"
                     aria-label={`Edit ${config.ariaLabel} note`}
                     onClick={() => openNoteModal(note.noteDate, serviceType)}
-                    className={cn('flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-colors', config.button)}
+                    className={cn('flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-colors', 'text-emerald-800 hover:bg-emerald-100 min-h-11')}
                 >
                     <Pencil size={13} />
                     Edit

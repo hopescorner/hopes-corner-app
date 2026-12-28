@@ -51,8 +51,6 @@ const CardContent = ({ stats, nextSlotLabel, type, canNavigate }: CardContentPro
     const isShower = type === 'shower';
     const Icon = isShower ? ShowerHead : WashingMachine;
     const label = isShower ? 'Showers' : 'Laundry';
-    const colorClass = isShower ? 'blue' : 'purple';
-    const booked = isShower ? stats.booked : stats.onsiteBooked;
     const available = isShower ? stats.available : stats.onsiteAvailable;
     const previous = useRef(available);
     const availability = useRef<HTMLDivElement>(null);
@@ -65,67 +63,28 @@ const CardContent = ({ stats, nextSlotLabel, type, canNavigate }: CardContentPro
         }
         previous.current = available;
     }, [available]);
-    const fillPct = stats.totalCapacity > 0
-        ? Math.min(100, Math.round((booked / stats.totalCapacity) * 100))
-        : 100;
-
     return (
-        <>
-            <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                    <div className={`p-2 rounded-lg ${stats.isFull ? 'bg-red-100 text-red-600' : `bg-${colorClass}-100 text-${colorClass}-600`}`}>
-                        <Icon size={18} />
-                    </div>
-                    <span className="font-bold text-slate-900 text-sm">{label}</span>
-                </div>
-                <div className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${stats.isFull
-                    ? 'bg-red-100 text-red-700 border border-red-200'
-                    : 'bg-emerald-100 text-emerald-700 border border-emerald-200'
-                    }`}>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <div className="flex items-center gap-2">
+                <Icon size={18} className="text-emerald-700" aria-hidden="true" />
+                <span className="font-semibold text-slate-900">{label}</span>
+                <span className={cn('text-xs font-semibold', stats.isOver ? 'text-slate-600' : stats.isFull ? 'text-amber-800' : 'text-emerald-700')}>
                     {stats.isOver ? 'CLOSED' : stats.isFull ? 'FULL' : 'OPEN'}
-                </div>
+                </span>
             </div>
-
-            <div ref={availability} className="bg-white/80 rounded-lg p-3 border border-slate-100 shadow-sm">
-                <div className="flex items-center justify-between">
-                    <span className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">
-                        {isShower ? (stats.available > 0 ? 'Available' : 'Waitlist') : 'Available'}
-                    </span>
-                    <span className={`text-2xl font-extrabold ${isShower
-                            ? (stats.available > 0 ? 'text-emerald-700' : 'text-amber-600')
-                            : (stats.onsiteAvailable > 0 ? 'text-emerald-700' : 'text-slate-400')
-                        }`}>
-                        {isShower
-                            ? (stats.available > 0 ? stats.available : stats.waitlisted)
-                            : stats.onsiteAvailable
-                        }
-                    </span>
-                </div>
-                <div className="mt-2 flex items-center gap-2">
-                    <div className="h-1.5 flex-1 bg-slate-100 rounded-full overflow-hidden">
-                        <div
-                            className={cn(
-                                'h-full rounded-full transition-all duration-500',
-                                stats.isFull ? 'bg-red-400' : stats.isNearlyFull ? 'bg-amber-400' : 'bg-emerald-400'
-                            )}
-                            style={{ width: `${fillPct}%` }}
-                        />
-                    </div>
-                    <span className="text-[10px] font-semibold text-slate-600 whitespace-nowrap tabular-nums">
-                        {booked} of {stats.totalCapacity} booked
-                    </span>
-                </div>
+            <div ref={availability} className="ml-auto flex items-baseline gap-2 text-sm text-slate-600">
+                <span>{isShower && !available ? 'Waitlist' : 'Available'}</span>
+                <strong className="font-metric text-lg text-slate-900">{isShower && !available ? stats.waitlisted : available}</strong>
             </div>
-            <div className="mt-2 flex items-center justify-between">
-                <p className="text-xs text-slate-500 font-medium">{nextSlotLabel}</p>
+            <div className="flex w-full justify-between text-sm text-slate-600">
+                <span>{nextSlotLabel}</span>
                 {canNavigate && !stats.isFull && (
-                    <span className="inline-flex items-center gap-0.5 text-xs font-bold text-emerald-700">
-                        Book
-                        <ArrowRight size={12} strokeWidth={2.5} />
+                    <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                        Book <ArrowRight size={15} aria-hidden="true" />
                     </span>
                 )}
             </div>
-        </>
+        </div>
     );
 };
 
@@ -290,55 +249,22 @@ export function ServiceStatusOverview({ onShowerClick, onLaundryClick }: Service
     const role = session?.user?.role as UserRole;
     const canNavigate = role === 'admin' || role === 'staff';
 
-    const cardBaseClasses = "block w-full rounded-xl border p-4 transition-all duration-200 hover:shadow-md active:scale-[0.98] text-left";
+    const services = [
+        { type: 'shower', stats: showerStats, nextSlotLabel: nextShowerSlotLabel, href: '/services?tab=showers' },
+        { type: 'laundry', stats: laundryStats, nextSlotLabel: nextLaundrySlotLabel, href: '/services?tab=laundry' },
+    ] as const;
 
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Shower Status */}
-            {canNavigate ? (
-                <Link
-                    href="/services?tab=showers"
-                    prefetch={false}
-                    className={`${cardBaseClasses} cursor-pointer ${showerStats.isFull
-                        ? 'bg-red-50/50 border-red-200 hover:bg-red-50'
-                        : 'bg-blue-50/30 border-blue-100 hover:bg-blue-50/50'
-                        }`}
-                >
-                    <CardContent stats={showerStats} nextSlotLabel={nextShowerSlotLabel} type="shower" canNavigate={canNavigate} />
+        <div className="staff-panel grid divide-y divide-slate-200 bg-white sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+            {services.map(({ href, ...props }) => canNavigate ? (
+                <Link key={href} href={href} prefetch={false} className="focus-visible:-outline-offset-2 px-4 py-3 transition-colors hover:bg-emerald-50">
+                    <CardContent {...props} canNavigate />
                 </Link>
             ) : (
-                <div
-                    className={`${cardBaseClasses} cursor-default ${showerStats.isFull
-                        ? 'bg-red-50/50 border-red-200'
-                        : 'bg-blue-50/30 border-blue-100'
-                        }`}
-                >
-                    <CardContent stats={showerStats} nextSlotLabel={nextShowerSlotLabel} type="shower" canNavigate={canNavigate} />
+                <div key={href} className="px-4 py-3">
+                    <CardContent {...props} canNavigate={false} />
                 </div>
-            )}
-
-            {/* Laundry Status */}
-            {canNavigate ? (
-                <Link
-                    href="/services?tab=laundry"
-                    prefetch={false}
-                    className={`${cardBaseClasses} cursor-pointer ${laundryStats.isFull
-                        ? 'bg-red-50/50 border-red-200 hover:bg-red-50'
-                        : 'bg-emerald-50/30 border-emerald-100 hover:bg-emerald-50/50'
-                        }`}
-                >
-                    <CardContent stats={laundryStats} nextSlotLabel={nextLaundrySlotLabel} type="laundry" canNavigate={canNavigate} />
-                </Link>
-            ) : (
-                <div
-                    className={`${cardBaseClasses} cursor-default ${laundryStats.isFull
-                        ? 'bg-red-50/50 border-red-200'
-                        : 'bg-emerald-50/30 border-emerald-100'
-                        }`}
-                >
-                    <CardContent stats={laundryStats} nextSlotLabel={nextLaundrySlotLabel} type="laundry" canNavigate={canNavigate} />
-                </div>
-            )}
+            ))}
         </div>
     );
 }

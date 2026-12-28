@@ -2,16 +2,12 @@ import { test, expect } from '@playwright/experimental-ct-react';
 import { KeyboardShortcutsBar } from './KeyboardShortcutsBar';
 
 test.describe('KeyboardShortcutsBar', () => {
-  test('shows only essentials by default', async ({ mount }) => {
+  test('keeps the help button visible and hints collapsed', async ({ mount }) => {
     const component = await mount(<KeyboardShortcutsBar />);
     // Scoped to the desktop bar (mobile row removed — no physical keyboard).
     const desktopBar = component.locator('#all-keyboard-shortcuts');
 
-    await expect(desktopBar).toContainText('Ctrl+K');
-    await expect(desktopBar).toContainText('Search');
-    await expect(desktopBar).toContainText('Log meals');
-    await expect(desktopBar).toContainText('Esc');
-    await expect(desktopBar).toContainText('Clear');
+    await expect(desktopBar).not.toContainText('Ctrl+K');
     await expect(desktopBar).toContainText('All shortcuts');
     // Secondary hints stay hidden until expanded
     await expect(desktopBar).not.toContainText('Shower');
@@ -37,7 +33,7 @@ test.describe('KeyboardShortcutsBar', () => {
     await expect(component).toContainText('Fewer shortcuts');
   });
 
-  test('toggles back to essentials', async ({ mount }) => {
+  test('collapses all shortcut hints', async ({ mount }) => {
     const component = await mount(<KeyboardShortcutsBar />);
     const desktopBar = component.locator('#all-keyboard-shortcuts');
 
@@ -52,16 +48,14 @@ test.describe('KeyboardShortcutsBar', () => {
   test('renders kbd elements for all shortcuts when expanded', async ({ mount }) => {
     const component = await mount(<KeyboardShortcutsBar />);
 
-    // Collapsed: 3 essentials (Ctrl+K, 1, 2, Esc = 4 kbd) + "?" = 5 desktop.
-    // Mobile row removed — shortcuts require a physical keyboard.
     const collapsedKbds = await component.locator('kbd').count();
-    expect(collapsedKbds).toBe(5);
+    expect(collapsedKbds).toBe(1);
 
     await component.getByRole('button', { name: /All shortcuts/ }).click();
 
-    // Expanded: 11 shortcut kbds + "?" = 12
+    // Expanded: 12 shortcut kbds + "?" = 13
     const expandedKbds = await component.locator('kbd').count();
-    expect(expandedKbds).toBe(12);
+    expect(expandedKbds).toBe(13);
   });
 
   test('accepts custom className', async ({ mount }) => {

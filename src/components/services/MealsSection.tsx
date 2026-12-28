@@ -25,7 +25,6 @@ import {
     CheckSquare,
     Square,
     Pencil,
-    Zap,
     UserPlus,
 } from 'lucide-react';
 import { useMealsStore } from '@/stores/useMealsStore';
@@ -38,7 +37,6 @@ import { MealServiceTimer } from '@/components/checkin/MealServiceTimer';
 import { MAX_BASE_MEALS_PER_DAY } from '@/lib/constants/constants';
 import toast from 'react-hot-toast';
 import { useShallow } from 'zustand/react/shallow';
-import { HandshakeIcon } from '@/components/icons/HandshakeIcon';
 import { ServiceDayNote } from './ServiceDayNote';
 import { ServiceDatePicker } from './ServiceDatePicker';
 import { AddFamilyMembersModal } from '@/components/modals/AddFamilyMembersModal';
@@ -468,14 +466,14 @@ const proxyPickerIds = new Set<string>();
     // Composition of the day's served meals, rendered as lightweight CSS bars
     // (no chart library on this hot path).
     const serviceMix = useMemo(() => {
-        const items: { label: string; value: number; icon: IconComponentType; iconClass: string; barClass: string }[] = [
-            { label: 'Guest', value: dayMetrics.guestCount, icon: Users, iconClass: 'bg-blue-50 text-blue-600', barClass: 'bg-blue-500' },
-            { label: 'Extra', value: dayMetrics.extraCount, icon: Plus, iconClass: 'bg-orange-50 text-orange-600', barClass: 'bg-orange-500' },
-            { label: 'RV', value: dayMetrics.rvCount, icon: Truck, iconClass: 'bg-slate-100 text-slate-700', barClass: 'bg-slate-600' },
-            { label: 'Day Worker', value: dayMetrics.dayWorkerCount, icon: Building2, iconClass: 'bg-sky-50 text-sky-600', barClass: 'bg-sky-500' },
-            { label: 'Shelter', value: dayMetrics.shelterCount, icon: Home, iconClass: 'bg-amber-50 text-amber-600', barClass: 'bg-amber-500' },
-            { label: 'United Effort', value: dayMetrics.ueCount, icon: HandHeart, iconClass: 'bg-rose-50 text-rose-600', barClass: 'bg-rose-500' },
-            { label: 'Family', value: dayMetrics.familyCount, icon: Heart, iconClass: 'bg-teal-50 text-teal-600', barClass: 'bg-teal-500' },
+        const items: { label: string; value: number; icon: IconComponentType }[] = [
+            { label: 'Guest', value: dayMetrics.guestCount, icon: Users },
+            { label: 'Extra', value: dayMetrics.extraCount, icon: Plus },
+            { label: 'RV', value: dayMetrics.rvCount, icon: Truck },
+            { label: 'Day Worker', value: dayMetrics.dayWorkerCount, icon: Building2 },
+            { label: 'Shelter', value: dayMetrics.shelterCount, icon: Home },
+            { label: 'United Effort', value: dayMetrics.ueCount, icon: HandHeart },
+            { label: 'Family', value: dayMetrics.familyCount, icon: Heart },
         ];
         const max = Math.max(1, ...items.map((i) => i.value));
         return { items, max };
@@ -845,19 +843,11 @@ const proxyPickerIds = new Set<string>();
 
 
     return (
-        <div className="space-y-6">
-            {/* Toolbar: title, date navigation, service timer, add button */}
-            <div data-testid="meals-toolbar" className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                <div className="flex items-center gap-3 min-w-0">
-                    <div className="p-2.5 bg-emerald-50 rounded-xl text-emerald-600 shrink-0">
-                        <Utensils size={22} />
-                    </div>
-                    <div className="min-w-0">
-                        <h2 className="text-lg font-bold text-slate-900 tracking-tight truncate">Daily Meal Logs</h2>
-                        <p className="text-xs text-slate-500 font-medium">Service Distribution Tracker</p>
-                    </div>
+        <div className="space-y-3">
+            <div data-testid="meals-toolbar" className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-3">
+                    <h2 className="staff-title">Meals</h2>
                 </div>
-
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
                     {/* Date navigation (one set of day arrows + compact calendar popup trigger) */}
                     <div data-testid="meals-date-nav" className="flex max-w-full items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
@@ -874,7 +864,7 @@ const proxyPickerIds = new Set<string>();
                                 "text-[11px] font-bold mt-0.5 whitespace-nowrap",
                                 isToday ? 'text-emerald-600' : 'text-slate-400'
                             )}>
-                                {isToday ? 'Active Service Day' : 'Archived Records'}
+                                {isToday ? 'Today' : 'Archived Records'}
                             </p>
                         </div>
                         <button
@@ -912,50 +902,39 @@ const proxyPickerIds = new Set<string>();
                 </div>
             </div>
 
-            <ServiceDayNote date={selectedDate} serviceType="meals" />
-
-            {/* Meal Automation - slim one-line control */}
-            <div className="bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                    <div className={cn(
-                        "p-2 rounded-lg shrink-0",
-                        autoMealAdditionsEnabled ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'
-                    )}>
-                        <Zap size={16} />
-                    </div>
-                    <div className="min-w-0">
-                        <p className="text-sm font-bold text-slate-900">Meal Automation</p>
-                        <p className="text-xs text-slate-500">Automatic RV, lunch bag, and day worker additions. Turn off to pause auto-added lunch bags on guest meal entry.</p>
-                    </div>
-                </div>
-                <div className="flex items-center gap-3 sm:shrink-0">
-                    <span className={cn(
-                        "text-[11px] font-bold uppercase tracking-wider",
-                        autoMealAdditionsEnabled ? 'text-emerald-700' : 'text-amber-700'
-                    )}>
-                        {isSavingAutoMealAdditions ? 'Saving' : autoMealAdditionsEnabled ? 'Enabled' : 'Paused'}
-                    </span>
-                    <button
-                        type="button"
-                        role="switch"
-                        aria-checked={autoMealAdditionsEnabled}
-                        aria-label="Automatic RV, lunch bag, and day worker additions"
-                        disabled={isSavingAutoMealAdditions}
-                        onClick={handleToggleAutoMealAdditions}
-                        className={cn(
-                            "relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors",
-                            isSavingAutoMealAdditions ? 'cursor-wait opacity-70' : 'cursor-pointer',
-                            autoMealAdditionsEnabled ? 'bg-emerald-500' : 'bg-amber-400'
-                        )}
-                    >
-                        <span
+            <div className="flex flex-wrap items-start justify-between gap-2">
+                <ServiceDayNote date={selectedDate} serviceType="meals" />
+                <details className="max-w-full text-sm text-slate-700">
+                    <summary className="min-h-11 rounded-lg px-2 py-3 hover:bg-slate-100">
+                        <span className="font-medium">Meal Automation</span>
+                        <span className={cn('ml-2', autoMealAdditionsEnabled ? 'text-emerald-700' : 'text-amber-800')}>
+                            {isSavingAutoMealAdditions ? 'Saving' : autoMealAdditionsEnabled ? 'Enabled' : 'Paused'}
+                        </span>
+                    </summary>
+                    <div className="staff-panel flex max-w-md items-center gap-4 bg-white p-3">
+                        <p>Automatic RV, lunch bag, and day worker additions. Turn off to pause auto-added lunch bags on guest meal entry.</p>
+                        <button
+                            type="button"
+                            role="switch"
+                            aria-checked={autoMealAdditionsEnabled}
+                            aria-label="Automatic RV, lunch bag, and day worker additions"
+                            disabled={isSavingAutoMealAdditions}
+                            onClick={handleToggleAutoMealAdditions}
                             className={cn(
-                                "pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-lg ring-0 transition-transform",
-                                autoMealAdditionsEnabled ? 'translate-x-5' : 'translate-x-0'
+                                "relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors",
+                                isSavingAutoMealAdditions ? 'cursor-wait opacity-70' : 'cursor-pointer',
+                                autoMealAdditionsEnabled ? 'bg-emerald-500' : 'bg-amber-400'
                             )}
-                        />
-                    </button>
-                </div>
+                        >
+                            <span
+                                className={cn(
+                                    "pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-lg ring-0 transition-transform",
+                                    autoMealAdditionsEnabled ? 'translate-x-5' : 'translate-x-0'
+                                )}
+                            />
+                        </button>
+                    </div>
+                </details>
             </div>
             {/* Quick Add Panel */}
             <AnimatePresence>
@@ -1576,50 +1555,32 @@ const proxyPickerIds = new Set<string>();
                 )}
             </AnimatePresence>
 
-            {/* Service Summary */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-5">
-                <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
-                    <StatCard label="Total Meals" value={dayMetrics.total} color="emerald" icon={Utensils} />
-                    <StatCard label="Guests Served" value={dayMetrics.uniqueGuests} color="purple" icon={User} />
-                    <StatCard label="Guest Meals" value={dayMetrics.guestCount} color="blue" icon={Users} />
-                    <StatCard label="Family Meals" value={dayMetrics.familyCount} color="teal" icon={Heart} />
-                    <StatCard label="Proxy Pickups" value={dayMetrics.proxyPickups} color="indigo" icon={HandshakeIcon} />
-                    <StatCard label="Lunch Bags" value={dayMetrics.lunchBagCount} color="amber" icon={Package} />
-                </div>
+            <section aria-label="Meal summary" className="staff-panel bg-white px-4 sm:px-5">
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-3 py-4 sm:grid-cols-3 lg:grid-cols-6">
+                    {[
+                        ['Total Meals', dayMetrics.total],
+                        ['Guests Served', dayMetrics.uniqueGuests],
+                        ['Guest Meals', dayMetrics.guestCount],
+                        ['Family Meals', dayMetrics.familyCount],
+                        ['Proxy Pickups', dayMetrics.proxyPickups],
+                        ['Lunch Bags', dayMetrics.lunchBagCount],
+                    ].map(([label, value]) => (
+                        <div key={label} className="flex flex-col justify-between">
+                            <dt className="text-sm text-slate-600">{label}</dt>
+                            <dd className="font-metric text-2xl font-semibold text-slate-900">{value.toLocaleString()}</dd>
+                        </div>
+                    ))}
+                </dl>
 
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                    {/* Proxy pickups: headline metrics plus who picked up for whom */}
-                    <div className="rounded-2xl border border-slate-200 bg-white p-4">
-                        <div className="flex flex-col gap-3">
-                            <div>
-                                <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-                                    <span className="w-2 h-2 rounded-full bg-emerald-600" aria-hidden />
-                                    Proxy Pickup Activity
-                                </p>
-                                {dayMetrics.proxyPickups > 0 ? (
-                                    <>
-                                        <p className="mt-1 text-xl font-bold tracking-tight text-emerald-800">
-                                            {dayMetrics.proxyPickerCount.toLocaleString()} {dayMetrics.proxyPickerCount === 1 ? 'person' : 'people'} picked up {dayMetrics.proxyPickups.toLocaleString()} meal{dayMetrics.proxyPickups === 1 ? '' : 's'} for others
-                                        </p>
-                                        <p className="mt-1 text-xs font-medium text-slate-500">
-                                            {dayMetrics.proxyPickerSelfMeals.toLocaleString()} meal{dayMetrics.proxyPickerSelfMeals === 1 ? '' : 's'} also collected for themselves · {dayMetrics.proxyPickupPercent}% of guest meals.
-                                        </p>
-                                    </>
-                                ) : mealsDataIsLoaded ? (
-                                    <p className="mt-1 text-xl font-bold tracking-tight text-slate-800">
-                                        No proxy pickups logged for this date.
-                                    </p>
-                                ) : (
-                                    <p className="mt-1 text-xl font-bold tracking-tight text-slate-600 animate-pulse">
-                                        Loading pickup activity…
-                                    </p>
-                                )}
-                            </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center">
-                                <CompactStat label="Proxy Pickers" value={dayMetrics.proxyPickerCount} color="emerald" icon={Users} />
-                                <CompactStat label="Self Meals" value={dayMetrics.proxyPickerSelfMeals} color="teal" icon={User} />
-                                <CompactStat label="Collective Pickups" value={dayMetrics.proxyPickups} color="emerald" icon={HandshakeIcon} />
-                            </div>
+                <div className="divide-y divide-slate-200 border-t border-slate-200">
+                    {dayMetrics.proxyPickups > 0 ? (
+                        <details>
+                            <summary className="min-h-11 py-3 text-sm font-medium text-slate-800">
+                                {dayMetrics.proxyPickerCount.toLocaleString()} {dayMetrics.proxyPickerCount === 1 ? 'person' : 'people'} picked up {dayMetrics.proxyPickups.toLocaleString()} meal{dayMetrics.proxyPickups === 1 ? '' : 's'} for others
+                            </summary>
+                            <p className="mb-2 text-sm text-slate-600">
+                                {dayMetrics.proxyPickerSelfMeals.toLocaleString()} meal{dayMetrics.proxyPickerSelfMeals === 1 ? '' : 's'} also collected for themselves · {dayMetrics.proxyPickupPercent}% of guest meals.
+                            </p>
                             {proxyPickupDetail.length > 0 && (
                                 <div className="rounded-xl border border-slate-200 bg-slate-50/60 divide-y divide-slate-100 max-h-56 overflow-y-auto">
                                     {proxyPickupDetail.map((pickup) => (
@@ -1641,36 +1602,16 @@ const proxyPickerIds = new Set<string>();
                                     ))}
                                 </div>
                             )}
-                        </div>
-                    </div>
-
-                    {/* Lunch bags: per-guest assignment with times */}
-                    <div className="rounded-2xl border border-slate-200 bg-white p-4">
-                        <div className="flex flex-col gap-3">
-                            <div>
-                                <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-                                    <span className="w-2 h-2 rounded-full bg-emerald-500" aria-hidden />
-                                    Lunch Bag Assignments
-                                </p>
-                                {dayMetrics.lunchBagCount > 0 ? (
-                                    <>
-                                        <p className="mt-1 text-xl font-bold tracking-tight text-emerald-700">
-                                            {dayMetrics.lunchBagCount.toLocaleString()} lunch bag{dayMetrics.lunchBagCount === 1 ? '' : 's'} handed out
-                                        </p>
-                                        <p className="mt-1 text-xs font-medium text-slate-500">
-                                            {lunchBagDetail.assignedCount.toLocaleString()} assigned to guests · {lunchBagDetail.bulkCount.toLocaleString()} from bulk entries.
-                                        </p>
-                                    </>
-                                ) : mealsDataIsLoaded ? (
-                                    <p className="mt-1 text-xl font-bold tracking-tight text-emerald-700">
-                                        No lunch bags logged for this date.
-                                    </p>
-                                ) : (
-                                    <p className="mt-1 text-xl font-bold tracking-tight text-slate-600 animate-pulse">
-                                        Loading lunch bag activity…
-                                    </p>
-                                )}
-                            </div>
+                        </details>
+                    ) : (
+                        <p className="py-2 text-sm text-slate-600">{mealsDataIsLoaded ? 'No proxy pickups logged for this date.' : 'Loading pickup activity…'}</p>
+                    )}
+                    {dayMetrics.lunchBagCount > 0 ? (
+                        <details>
+                            <summary className="min-h-11 py-3 text-sm font-medium text-slate-800">Lunch Bag Assignments</summary>
+                            <p className="mb-2 text-sm text-slate-600">
+                                {lunchBagDetail.assignedCount.toLocaleString()} assigned to guests · {lunchBagDetail.bulkCount.toLocaleString()} from bulk entries.
+                            </p>
                             {lunchBagDetail.bags.length > 0 && (
                                 <div className="rounded-xl border border-slate-200 bg-slate-50/60 divide-y divide-slate-100 max-h-72 overflow-y-auto">
                                     {lunchBagDetail.bags.map((bag) => (
@@ -1691,29 +1632,30 @@ const proxyPickerIds = new Set<string>();
                                     ))}
                                 </div>
                             )}
-                        </div>
-                    </div>
+                        </details>
+                    ) : (
+                        <p className="py-2 text-sm text-slate-600">{mealsDataIsLoaded ? 'No lunch bags logged for this date.' : 'Loading lunch bag activity…'}</p>
+                    )}
                 </div>
-
-                <div className="border-t border-slate-100 pt-4">
+                <div role="group" aria-label="Service mix" className="border-t border-slate-200 py-4">
                     <div className="flex items-baseline justify-between gap-3 mb-3">
-                        <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Service Mix</p>
+                        <p className="text-sm font-semibold text-slate-800">Service mix</p>
                         <p className="text-[11px] font-medium text-slate-600 uppercase tracking-wider">{dayMetrics.total.toLocaleString()} meals served</p>
                     </div>
                     <div className="space-y-2">
-                        {serviceMix.items.map(({ label, value, icon: Icon, iconClass, barClass }) => (
+                        {serviceMix.items.map(({ label, value, icon: Icon }) => (
                             <div key={label} className="flex items-center gap-3">
                                 <span
                                     aria-label={`${label} icon`}
                                     role="img"
-                                    className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-lg", iconClass)}
+                                    className={cn("flex h-6 w-6 shrink-0 items-center justify-center text-slate-500")}
                                 >
                                     <Icon size={14} strokeWidth={2.25} aria-hidden />
                                 </span>
-                                <span className="w-20 sm:w-28 shrink-0 text-[10px] font-bold text-slate-500 uppercase tracking-wider truncate">{label}</span>
+                                <span className="w-20 sm:w-28 shrink-0 text-xs font-medium text-slate-600 truncate">{label}</span>
                                 <div className="flex-1 h-2.5 rounded-full bg-slate-100 overflow-hidden">
                                     <div
-                                        className={cn("h-full rounded-full transition-[width] duration-300", barClass)}
+                                        className="h-full rounded-full bg-emerald-700 motion-safe:transition-[width]"
                                         style={{ width: `${Math.round((value / serviceMix.max) * 100)}%` }}
                                     />
                                 </div>
@@ -1722,7 +1664,7 @@ const proxyPickerIds = new Set<string>();
                         ))}
                     </div>
                 </div>
-            </div>
+            </section>
 
             {/* History List */}
             <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -1898,62 +1840,9 @@ const proxyPickerIds = new Set<string>();
     );
 }
 
-type StatColor = 'emerald' | 'blue' | 'indigo' | 'purple' | 'sky' | 'amber' | 'rose' | 'teal';
-
 type IconComponentType = LucideIcon | React.ComponentType<{
     size?: number;
     className?: string;
     strokeWidth?: number;
     'aria-hidden'?: boolean;
 }>;
-
-const STAT_COLOR_STYLES: Record<StatColor, { text: string; chip: string }> = {
-    emerald: { text: 'text-emerald-600', chip: 'bg-emerald-50 text-emerald-600' },
-    blue: { text: 'text-blue-600', chip: 'bg-blue-50 text-blue-600' },
-    indigo: { text: 'text-emerald-700', chip: 'bg-emerald-50 text-emerald-700' },
-    purple: { text: 'text-slate-700', chip: 'bg-slate-100 text-slate-700' },
-    sky: { text: 'text-sky-600', chip: 'bg-sky-50 text-sky-600' },
-    amber: { text: 'text-amber-600', chip: 'bg-amber-50 text-amber-600' },
-    rose: { text: 'text-rose-600', chip: 'bg-rose-50 text-rose-600' },
-    teal: { text: 'text-teal-600', chip: 'bg-teal-50 text-teal-600' },
-};
-
-function StatCard({ label, value, color, icon: Icon }: { label: string, value: number, color: StatColor, icon: IconComponentType }) {
-    const styles = STAT_COLOR_STYLES[color];
-
-    return (
-        <div className="rounded-xl border border-slate-200 bg-white p-3 flex items-center gap-3 min-w-0">
-            <span
-                aria-label={`${label} icon`}
-                role="img"
-                className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg", styles.chip)}
-            >
-                <Icon size={17} strokeWidth={2.25} aria-hidden />
-            </span>
-            <div className="min-w-0">
-                <p className="text-[11px] font-semibold text-slate-500 leading-tight truncate">{label}</p>
-                <p className={cn("text-xl font-bold tracking-tight tabular-nums leading-tight", styles.text)}>{value.toLocaleString()}</p>
-            </div>
-        </div>
-    );
-}
-
-function CompactStat({ label, value, color, icon: Icon }: { label: string, value: number, color: StatColor, icon: IconComponentType }) {
-    const styles = STAT_COLOR_STYLES[color];
-
-    return (
-        <div className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 flex items-center justify-between gap-3">
-            <span className="min-w-0 flex items-center gap-2">
-                <span
-                    aria-label={`${label} icon`}
-                    role="img"
-                    className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-md", styles.chip)}
-                >
-                    <Icon size={13} strokeWidth={2.25} aria-hidden />
-                </span>
-                <span className="truncate text-[11px] font-semibold text-slate-500">{label}</span>
-            </span>
-            <span className={cn('text-sm font-bold tabular-nums', styles.text)}>{value.toLocaleString()}</span>
-        </div>
-    );
-}

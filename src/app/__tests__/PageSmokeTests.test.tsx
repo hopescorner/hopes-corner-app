@@ -264,7 +264,7 @@ describe('Page Smoke Tests', () => {
 
     it('DashboardPage renders correctly', () => {
         render(<DashboardPage />);
-        expect(screen.getByText(/Mission Intelligence/i)).toBeDefined();
+        expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeDefined();
     });
 
     it('CheckInPage renders correctly', () => {

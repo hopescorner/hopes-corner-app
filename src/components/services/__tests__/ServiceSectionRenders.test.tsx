@@ -102,7 +102,7 @@ describe('Service Section Rendering', () => {
 
     it('LaundrySection renders correctly', () => {
         render(<LaundrySection />);
-        expect(screen.getByText(/On-site Laundry/i)).toBeDefined();
+        expect(screen.getByRole('heading', { name: 'Laundry' })).toBeDefined();
     });
 
     it('BicycleSection renders correctly', () => {
@@ -117,7 +117,7 @@ describe('Service Section Rendering', () => {
 
     it('MealsSection renders correctly', () => {
         render(<MealsSection />);
-        expect(screen.getByText(/Daily Meal Logs/i)).toBeDefined();
+        expect(screen.getByRole('heading', { name: 'Meals' })).toBeDefined();
     });
 
     it('DonationsSection renders correctly', () => {

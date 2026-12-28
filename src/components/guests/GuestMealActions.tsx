@@ -49,7 +49,7 @@ export function GuestMealActions({
 
     if (!todayMeal) {
         return (
-            <div className="flex items-center gap-2 flex-wrap max-sm:w-full max-sm:[&>button]:flex-1">
+            <div className="inline-flex max-sm:w-full max-sm:[&>button]:flex-1 [&>button:first-child]:rounded-r-none [&>button:last-child]:rounded-l-none [&>button+button]:-ml-px [&>button:focus-visible]:z-10">
                 {[1, 2].map((count) => (
                     <button
                         key={count}
@@ -57,7 +57,7 @@ export function GuestMealActions({
                         type="button"
                         onClick={(e) => onMealAdd(e, count)}
                         disabled={isPending}
-                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3.5 py-2 text-xs sm:text-sm font-bold text-emerald-800 shadow-xs transition-all hover:border-emerald-300 hover:bg-emerald-50 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation disabled:opacity-50 dark:border-emerald-800 dark:bg-slate-800 dark:text-emerald-200 dark:hover:bg-emerald-950/60"
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-emerald-800 transition-colors hover:border-emerald-300 hover:bg-emerald-50 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 touch-manipulation disabled:opacity-50 dark:border-emerald-800 dark:bg-slate-800 dark:text-emerald-200 dark:hover:bg-emerald-950/60"
                         title={`Log ${count} meal${count > 1 ? 's' : ''}`}
                         aria-label={`Log ${count} meal${count > 1 ? 's' : ''}`}
                     >

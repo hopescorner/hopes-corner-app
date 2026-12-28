@@ -97,7 +97,7 @@ describe('ServiceStatusOverview', () => {
         render(<ServiceStatusOverview />);
         const laundry = screen.getByRole('link', { name: /Laundry/ });
         expect(within(laundry).getByText('4')).toBeVisible();
-        expect(within(laundry).getByText('1 of 4 booked')).toBeVisible();
+        expect(within(laundry).queryByText(/of .* booked/)).not.toBeInTheDocument();
     });
 
     it('keeps free shower times available when existing bookings exceed a reduced capacity', () => {

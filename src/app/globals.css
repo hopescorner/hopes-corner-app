@@ -472,22 +472,40 @@ dialog::backdrop {
 
 /* Staff service surfaces. Keep alerts and service-specific status colors local. */
 .staff-workspace {
-  background: #f7f8f8;
+  --staff-accent: #047857;
+  --staff-edge: #dee5e0;
+  --staff-ink: #18221d;
+  --staff-muted: #52605a;
+  --staff-control-radius: 8px;
+  --staff-panel-radius: 12px;
+  --staff-feedback: 150ms ease-out;
+  background: #f8faf9;
+  color: var(--staff-ink);
 }
 .dark .staff-workspace {
+  --staff-ink: #f8fafc;
+  --staff-muted: #cbd5e1;
+  --staff-edge: #334155;
   background: #0f172a;
 }
-.staff-panel, .staff-search, .staff-row {
-  --staff-accent: #047857;
-  --staff-edge: #d8dee4;
-  --staff-control-radius: 0.625rem;
-  --staff-panel-radius: 0.875rem;
-  --staff-feedback: 150ms ease-out;
+/* Keep shared surfaces usable in standalone service and booking views. */
+.staff-title {
+  font: 700 1.5rem/1.25 var(--font-heading);
+  letter-spacing: -0.025em;
+  color: var(--staff-ink, #18221d);
 }
+.staff-workspace :where(button, summary, select, a):focus-visible {
+  outline: 2px solid var(--staff-accent, #047857);
+  outline-offset: 2px;
+}
+.staff-workspace header.bg-green-950 :focus-visible { outline-color: white; }
+.staff-workspace :where(summary) { cursor: pointer; }
+.staff-workspace :where(button:enabled) { cursor: pointer; }
+.staff-workspace :where(.staff-panel, .staff-row) { color: var(--staff-ink); }
 .staff-panel {
-  border: 1px solid var(--staff-edge);
-  border-radius: var(--staff-panel-radius);
-  box-shadow: 0 1px 3px rgb(15 23 42 / 5%);
+  border: 1px solid var(--staff-edge, #dee5e0);
+  border-radius: var(--staff-panel-radius, 12px);
+  box-shadow: none;
 }
 .staff-search {
   display: block;
@@ -495,34 +513,51 @@ dialog::backdrop {
   min-height: max(44px, 3rem);
   padding: 0.625rem 2.75rem;
   border: 1px solid #a8b3bf;
-  border-radius: 1rem;
+  border-radius: 10px;
   background: white;
-  color: #0f172a;
+  color: #18221d;
   font: 500 1rem/1.5 var(--font-body);
-  box-shadow: 0 2px 5px rgb(15 23 42 / 6%);
-  transition: border-color var(--staff-feedback), box-shadow var(--staff-feedback);
+
+  transition: border-color var(--staff-feedback, 150ms ease-out), box-shadow var(--staff-feedback, 150ms ease-out);
 }
-.staff-search::placeholder { color: #596679; font-weight: 400; }
+.staff-search::placeholder { color: var(--staff-muted, #52605a); font-weight: 400; }
 .staff-search[type="search"] { padding-right: 0.875rem; }
 .staff-search:focus {
-  border-color: var(--staff-accent);
-  outline: 2px solid var(--staff-accent);
+  border-color: var(--staff-accent, #047857);
+  outline: 2px solid var(--staff-accent, #047857);
   outline-offset: 1px;
   box-shadow: 0 2px 8px rgb(4 120 87 / 10%);
 }
 .staff-row {
-  transition: background-color var(--staff-feedback), border-color var(--staff-feedback), box-shadow var(--staff-feedback);
+  transition: background-color var(--staff-feedback, 150ms ease-out), border-color var(--staff-feedback, 150ms ease-out), box-shadow var(--staff-feedback, 150ms ease-out);
 }
 :is(.staff-panel, .staff-row) button:focus-visible {
-  outline: 2px solid var(--staff-accent);
+  outline: 2px solid var(--staff-accent, #047857);
   outline-offset: 2px;
 }
 :is(.staff-panel, .staff-row) .staff-action {
-  border-radius: var(--staff-control-radius);
+  border-radius: var(--staff-control-radius, 8px);
   min-height: 44px;
   font-weight: 600;
-  transition: background-color var(--staff-feedback), box-shadow var(--staff-feedback);
+  transition: background-color var(--staff-feedback, 150ms ease-out), box-shadow var(--staff-feedback, 150ms ease-out);
 }
 :is(.staff-panel, .staff-row) .staff-action:enabled:active {
   box-shadow: inset 0 0 0 100px rgb(0 0 0 / 12%);
+}
+
+/* Keep expanded details and safety notices full width in the desktop directory. */
+@media (min-width: 64rem) {
+  .dense-directory .staff-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 54%);
+    align-items: center;
+  }
+  .dense-directory .staff-row > :not(.guest-identity, .guest-actions) { grid-column: 1 / -1; }
+  .dense-directory .guest-identity > [role="group"] { padding: 10px 14px; }
+  .dense-directory .guest-actions {
+    padding: 8px 12px;
+    border-top: 0;
+    background: transparent;
+    justify-content: flex-end;
+  }
 }

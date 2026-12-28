@@ -28,6 +28,11 @@ test.describe('Holiday public registration mobile fit', () => {
         expect(box!.x + box!.width).toBeLessThanOrEqual(width);
       }
 
+      const start = component.getByRole('button', { name: 'Empezar registro' });
+      await expect(start).toBeInViewport({ ratio: 1 });
+      await start.click();
+      await expect(component.locator('input[autocomplete="name"]')).toBeFocused();
+
       // Form inputs on the first step use >= 16px font to prevent iOS focus zoom
       const smallFonts = await page.evaluate(() => {
         const small: string[] = [];

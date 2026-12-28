@@ -187,9 +187,9 @@ describe('LaundrySection Time Travel', () => {
             expect(screen.getByText('Manage Slots')).toBeInTheDocument();
         });
 
-        it('should show drag and drop instruction for today', () => {
+        it('lets staff choose the board layout today', () => {
             render(<LaundrySection />);
-            expect(screen.getByText(/Drag and drop cards between columns/)).toBeInTheDocument();
+            expect(screen.getByTitle('Kanban View')).toBeInTheDocument();
         });
     });
 

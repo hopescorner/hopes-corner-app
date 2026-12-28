@@ -25,19 +25,20 @@ const sampleGuests = [
 test.describe('MealsSection', () => {
   test('renders header and title', async ({ mount }) => {
     const component = await mount(<MealsSectionStory />);
-    await expect(component.getByText('Daily Meal Logs')).toBeVisible();
-    await expect(component.getByText('Service Distribution Tracker')).toBeVisible();
+    await expect(component.getByRole('heading', { name: 'Meals', exact: true })).toBeVisible();
+    await expect(component.getByText('Service Distribution Tracker')).toHaveCount(0);
   });
 
-  test('shows Active Service Day label for today', async ({ mount }) => {
+  test('shows Today label for today', async ({ mount }) => {
     const component = await mount(<MealsSectionStory />);
-    await expect(component.getByText('Active Service Day')).toBeVisible();
+    await expect(component.getByTestId('meals-date-nav').getByText('Today', { exact: true })).toBeVisible();
   });
 
   test('shows paused meal automation state from settings', async ({ mount }) => {
     const component = await mount(<MealsSectionStory autoMealAdditionsEnabled={false} />);
 
     await expect(component.getByText('Meal Automation')).toBeVisible();
+    await component.getByText('Meal Automation').click();
     await expect(component.getByRole('switch', { name: 'Automatic RV, lunch bag, and day worker additions' })).toHaveAttribute('aria-checked', 'false');
     await expect(component.getByText('Paused')).toBeVisible();
   });
@@ -58,11 +59,11 @@ test.describe('MealsSection', () => {
     const component = await mount(<MealsSectionStory />);
     // Primary stat cards
     await expect(component.getByText('Total Meals')).toBeVisible();
-    await expect(component.getByRole('paragraph').filter({ hasText: /^Guest Meals$/ })).toBeVisible();
+    await expect(component.getByRole('term').filter({ hasText: /^Guest Meals$/ })).toBeVisible();
     await expect(component.getByText('Proxy Pickups', { exact: true })).toBeVisible();
-    await expect(component.getByRole('paragraph').filter({ hasText: /^Lunch Bags$/ })).toBeVisible();
+    await expect(component.getByRole('term').filter({ hasText: /^Lunch Bags$/ })).toBeVisible();
     // Distribution details (compact stats) — scope to stats section to avoid filter dropdown collisions
-    const distributionSection = component.locator('.border-t').first();
+    const distributionSection = component.getByRole('group', { name: 'Service mix' });
     await expect(component.getByText('Extra', { exact: true })).toBeVisible();
     await expect(component.getByText('RV', { exact: true })).toBeVisible();
     await expect(distributionSection.getByText('Day Worker', { exact: true })).toBeVisible();
@@ -101,7 +102,7 @@ test.describe('MealsSection', () => {
     // Total should be 3 + 2 + 10 = 15
     await expect(component.getByText('15', { exact: true })).toBeVisible();
     // Guest count should be 5
-    await expect(component.getByRole('paragraph').filter({ hasText: /^5$/ })).toBeVisible();
+    await expect(component.getByRole('definition').filter({ hasText: /^5$/ })).toBeVisible();
     // RV count should be 10
     await expect(component.getByText('10', { exact: true })).toBeVisible();
   });
@@ -198,7 +199,7 @@ test.describe('MealsSection', () => {
   test('date navigation shifts to previous day', async ({ mount }) => {
     const component = await mount(<MealsSectionStory />);
     // Verify we start on today
-    await expect(component.getByText('Active Service Day')).toBeVisible();
+    await expect(component.getByTestId('meals-date-nav').getByText('Today', { exact: true })).toBeVisible();
     // Click left arrow to go to previous day
     const prevButton = component.locator('button').first();
     await prevButton.click();
@@ -463,7 +464,7 @@ test.describe('Mobile toolbar layout', () => {
         // Single set of day arrows even when calendar popup is enabled
         await expect(toolbar.getByRole('button', { name: 'Previous day', exact: true })).toHaveCount(1);
         await expect(toolbar.getByRole('button', { name: 'Next day', exact: true })).toHaveCount(1);
-        await expect(component.getByText('Active Service Day')).toBeVisible();
+        await expect(component.getByTestId('meals-date-nav').getByText('Today', { exact: true })).toBeVisible();
 
         const expectButtonsInsideToolbar = async () => {
           const cardBox = await toolbar.boundingBox();

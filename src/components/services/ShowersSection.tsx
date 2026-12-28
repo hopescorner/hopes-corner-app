@@ -322,7 +322,7 @@ export function ShowersSection() {
     );
 
     return (
-        <div className="space-y-4 md:space-y-6">
+        <div className="space-y-3">
             {/* Historical Data Warning Banner */}
             {isViewingPast && (
                 <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex items-center gap-3">
@@ -336,6 +336,137 @@ export function ShowersSection() {
                     </div>
                 </div>
             )}
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="staff-title">Showers</h2>
+                <ServiceDayNote date={selectedDate} serviceType="showers" />
+            </div>
+
+            <div data-testid="showers-toolbar" className="staff-panel relative z-20 space-y-3 bg-white p-3 md:sticky md:top-0 short:static">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                    <ServiceDatePicker selectedDate={selectedDate} onDateChange={setSelectedDate} isAdmin={isAdmin} />
+                    <div className="flex flex-wrap items-center gap-2">
+                        {/* Manage Slots Button */}
+                        <button
+                            onClick={() => setShowSlotManager(true)}
+                            className="min-h-11 min-w-11 flex items-center gap-2 px-4 py-2 bg-white text-slate-700 rounded-lg border hover:bg-slate-50 transition-colors"
+                        >
+                            <Settings className="w-4 h-4" />
+                            Manage Slots
+                        </button>
+
+                        {/* View Toggle */}
+                        <div className="flex bg-slate-100 p-1 rounded-lg">
+                            <button
+                                aria-pressed={viewMode === 'grid'} onClick={() => setViewMode('grid')}
+                                className={cn(
+                                    "min-h-11 min-w-11 flex items-center justify-center p-2 rounded-md transition-all",
+                                    viewMode === 'grid' ? "bg-white shadow-sm text-emerald-700" : "text-slate-500 hover:text-slate-700"
+                                )}
+                                title="Grid View"
+                            >
+                                <LayoutGrid size={16} />
+                            </button>
+                            <button
+                                aria-pressed={viewMode === 'list'} onClick={() => setViewMode('list')}
+                                className={cn(
+                                    "min-h-11 min-w-11 flex items-center justify-center p-2 rounded-md transition-all",
+                                    viewMode === 'list' ? "bg-white shadow-sm text-emerald-700" : "text-slate-500 hover:text-slate-700"
+                                )}
+                                title="List View"
+                            >
+                                <List size={16} />
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+                <label className="block text-sm font-medium text-slate-700">
+                    <span className="sr-only">Find shower guest</span>
+                    <span className="relative flex items-center">
+                        <Search aria-hidden="true" size={20} className="pointer-events-none absolute left-3 text-slate-500" />
+                        <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Guest name across all statuses" className="staff-search" />
+                    </span>
+                </label>
+                {query ? (
+                    <div className="flex items-center justify-between gap-2 rounded-lg bg-emerald-50 px-3 text-sm font-semibold text-emerald-900">
+                        <span role="status">{currentList.length} {currentList.length === 1 ? 'match' : 'matches'} across all statuses</span>
+                        <button type="button" aria-label="Clear shower search" className="min-h-11 min-w-11 underline" onClick={() => setSearch('')}>Clear</button>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1">
+                        {(['active', 'completed', 'waitlist', 'cancelled'] as const).map((tab) => (
+                            <button
+                                key={tab}
+                                type="button"
+                                aria-pressed={activeTab === tab}
+                                onClick={() => setActiveTab(tab)}
+                                className={cn(
+                                    'min-h-11 min-w-0 px-1 py-2 rounded-lg text-sm font-semibold transition-colors capitalize',
+                                    activeTab === tab
+                                        ? 'bg-white text-emerald-800 shadow-sm'
+                                        : 'text-slate-600 hover:text-slate-800'
+                                )}
+                            >
+                                {tab}
+                                <span className="ml-1 text-sm">
+                                    ({tab === 'active' ? activeShowers.length : tab === 'completed' ? completedShowers.length : tab === 'waitlist' ? waitlistedShowers.length : cancelledShowers.length})
+                                </span>
+                            </button>
+                        ))}
+                    </div>
+                )}
+            </div>
+
+            {!query && inventoryBar}
+
+            {/* Content */}
+            {viewMode === 'list' ? (
+                <CompactShowerList
+                    records={currentList}
+                    timeCues={timeCues}
+                    onGuestClick={handleGuestClick}
+                    onAssignSlot={setAssignGuestId}
+                    readOnly={isViewingPast}
+                    waitlistQueueMap={waitlistQueueMap}
+                    showGiftCards={showGiftCards}
+                    onIssueGiftCard={(guestId, guestName, recordId) => setGiftCardTarget({ guestId, guestName, recordId })}
+                />
+            ) : (
+                /* Grid of Shower Cards */
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <AnimatePresence mode="popLayout">
+                        {currentList.length > 0 ? (
+                            currentList.map((record) => (
+                                <ShowerListItem
+                                    key={record.id}
+                                    record={record}
+                                    guest={guestMap.get(record.guestId)}
+                                    timeCue={timeCues.get(record.id)}
+                                    onAssignSlot={() => setAssignGuestId(record.guestId)}
+                                    onClick={() => handleGuestClick(record.guestId, record.id)}
+                                    readOnly={isViewingPast}
+                                    queuePosition={waitlistQueueMap.get(record.id)}
+                                    showGiftCards={showGiftCards}
+                                    giftCard={record.guestId ? giftCardsByGuestId[record.guestId] : undefined}
+                                    onIssueGiftCard={(guestId, guestName, recordId) => setGiftCardTarget({ guestId, guestName, recordId })}
+                                />
+                            ))
+                        ) : (
+                            <motion.div
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                className="col-span-full py-20 text-center"
+                            >
+                                <ShowerHead size={48} className="mx-auto text-slate-200 mb-4" />
+                                <p className="text-slate-600 font-bold">{query ? 'No matching showers' : `No ${activeTab} showers found`}</p>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                </div>
+            )}
+
+            {query && inventoryBar}
 
             {isAdmin && (
                 <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
@@ -443,134 +574,6 @@ export function ShowersSection() {
                     )}
                 </div>
             )}
-
-            <div data-testid="showers-toolbar" className="staff-panel md:sticky top-0 z-20 space-y-2 bg-white p-2">
-                <div className="flex items-center justify-between flex-wrap gap-2">
-                    <ServiceDatePicker selectedDate={selectedDate} onDateChange={setSelectedDate} isAdmin={isAdmin} />
-                    <div className="flex items-center gap-2">
-                        {/* Manage Slots Button */}
-                        <button
-                            onClick={() => setShowSlotManager(true)}
-                            className="min-h-11 min-w-11 flex items-center gap-2 px-4 py-2 bg-white text-slate-700 rounded-lg border hover:bg-slate-50 transition-colors"
-                        >
-                            <Settings className="w-4 h-4" />
-                            Manage Slots
-                        </button>
-
-                        {/* View Toggle */}
-                        <div className="flex bg-slate-100 p-1 rounded-lg">
-                            <button
-                                onClick={() => setViewMode('grid')}
-                                className={cn(
-                                    "min-h-11 min-w-11 flex items-center justify-center p-2 rounded-md transition-all",
-                                    viewMode === 'grid' ? "bg-white shadow text-sky-700" : "text-slate-500 hover:text-slate-700"
-                                )}
-                                title="Grid View"
-                            >
-                                <LayoutGrid size={16} />
-                            </button>
-                            <button
-                                onClick={() => setViewMode('list')}
-                                className={cn(
-                                    "min-h-11 min-w-11 flex items-center justify-center p-2 rounded-md transition-all",
-                                    viewMode === 'list' ? "bg-white shadow text-sky-700" : "text-slate-500 hover:text-slate-700"
-                                )}
-                                title="List View"
-                            >
-                                <List size={16} />
-                            </button>
-                        </div>
-
-                    </div>
-                </div>
-                <label className="block text-sm font-medium text-slate-700">
-                    Find shower guest
-                    <span className="relative flex items-center mt-1">
-                        <Search aria-hidden="true" size={20} className="pointer-events-none absolute left-3 text-slate-500" />
-                        <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Guest name across all statuses" className="staff-search" />
-                    </span>
-                </label>
-                {query ? (
-                    <div className="flex items-center justify-between gap-2 rounded-lg bg-sky-50 px-3 text-sm font-semibold text-sky-900">
-                        <span role="status">{currentList.length} {currentList.length === 1 ? 'match' : 'matches'} across all statuses</span>
-                        <button type="button" aria-label="Clear shower search" className="min-h-11 min-w-11 underline" onClick={() => setSearch('')}>Clear</button>
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1">
-                        {(['active', 'completed', 'waitlist', 'cancelled'] as const).map((tab) => (
-                            <button
-                                key={tab}
-                                type="button"
-                                aria-pressed={activeTab === tab}
-                                onClick={() => setActiveTab(tab)}
-                                className={cn(
-                                    'min-h-11 min-w-0 px-1 py-2 rounded-xl text-sm font-bold transition-all capitalize',
-                                    activeTab === tab
-                                        ? 'bg-white text-sky-700 shadow-sm'
-                                        : 'text-slate-600 hover:text-slate-800'
-                                )}
-                            >
-                                {tab}
-                                <span className="ml-1 text-sm">
-                                    ({tab === 'active' ? activeShowers.length : tab === 'completed' ? completedShowers.length : tab === 'waitlist' ? waitlistedShowers.length : cancelledShowers.length})
-                                </span>
-                            </button>
-                        ))}
-                    </div>
-                )}
-            </div>
-
-            <ServiceDayNote date={selectedDate} serviceType="showers" />
-
-            {!query && inventoryBar}
-
-            {/* Content */}
-            {viewMode === 'list' ? (
-                <CompactShowerList
-                    records={currentList}
-                    timeCues={timeCues}
-                    onGuestClick={handleGuestClick}
-                    onAssignSlot={setAssignGuestId}
-                    readOnly={isViewingPast}
-                    waitlistQueueMap={waitlistQueueMap}
-                    showGiftCards={showGiftCards}
-                    onIssueGiftCard={(guestId, guestName, recordId) => setGiftCardTarget({ guestId, guestName, recordId })}
-                />
-            ) : (
-                /* Grid of Shower Cards */
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <AnimatePresence mode="popLayout">
-                        {currentList.length > 0 ? (
-                            currentList.map((record) => (
-                                <ShowerListItem
-                                    key={record.id}
-                                    record={record}
-                                    guest={guestMap.get(record.guestId)}
-                                    timeCue={timeCues.get(record.id)}
-                                    onAssignSlot={() => setAssignGuestId(record.guestId)}
-                                    onClick={() => handleGuestClick(record.guestId, record.id)}
-                                    readOnly={isViewingPast}
-                                    queuePosition={waitlistQueueMap.get(record.id)}
-                                    showGiftCards={showGiftCards}
-                                    giftCard={record.guestId ? giftCardsByGuestId[record.guestId] : undefined}
-                                    onIssueGiftCard={(guestId, guestName, recordId) => setGiftCardTarget({ guestId, guestName, recordId })}
-                                />
-                            ))
-                        ) : (
-                            <motion.div
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                className="col-span-full py-20 text-center"
-                            >
-                                <ShowerHead size={48} className="mx-auto text-slate-200 mb-4" />
-                                <p className="text-slate-600 font-bold">{query ? 'No matching showers' : `No ${activeTab} showers found`}</p>
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-                </div>
-            )}
-
-            {query && inventoryBar}
 
             {/* End Service Day Panel - Only show for today */}
             {!isViewingPast && (

@@ -1,5 +1,42 @@
 [
   {
+    "version": "0.67.65",
+    "date": "December 28, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Dashboard filters",
+        "description": "Choose a reporting period, then open Filters to narrow the results by program or guest demographics. A flat total now reads “No change” instead of showing an up arrow."
+      },
+      {
+        "type": "improvement",
+        "title": "Compact guest cards",
+        "description": "On desktop, select Compact beside New Guest to see more search results. Meal buttons and service bookings stay within reach."
+      },
+      {
+        "type": "improvement",
+        "title": "Meal settings and service notes",
+        "description": "Expand Meal Automation to review automatic additions. On Showers and Laundry, use Add note beside the heading to leave a note for the service day."
+      }
+    ]
+  },
+  {
+    "version": "0.67.64",
+    "date": "December 28, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Simpler service screens",
+        "description": "Check-In puts guest search and remaining slots first. Compact guest cards fit more results on desktop. Meals, Showers, Laundry, and the dashboard now group related controls and keep totals easy to scan."
+      },
+      {
+        "type": "improvement",
+        "title": "Holiday registration",
+        "description": "Families can jump directly to the first field and expand the instructions in English, Spanish, or Chinese."
+      }
+    ]
+  },
+  {
     "version": "0.67.63",
     "date": "December 28, 2026",
     "highlights": [

@@ -200,7 +200,7 @@ describe('AnalyticsSection Demographic Filters', () => {
         fireEvent.click(demographicsTab);
 
         // Click on location dropdown
-        const locationSelect = screen.getAllByRole('combobox')[0];
+        const locationSelect = screen.getByRole('combobox', { name: 'Location' });
         fireEvent.change(locationSelect, { target: { value: 'Mountain View' } });
 
         // Should show Mountain View filter pill (in the filter pills area)
@@ -211,12 +211,12 @@ describe('AnalyticsSection Demographic Filters', () => {
     it('allows selecting multiple location filters', () => {
         render(<AnalyticsSection />);
 
-        const locationSelect = screen.getAllByRole('combobox')[0];
+        const locationSelect = screen.getByRole('combobox', { name: 'Location' });
         fireEvent.change(locationSelect, { target: { value: 'Mountain View' } });
         fireEvent.change(locationSelect, { target: { value: 'Palo Alto' } });
 
-        const uniqueGuestsCard = screen.getByText('Unique Guests Served').closest('div')!;
-        expect(uniqueGuestsCard.querySelector('.text-4xl')?.textContent).toBe('3');
+        const uniqueGuestsCard = screen.getByRole('group', { name: 'Unique Guests Served' });
+        expect(uniqueGuestsCard.querySelector('p.font-metric')?.textContent).toBe('3');
         expect(screen.getAllByText('Mountain View').length).toBeGreaterThan(0);
         expect(screen.getAllByText('Palo Alto').length).toBeGreaterThan(0);
     });
@@ -228,7 +228,7 @@ describe('AnalyticsSection Demographic Filters', () => {
         fireEvent.click(demographicsTab);
 
         // Click on age group dropdown (second dropdown)
-        const ageSelect = screen.getAllByRole('combobox')[1];
+        const ageSelect = screen.getByRole('combobox', { name: 'Age Group' });
         fireEvent.change(ageSelect, { target: { value: 'Adult 18-59' } });
 
         // Should show Adult 18-59 filter pill (check for multiple instances)
@@ -243,7 +243,7 @@ describe('AnalyticsSection Demographic Filters', () => {
         fireEvent.click(demographicsTab);
 
         // Click on gender dropdown (third dropdown)
-        const genderSelect = screen.getAllByRole('combobox')[2];
+        const genderSelect = screen.getByRole('combobox', { name: 'Gender' });
         fireEvent.change(genderSelect, { target: { value: 'Male' } });
 
         // Should show Male filter pill (check for multiple instances)
@@ -258,7 +258,7 @@ describe('AnalyticsSection Demographic Filters', () => {
         fireEvent.click(demographicsTab);
 
         // Click on housing status dropdown (fourth dropdown)
-        const housingSelect = screen.getAllByRole('combobox')[3];
+        const housingSelect = screen.getByRole('combobox', { name: 'Housing Status' });
         fireEvent.change(housingSelect, { target: { value: 'Unhoused' } });
 
         // Should show Unhoused filter pill (check for multiple instances)
@@ -273,7 +273,7 @@ describe('AnalyticsSection Demographic Filters', () => {
         fireEvent.click(demographicsTab);
 
         // Set a filter first
-        const locationSelect = screen.getAllByRole('combobox')[0];
+        const locationSelect = screen.getByRole('combobox', { name: 'Location' });
         fireEvent.change(locationSelect, { target: { value: 'Mountain View' } });
 
         // Should show clear filters button
@@ -293,7 +293,7 @@ describe('AnalyticsSection Demographic Filters', () => {
         fireEvent.click(demographicsTab);
 
         // Apply filter for location with no matching guests
-        const locationSelect = screen.getAllByRole('combobox')[0];
+        const locationSelect = screen.getByRole('combobox', { name: 'Location' });
         fireEvent.change(locationSelect, { target: { value: 'Unknown' } });
 
         // Should show empty state
@@ -453,7 +453,7 @@ describe('AnalyticsSection Multiple Filter Combinations', () => {
         fireEvent.click(demographicsTab);
 
         // Apply demographic filter
-        const locationSelect = screen.getAllByRole('combobox')[0];
+        const locationSelect = screen.getByRole('combobox', { name: 'Location' });
         fireEvent.change(locationSelect, { target: { value: 'Mountain View' } });
 
         // Toggle meal type
@@ -509,11 +509,11 @@ describe('AnalyticsSection Multiple Filter Combinations', () => {
         fireEvent.click(demographicsTab);
 
         // Apply location filter
-        const locationSelect = screen.getAllByRole('combobox')[0];
+        const locationSelect = screen.getByRole('combobox', { name: 'Location' });
         fireEvent.change(locationSelect, { target: { value: 'Mountain View' } });
 
         // Apply gender filter
-        const genderSelect = screen.getAllByRole('combobox')[2];
+        const genderSelect = screen.getByRole('combobox', { name: 'Gender' });
         fireEvent.change(genderSelect, { target: { value: 'Male' } });
 
         // Should show both filter pills
@@ -782,7 +782,7 @@ describe('AnalyticsSection Trends chart — Pacific timezone alignment', () => {
         render(<AnalyticsSection />);
 
         // Click "Today" preset
-        fireEvent.click(screen.getByText('Today'));
+        fireEvent.change(screen.getByRole('combobox', { name: 'Period' }), { target: { value: 'today' } });
 
         // The Unique Guests card shows "1 day from M/D/YYYY to M/D/YYYY"
         const todayFormatted = new Date(today + 'T12:00:00').toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles' });
@@ -873,7 +873,7 @@ describe('AnalyticsSection Cross-tab demographic filtering', () => {
         expect(screen.getByText('23')).toBeDefined();
 
         // Filter to Mountain View (g1=10, g3=8 → 18)
-        const locationSelect = screen.getAllByRole('combobox')[0];
+        const locationSelect = screen.getByRole('combobox', { name: 'Location' });
         fireEvent.change(locationSelect, { target: { value: 'Mountain View' } });
 
         expect(screen.getByText('18')).toBeDefined();
@@ -883,15 +883,14 @@ describe('AnalyticsSection Cross-tab demographic filtering', () => {
     it('location filter updates Unique Guests count on Overview', () => {
         render(<AnalyticsSection />);
 
-        // The unique guests card uses text-4xl class
-        const uniqueGuestsCard = screen.getByText('Unique Guests Served').closest('div')!;
-        expect(uniqueGuestsCard.querySelector('.text-4xl')?.textContent).toBe('3');
+        const uniqueGuestsCard = screen.getByRole('group', { name: 'Unique Guests Served' });
+        expect(uniqueGuestsCard.querySelector('p.font-metric')?.textContent).toBe('3');
 
         // Filter to Palo Alto (only g2)
-        const locationSelect = screen.getAllByRole('combobox')[0];
+        const locationSelect = screen.getByRole('combobox', { name: 'Location' });
         fireEvent.change(locationSelect, { target: { value: 'Palo Alto' } });
 
-        expect(uniqueGuestsCard.querySelector('.text-4xl')?.textContent).toBe('1');
+        expect(uniqueGuestsCard.querySelector('p.font-metric')?.textContent).toBe('1');
     });
 
     it('location filter applies to shower counts on Overview', () => {
@@ -899,22 +898,22 @@ describe('AnalyticsSection Cross-tab demographic filtering', () => {
 
         // Default: 2 showers (g1 and g2)
         const showerLabel = screen.getByText('Showers', { selector: 'span' });
-        const showerCard = showerLabel.closest('div[class*="rounded-2xl"]')!;
-        expect(showerCard.querySelector('.text-3xl')?.textContent).toBe('2');
+        const showerCard = showerLabel.closest('[role="group"]')!;
+        expect(showerCard.querySelector('p.font-metric')?.textContent).toBe('2');
 
         // Filter to Mountain View (only g1 has a done shower)
-        const locationSelect = screen.getAllByRole('combobox')[0];
+        const locationSelect = screen.getByRole('combobox', { name: 'Location' });
         fireEvent.change(locationSelect, { target: { value: 'Mountain View' } });
 
         // Showers should show 1 (only g1's shower matches)
-        expect(showerCard.querySelector('.text-3xl')?.textContent).toBe('1');
+        expect(showerCard.querySelector('p.font-metric')?.textContent).toBe('1');
     });
 
     it('age group filter reduces Overview metrics to matching guests', () => {
         render(<AnalyticsSection />);
 
         // Filter to Senior 60+ (g2=5 meals, g3=8 meals → 13)
-        const ageSelect = screen.getAllByRole('combobox')[1];
+        const ageSelect = screen.getByRole('combobox', { name: 'Age Group' });
         fireEvent.change(ageSelect, { target: { value: 'Senior 60+' } });
 
         expect(screen.getByText('13')).toBeDefined();
@@ -924,10 +923,10 @@ describe('AnalyticsSection Cross-tab demographic filtering', () => {
         render(<AnalyticsSection />);
 
         // Filter to Mountain View + Senior 60+ → only g3 (8 meals)
-        const locationSelect = screen.getAllByRole('combobox')[0];
+        const locationSelect = screen.getByRole('combobox', { name: 'Location' });
         fireEvent.change(locationSelect, { target: { value: 'Mountain View' } });
 
-        const ageSelect = screen.getAllByRole('combobox')[1];
+        const ageSelect = screen.getByRole('combobox', { name: 'Age Group' });
         fireEvent.change(ageSelect, { target: { value: 'Senior 60+' } });
 
         expect(screen.getByText('8')).toBeDefined();
@@ -937,7 +936,7 @@ describe('AnalyticsSection Cross-tab demographic filtering', () => {
         render(<AnalyticsSection />);
 
         // Set location filter on Overview
-        const locationSelect = screen.getAllByRole('combobox')[0];
+        const locationSelect = screen.getByRole('combobox', { name: 'Location' });
         fireEvent.change(locationSelect, { target: { value: 'Mountain View' } });
 
         // Filter pill should show
@@ -960,7 +959,7 @@ describe('AnalyticsSection Cross-tab demographic filtering', () => {
         render(<AnalyticsSection />);
 
         // Apply a filter
-        const locationSelect = screen.getAllByRole('combobox')[0];
+        const locationSelect = screen.getByRole('combobox', { name: 'Location' });
         fireEvent.change(locationSelect, { target: { value: 'Mountain View' } });
 
         // Verify filtered count
@@ -1037,30 +1036,30 @@ describe('AnalyticsSection meal type filter affects Overview', () => {
 
         // Meal count should be 0
         const mealsLabel = screen.getByText('Meals', { selector: 'span' });
-        const mealsCard = mealsLabel.closest('div[class*="rounded-2xl"]')!;
-        expect(mealsCard.querySelector('.text-3xl')?.textContent).toBe('0');
+        const mealsCard = mealsLabel.closest('[role="group"]')!;
+        expect(mealsCard.querySelector('p.font-metric')?.textContent).toBe('0');
     });
 
     it('meal type filter and location filter combine on Overview', () => {
         render(<AnalyticsSection />);
 
         const mealsLabel = screen.getByText('Meals', { selector: 'span' });
-        const mealsCard = mealsLabel.closest('div[class*="rounded-2xl"]')!;
+        const mealsCard = mealsLabel.closest('[role="group"]')!;
 
         // Default: 17 total (10 + 7)
-        expect(mealsCard.querySelector('.text-3xl')?.textContent).toBe('17');
+        expect(mealsCard.querySelector('p.font-metric')?.textContent).toBe('17');
 
         // Filter to Mountain View (only g1 → Guest Meals: 10, RV: 0)
-        const locationSelect = screen.getAllByRole('combobox')[0];
+        const locationSelect = screen.getByRole('combobox', { name: 'Location' });
         fireEvent.change(locationSelect, { target: { value: 'Mountain View' } });
 
         // Only g1's Guest Meals count: 10
-        expect(mealsCard.querySelector('.text-3xl')?.textContent).toBe('10');
+        expect(mealsCard.querySelector('p.font-metric')?.textContent).toBe('10');
 
         // Deselect Guest Meals → 0 (RV belongs to g2 who is in Palo Alto)
         fireEvent.click(screen.getByText('Guest Meals'));
 
-        expect(mealsCard.querySelector('.text-3xl')?.textContent).toBe('0');
+        expect(mealsCard.querySelector('p.font-metric')?.textContent).toBe('0');
     });
 });
 

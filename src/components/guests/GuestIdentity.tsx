@@ -3,7 +3,6 @@
 import React from 'react';
 import {
     Home,
-    MapPin,
     Clock,
     Sparkles,
     Link2,
@@ -18,7 +17,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import { HOUSING_STATUS_ICONS, normalizeHousingStatusLabel } from '@/components/ui/housingStatus';
-import { getGuestInitials, getGuestAvatarColor } from '@/lib/utils/guestAvatar';
+import { getGuestInitials } from '@/lib/utils/guestAvatar';
 import { pacificDateStringFrom } from '@/lib/utils/date';
 import { formatSlotStartTime } from '@/lib/utils/serviceSlots';
 import { displayHaircutSlotTime } from '@/lib/utils/haircutSlots';
@@ -121,7 +120,6 @@ export function GuestIdentity({
     onOpenReminders,
     headerAction,
 }: GuestIdentityProps) {
-    const avatarColor = getGuestAvatarColor(guest?.id || displayName);
     const initials = getGuestInitials(guest);
     const HousingIcon = HOUSING_STATUS_ICONS[normalizeHousingStatusLabel(guest?.housingStatus)] ?? CircleHelp;
     const isNewGuest = guest.createdAt && pacificDateStringFrom(guest.createdAt) === today;
@@ -187,7 +185,6 @@ export function GuestIdentity({
             key: 'location',
             node: (
                 <span className="inline-flex items-center gap-1">
-                    <MapPin size={13} className="text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
                     <span>{guest.location}</span>
                 </span>
             ),
@@ -224,11 +221,11 @@ export function GuestIdentity({
         >
             <div
                 className={cn(
-                    'relative flex items-center justify-center rounded-xl border shrink-0 transition-transform group-hover:scale-105 font-extrabold select-none',
+                    'relative flex items-center justify-center rounded-lg border shrink-0 font-semibold select-none',
                     compact ? 'w-10 h-10 text-xs' : 'w-11 h-11 sm:w-12 sm:h-12 text-sm',
                     isBanned
                         ? 'bg-red-50 border-red-200 text-red-700 dark:bg-red-950 dark:border-red-800 dark:text-red-200'
-                        : cn(avatarColor.bg, avatarColor.border, avatarColor.text)
+                        : 'bg-slate-50 border-slate-200 text-slate-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200'
                 )}
             >
                 {isBanned ? <Ban size={compact ? 18 : 22} aria-hidden="true" /> : initials}
@@ -433,12 +430,13 @@ export function GuestIdentity({
                 </div>
 
                 {demographicItems.length > 0 && (
-                    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs sm:text-[13px] font-medium text-slate-700 dark:text-slate-200">
-                        {demographicItems.map((item, idx) => (
-                            <React.Fragment key={item.key}>
-                                {idx > 0 && <span aria-hidden="true" className="text-slate-400 dark:text-slate-500">·</span>}
-                                {item.node}
-                            </React.Fragment>
+                    <div className="mt-1 grid gap-0.5 text-[13px] leading-snug text-slate-600 dark:text-slate-200 sm:flex sm:flex-wrap sm:gap-x-4">
+                        {[['housing', 'location'], ['gender', 'age']].map(group => (
+                            <div key={group[0]} className="flex flex-wrap items-center gap-x-3 empty:hidden">
+                                {demographicItems.filter(item => group.includes(item.key)).map(item => (
+                                    <React.Fragment key={item.key}>{item.node}</React.Fragment>
+                                ))}
+                            </div>
                         ))}
                     </div>
                 )}

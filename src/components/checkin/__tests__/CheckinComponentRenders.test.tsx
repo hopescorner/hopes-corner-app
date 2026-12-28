@@ -62,7 +62,8 @@ vi.mock('next-auth/react', () => ({
 describe('Check-in Component Rendering', () => {
     it('KeyboardShortcutsBar renders correctly', () => {
         render(<KeyboardShortcutsBar />);
-        expect(screen.getByText(/Search/i)).toBeDefined();
+        const help = screen.getByRole('button', { name: /All shortcuts/i });
+        expect(help).toHaveAttribute('aria-expanded', 'false');
     });
 
     it('MealServiceTimer renders correctly', () => {

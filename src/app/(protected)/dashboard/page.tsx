@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import dynamic from 'next/dynamic';
-import { BarChart3 } from 'lucide-react';
 import {
     ClipboardTabIcon,
     CompareTabIcon,
@@ -253,85 +252,31 @@ export default function DashboardPage() {
     };
 
     return (
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
-            {/* Page Header */}
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 min-w-0">
-                <div className="min-w-0">
-                    <div className="flex items-center gap-2 mb-3">
-                        <div className="p-2 bg-emerald-100 rounded-lg text-emerald-700">
-                            <BarChart3 size={20} />
-                        </div>
-                        <span className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-700">Administration Console</span>
-                    </div>
-                    <h1 className="text-2xl md:text-4xl font-extrabold text-slate-900 tracking-tight">Mission Intelligence</h1>
-                    <p className="text-slate-500 font-medium mt-2 max-w-xl">
-                        Strategic oversight for Hope&apos;s Corner. Monitor metrics, analyze community trends, and manage operational targets.
-                    </p>
-                </div>
-
-                {/* Desktop Tab Switcher */}
-                <div className="hidden lg:flex flex-wrap items-center gap-3 max-w-full min-w-0">
-                    <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2">
-                        <label htmlFor="report-preload-year" className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                            Report Year
-                        </label>
-                        <select
-                            id="report-preload-year"
-                            value={preloadYear}
-                            onChange={(e) => setPreloadYear(Number(e.target.value))}
-                            className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[16px] font-semibold text-slate-700 outline-none focus:border-emerald-500"
-                        >
-                            {preloadYearOptions.map((year) => (
-                                <option key={year} value={year}>{year}</option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className="flex flex-wrap p-1.5 bg-slate-100 rounded-2xl gap-1 min-w-0">
-                    {DASHBOARD_TABS.map((tab) => {
-                        const Icon = tab.icon;
-                        const isActive = activeTab === tab.id;
-                        return (
-                            <button
-                                key={tab.id}
-                                data-testid={`dashboard-tab-${tab.id}-desktop`}
-                                onClick={() => handleTabChange(tab.id)}
-                                onFocus={() => preloadReportIntent(tab.id)}
-                                onMouseEnter={() => preloadReportIntent(tab.id)}
-                                className={cn(
-                                    "flex items-center gap-2.5 px-6 py-3 rounded-xl text-sm font-extrabold whitespace-nowrap transition-all",
-                                    isActive
-                                        ? "bg-white shadow-xl shadow-slate-200/50"
-                                        : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
-                                )}
-                            >
-                                <Icon size={18} active={isActive} className={isActive ? tab.color : "text-slate-500"} />
-                                <span className={isActive ? "text-slate-900" : "text-slate-600"}>
-                                    {tab.label}
-                                </span>
-                            </button>
-                        );
-                    })}
-                    </div>
-                </div>
-            </div>
-
-            {/* Mobile/Tablet Tab Switcher */}
-            <div className="lg:hidden flex items-center gap-2 pb-2 -mx-4 px-4">
-                <label htmlFor="report-preload-year-mobile" className="text-xs font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">
+        <div className="mx-auto max-w-[1600px] space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <h1 className="staff-title">Dashboard</h1>
+                <label className="flex items-center gap-2 text-sm text-slate-600">
                     Report Year
+                    <select id="report-preload-year" value={preloadYear}
+                        onChange={(event) => setPreloadYear(Number(event.target.value))}
+                        className="min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-base text-slate-900">
+                        {preloadYearOptions.map(year => <option key={year} value={year}>{year}</option>)}
+                    </select>
                 </label>
-                <select
-                    id="report-preload-year-mobile"
-                    value={preloadYear}
-                    onChange={(e) => setPreloadYear(Number(e.target.value))}
-                    className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[16px] font-semibold text-slate-700 outline-none focus:border-emerald-500"
-                >
-                    {preloadYearOptions.map((year) => (
-                        <option key={year} value={year}>{year}</option>
-                    ))}
-                </select>
             </div>
-            <div className="lg:hidden flex overflow-x-auto gap-2 pb-2 scrollbar-hide -mx-4 px-4">
+            <nav aria-label="Dashboard sections" className="hidden overflow-x-auto border-b border-slate-200 lg:flex">
+                {DASHBOARD_TABS.map(tab => (
+                    <button key={tab.id} data-testid={`dashboard-tab-${tab.id}-desktop`}
+                        aria-pressed={activeTab === tab.id}
+                        onClick={() => handleTabChange(tab.id)}
+                        onFocus={() => preloadReportIntent(tab.id)}
+                        onMouseEnter={() => preloadReportIntent(tab.id)}
+                        className="min-h-11 whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-medium text-slate-600 hover:bg-slate-100 focus-visible:-outline-offset-2 aria-pressed:border-emerald-700 aria-pressed:font-semibold aria-pressed:text-emerald-800">
+                        {tab.label}
+                    </button>
+                ))}
+            </nav>
+            <div className="lg:hidden flex overflow-x-auto gap-2 pb-1">
                 {DASHBOARD_TABS.map((tab) => {
                     const Icon = tab.icon;
                     const isActive = activeTab === tab.id;
@@ -339,10 +284,11 @@ export default function DashboardPage() {
                         <button
                             key={tab.id}
                             data-testid={`dashboard-tab-${tab.id}-mobile`}
+                            aria-pressed={isActive}
                             onClick={() => handleTabChange(tab.id)}
                             onFocus={() => preloadReportIntent(tab.id)}
                             className={cn(
-                                "flex-shrink-0 flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-extrabold transition-all border",
+                                "flex-shrink-0 flex items-center gap-2 px-3 min-h-11 rounded-lg text-sm font-semibold transition-colors border",
                                 isActive
                                     ? "bg-emerald-700 text-white border-emerald-700 shadow-md"
                                     : "bg-white text-slate-500 border-slate-100"

@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.67.65] - 2026-12-28
+
+### Improved
+
+- **Dashboard filters.** Choose a reporting period, then open Filters to narrow the results by program or guest demographics. A flat total now reads “No change” instead of showing an up arrow.
+- **Compact guest cards.** On desktop, select Compact beside New Guest to see more search results. Meal buttons and service bookings stay within reach.
+- **Meal settings and service notes.** Expand Meal Automation to review automatic additions. On Showers and Laundry, use Add note beside the heading to leave a note for the service day.
+
+## [0.67.64] - 2026-12-28
+
+### Improved
+
+- **Simpler service screens.** Check-In puts guest search and remaining slots first. Compact guest cards fit more results on desktop. Meals, Showers, Laundry, and the dashboard now group related controls and keep totals easy to scan.
+- **Holiday registration.** Families can jump directly to the first field and expand the instructions in English, Spanish, or Chinese.
+
 ## [0.67.63] - 2026-12-28
 
 ### Improved

@@ -69,6 +69,8 @@ describe('HolidayRegistrationClient', () => {
 
         expect(screen.getByTestId('holiday-registration-page')).toBeDefined();
         expect(screen.getByTestId('holiday-gift-icon')).toBeDefined();
+        fireEvent.click(screen.getByRole('button', { name: 'Empezar registro' }));
+        expect(document.activeElement).toHaveAttribute('autocomplete', 'name');
         expect(screen.getByText(/DISTRIBUCIÓN DE JUGUETES NAVIDEÑOS/i)).toBeDefined();
         expect(screen.getByText(/Cómo Funciona/i)).toBeDefined();
         expect(screen.getByText(/^Regístrese$/i)).toBeDefined();

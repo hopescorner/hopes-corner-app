@@ -144,7 +144,7 @@ test.describe('iPad laundry workflows', () => {
     const component = await mount(<LaundrySectionStory guests={guests} laundryRecords={[
       { id: 'l1', guestId: 'g1', date: today, status: 'waiting', laundryType: 'onsite', time: '09:00', bagNumber: 'B12' },
     ]} />);
-    await expect(component.getByText('Laundry Overview')).toBeVisible();
+    await expect(component.getByRole('heading', { name: 'Laundry', exact: true })).toBeVisible();
     expect((await component.getByTestId('laundry-toolbar').boundingBox())!.height).toBeLessThanOrEqual(250);
     await expect(component.getByRole('button', { name: 'Advance to Washer' })).toBeVisible();
     await page.setViewportSize({ width: 1024, height: 768 });

@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { ClipboardList } from 'lucide-react';
 import {
     BarsTabIcon,
     BikeTabIcon,
@@ -30,15 +29,15 @@ import { serviceTabDataKeys, type ServiceDataKey } from '@/lib/services/tabLoadi
 import { RunningTurkey } from '@/components/checkin/RunningTurkey';
 
 const ALL_TABS = [
-    { id: 'overview', label: 'Overview', icon: BarsTabIcon, color: 'text-emerald-700', bg: 'bg-emerald-50' },
-    { id: 'timeline', label: 'Timeline', icon: HistoryTabIcon, color: 'text-emerald-700', bg: 'bg-emerald-50' },
-    { id: 'meals', label: 'Meals', icon: UtensilsTabIcon, color: 'text-emerald-700', bg: 'bg-emerald-50' },
-    { id: 'showers', label: 'Showers', icon: ShowerTabIcon, color: 'text-emerald-700', bg: 'bg-emerald-50' },
-    { id: 'laundry', label: 'Laundry', icon: WasherTabIcon, color: 'text-emerald-700', bg: 'bg-emerald-50' },
-    { id: 'haircuts', label: 'Haircuts', icon: ScissorsTabIcon, color: 'text-emerald-700', bg: 'bg-emerald-50' },
-    { id: 'bicycles', label: 'Bicycles', icon: BikeTabIcon, color: 'text-emerald-700', bg: 'bg-emerald-50' },
-    { id: 'holiday', label: 'Holiday', icon: GiftTabIcon, color: 'text-emerald-700', bg: 'bg-emerald-50' },
-    { id: 'donations', label: 'Donations', icon: HeartTabIcon, color: 'text-emerald-700', bg: 'bg-emerald-50' },
+    { id: 'overview', label: 'Overview', icon: BarsTabIcon },
+    { id: 'timeline', label: 'Timeline', icon: HistoryTabIcon },
+    { id: 'meals', label: 'Meals', icon: UtensilsTabIcon },
+    { id: 'showers', label: 'Showers', icon: ShowerTabIcon },
+    { id: 'laundry', label: 'Laundry', icon: WasherTabIcon },
+    { id: 'haircuts', label: 'Haircuts', icon: ScissorsTabIcon },
+    { id: 'bicycles', label: 'Bicycles', icon: BikeTabIcon },
+    { id: 'holiday', label: 'Holiday', icon: GiftTabIcon },
+    { id: 'donations', label: 'Donations', icon: HeartTabIcon },
 ];
 
 // Bicycle role only sees the bicycles tab
@@ -348,77 +347,35 @@ export default function ServicesPage() {
     );
 
     return (
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        <div className="max-w-[1600px] mx-auto space-y-4">
             <RealtimeSyncProvider />
-            {/* Page Header */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 min-w-0">
-                <div className="min-w-0">
-                    <div className="flex items-center gap-2 mb-2">
-                        <div className="p-2 bg-emerald-100 rounded-lg text-emerald-600">
-                            <ClipboardList size={20} />
-                        </div>
-                        <span className="text-xs font-extrabold uppercase tracking-widest text-emerald-600">Service Center</span>
-                    </div>
-                    <h1 className="text-2xl md:text-4xl font-extrabold text-slate-900 tracking-tight">Management</h1>
-                    <p className="text-slate-500 font-medium mt-2 max-w-xl">
-                        Coordinate and monitor all daily services including showers, laundry, and bicycle repairs from a centralized hub.
-                    </p>
-                </div>
-
-                {/* Desktop Tab Switcher */}
-                <div className="hidden lg:flex flex-wrap p-1.5 bg-slate-100 rounded-2xl gap-1 max-w-full min-w-0">
-                    {TABS.map((tab) => {
-                        const Icon = tab.icon;
-                        const isActive = activeTab === tab.id;
-                        return (
-                            <button
-                                key={tab.id}
-                                data-testid={`services-tab-${tab.id}-desktop`}
-                                onClick={() => setActiveTab(tab.id)}
-                                onMouseEnter={() => preloadTabIntent(tab.id)}
-                                onFocus={() => preloadTabIntent(tab.id)}
-                                className={cn(
-                                    "flex items-center gap-2.5 px-6 py-3 rounded-xl text-sm font-extrabold whitespace-nowrap transition-all",
-                                    isActive
-                                        ? "bg-white shadow-xl shadow-slate-200/50"
-                                        : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
-                                )}
-                            >
-                                <Icon size={18} active={isActive} className={isActive ? tab.color : "text-slate-500"} />
-                                <span className={isActive ? "text-slate-900" : "text-slate-600"}>
-                                    {tab.label}
-                                </span>
-                            </button>
-                        );
-                    })}
-                </div>
-            </div>
-
-            {/* Mobile/Tablet Tab Switcher */}
-            <div className="lg:hidden flex overflow-x-auto gap-2 pb-2 scrollbar-hide">
-                {TABS.map((tab) => {
-                    const Icon = tab.icon;
-                    const isActive = activeTab === tab.id;
-                    return (
+            <h1 className="sr-only">Services</h1>
+            {(['mobile', 'desktop'] as const).map((layout) => (
+                <nav key={layout} aria-label="Services" className={cn(
+                    "gap-2 overflow-x-auto border-b border-slate-200",
+                    layout === 'mobile' ? 'flex lg:hidden' : 'hidden lg:flex'
+                )}>
+                    {TABS.map(({ id, label, icon: Icon }) => (
                         <button
-                            key={tab.id}
-                            data-testid={`services-tab-${tab.id}-mobile`}
-                            onClick={() => setActiveTab(tab.id)}
-                            onMouseEnter={() => preloadTabIntent(tab.id)}
-                            onFocus={() => preloadTabIntent(tab.id)}
+                            key={id}
+                            data-testid={`services-tab-${id}-${layout}`}
+                            aria-pressed={activeTab === id}
+                            onClick={() => setActiveTab(id)}
+                            onMouseEnter={() => preloadTabIntent(id)}
+                            onFocus={() => preloadTabIntent(id)}
                             className={cn(
-                                "flex-shrink-0 flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-extrabold transition-all border",
-                                isActive
-                                    ? "bg-emerald-700 text-white border-emerald-700 shadow-md"
-                                    : "bg-white text-slate-500 border-slate-100"
+                                "flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-2 text-sm font-medium transition-colors focus-visible:-outline-offset-2",
+                                activeTab === id
+                                    ? "border-emerald-700 text-emerald-800"
+                                    : "border-transparent text-slate-600 hover:text-slate-900"
                             )}
                         >
-                            <Icon size={18} active={isActive} />
-                            {tab.label}
+                            <Icon size={16} active={activeTab === id} />
+                            {label}
                         </button>
-                    );
-                })}
-            </div>
+                    ))}
+                </nav>
+            ))}
 
             {/* Main Content Area */}
             <div className="animate-in fade-in slide-in-from-bottom-1 duration-200 motion-reduce:animate-none">

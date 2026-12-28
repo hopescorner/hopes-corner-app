@@ -64,16 +64,16 @@ export function EndServiceDayPanel({
             <motion.div
                 initial={false}
                 animate={{ y: 0 }}
-                className="bg-gradient-to-r from-red-50 to-rose-50 border border-red-200/80 rounded-xl p-4 shadow-sm"
+                className="border-t border-slate-200 py-4"
             >
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                        <div className="p-2.5 bg-red-100/80 rounded-xl">
+                        <div className="text-slate-500">
                             <XCircle className="w-5 h-5 text-red-600" />
                         </div>
                         <div>
-                            <h3 className="text-sm font-bold text-red-900">End Service Day</h3>
-                            <p className="text-xs text-red-700/90">
+                            <h3 className="text-sm font-semibold text-slate-800">End Service Day</h3>
+                            <p className="text-sm text-slate-600">
                                 Cancel all remaining bookings to close for the day
                             </p>
                         </div>
@@ -83,7 +83,7 @@ export function EndServiceDayPanel({
                             <button
                                 onClick={handleEndShowerClick}
                                 disabled={isEndingShowers || pendingShowerCount === 0}
-                                className="min-h-11 flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-red-700 bg-white/90 border-2 border-red-200 rounded-lg hover:bg-red-50 hover:border-red-300 transition-all disabled:cursor-not-allowed shadow-sm"
+                                className="min-h-11 flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-red-700 bg-white border border-red-200 rounded-lg hover:bg-red-50 hover:border-red-300 transition-all disabled:cursor-not-allowed"
                             >
                                 {isEndingShowers ? (
                                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -102,7 +102,7 @@ export function EndServiceDayPanel({
                             <button
                                 onClick={handleEndLaundryClick}
                                 disabled={isEndingLaundry || pendingLaundryCount === 0}
-                                className="min-h-11 flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-red-700 bg-white/90 border-2 border-red-200 rounded-lg hover:bg-red-50 hover:border-red-300 transition-all disabled:cursor-not-allowed shadow-sm"
+                                className="min-h-11 flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-red-700 bg-white border border-red-200 rounded-lg hover:bg-red-50 hover:border-red-300 transition-all disabled:cursor-not-allowed"
                             >
                                 {isEndingLaundry ? (
                                     <Loader2 className="w-4 h-4 animate-spin" />

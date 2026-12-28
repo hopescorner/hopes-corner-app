@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, use, useState, useMemo, useCallback, useEffect, useRef, useDeferredValue, useTransition, useSyncExternalStore } from 'react';
-import { AlertTriangle, Search, UserPlus, X, Users } from 'lucide-react';
+import { AlertTriangle, Rows3, Search, UserPlus, X } from 'lucide-react';
 import { useGuestsStore, Guest } from '@/stores/useGuestsStore';
 import { getGuestsMap } from '@/lib/utils/guestLookup';
 import { useMealsStore } from '@/stores/useMealsStore';
@@ -103,14 +103,8 @@ export default function CheckInClient({
     const firstSearchMarkRef = useRef(false);
     const firstCreateModalMarkRef = useRef(false);
     const [showPenaltyGame, setShowPenaltyGame] = useState(false);
-    const [isMac, setIsMac] = useState(false);
+    const [denseDirectory, setDenseDirectory] = useState(false);
     const handleSecretTap = useSecretTap(() => setShowPenaltyGame(true));
-
-    // Platform glyph for the New Guest shortcut hint (set post-hydration to
-    // avoid a server/client mismatch; non-Mac keeps the explicit text form)
-    useEffect(() => {
-        setIsMac(/Mac|iPhone|iPad|iPod/i.test(navigator.platform || ''));
-    }, []);
 
     const pending = useSyncExternalStore(subscribeToQueue, getPendingCommands, getEmptyQueue);
     const pendingGuestIds = useMemo(() => new Set(pending.map(cmd => cmd.body.guestId)), [pending]);
@@ -771,7 +765,7 @@ export default function CheckInClient({
             <div className="flex flex-col md:flex-row items-center justify-between gap-4">
                 <div>
                     <h1
-                        className="text-2xl font-bold text-slate-900 select-none"
+                        className="staff-title select-none"
                         onClick={handleSecretTap}
                     >Check-In</h1>
                     <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -784,6 +778,31 @@ export default function CheckInClient({
                     </div>
                 </div>
                 <div className="flex flex-wrap items-center justify-start sm:justify-end gap-2">
+                    <div className="flex items-center gap-1 self-start sm:self-auto rounded-xl bg-slate-100 p-1 text-xs font-bold" role="group" aria-label={t.language}>
+                        <button
+                            type="button"
+                            onClick={() => setLanguage('en')}
+                            className={cn(
+                                'min-h-10 min-w-11 px-2.5 py-2 rounded-lg transition-all',
+                                language === 'en' ? 'bg-white text-emerald-800 shadow-xs' : 'text-slate-500 hover:text-slate-700'
+                            )}
+                            aria-label="Switch to English"
+                        >
+                            EN
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setLanguage('es')}
+                            className={cn(
+                                'min-h-10 min-w-11 px-2.5 py-2 rounded-lg transition-all',
+                                language === 'es' ? 'bg-white text-emerald-800 shadow-xs' : 'text-slate-500 hover:text-slate-700'
+                            )}
+                            aria-label="Cambiar a Español"
+                        >
+                            ES
+                        </button>
+                    </div>
+
                     {pending.length === 0 && <LiveConnectionPill />}
                     <MealServiceTimer />
                     <TodayStats todayByGuest={snapshotReady ? snapshotTodayByGuest : initialSnapshot?.todayByGuest} />
@@ -795,49 +814,9 @@ export default function CheckInClient({
                 ref={searchPanelRef}
                 className={cn(
                     'staff-panel z-30 bg-white motion-safe:transition-[padding] duration-200',
-                    searching ? 'sticky top-0 p-2 sm:p-3' : 'relative p-4 sm:p-6'
+                    searching ? 'sticky top-0 p-2 sm:p-3' : 'relative p-3'
                 )}
             >
-                <div inert={searching} className={cn('checkin-fold', searching && 'is-collapsed')}>
-                    <div className="overflow-hidden">
-                        <div className="flex items-center justify-between gap-2 pb-4">
-                            <div className="flex items-center gap-3">
-                                <div className="hidden sm:block p-2.5 bg-emerald-100 rounded-xl">
-                                    <Users size={22} className="text-emerald-600" />
-                                </div>
-                                <div>
-                                    <h2 className="text-base sm:text-xl font-extrabold text-slate-900">{t.findOrAddGuests}</h2>
-                                    <p className="hidden sm:block text-xs text-slate-500 font-medium">{t.searchSubtitle}</p>
-                                </div>
-                            </div>
-                            <div className="flex items-center gap-1 self-start sm:self-auto rounded-xl bg-slate-100 p-1 text-xs font-bold" role="group" aria-label={t.language}>
-                                <button
-                                    type="button"
-                                    onClick={() => setLanguage('en')}
-                                    className={cn(
-                                        'min-h-10 min-w-11 px-2.5 py-2 rounded-lg transition-all',
-                                        language === 'en' ? 'bg-white text-emerald-800 shadow-xs' : 'text-slate-500 hover:text-slate-700'
-                                    )}
-                                    aria-label="Switch to English"
-                                >
-                                    EN
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setLanguage('es')}
-                                    className={cn(
-                                        'min-h-10 min-w-11 px-2.5 py-2 rounded-lg transition-all',
-                                        language === 'es' ? 'bg-white text-emerald-800 shadow-xs' : 'text-slate-500 hover:text-slate-700'
-                                    )}
-                                    aria-label="Cambiar a Español"
-                                >
-                                    ES
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
                 {pending.length > 0 && (
                     <LiveConnectionPill className="mb-2 w-fit" syncing={syncing} onRetry={syncPending} />
                 )}
@@ -863,7 +842,7 @@ export default function CheckInClient({
                                     }
                                     setSelectedId(null);
                                 }}
-                                placeholder={language === 'es' ? 'Nombre o iniciales' : 'Name or initials'}
+                                placeholder={language === 'es' ? 'Buscar por nombre o iniciales' : 'Search guests by name or initials'}
                                 className="staff-search touch-manipulation"
                                 autoFocus
                             />
@@ -886,11 +865,12 @@ export default function CheckInClient({
                         <UserPlus size={18} />
                         <span className="hidden sm:inline">{t.newGuest}</span>
                     </button>
-                    <span className="hidden lg:inline-flex items-center text-xs text-slate-400" title="Open the New Guest form">
-                        <kbd className="px-1.5 py-0.5 text-[10px] font-bold text-slate-400 bg-slate-100 rounded border border-slate-200">
-                            {isMac ? '⌘⌥G' : 'Ctrl+Alt+G'}
-                        </kbd>
-                    </span>
+                    <button type="button" aria-pressed={denseDirectory}
+                        onClick={() => setDenseDirectory(value => !value)}
+                        className="staff-action hidden lg:inline-flex items-center gap-2 px-3 text-sm text-slate-600 hover:bg-slate-100 aria-pressed:bg-emerald-50 aria-pressed:text-emerald-800">
+                        <Rows3 size={16} aria-hidden="true" />
+                        {language === 'es' ? 'Vista compacta' : 'Compact'}
+                    </button>
                 </div>
                 <div inert={searching} className={cn('checkin-fold', searching && 'is-collapsed')}>
                     <div className="overflow-hidden">
@@ -902,7 +882,7 @@ export default function CheckInClient({
                         />
 
                         {/* Keyboard Shortcuts Bar */}
-                        <KeyboardShortcutsBar className="mt-4" />
+                        <KeyboardShortcutsBar className="mt-1" />
                     </div>
                 </div>
             </div>
@@ -910,7 +890,7 @@ export default function CheckInClient({
             {/* Results Section */}
             <div
                 ref={resultsRef}
-                className={cn('space-y-3 empty:hidden', pending.length ? 'scroll-mt-36' : 'scroll-mt-24')}
+                className={cn('space-y-3 empty:hidden', denseDirectory && 'dense-directory', pending.length ? 'scroll-mt-36' : 'scroll-mt-24')}
                 aria-busy={updating}
                 inert={updating}
                 onTouchMove={() => {

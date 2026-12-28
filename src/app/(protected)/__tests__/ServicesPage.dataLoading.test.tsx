@@ -225,15 +225,15 @@ describe('ServicesPage data loading (integration, real stores)', () => {
 
         fireEvent.click(showersTab);
         expect(pushStateSpy).toHaveBeenCalledWith(null, '', expect.stringContaining('tab=showers'));
-        expect(showersTab.className).toContain('bg-white');
+        expect(showersTab).toHaveAttribute('aria-pressed', 'true');
 
         fireEvent.click(laundryTab);
         expect(pushStateSpy).toHaveBeenCalledWith(null, '', expect.stringContaining('tab=laundry'));
-        expect(laundryTab.className).toContain('bg-white');
+        expect(laundryTab).toHaveAttribute('aria-pressed', 'true');
 
         fireEvent.click(overviewTab);
         expect(pushStateSpy).toHaveBeenCalledWith(null, '', expect.stringContaining('tab=overview'));
-        expect(overviewTab.className).toContain('bg-white');
+        expect(overviewTab).toHaveAttribute('aria-pressed', 'true');
 
         pushStateSpy.mockRestore();
     });
