@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.58] - 2026-12-28
+
+### Improved
+
+- **Holiday recap tweaks.** The holiday recap stays available a few days into the new year.
+
 ## [0.67.57] - 2026-12-27
 
 ### Improved

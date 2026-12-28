@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.58",
+    "date": "December 28, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Holiday recap tweaks",
+        "description": "The holiday recap stays available a few days into the new year."
+      }
+    ]
+  },
+  {
     "version": "0.67.57",
     "date": "December 27, 2026",
     "highlights": [
