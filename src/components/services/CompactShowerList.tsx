@@ -89,8 +89,8 @@ const ShowerListRow = memo(({ record, guestId, guestName, housingStatus, onGuest
         <div
             onClick={() => onGuestClick?.(record.guestId, record.id)}
             className={cn(
-                "group flex flex-col gap-2 p-3 transition-colors sm:flex-row sm:items-center sm:justify-between sm:gap-3",
-                onGuestClick ? "cursor-pointer hover:bg-sky-50" : ""
+                "staff-row group flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3",
+                onGuestClick ? "cursor-pointer hover:bg-slate-50" : ""
             )}
         >
             <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -148,7 +148,7 @@ const ShowerListRow = memo(({ record, guestId, guestName, housingStatus, onGuest
                         <button
                             disabled={isUpdating}
                             onClick={(e) => handleStatusUpdate(e, 'done')}
-                            className="min-h-11 min-w-11 px-2 py-1 rounded-lg text-sm font-bold bg-emerald-700 text-white hover:bg-emerald-800 transition-colors flex items-center gap-1 shadow-sm"
+                            className="staff-action min-h-11 min-w-11 px-2 py-1 text-sm bg-emerald-700 text-white hover:bg-emerald-800 transition-colors flex items-center gap-1 shadow-sm"
                             aria-label="Complete shower"
                         >
                             {isUpdating ? <Loader2 size={10} className="animate-spin" /> : <CheckCircle size={10} />}

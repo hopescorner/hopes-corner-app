@@ -312,7 +312,7 @@ const LaundryRow = memo(({ booking, onGuestClick, readOnly = false }: LaundryRow
             <div
                 onClick={() => onGuestClick?.(booking.guestId, booking.id)}
                 className={cn(
-                    "flex flex-col gap-2 p-3 @2xl:flex-row @2xl:items-center @2xl:gap-4 @2xl:px-4",
+                    "staff-row flex flex-col gap-2 p-3 @2xl:flex-row @2xl:items-center @2xl:gap-4 @2xl:px-4",
                     onGuestClick && "cursor-pointer",
                     isOffsite && !pickedUp ? "hover:bg-blue-100" : "hover:bg-slate-50"
                 )}
@@ -351,7 +351,7 @@ const LaundryRow = memo(({ booking, onGuestClick, readOnly = false }: LaundryRow
                             disabled={isUpdating}
                             onClick={(e) => handleStatusChange(e, nextStatus, booking)}
                             className={cn(
-                                "flex min-h-11 grow items-center justify-center gap-1 rounded-lg px-2 py-1 text-sm font-bold text-white shadow-sm",
+                                "flex min-h-11 grow items-center justify-center gap-1 staff-action px-2 py-1 text-sm text-white shadow-sm",
                                 isOffsite ? "bg-blue-700 hover:bg-blue-800" : "bg-emerald-700 hover:bg-emerald-800"
                             )}
                             aria-label={`Advance to ${getNextStatusLabel(nextStatus)}`}

@@ -794,7 +794,7 @@ export default function CheckInClient({
             <div
                 ref={searchPanelRef}
                 className={cn(
-                    'z-30 bg-white rounded-2xl shadow-lg shadow-emerald-900/5 border border-emerald-100 motion-safe:transition-[padding] duration-200',
+                    'staff-panel z-30 bg-white motion-safe:transition-[padding] duration-200',
                     searching ? 'sticky top-0 p-2 sm:p-3' : 'relative p-4 sm:p-6'
                 )}
             >
@@ -843,7 +843,6 @@ export default function CheckInClient({
                 )}
                 <div className="flex items-center gap-2 sm:gap-3">
                     <div className="relative group min-w-0 flex-1">
-                        <div className="pointer-events-none absolute inset-0 bg-emerald-500/10 rounded-2xl blur-xl group-focus-within:opacity-100 opacity-0 transition-opacity" />
                         <div className="relative flex items-center">
                             <Search className="absolute left-3 text-slate-500 pointer-events-none" size={20} />
                             <input
@@ -865,7 +864,7 @@ export default function CheckInClient({
                                     setSelectedId(null);
                                 }}
                                 placeholder={language === 'es' ? 'Nombre o iniciales' : 'Name or initials'}
-                                className="w-full pl-11 pr-12 py-2.5 sm:py-3 rounded-2xl border-2 border-slate-100 bg-slate-50/50 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all text-lg sm:text-xl font-bold placeholder:text-slate-500 outline-none shadow-inner touch-manipulation"
+                                className="staff-search touch-manipulation"
                                 autoFocus
                             />
                             {searchQuery && (
@@ -882,7 +881,7 @@ export default function CheckInClient({
                     <button
                         aria-label={t.newGuest}
                         onClick={handleShowCreateForm}
-                        className="inline-flex items-center justify-center gap-2 min-h-12 min-w-12 shrink-0 px-3 sm:px-5 py-2.5 rounded-xl bg-slate-900 text-white hover:bg-black transition-all text-sm font-bold shadow-lg shadow-slate-200 active:scale-95 touch-manipulation"
+                        className="inline-flex items-center justify-center gap-2 min-h-12 min-w-12 shrink-0 px-3 sm:px-5 py-2.5 staff-action bg-emerald-700 text-white hover:bg-emerald-800 text-sm shadow-sm touch-manipulation"
                     >
                         <UserPlus size={18} />
                         <span className="hidden sm:inline">{t.newGuest}</span>

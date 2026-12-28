@@ -37,7 +37,7 @@ import { SlotBlockModal } from '../admin/SlotBlockModal';
 import { EndServiceDayPanel } from './EndServiceDayPanel';
 import { ServiceDatePicker } from './ServiceDatePicker';
 import { ServiceDayNote } from './ServiceDayNote';
-import { FileText, LayoutGrid, List, Settings, ChevronDown } from 'lucide-react';
+import { FileText, Search, LayoutGrid, List, Settings, ChevronDown } from 'lucide-react';
 import { useServiceViewDate, useServiceViewState } from '@/hooks/useServiceViewState';
 import { useServiceScrollPosition } from '@/hooks/useServiceScrollPosition';
 import { useServiceClock } from '@/hooks/useServiceClock';
@@ -444,7 +444,7 @@ export function ShowersSection() {
                 </div>
             )}
 
-            <div data-testid="showers-toolbar" className="md:sticky top-0 z-20 space-y-2 rounded-xl bg-white p-2 shadow-sm">
+            <div data-testid="showers-toolbar" className="staff-panel md:sticky top-0 z-20 space-y-2 bg-white p-2">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                     <ServiceDatePicker selectedDate={selectedDate} onDateChange={setSelectedDate} isAdmin={isAdmin} />
                     <div className="flex items-center gap-2">
@@ -485,7 +485,10 @@ export function ShowersSection() {
                 </div>
                 <label className="block text-sm font-medium text-slate-700">
                     Find shower guest
-                    <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Guest name across all statuses" className="min-h-11 mt-1 w-full rounded-lg border border-slate-300 px-3 text-base" />
+                    <span className="relative flex items-center mt-1">
+                        <Search aria-hidden="true" size={20} className="pointer-events-none absolute left-3 text-slate-500" />
+                        <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Guest name across all statuses" className="staff-search" />
+                    </span>
                 </label>
                 {query ? (
                     <div className="flex items-center justify-between gap-2 rounded-lg bg-sky-50 px-3 text-sm font-semibold text-sky-900">

@@ -176,7 +176,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     };
 
     return (
-        <div className="min-h-screen bg-emerald-50 flex flex-col pb-[var(--bottom-nav-height)] md:pb-0">
+        <div className="min-h-screen staff-workspace flex flex-col pb-[var(--bottom-nav-height)] md:pb-0">
             {/* Header */}
             <header className="bg-green-950 text-white shadow-lg">
                 <div className="container mx-auto px-4">

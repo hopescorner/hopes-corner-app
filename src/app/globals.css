@@ -469,3 +469,60 @@ dialog::backdrop {
 @keyframes checkin-countdown {
   to { transform: scaleX(0); }
 }
+
+/* Staff service surfaces. Keep alerts and service-specific status colors local. */
+.staff-workspace {
+  background: #f7f8f8;
+}
+.dark .staff-workspace {
+  background: #0f172a;
+}
+.staff-panel, .staff-search, .staff-row {
+  --staff-accent: #047857;
+  --staff-edge: #d8dee4;
+  --staff-control-radius: 0.625rem;
+  --staff-panel-radius: 0.875rem;
+  --staff-feedback: 150ms ease-out;
+}
+.staff-panel {
+  border: 1px solid var(--staff-edge);
+  border-radius: var(--staff-panel-radius);
+  box-shadow: 0 1px 3px rgb(15 23 42 / 5%);
+}
+.staff-search {
+  display: block;
+  width: 100%;
+  min-height: max(44px, 3rem);
+  padding: 0.625rem 2.75rem;
+  border: 1px solid #a8b3bf;
+  border-radius: 1rem;
+  background: white;
+  color: #0f172a;
+  font: 500 1rem/1.5 var(--font-body);
+  box-shadow: 0 2px 5px rgb(15 23 42 / 6%);
+  transition: border-color var(--staff-feedback), box-shadow var(--staff-feedback);
+}
+.staff-search::placeholder { color: #596679; font-weight: 400; }
+.staff-search[type="search"] { padding-right: 0.875rem; }
+.staff-search:focus {
+  border-color: var(--staff-accent);
+  outline: 2px solid var(--staff-accent);
+  outline-offset: 1px;
+  box-shadow: 0 2px 8px rgb(4 120 87 / 10%);
+}
+.staff-row {
+  transition: background-color var(--staff-feedback), border-color var(--staff-feedback), box-shadow var(--staff-feedback);
+}
+:is(.staff-panel, .staff-row) button:focus-visible {
+  outline: 2px solid var(--staff-accent);
+  outline-offset: 2px;
+}
+:is(.staff-panel, .staff-row) .staff-action {
+  border-radius: var(--staff-control-radius);
+  min-height: 44px;
+  font-weight: 600;
+  transition: background-color var(--staff-feedback), box-shadow var(--staff-feedback);
+}
+:is(.staff-panel, .staff-row) .staff-action:enabled:active {
+  box-shadow: inset 0 0 0 100px rgb(0 0 0 / 12%);
+}

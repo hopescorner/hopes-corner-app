@@ -41,7 +41,7 @@ import toast from 'react-hot-toast';
 import { CompactWaiverIndicator } from '@/components/ui/CompactWaiverIndicator';
 import { HousingStatusBadge } from '@/components/ui/HousingStatusBadge';
 import CompactLaundryList from './CompactLaundryList';
-import { LayoutGrid, List, Settings } from 'lucide-react';
+import { Search, LayoutGrid, List, Settings } from 'lucide-react';
 import { SlotBlockModal } from '../admin/SlotBlockModal';
 import { EndServiceDayPanel } from './EndServiceDayPanel';
 import { ServiceDatePicker } from './ServiceDatePicker';
@@ -374,7 +374,7 @@ export function LaundrySection() {
                 </p>
             </div>
 
-            <div data-testid="laundry-toolbar" className="relative z-20 space-y-2 rounded-xl border border-slate-200 bg-white p-2 shadow-sm md:sticky md:top-0 md:border-0 short:static">
+            <div data-testid="laundry-toolbar" className="staff-panel relative z-20 space-y-2 bg-white p-2 md:sticky md:top-0 short:static">
                 <div className="flex flex-wrap items-center justify-around gap-2 md:justify-between md:rounded-xl md:border md:border-slate-200 md:p-2">
                     <div className="flex min-w-0 items-center gap-2 flex-wrap empty:hidden">
                         {/* Date Picker for time travel */}
@@ -425,9 +425,12 @@ export function LaundrySection() {
                 <div className="flex flex-wrap items-center gap-2 md:gap-3 md:rounded-xl md:border md:border-slate-200 md:p-3">
                     <label className="w-full min-w-0 text-sm font-medium text-slate-700 md:min-w-48 md:flex-1">
                         <span className="max-md:sr-only">Find laundry</span>
-                        <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Guest name or bag number" className="min-h-11 w-full rounded-lg border border-slate-300 px-2 text-base placeholder:text-slate-500 md:mt-1 md:px-3" />
+                        <span className="relative flex items-center md:mt-1">
+                            <Search aria-hidden="true" size={20} className="pointer-events-none absolute left-3 text-slate-500" />
+                            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Guest name or bag number" className="staff-search" />
+                        </span>
                     </label>
-                    <button type="button" aria-pressed={readyOnly} onClick={() => setReadyOnly(!readyOnly)} className={cn("min-h-11 grow rounded-lg border px-2 text-sm font-bold md:grow-0 md:px-3", readyOnly ? "bg-emerald-700 text-white border-emerald-700" : "bg-emerald-50 text-emerald-800 border-emerald-200")}>Ready for pickup ({readyCount})</button>
+                    <button type="button" aria-pressed={readyOnly} onClick={() => setReadyOnly(!readyOnly)} className={cn("min-h-11 grow rounded-lg border px-2 text-sm font-bold md:grow-0 md:px-3", readyOnly ? "bg-emerald-700 text-white border-emerald-700" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50")}>Ready for pickup ({readyCount})</button>
                     {(search || readyOnly) && <button type="button" onClick={() => { setSearch(''); setReadyOnly(false); }} className="min-h-11 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700">Clear filters</button>}
                     {viewMode === 'kanban' && !query && <button type="button" aria-pressed={showPickedUp} onClick={() => setShowPickedUp(!showPickedUp)} className="min-h-11 min-w-11 rounded-lg border px-4 text-base font-medium">{showPickedUp ? 'Hide picked up' : 'Show picked up'}</button>}
                     <button type="button" onClick={() => setViewMode('auto')} aria-pressed={viewPreference === 'auto'} className="min-h-11 grow rounded-lg border border-slate-300 px-2 text-sm font-medium text-slate-700 aria-pressed:bg-slate-100 md:grow-0 md:px-4">Auto layout</button>
