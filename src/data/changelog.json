@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.63",
+    "date": "December 28, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Haircuts in Year in Review",
+        "description": "The recap now counts completed haircuts. The header fireworks keep animating after someone opens the recap, so the next volunteer on a shared device can spot it too."
+      }
+    ]
+  },
+  {
     "version": "0.67.62",
     "date": "December 28, 2026",
     "highlights": [
