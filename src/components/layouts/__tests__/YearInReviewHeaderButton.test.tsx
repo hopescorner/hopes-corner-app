@@ -44,6 +44,8 @@ describe('YearInReviewHeaderButton', () => {
         const button = screen.getByRole('button', { name: 'Year in Review' });
         expect(button).toHaveAttribute('data-testid', 'year-in-review-header-button');
         expect(button).toHaveAttribute('data-attention', 'true');
+        expect(button.textContent).toBe('');
+        expect(button.querySelector('svg[aria-hidden="true"]')).toBeInTheDocument();
         // Visible on phones too (never display:none at any width).
         expect(button).toHaveClass('inline-flex');
         expect(button).not.toHaveClass('hidden');
@@ -65,7 +67,7 @@ describe('YearInReviewHeaderButton', () => {
         expect(screen.getByRole('button', { name: 'Year in Review' })).toHaveAttribute('data-attention', 'false');
     });
 
-    it('stops animating when the recap is opened elsewhere (footer link)', () => {
+    it('stops animating when the recap is opened elsewhere', () => {
         render(<YearInReviewHeaderButton />);
         const button = screen.getByRole('button', { name: 'Year in Review' });
         expect(button).toHaveAttribute('data-attention', 'true');

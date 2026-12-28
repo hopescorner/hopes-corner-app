@@ -106,7 +106,12 @@ test('year in review sits beside the role pill and animates until clicked', asyn
     const button = banner.getByRole('button', { name: 'Year in Review' });
     await expect(button).toBeVisible();
     await expect(button).toHaveAttribute('data-attention', 'true');
-    await expect(button).toHaveCSS('animation-name', /yir-invite/);
+    await expect(button).toHaveText('');
+    const burst = button.locator('svg g g').first();
+    await expect(burst).toHaveCSS('animation-name', /yir-burst/);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(burst).toHaveCSS('animation-name', 'none');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
 
     const rolePill = banner.getByText('Staff', { exact: true });
     await expect(rolePill).toBeVisible();
@@ -118,7 +123,7 @@ test('year in review sits beside the role pill and animates until clicked', asyn
 
     await button.click();
     await expect(button).toHaveAttribute('data-attention', 'false');
-    await expect(button).not.toHaveCSS('animation-name', /yir-invite/);
+    await expect(burst).toHaveCSS('animation-name', 'none');
 });
 for (const [device, width, height] of [
     ['phone portrait', 390, 844],

@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.61] - 2026-12-28
+
+### Improved
+
+- **Fireworks in the header.** Tap the fireworks on any screen to open your Year in Review. They stop animating after your first visit.
+
 ## [0.67.60] - 2026-12-28
 
 ### Improved

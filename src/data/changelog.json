@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.61",
+    "date": "December 28, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Fireworks in the header",
+        "description": "Tap the fireworks on any screen to open your Year in Review. They stop animating after your first visit."
+      }
+    ]
+  },
+  {
     "version": "0.67.60",
     "date": "December 28, 2026",
     "highlights": [

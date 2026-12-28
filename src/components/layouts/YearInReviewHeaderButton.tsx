@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useSyncExternalStore } from 'react';
-import { Sparkles } from 'lucide-react';
 import {
     YEAR_IN_REVIEW_OPEN_EVENT,
     getYearInReviewClickedStorageKey,
@@ -13,11 +12,16 @@ import { preloadYearInReviewStats } from '@/lib/yearInReviewStats';
 import { todayPacificDateString } from '@/lib/utils/date';
 import styles from './YearInReviewHeaderButton.module.css';
 
-/**
- * Header entry point for the year-end recap, beside the role pill.
- * Icon-only on small screens, labeled pill on large ones. Until it has
- * been clicked this year it gently pulses to invite a look.
- */
+function Firework() {
+    return (
+        <g className={styles.burst}>
+            <path stroke="currentColor" strokeWidth="2" d="M0-5V-10 M5 0H10 M-5 0H-10 M0 5V9 M3.5-3.5l3-3 M-3.5-3.5l-3-3 M3.5 3.5l3 3 M-3.5 3.5l-3 3" />
+            <path fill="#fff9db" d="M0-4 1-1 4 0 1 1 0 4-1 1-4 0-1-1Z" />
+        </g>
+    );
+}
+
+// Keep the fireworks still once this year's recap has been opened.
 export function YearInReviewHeaderButton() {
     const date = useSyncExternalStore(subscribeToPacificDate, todayPacificDateString, () => '');
     const details = getYearInReviewDetails(date);
@@ -63,14 +67,15 @@ export function YearInReviewHeaderButton() {
             onMouseEnter={() => preloadYearInReviewStats(details.year)}
             onFocus={() => preloadYearInReviewStats(details.year)}
             aria-label="Year in Review"
-            className={`relative inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full bg-amber-400 px-2 text-sm font-bold whitespace-nowrap text-amber-950 transition-colors hover:bg-amber-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 lg:px-4 ${!hasClicked ? styles.attention : ''}`}
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-indigo-950 ring-2 ring-inset ring-amber-300 transition-colors hover:bg-indigo-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200"
         >
-            <Sparkles
-                size={16}
-                aria-hidden="true"
-                className={!hasClicked ? styles.attentionIcon : undefined}
-            />
-            <span className="sr-only lg:not-sr-only">Year in Review</span>
+            <svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" fill="none" strokeLinecap="round">
+                <path d="M17 34Q12 27 15 19" stroke="#ffcf61" strokeWidth="1.6" strokeDasharray="1 3" />
+                <path d="M21 35Q22 29 27 25" stroke="#ff9bb3" strokeWidth="1.6" strokeDasharray="1 3" />
+                <g transform="translate(16 15)" color="#ffcf61"><Firework /></g>
+                <g transform="translate(28 22) scale(.72)" color="#ff9bb3" className={styles.secondary}><Firework /></g>
+                <path fill="#8affef" d="M27 6l1 3 3 1-3 1-1 3-1-3-3-1 3-1ZM8 22l1 2 2 1-2 1-1 2-1-2-2-1 2-1Z" />
+            </svg>
         </button>
     );
 }
