@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.60] - 2026-12-28
+
+### Improved
+
+- **Clearer search and guest cards.** Check-In, Showers and Laundry now share a search style and clearer button feedback. Guest cards keep their status labels without the colored stripe.
+
 ## [0.67.59] - 2026-12-28
 
 ### Improved

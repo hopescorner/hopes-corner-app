@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.60",
+    "date": "December 28, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Clearer search and guest cards",
+        "description": "Check-In, Showers and Laundry now share a search style and clearer button feedback. Guest cards keep their status labels without the colored stripe."
+      }
+    ]
+  },
+  {
     "version": "0.67.59",
     "date": "December 28, 2026",
     "highlights": [
