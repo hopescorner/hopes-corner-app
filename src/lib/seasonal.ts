@@ -15,9 +15,9 @@
  * year starting with the 1st anniversary in 2027.
  *
  * Year in review: a year-end recap of meals, showers, laundry, bikes,
- * and holiday giving, available December 27–31 every year. It never
- * pops up on its own; it opens only from the header pill by the role
- * label (or the subtle footer link).
+ * and holiday giving, available December 27–January 5. January shows
+ * the finished previous year. It never pops up on its own; it opens
+ * only from the header pill by the role label.
  */
 import { todayPacificDateString } from '@/lib/utils/date';
 
@@ -145,18 +145,34 @@ export interface YearInReviewDetails {
     endDate: string;
 }
 
-/** Year-end recap window: Dec 27 through Dec 31 inclusive every year. */
+/**
+ * Year-end recap window: Dec 27 through Jan 5 inclusive. December dates
+ * recap the current year live; January dates recap the year that just
+ * ended (e.g. Jan 1–5, 2027 shows the full 2026 records).
+ */
 export function getYearInReviewDetails(date: string): YearInReviewDetails | null {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
     const year = Number(date.slice(0, 4));
-    const startDate = `${year}-12-27`;
-    const endDate = `${year}-12-31`;
-    if (date < startDate || date > endDate) return null;
-    return {
-        year,
-        startDate,
-        endDate,
-    };
+    const launchYear = Number(APP_LAUNCH_DATE.slice(0, 4));
+
+    if (date >= `${year}-12-27` && date <= `${year}-12-31`) {
+        return {
+            year,
+            startDate: `${year}-12-27`,
+            endDate: `${year + 1}-01-05`,
+        };
+    }
+
+    const recapYear = year - 1;
+    if (recapYear >= launchYear && date >= `${year}-01-01` && date <= `${year}-01-05`) {
+        return {
+            year: recapYear,
+            startDate: `${recapYear}-12-27`,
+            endDate: `${year}-01-05`,
+        };
+    }
+
+    return null;
 }
 
 export function isYearInReviewSeason(date = todayPacificDateString()): boolean {

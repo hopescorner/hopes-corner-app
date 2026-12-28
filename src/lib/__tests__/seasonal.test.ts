@@ -179,24 +179,36 @@ describe('anniversary details', () => {
 });
 
 describe('isYearInReviewSeason', () => {
-    it('is active Dec 27 through Dec 31 inclusive every year', () => {
+    it('is active Dec 27 through Jan 5 inclusive every year', () => {
         for (const year of [2026, 2027, 2030]) {
             expect(isYearInReviewSeason(`${year}-12-26`)).toBe(false);
             expect(isYearInReviewSeason(`${year}-12-27`)).toBe(true);
             expect(isYearInReviewSeason(`${year}-12-31`)).toBe(true);
-            expect(isYearInReviewSeason(`${year}-01-01`)).toBe(false);
         }
+        for (const year of [2027, 2028, 2031]) {
+            expect(isYearInReviewSeason(`${year}-01-01`)).toBe(true);
+            expect(isYearInReviewSeason(`${year}-01-05`)).toBe(true);
+            expect(isYearInReviewSeason(`${year}-01-06`)).toBe(false);
+        }
+        // January 2026 would recap 2025, before the app launched.
+        expect(isYearInReviewSeason('2026-01-03')).toBe(false);
     });
 
-    it('returns per-year details only inside the window', () => {
+    it('returns previous-year details in January and current-year details in December', () => {
         expect(getYearInReviewDetails('2026-12-28')).toEqual({
             year: 2026,
             startDate: '2026-12-27',
-            endDate: '2026-12-31',
+            endDate: '2027-01-05',
+        });
+        expect(getYearInReviewDetails('2027-01-03')).toEqual({
+            year: 2026,
+            startDate: '2026-12-27',
+            endDate: '2027-01-05',
         });
         expect(getYearInReviewDetails('2027-12-31')?.year).toBe(2027);
         expect(getYearInReviewDetails('2026-12-26')).toBeNull();
-        expect(getYearInReviewDetails('2027-01-01')).toBeNull();
+        expect(getYearInReviewDetails('2026-01-03')).toBeNull();
+        expect(getYearInReviewDetails('2027-01-06')).toBeNull();
     });
 
     it('uses a per-year clicked storage key for the invite animation', () => {

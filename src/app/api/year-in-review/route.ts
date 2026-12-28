@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { auth } from '@/lib/auth/config';
 import { pacificDateStringFrom, todayPacificDateString } from '@/lib/utils/date';
+import { APP_LAUNCH_DATE } from '@/lib/seasonal';
 import { fetchAllPaginated } from '@/lib/utils/supabasePagination';
 import { getHolidayAgeGroup, getToysForAgeGroup, resolveHolidayChildAge } from '@/lib/holiday/ageGroups';
 import type { YearInReviewStats } from '@/types/yearInReview';
@@ -28,15 +29,30 @@ interface TotalsRow {
     bikes_repaired: number | string | null;
 }
 
+/**
+ * Reporting period for the recap. Dec 27–31 is live year-to-date for the
+ * current year; Jan 1–5 is the full previous year. Other dates fall back
+ * to current year-to-date (the UI only calls this inside the window).
+ */
+function getYearInReviewPeriod(today: string): { year: number; startDate: string; endDate: string } {
+    const currentYear = Number(today.slice(0, 4));
+    if (today >= `${currentYear}-12-27`) {
+        return { year: currentYear, startDate: `${currentYear}-01-01`, endDate: today };
+    }
+    if (today <= `${currentYear}-01-05` && currentYear - 1 >= Number(APP_LAUNCH_DATE.slice(0, 4))) {
+        const recapYear = currentYear - 1;
+        return { year: recapYear, startDate: `${recapYear}-01-01`, endDate: `${recapYear}-12-31` };
+    }
+    return { year: currentYear, startDate: `${currentYear}-01-01`, endDate: today };
+}
+
 export async function GET() {
     const session = await auth();
     if (!session?.user) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const endDate = todayPacificDateString();
-    const year = Number(endDate.slice(0, 4));
-    const startDate = `${year}-01-01`;
+    const { year, startDate, endDate } = getYearInReviewPeriod(todayPacificDateString());
 
     try {
         const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {

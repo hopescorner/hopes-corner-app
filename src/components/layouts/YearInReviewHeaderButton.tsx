@@ -15,8 +15,8 @@ import styles from './YearInReviewHeaderButton.module.css';
 
 /**
  * Header entry point for the year-end recap, beside the role pill.
- * Until it has been clicked this year it gently pulses to invite a look;
- * opening the recap from anywhere (header or footer) stops the animation.
+ * Icon-only on small screens, labeled pill on large ones. Until it has
+ * been clicked this year it gently pulses to invite a look.
  */
 export function YearInReviewHeaderButton() {
     const date = useSyncExternalStore(subscribeToPacificDate, todayPacificDateString, () => '');
@@ -63,14 +63,14 @@ export function YearInReviewHeaderButton() {
             onMouseEnter={() => preloadYearInReviewStats(details.year)}
             onFocus={() => preloadYearInReviewStats(details.year)}
             aria-label="Year in Review"
-            className={`relative hidden min-h-11 items-center justify-center gap-1.5 rounded-full bg-amber-400 px-4 text-sm font-bold whitespace-nowrap text-amber-950 transition-colors hover:bg-amber-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 lg:inline-flex ${!hasClicked ? styles.attention : ''}`}
+            className={`relative inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full bg-amber-400 px-2 text-sm font-bold whitespace-nowrap text-amber-950 transition-colors hover:bg-amber-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 lg:px-4 ${!hasClicked ? styles.attention : ''}`}
         >
             <Sparkles
                 size={16}
                 aria-hidden="true"
                 className={!hasClicked ? styles.attentionIcon : undefined}
             />
-            <span>Year in Review</span>
+            <span className="sr-only lg:not-sr-only">Year in Review</span>
         </button>
     );
 }

@@ -44,6 +44,9 @@ describe('YearInReviewHeaderButton', () => {
         const button = screen.getByRole('button', { name: 'Year in Review' });
         expect(button).toHaveAttribute('data-testid', 'year-in-review-header-button');
         expect(button).toHaveAttribute('data-attention', 'true');
+        // Visible on phones too (never display:none at any width).
+        expect(button).toHaveClass('inline-flex');
+        expect(button).not.toHaveClass('hidden');
 
         fireEvent.click(button);
 
@@ -71,6 +74,18 @@ describe('YearInReviewHeaderButton', () => {
             openYearInReview(2026);
         });
 
+        expect(button).toHaveAttribute('data-attention', 'false');
+    });
+
+    it('still shows on Jan 5, tracking clicks against the previous year', () => {
+        mockPacificDate = '2027-01-05';
+        render(<YearInReviewHeaderButton />);
+        const button = screen.getByRole('button', { name: 'Year in Review' });
+        expect(button).toHaveAttribute('data-attention', 'true');
+
+        fireEvent.click(button);
+
+        expect(window.localStorage.getItem(getYearInReviewClickedStorageKey(2026))).toBe('clicked');
         expect(button).toHaveAttribute('data-attention', 'false');
     });
 

@@ -121,4 +121,33 @@ describe('GET /api/year-in-review', () => {
         const response = await GET();
         expect(response.status).toBe(500);
     });
+
+    it('returns the full previous year in early January', async () => {
+        vi.setSystemTime(new Date('2027-01-03T20:00:00Z')); // Jan 3, 2027 12:00 PM Pacific
+        mockBackend([
+            {
+                id: 'r1',
+                checked_in_at: '2026-12-20T18:00:00Z',
+                holiday_children: [{ birthdate: '2020-03-10', age: 6 }],
+                holiday_gift_cards: [{ kind: 'grocery' }],
+            },
+        ]);
+
+        const response = await GET();
+        expect(response.status).toBe(200);
+        const body = await response.json();
+        expect(body).toMatchObject({
+            year: 2026,
+            startDate: '2026-01-01',
+            endDate: '2026-12-31',
+            holidayToys: 3,
+            holidayFamilies: 1,
+            holidayGiftCards: 1,
+        });
+
+        const rpcCall = request.mock.calls.find(([url]) => String(url).includes('/rpc/get_year_in_review_totals'));
+        expect(JSON.parse(String(rpcCall![1]?.body))).toEqual({ p_year: 2026, p_end_date: '2026-12-31' });
+        const holidayUrl = new URL(request.mock.calls.map(([url]) => String(url)).find((u) => u.includes('holiday_registrations'))!);
+        expect(holidayUrl.searchParams.get('event_year')).toBe('eq.2026');
+    });
 });

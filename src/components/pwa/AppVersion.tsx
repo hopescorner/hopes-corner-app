@@ -3,15 +3,13 @@
 import { useState, useEffect, useSyncExternalStore } from 'react';
 import { Sparkles } from 'lucide-react';
 import { APP_VERSION, hasUnseenUpdates } from '@/lib/utils/appVersion';
-import { getAnniversaryDetails, getYearInReviewDetails, openAnniversaryPinata, openYearInReview, subscribeToPacificDate } from '@/lib/seasonal';
-import { preloadYearInReviewStats } from '@/lib/yearInReviewStats';
+import { getAnniversaryDetails, openAnniversaryPinata, subscribeToPacificDate } from '@/lib/seasonal';
 import { todayPacificDateString } from '@/lib/utils/date';
 import { WhatsNewModal } from '@/components/modals/WhatsNewModal';
 
 export function AppVersion() {
     const date = useSyncExternalStore(subscribeToPacificDate, todayPacificDateString, () => '');
     const anniversary = getAnniversaryDetails(date);
-    const yearInReview = getYearInReviewDetails(date);
     const [showModal, setShowModal] = useState(false);
     const [hasUpdates, setHasUpdates] = useState(false);
 
@@ -62,21 +60,7 @@ export function AppVersion() {
                         </button>
                     </>
                 )}
-                {yearInReview && (
-                    <>
-                        <span className="text-slate-300">•</span>
-                        <button
-                            type="button"
-                            onClick={() => openYearInReview(yearInReview.year)}
-                            onMouseEnter={() => preloadYearInReviewStats(yearInReview.year)}
-                            onFocus={() => preloadYearInReviewStats(yearInReview.year)}
-                            className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-emerald-600"
-                        >
-                            <Sparkles size={12} aria-hidden="true" />
-                            <span>Year in Review</span>
-                        </button>
-                    </>
-                )}
+
             </div>
 
             <WhatsNewModal isOpen={showModal} onClose={handleCloseModal} />

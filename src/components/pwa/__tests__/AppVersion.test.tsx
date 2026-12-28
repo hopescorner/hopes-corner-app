@@ -3,16 +3,13 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import React from 'react';
 import { AppVersion } from '../AppVersion';
 import * as appVersionUtils from '@/lib/utils/appVersion';
-import { ANNIVERSARY_OPEN_EVENT, YEAR_IN_REVIEW_OPEN_EVENT } from '@/lib/seasonal';
+import { ANNIVERSARY_OPEN_EVENT } from '@/lib/seasonal';
 
 // Mock the utils
 vi.mock('@/lib/utils/appVersion', () => ({
     APP_VERSION: '1.2.3',
     hasUnseenUpdates: vi.fn(),
 }));
-
-const preloadYearInReviewStats = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/yearInReviewStats', () => ({ preloadYearInReviewStats }));
 
 // Mock the modal
 vi.mock('@/components/modals/WhatsNewModal', () => ({
@@ -114,35 +111,11 @@ describe('AppVersion', () => {
         }
     });
 
-    it('shows a subtle Year in Review link from Dec 27 through Dec 31, prefetches on hover/focus, and opens on click', () => {
-        vi.useFakeTimers();
-        vi.setSystemTime(new Date('2026-12-28T18:00:00Z'));
-        vi.mocked(appVersionUtils.hasUnseenUpdates).mockReturnValue(false);
-        preloadYearInReviewStats.mockClear();
-        const listener = vi.fn();
-        window.addEventListener(YEAR_IN_REVIEW_OPEN_EVENT, listener);
-
-        render(<AppVersion />);
-        const button = screen.getByRole('button', { name: /Year in Review/i });
-        expect(button).toBeInTheDocument();
-        expect(button).not.toHaveClass('bg-emerald-100');
-
-        fireEvent.mouseEnter(button);
-        fireEvent.focus(button);
-        expect(preloadYearInReviewStats).toHaveBeenCalledTimes(2);
-        expect(preloadYearInReviewStats).toHaveBeenCalledWith(2026);
-
-        fireEvent.click(button);
-        expect(listener).toHaveBeenCalledTimes(1);
-
-        window.removeEventListener(YEAR_IN_REVIEW_OPEN_EVENT, listener);
-    });
-
-    it('hides the Year in Review button outside Dec 27–31', () => {
+    it('does not show a Year in Review link in the footer (header pill is the entry point)', () => {
         vi.useFakeTimers();
         vi.mocked(appVersionUtils.hasUnseenUpdates).mockReturnValue(false);
 
-        for (const isoDate of ['2026-12-26T18:00:00Z', '2027-01-01T18:00:00Z', '2027-12-25T18:00:00Z']) {
+        for (const isoDate of ['2026-12-28T18:00:00Z', '2027-01-03T18:00:00Z']) {
             vi.setSystemTime(new Date(isoDate));
             const { unmount } = render(<AppVersion />);
             expect(screen.queryByRole('button', { name: /Year in Review/i })).toBeNull();

@@ -120,3 +120,37 @@ test('year in review sits beside the role pill and animates until clicked', asyn
     await expect(button).toHaveAttribute('data-attention', 'false');
     await expect(button).not.toHaveCSS('animation-name', /yir-invite/);
 });
+for (const [device, width, height] of [
+    ['phone portrait', 390, 844],
+    ['small phone portrait', 320, 568],
+] as const) {
+    test(`year in review header button is visible and fits on ${device}`, async ({ mount, page }) => {
+        await page.clock.setFixedTime(new Date('2026-12-28T18:00:00Z'));
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        await page.route('**/hope-corner-*', (route) =>
+            route.fulfill({ path: `public${new URL(route.request().url()).pathname}` }));
+        await page.setViewportSize({ width, height });
+
+        await mount(<MainLayoutStory />);
+
+        const banner = page.getByRole('banner');
+        const button = banner.getByRole('button', { name: 'Year in Review' });
+        await expect(button).toBeVisible();
+        await expect(button).toHaveAttribute('data-attention', 'true');
+        const box = (await button.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+        expect(box.height).toBeGreaterThanOrEqual(40);
+
+        for (const control of [
+            banner.getByRole('button', { name: 'Help' }),
+            banner.getByRole('button', { name: 'Logout' }),
+        ]) {
+            const other = (await control.boundingBox())!;
+            const apart = box.x + box.width <= other.x + 0.5 || other.x + other.width <= box.x + 0.5
+                || box.y + box.height <= other.y || other.y + other.height <= box.y;
+            expect(apart).toBe(true);
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    });
+}
