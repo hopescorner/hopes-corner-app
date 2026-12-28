@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.59] - 2026-12-28
+
+### Improved
+
+- **A few more small fixes.** A few more small fixes and polish for the holiday recap.
+
 ## [0.67.58] - 2026-12-28
 
 ### Improved
