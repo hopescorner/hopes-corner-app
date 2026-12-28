@@ -149,7 +149,7 @@ it('keeps queued meals distinct from confirmed ones after a refresh', async () =
         await select('Freya');
         expect(await screen.findByText('1 pending')).toBeVisible();
         expect(screen.queryByRole('button', { name: 'Log 1 meal' })).toBeNull();
-        expect(screen.getByTestId('service-rail')).toHaveClass('bg-amber-500');
+        expect(screen.getByText('Pending sync')).toBeVisible();
         expect(screen.queryByRole('button', { name: 'Complete check-in' })).toBeNull();
     } finally {
         await act(async () => { await removeQueuedCommand('offline'); });

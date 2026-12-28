@@ -827,21 +827,10 @@ function PureGuestCard({
                 isBanned
                     ? 'border-red-200 bg-red-50/40 dark:border-red-800 dark:bg-red-950/30'
                     : pendingSync ? 'border-amber-300 bg-amber-50/40'
-                    : hasAnyActivityToday
-                        ? 'border-slate-200 bg-white dark:border-emerald-700 dark:bg-emerald-950/30'
-                        : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900',
+                    : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900',
                 isSelected ? 'ring-2 ring-emerald-500/60 border-emerald-400 shadow-lg dark:border-emerald-500' : 'shadow-sm hover:shadow-md'
             )}
         >
-            <span
-                data-testid="service-rail"
-                aria-hidden="true"
-                className={cn(
-                    'pointer-events-none absolute inset-y-0 left-0 w-1.5',
-                    compact ? 'rounded-l-lg' : 'rounded-l-2xl',
-                    isBanned ? 'bg-red-500' : pendingSync ? 'bg-amber-500' : hasAnyActivityToday ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'
-                )}
-            />
             <div
                 className={cn(
                     'cursor-pointer',
