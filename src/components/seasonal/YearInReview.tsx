@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentType, type CSSProperties } from 'react';
-import { Heart, PartyPopper, X } from 'lucide-react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentType } from 'react';
+import { CreditCard, Heart, House, Soup, Sparkles, X } from 'lucide-react';
 import {
     BikeTabIcon,
     GiftTabIcon,
@@ -37,84 +37,57 @@ function formatShortDate(iso: string): string {
     return `${MONTHS_SHORT[month - 1]} ${day}`;
 }
 
-interface StatCardConfig {
-    key: keyof Pick<
-        YearInReviewStats,
-        'mealsServed' | 'showersGiven' | 'laundryLoads' | 'bikesRepaired' | 'holidayToys' | 'holidayFamilies'
-    >;
+type Metric = {
+    key: Exclude<keyof YearInReviewStats, 'year' | 'startDate' | 'endDate'>;
     label: string;
-    caption: string;
-    /** Animated Services-tab icon for the matching service. */
     icon: TabIconComponent;
-    iconTestId: string;
-    iconBoxClass: string;
-    cardClass: string;
-}
+};
 
-const STAT_CARDS: StatCardConfig[] = [
-    {
-        key: 'mealsServed',
-        label: 'Meals served',
-        caption: 'Hot & family meals',
-        icon: UtensilsTabIcon,
-        iconTestId: 'yir-icon-mealsServed',
-        iconBoxClass: 'bg-amber-100 text-amber-700',
-        cardClass: 'border-amber-200/80 bg-amber-50/60',
-    },
-    {
-        key: 'showersGiven',
-        label: 'Showers given',
-        caption: 'Warm showers',
-        icon: ShowerTabIcon,
-        iconTestId: 'yir-icon-showersGiven',
-        iconBoxClass: 'bg-sky-100 text-sky-700',
-        cardClass: 'border-sky-200/80 bg-sky-50/60',
-    },
-    {
-        key: 'laundryLoads',
-        label: 'Laundry loads',
-        caption: 'Loads washed & dried',
-        icon: WasherTabIcon,
-        iconTestId: 'yir-icon-laundryLoads',
-        iconBoxClass: 'bg-cyan-100 text-cyan-700',
-        cardClass: 'border-cyan-200/80 bg-cyan-50/60',
-    },
-    {
-        key: 'bikesRepaired',
-        label: 'Bikes repaired',
-        caption: 'Back on the road',
-        icon: BikeTabIcon,
-        iconTestId: 'yir-icon-bikesRepaired',
-        iconBoxClass: 'bg-emerald-100 text-emerald-700',
-        cardClass: 'border-emerald-200/80 bg-emerald-50/60',
-    },
-    {
-        key: 'holidayToys',
-        label: 'Holiday toys',
-        caption: 'Toys handed out',
-        icon: GiftTabIcon,
-        iconTestId: 'yir-icon-holidayToys',
-        iconBoxClass: 'bg-rose-100 text-rose-700',
-        cardClass: 'border-rose-200/80 bg-rose-50/60',
-    },
-    {
-        key: 'holidayFamilies',
-        label: 'Holiday families',
-        caption: 'Families served',
-        icon: GuestTabIcon,
-        iconTestId: 'yir-icon-holidayFamilies',
-        iconBoxClass: 'bg-violet-100 text-violet-700',
-        cardClass: 'border-violet-200/80 bg-violet-50/60',
-    },
+const SERVICES: Metric[] = [
+    { key: 'mealsServed', label: 'Meals served', icon: UtensilsTabIcon },
+    { key: 'showersGiven', label: 'Showers given', icon: ShowerTabIcon },
+    { key: 'laundryLoads', label: 'Laundry loads', icon: WasherTabIcon },
+    { key: 'bikesRepaired', label: 'Bikes repaired', icon: BikeTabIcon },
 ];
 
-/**
- * Optional year-end recap. It never opens on its own: the footer link
- * dispatches YEAR_IN_REVIEW_OPEN_EVENT. `autoOpen` is only for the lazy
- * mount in ProtectedOverlays, which renders this after the first click.
- * Stats are fetched on open (or earlier, on footer hover/focus) and
- * reused from a short-lived cache on reopen.
- */
+const PROGRAMS = [
+    {
+        title: 'Family Meal Program',
+        metrics: [
+            { key: 'familyMeals', label: 'Family meals', icon: ({ size }) => <Soup size={size} aria-hidden="true" /> },
+            { key: 'familyHouseholds', label: 'Unique households', icon: ({ size }) => <House size={size} aria-hidden="true" /> },
+        ],
+        note: 'Family meals are included in Meals served.',
+    },
+    {
+        title: 'Holiday giving',
+        metrics: [
+            { key: 'holidayFamilies', label: 'Families served', icon: GuestTabIcon },
+            { key: 'holidayToys', label: 'Toys distributed', icon: GiftTabIcon },
+            { key: 'holidayGiftCards', label: 'Gift cards distributed', icon: ({ size }) => <CreditCard size={size} aria-hidden="true" /> },
+        ],
+    },
+] satisfies Array<{ title: string; metrics: Metric[]; note?: string }>;
+
+function WarmMealIcon() {
+    return (
+        <svg aria-hidden="true" viewBox="0 0 156 112" fill="none" stroke="currentColor" strokeWidth="2.5"
+            strokeLinecap="round" strokeLinejoin="round" className="w-20 shrink-0 text-emerald-800 sm:w-36 short:hidden">
+            <ellipse cx="78" cy="98" rx="57" ry="5" stroke="none" fill="var(--color-emerald-100)" />
+            <path d="M63 41c7-9-9-12-1-21M78 36c9-10-10-14 0-26M93 41c7-9-9-12-1-21" stroke="var(--color-emerald-500)" />
+            <path d="M109 52l20-23q7-6 10 0t-4 9l-22 17" fill="white" />
+            <path d="M59 87v8q19 4 38 0v-8" fill="white" />
+            <path d="M33 53C40 107 116 107 123 53Z" fill="var(--color-emerald-200)" />
+            <rect x="30" y="48" width="96" height="8" rx="4" fill="white" />
+            <path d="M78 82C52 66 75 59 78 68C81 59 104 66 78 82Z" fill="currentColor" stroke="none" />
+            <path d="M32 18q1 11 10 12-9 1-10 12-1-11-10-12 9-1 10-12ZM135 63q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9Z" fill="var(--color-emerald-400)" stroke="none" />
+            <path d="M16 63v8m-4-4h8m89-55v6m-3-3h6" />
+        </svg>
+    );
+}
+
+// ProtectedOverlays mounts the recap on the first header click. Later clicks
+// replay the service icons and reuse the short-lived stats cache.
 export function YearInReview({ active, autoOpen = false }: { active?: boolean; autoOpen?: boolean }) {
     const date = useSyncExternalStore(subscribeToPacificDate, todayPacificDateString, () => '');
     const windowDetails = getYearInReviewDetails(date);
@@ -242,42 +215,42 @@ export function YearInReview({ active, autoOpen = false }: { active?: boolean; a
             onClose={() => {
                 if (!dialogRef.current?.open) handleClose();
             }}
-            className={`${styles.dialog} m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-2xl overflow-hidden rounded-3xl border border-emerald-200/80 bg-gradient-to-b from-emerald-50 via-white to-amber-50 p-0 shadow-2xl open:flex open:flex-col`}
+            className={`${styles.dialog} m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-2xl overflow-hidden rounded-3xl border border-slate-200 bg-white p-0 shadow-2xl open:flex open:flex-col`}
         >
-            <div className="flex shrink-0 items-center justify-between gap-2 bg-amber-50/60 px-5 pt-4 pb-2 short:px-4 short:pt-2.5 short:pb-1">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">
-                    <PartyPopper size={14} aria-hidden="true" />
+            <header className="flex shrink-0 items-center justify-between border-b border-slate-100 py-1 pr-2 pl-5 sm:py-2 sm:pr-4 sm:pl-7">
+                <h1 id={titleId} className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                    <Sparkles size={17} className="text-emerald-700" aria-hidden="true" />
                     {year} Year in Review
-                </span>
+                </h1>
                 <button
                     type="button"
                     onClick={handleClose}
                     aria-label="Close year in review"
-                    className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-amber-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-emerald-600"
+                    className="grid size-11 place-items-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-emerald-600"
                 >
-                    <X size={20} aria-hidden="true" />
+                    <X size={19} aria-hidden="true" />
                 </button>
-            </div>
+            </header>
 
-            <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-1 pb-4 short:px-4 short:pb-2">
-                <div className="mb-4 text-center short:mb-2">
-                    <h1
-                        id={titleId}
-                        className="font-heading text-2xl font-extrabold tracking-tight text-emerald-950 sm:text-3xl short:text-xl"
-                    >
-                        A year of showing up, together
-                    </h1>
-                    <p className="mt-1 text-sm font-medium text-slate-600 short:text-xs">
-                        {stats
-                            ? `Jan 1 – ${formatShortDate(stats.endDate)}, ${stats.year} • Every number is a neighbor cared for.`
-                            : `January through today in ${year} • Every number is a neighbor cared for.`}
-                    </p>
+            <div className="min-h-0 overflow-y-auto overscroll-contain">
+                <div className="flex items-center justify-between gap-2 bg-emerald-50/70 px-5 py-5 sm:px-7 short:py-3">
+                    <div>
+                        <h2 className="max-w-[15ch] text-xl leading-tight font-bold tracking-tight text-balance text-green-950 sm:text-3xl short:max-w-none short:text-xl">
+                            A year of showing up, together
+                        </h2>
+                        {stats && (
+                            <p className="mt-2 text-xs text-slate-600 sm:text-sm">
+                                {formatShortDate(stats.startDate)} – {formatShortDate(stats.endDate)}, {stats.year}
+                            </p>
+                        )}
+                    </div>
+                    <WarmMealIcon />
                 </div>
 
                 {loadError && !stats ? (
                     <div
                         role="alert"
-                        className="flex flex-col items-center gap-3 rounded-2xl border border-amber-200 bg-white/90 px-4 py-8 text-center"
+                        className="flex flex-col items-center gap-3 px-4 py-8 text-center"
                     >
                         <p className="text-sm font-semibold text-slate-700">
                             We couldn&apos;t load this year&apos;s numbers right now.
@@ -291,62 +264,54 @@ export function YearInReview({ active, autoOpen = false }: { active?: boolean; a
                         </button>
                     </div>
                 ) : (
-                    <div
-                        className="grid grid-cols-2 gap-3 sm:grid-cols-3 short:gap-2"
-                        aria-busy={loading && !stats ? 'true' : 'false'}
-                    >
-                        {STAT_CARDS.map((card, index) => {
-                            const Icon = card.icon;
-                            return (
-                                <div
-                                    key={card.key}
-                                    className={`${styles.cardEnter} rounded-2xl border p-3.5 shadow-sm short:p-2.5 ${card.cardClass}`}
-                                    style={{ '--delay': `${index * 55}ms` } as CSSProperties}
-                                >
-                                    <div className="flex items-center justify-between gap-2">
-                                        <span
-                                            className={`inline-flex h-9 w-9 items-center justify-center rounded-xl short:h-7 short:w-7 ${card.iconBoxClass}`}
-                                        >
-                                            <Icon
-                                                key={iconRunId}
-                                                data-testid={card.iconTestId}
-                                                size={22}
-                                                active={stats !== null}
-                                            />
+                    <div aria-busy={loading && !stats} className="px-5 py-4 sm:px-7 sm:py-5">
+                        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 sm:grid-cols-4">
+                            {SERVICES.map(({ key, label, icon: Icon }) => (
+                                <div key={key} className="flex flex-col items-center bg-white px-1 py-3 sm:py-5">
+                                    <dt className="contents">
+                                        <span className="text-emerald-700">
+                                            <Icon key={iconRunId} data-testid={`yir-icon-${key}`} size={23} active={!!stats} />
                                         </span>
-                                    </div>
-                                    {stats ? (
-                                        <p
-                                            data-testid={`yir-value-${card.key}`}
-                                            className="mt-2 font-metric text-3xl font-black leading-tight text-slate-900 sm:text-4xl short:mt-1 short:text-2xl"
-                                        >
-                                            {numberFormatter.format(stats[card.key])}
-                                        </p>
-                                    ) : (
-                                        <div className="mt-3 mb-1 h-8 w-24 animate-pulse rounded-lg bg-white/80 motion-reduce:animate-none" />
-                                    )}
-                                    <p className="mt-1 text-sm font-bold text-slate-800 short:text-xs">{card.label}</p>
-                                    <p className="text-xs font-medium text-slate-500 short:hidden">{card.caption}</p>
+                                        <span className="order-last text-xs font-medium text-slate-600 sm:text-sm">{label}</span>
+                                    </dt>
+                                    <dd data-testid={stats ? `yir-value-${key}` : undefined} className="mt-1 font-metric text-2xl font-semibold tracking-tight sm:text-3xl">
+                                        {stats ? numberFormatter.format(stats[key]) : '—'}
+                                    </dd>
                                 </div>
-                            );
-                        })}
+                            ))}
+                        </dl>
+
+                        <div className="mt-5 grid gap-5 sm:grid-cols-2 sm:gap-8">
+                            {PROGRAMS.map(({ title, metrics, note }) => (
+                                <section key={title}>
+                                    <h2 className="mb-1 text-base font-semibold tracking-tight text-slate-900">{title}</h2>
+                                    <dl className="divide-y divide-slate-100">
+                                        {metrics.map(({ key, label, icon: Icon }) => (
+                                            <div key={key} className="flex items-center justify-between gap-3 py-2">
+                                                <dt className="flex items-center gap-3 text-sm text-slate-700">
+                                                    <span className="text-emerald-700">
+                                                        <Icon key={iconRunId} data-testid={`yir-icon-${key}`} size={19} active={!!stats} />
+                                                    </span>
+                                                    {label}
+                                                </dt>
+                                                <dd data-testid={stats ? `yir-value-${key}` : undefined} className="font-metric text-lg font-semibold">
+                                                    {stats ? numberFormatter.format(stats[key]) : '—'}
+                                                </dd>
+                                            </div>
+                                        ))}
+                                    </dl>
+                                    {note && <p className="mt-1 text-xs leading-relaxed text-slate-500">{note}</p>}
+                                </section>
+                            ))}
+                        </div>
                     </div>
                 )}
 
                 {stats && (
-                    <div className={`${styles.bannerEnter} mt-4 space-y-2 short:mt-2`}>
-                        {stats.holidayGiftCards > 0 && (
-                            <p className="flex items-center justify-center gap-1.5 text-xs font-semibold text-emerald-800">
-                                <Heart size={14} aria-hidden="true" className="text-rose-500" />
-                                Plus {numberFormatter.format(stats.holidayGiftCards)} holiday gift cards handed out
-                            </p>
-                        )}
-                        <div className="rounded-2xl bg-emerald-600 px-4 py-3 text-center text-white shadow-sm shadow-emerald-700/20 short:py-2">
-                            <p className="text-sm font-bold short:text-xs">
-                                Thank you to our staff, volunteers, and donors. We hope to keep this going together next year.
-                            </p>
-                        </div>
-                    </div>
+                    <p className="flex items-center gap-3 border-t border-slate-100 px-5 py-4 text-sm text-slate-600 sm:px-7">
+                        <Heart size={18} aria-hidden="true" className="shrink-0 fill-emerald-100 text-emerald-700" />
+                        Thank you to the staff, volunteers, and donors who made this possible.
+                    </p>
                 )}
             </div>
         </dialog>

@@ -19,13 +19,23 @@ runs:
       with:
         node-version: ${{ inputs.node-version }}
 
+    # Hash dependencies only, excluding version fields: a release version bump
+    # edits package.json/package-lock.json but must not bust the cache.
+    - name: Compute dependency cache key
+      id: deps-cache-key
+      if: inputs.install-dependencies == 'true'
+      shell: bash
+      run: |
+        HASH=$(node -e "const fs=require('fs'),c=require('crypto');const p=JSON.parse(fs.readFileSync('package.json','utf8'));const l=JSON.parse(fs.readFileSync('package-lock.json','utf8'));delete l.version;if(l.packages&&l.packages[''])delete l.packages[''].version;const pick={dependencies:p.dependencies,devDependencies:p.devDependencies,peerDependencies:p.peerDependencies,optionalDependencies:p.optionalDependencies,engines:p.engines,overrides:p.overrides,lock:l};console.log(c.createHash('sha256').update(JSON.stringify(pick)).digest('hex').slice(0,16))")
+        echo "hash=$HASH" >> "$GITHUB_OUTPUT"
+
     - name: Cache node_modules
       id: node-modules-cache
       if: inputs.install-dependencies == 'true'
       uses: actions/cache@v6.1.0
       with:
         path: node_modules
-        key: ${{ runner.os }}-${{ runner.arch }}-node${{ inputs.node-version }}-node_modules-${{ hashFiles('package-lock.json', 'package.json') }}
+        key: ${{ runner.os }}-${{ runner.arch }}-node${{ inputs.node-version }}-node_modules-${{ steps.deps-cache-key.outputs.hash }}
 
     - name: Install dependencies
       if: inputs.install-dependencies == 'true' && steps.node-modules-cache.outputs.cache-hit != 'true'

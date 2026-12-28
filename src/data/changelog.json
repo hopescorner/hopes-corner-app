@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.62",
+    "date": "December 28, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Family meals in Year in Review",
+        "description": "The redesigned recap shows how many family meals went to how many distinct households. Family meals still count toward the overall meal total."
+      }
+    ]
+  },
+  {
     "version": "0.67.61",
     "date": "December 28, 2026",
     "highlights": [

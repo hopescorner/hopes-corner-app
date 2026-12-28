@@ -6,6 +6,8 @@ const mockStats = {
     startDate: '2026-01-01',
     endDate: '2026-12-28',
     mealsServed: 45210,
+    familyMeals: 1234,
+    familyHouseholds: 58,
     showersGiven: 8910,
     laundryLoads: 5432,
     bikesRepaired: 678,
@@ -14,7 +16,7 @@ const mockStats = {
     holidayGiftCards: 890,
 };
 
-test('stays closed until the footer open event, then shows totals with animated tab icons', async ({ mount, page }) => {
+test('stays closed until the header open event, then shows totals with animated tab icons', async ({ mount, page }) => {
     await page.clock.setFixedTime(new Date('2026-12-28T18:00:00Z'));
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.route('**/api/year-in-review', (route) => route.fulfill({ json: mockStats }));
@@ -35,7 +37,7 @@ test('stays closed until the footer open event, then shows totals with animated 
     await expect(page.getByTestId('yir-value-bikesRepaired')).toHaveText('678');
     await expect(page.getByTestId('yir-value-holidayToys')).toHaveText('2,340');
     await expect(page.getByTestId('yir-value-holidayFamilies')).toHaveText('512');
-    await expect(page.getByText('Plus 890 holiday gift cards handed out')).toBeVisible();
+    await expect(page.getByTestId('yir-value-holidayGiftCards')).toHaveText('890');
 
     // Same one-shot scenes as the active Services tab icons.
     const animatedParts: Array<[string, string, string]> = [
@@ -57,6 +59,7 @@ test('stays closed until the footer open event, then shows totals with animated 
 });
 
 for (const [label, width, height] of [
+    ['small phone', 320, 568],
     ['phone portrait', 390, 844],
     ['phone landscape', 844, 390],
 ] as const) {
@@ -68,6 +71,13 @@ for (const [label, width, height] of [
         await mount(<YearInReview autoOpen />);
 
         await expect(page.getByTestId('yir-value-mealsServed')).toHaveText('45,210');
+        await expect(page.getByTestId('yir-value-familyMeals')).toHaveText('1,234');
+        await expect(page.getByTestId('yir-value-familyHouseholds')).toHaveText('58');
+        await page.getByTestId('yir-value-holidayGiftCards').scrollIntoViewIfNeeded();
+        const dialog = page.getByRole('dialog');
+        expect(await dialog.evaluate(el => Array.from(el.querySelectorAll('dl')).every(list =>
+            list.scrollWidth <= list.clientWidth && list.getBoundingClientRect().right <= el.getBoundingClientRect().right
+        ))).toBe(true);
         const closeButton = page.getByRole('button', { name: 'Close year in review' });
         await expect(closeButton).toBeVisible();
         const box = (await closeButton.boundingBox())!;

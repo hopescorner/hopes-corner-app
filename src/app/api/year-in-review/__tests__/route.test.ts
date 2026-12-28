@@ -31,11 +31,14 @@ describe('GET /api/year-in-review', () => {
         vi.unstubAllGlobals();
     });
 
-    function mockBackend(holidayRows: unknown[], rpcBody: unknown = [rpcRow]) {
+    function mockBackend(holidayRows: unknown[], distributions: unknown[] = []) {
         request.mockImplementation((url: string | URL | Request) => {
             const href = typeof url === 'string' ? url : url instanceof URL ? url.href : url.url;
             if (href.includes('/rest/v1/rpc/get_year_in_review_totals')) {
-                return Promise.resolve(Response.json(rpcBody));
+                return Promise.resolve(Response.json([rpcRow]));
+            }
+            if (href.includes('/rest/v1/family_meal_distributions')) {
+                return Promise.resolve(Response.json(distributions));
             }
             if (href.includes('/rest/v1/holiday_registrations')) {
                 return Promise.resolve(Response.json(holidayRows));
@@ -81,6 +84,8 @@ describe('GET /api/year-in-review', () => {
             startDate: '2026-01-01',
             endDate: '2026-12-27',
             mealsServed: 45210,
+            familyMeals: 0,
+            familyHouseholds: 0,
             showersGiven: 8910,
             laundryLoads: 5432,
             bikesRepaired: 678,
@@ -100,6 +105,18 @@ describe('GET /api/year-in-review', () => {
         // No parent names, phones, or notes requested from holiday_registrations.
         expect(holidayUrl.searchParams.get('select')).not.toContain('parent_name');
         expect(holidayUrl.searchParams.get('select')).not.toContain('phone');
+    });
+
+    it('counts repeat households once without adding family meals to the RPC total again', async () => {
+        mockBackend([], [
+            { id: '1', family_id: 'a', total_meals: 4 },
+            { id: '2', family_id: 'a', total_meals: 6 },
+            { id: '3', family_id: 'b', total_meals: 3 },
+        ]);
+        const body = await (await GET()).json();
+        expect(body).toMatchObject({ mealsServed: 45210, familyMeals: 13, familyHouseholds: 2 });
+        const url = new URL(String(request.mock.calls.find(([url]) => String(url).includes('family_meal_distributions'))![0]));
+        expect(url.searchParams.getAll('served_on')).toEqual(['gte.2026-01-01', 'lte.2026-12-27']);
     });
 
     it('allows other signed-in roles to read aggregate counts', async () => {
@@ -149,5 +166,7 @@ describe('GET /api/year-in-review', () => {
         expect(JSON.parse(String(rpcCall![1]?.body))).toEqual({ p_year: 2026, p_end_date: '2026-12-31' });
         const holidayUrl = new URL(request.mock.calls.map(([url]) => String(url)).find((u) => u.includes('holiday_registrations'))!);
         expect(holidayUrl.searchParams.get('event_year')).toBe('eq.2026');
+        const familyUrl = new URL(String(request.mock.calls.find(([url]) => String(url).includes('family_meal_distributions'))![0]));
+        expect(familyUrl.searchParams.getAll('served_on')).toEqual(['gte.2026-01-01', 'lte.2026-12-31']);
     });
 });

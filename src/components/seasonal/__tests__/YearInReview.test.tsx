@@ -20,6 +20,8 @@ const sampleStats: YearInReviewStats = {
     startDate: '2026-01-01',
     endDate: '2026-12-28',
     mealsServed: 45210,
+    familyMeals: 1234,
+    familyHouseholds: 58,
     showersGiven: 8910,
     laundryLoads: 5432,
     bikesRepaired: 678,
@@ -110,12 +112,15 @@ describe('YearInReview', () => {
 
         expect(screen.getByText('2026 Year in Review')).toBeInTheDocument();
         expect(await screen.findByTestId('yir-value-mealsServed')).toHaveTextContent('45,210');
+        expect(screen.getByTestId('yir-value-familyMeals')).toHaveTextContent('1,234');
+        expect(screen.getByTestId('yir-value-familyHouseholds')).toHaveTextContent('58');
+        expect(screen.getByText('Family meals are included in Meals served.')).toBeInTheDocument();
         expect(screen.getByTestId('yir-value-showersGiven')).toHaveTextContent('8,910');
         expect(screen.getByTestId('yir-value-laundryLoads')).toHaveTextContent('5,432');
         expect(screen.getByTestId('yir-value-bikesRepaired')).toHaveTextContent('678');
         expect(screen.getByTestId('yir-value-holidayToys')).toHaveTextContent('2,340');
         expect(screen.getByTestId('yir-value-holidayFamilies')).toHaveTextContent('512');
-        expect(screen.getByText('Plus 890 holiday gift cards handed out')).toBeInTheDocument();
+        expect(screen.getByTestId('yir-value-holidayGiftCards')).toHaveTextContent('890');
         expect(screen.getByText(/Jan 1 – Dec 28, 2026/)).toBeInTheDocument();
 
         fireEvent.click(screen.getByRole('button', { name: 'Close year in review' }));

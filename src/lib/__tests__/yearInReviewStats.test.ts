@@ -11,6 +11,8 @@ const statsForYear = (year: number): YearInReviewStats => ({
     startDate: `${year}-01-01`,
     endDate: `${year}-12-28`,
     mealsServed: year,
+    familyMeals: 1234,
+    familyHouseholds: 58,
     showersGiven: 1,
     laundryLoads: 2,
     bikesRepaired: 3,

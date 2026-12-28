@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.62] - 2026-12-28
+
+### Improved
+
+- **Family meals in Year in Review.** The redesigned recap shows how many family meals went to how many distinct households. Family meals still count toward the overall meal total.
+
 ## [0.67.61] - 2026-12-28
 
 ### Improved

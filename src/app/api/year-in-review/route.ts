@@ -59,7 +59,7 @@ export async function GET() {
             auth: { persistSession: false },
         });
 
-        const [totalsResult, checkedInRows] = await Promise.all([
+        const [totalsResult, checkedInRows, distributions] = await Promise.all([
             client.rpc('get_year_in_review_totals', { p_year: year, p_end_date: endDate }),
             fetchAllPaginated(client, {
                 table: 'holiday_registrations',
@@ -73,6 +73,18 @@ export async function GET() {
                     { column: 'status', op: 'eq', value: 'checked_in' },
                 ],
             }) as Promise<CheckedInHolidayRow[]>,
+            // The RPC already includes these meals. Only expose the breakdown.
+            fetchAllPaginated(client, {
+                table: 'family_meal_distributions',
+                select: 'id, family_id, total_meals',
+                orderBy: 'id',
+                cursorColumn: 'id',
+                ascending: true,
+                filters: [
+                    { column: 'served_on', op: 'gte', value: startDate },
+                    { column: 'served_on', op: 'lte', value: endDate },
+                ],
+            }) as Promise<Array<{ family_id: string; total_meals: number }>>,
         ]);
 
         if (totalsResult.error) {
@@ -107,6 +119,8 @@ export async function GET() {
             startDate,
             endDate,
             mealsServed: Number(totals.meals_served) || 0,
+            familyMeals: distributions.reduce((sum, row) => sum + row.total_meals, 0),
+            familyHouseholds: new Set(distributions.map(row => row.family_id)).size,
             showersGiven: Number(totals.showers_given) || 0,
             laundryLoads: Number(totals.laundry_loads) || 0,
             bikesRepaired: Number(totals.bikes_repaired) || 0,
