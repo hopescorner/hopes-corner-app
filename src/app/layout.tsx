@@ -3,7 +3,6 @@ import localFont from 'next/font/local';
 import { Toaster } from 'react-hot-toast';
 import { ServiceWorkerRegistration } from '@/components/pwa/ServiceWorkerRegistration';
 import { SpeedInsights } from '@vercel/speed-insights/next';
-import { LanguageProvider } from '@/components/providers/LanguageProvider';
 import './globals.css';
 
 // Self-hosted (was next/font/google): the CI deploy build runs outside
@@ -60,9 +59,7 @@ export default function RootLayout({
         className={`${inter.variable} ${plusJakartaSans.variable} font-sans antialiased`}
       >
         <ServiceWorkerRegistration />
-        <LanguageProvider>
-          {children}
-        </LanguageProvider>
+        {children}
         <SpeedInsights />
         <Toaster
             position="top-center"

@@ -26,7 +26,6 @@ import { cn } from '@/lib/utils/cn';
 import toast from 'react-hot-toast';
 import { useShallow } from 'zustand/react/shallow';
 import { useWindowVirtualizer, type VirtualItem } from '@tanstack/react-virtual';
-import { useLanguage } from '@/components/providers/LanguageProvider';
 import { useSecretTap } from '@/hooks/useSecretTap';
 import dynamic from 'next/dynamic';
 import { useCheckInStore } from '@/stores/useCheckInStore';
@@ -84,7 +83,6 @@ export default function CheckInClient({
     weatherPromise?: Promise<MountainViewWeather | null>;
     v2Enabled?: boolean;
 }) {
-    const { t, language, setLanguage } = useLanguage();
     const [searchQuery, setSearchQuery] = useState('');
     const [showCreateModal, setShowCreateModal] = useState(false);
     const snapshotReady = useCheckInStore((s) => s.isReady);
@@ -778,31 +776,6 @@ export default function CheckInClient({
                     </div>
                 </div>
                 <div className="flex flex-wrap items-center justify-start sm:justify-end gap-2">
-                    <div className="flex items-center gap-1 self-start sm:self-auto rounded-xl bg-slate-100 p-1 text-xs font-bold" role="group" aria-label={t.language}>
-                        <button
-                            type="button"
-                            onClick={() => setLanguage('en')}
-                            className={cn(
-                                'min-h-10 min-w-11 px-2.5 py-2 rounded-lg transition-all',
-                                language === 'en' ? 'bg-white text-emerald-800 shadow-xs' : 'text-slate-500 hover:text-slate-700'
-                            )}
-                            aria-label="Switch to English"
-                        >
-                            EN
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setLanguage('es')}
-                            className={cn(
-                                'min-h-10 min-w-11 px-2.5 py-2 rounded-lg transition-all',
-                                language === 'es' ? 'bg-white text-emerald-800 shadow-xs' : 'text-slate-500 hover:text-slate-700'
-                            )}
-                            aria-label="Cambiar a Español"
-                        >
-                            ES
-                        </button>
-                    </div>
-
                     {pending.length === 0 && <LiveConnectionPill />}
                     <MealServiceTimer />
                     <TodayStats todayByGuest={snapshotReady ? snapshotTodayByGuest : initialSnapshot?.todayByGuest} />
@@ -827,7 +800,7 @@ export default function CheckInClient({
                             <input
                                 ref={searchInputRef}
                                 type="text"
-                                aria-label={t.findOrAddGuests}
+                                aria-label="Find or Add Guests"
                                 autoComplete="off"
                                 value={searchQuery}
                                 onChange={(e) => {
@@ -842,7 +815,7 @@ export default function CheckInClient({
                                     }
                                     setSelectedId(null);
                                 }}
-                                placeholder={language === 'es' ? 'Buscar por nombre o iniciales' : 'Search guests by name or initials'}
+                                placeholder="Search guests by name or initials"
                                 className="staff-search touch-manipulation"
                                 autoFocus
                             />
@@ -850,7 +823,7 @@ export default function CheckInClient({
                                 <button
                                     onClick={handleClearSearch}
                                     className="absolute right-1.5 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center bg-slate-200 text-slate-600 hover:bg-slate-300 hover:text-slate-800 rounded-full transition-all touch-manipulation active:scale-90"
-                                    aria-label={t.clearSearch}
+                                    aria-label="Clear search"
                                 >
                                     <X size={18} strokeWidth={3} />
                                 </button>
@@ -858,18 +831,18 @@ export default function CheckInClient({
                         </div>
                     </div>
                     <button
-                        aria-label={t.newGuest}
+                        aria-label="New Guest"
                         onClick={handleShowCreateForm}
                         className="inline-flex items-center justify-center gap-2 min-h-12 min-w-12 shrink-0 px-3 sm:px-5 py-2.5 staff-action bg-emerald-700 text-white hover:bg-emerald-800 text-sm shadow-sm touch-manipulation"
                     >
                         <UserPlus size={18} />
-                        <span className="hidden sm:inline">{t.newGuest}</span>
+                        <span className="hidden sm:inline">New Guest</span>
                     </button>
                     <button type="button" aria-pressed={denseDirectory}
                         onClick={() => setDenseDirectory(value => !value)}
                         className="staff-action hidden lg:inline-flex items-center gap-2 px-3 text-sm text-slate-600 hover:bg-slate-100 aria-pressed:bg-emerald-50 aria-pressed:text-emerald-800">
                         <Rows3 size={16} aria-hidden="true" />
-                        {language === 'es' ? 'Vista compacta' : 'Compact'}
+                        Compact
                     </button>
                 </div>
                 <div inert={searching} className={cn('checkin-fold', searching && 'is-collapsed')}>
@@ -922,7 +895,7 @@ export default function CheckInClient({
                                 <Search size={40} className="text-slate-200" />
                             </div>
                             <h3 aria-live="polite" className="text-xl font-extrabold text-slate-900 mb-2 break-all">
-                                {t.noMatchesFor} &quot;{searchQuery}&quot;
+                                No matches for &quot;{searchQuery}&quot;
                             </h3>
                             <p className="text-slate-500 max-w-sm font-medium">
                                 Try a different spelling or search by initials.
@@ -930,7 +903,7 @@ export default function CheckInClient({
 
                             {fuzzySuggestions.length > 0 && (
                                 <div className="mt-8 w-full max-w-md">
-                                    <p className="text-xs font-extrabold text-slate-600 uppercase tracking-widest mb-3">{t.didYouMean}</p>
+                                    <p className="text-xs font-extrabold text-slate-600 uppercase tracking-widest mb-3">Did you mean:</p>
                                     <div className="flex flex-wrap justify-center gap-2">
                                         {fuzzySuggestions.map((suggestion) => (
                                             <button
@@ -975,9 +948,7 @@ export default function CheckInClient({
                             <>
                                 <div className="flex flex-wrap items-center gap-2">
                                     <span role="status" className="mr-auto text-sm font-bold text-slate-700">
-                                        {sortedGuests.length} {language === 'es'
-                                            ? (sortedGuests.length === 1 ? 'resultado' : 'resultados')
-                                            : (sortedGuests.length === 1 ? 'guest found' : 'guests found')}
+                                        {sortedGuests.length} {sortedGuests.length === 1 ? 'guest found' : 'guests found'}
                                     </span>
                                     <span className="hidden md:block mr-3 text-xs text-slate-500">↑↓ Navigate · Enter Expand · Esc Clear</span>
                                     <span className="hidden sm:inline text-xs font-medium text-slate-500">Sort by</span>
