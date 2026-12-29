@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.68] - 2026-12-29
+
+### Improved
+
+- **English-only check-in.** Removed the EN/ES switch so check-in always stays in English.
+
 ## [0.67.67] - 2026-12-28
 
 ### Improved

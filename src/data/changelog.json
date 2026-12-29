@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.68",
+    "date": "December 29, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "English-only check-in",
+        "description": "Removed the EN/ES switch so check-in always stays in English."
+      }
+    ]
+  },
+  {
     "version": "0.67.67",
     "date": "December 28, 2026",
     "highlights": [
