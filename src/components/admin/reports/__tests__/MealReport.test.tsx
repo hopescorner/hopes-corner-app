@@ -100,53 +100,12 @@ describe('MealReport', () => {
         expect(screen.getByText('Meal Services Report')).toBeDefined();
     });
 
-    it('handles month navigation', () => {
-        const { container } = render(<MealReport />);
-        const prevIcon = container.querySelector('.lucide-chevron-left');
-        const prevButton = prevIcon?.parentElement;
-        if (prevButton) fireEvent.click(prevButton);
-        // Should update selected month (logic hit)
-    });
-
-    it('toggles meal types filters', () => {
-        render(<MealReport />);
-        const guestFilter = screen.getByText('Guest meals');
-        fireEvent.click(guestFilter);
-    });
-
-    it('toggles service days', () => {
-        render(<MealReport />);
-        const monButton = screen.getByText('Mon');
-        fireEvent.click(monButton); // Deselect Monday
-    });
-
     it('handles CSV export', () => {
         render(<MealReport />);
         const exportButton = screen.getByText('Export CSV');
         fireEvent.click(exportButton);
         expect(csvUtils.exportToCSV).toHaveBeenCalled();
         expect(toast.success).toHaveBeenCalledWith('Meal report exported successfully!');
-    });
-
-    it('handles "Current Month" button', () => {
-        const { container } = render(<MealReport />);
-        const prevIcon = container.querySelector('.lucide-chevron-left');
-        const prevButton = prevIcon?.parentElement;
-        if (prevButton) fireEvent.click(prevButton);
-
-        const currentButton = screen.queryByText('Current');
-        if (currentButton) {
-            fireEvent.click(currentButton);
-        }
-    });
-
-    it('clears and selects all meal types', () => {
-        render(<MealReport />);
-        const clearButton = screen.getByText(/clear/i);
-        fireEvent.click(clearButton);
-
-        const allButton = screen.getByText(/all/i);
-        fireEvent.click(allButton);
     });
 
     it('renders monthly and YTD cumulative meal summary cards', () => {

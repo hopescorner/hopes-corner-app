@@ -230,10 +230,7 @@ describe('CompactLaundryList Component', () => {
         });
     });
 
-    describe('View Date', () => {        it('handles viewDate prop', () => {
-            render(<CompactLaundryList viewDate="2026-01-08" />);
-            // Component should render
-        });
+    describe('View Date', () => {
 
         it('excludes past records from today view (legacy section handles those)', async () => {
             // Override the date mock so the record dates differ from today

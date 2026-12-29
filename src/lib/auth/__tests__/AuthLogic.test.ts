@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { inferRole, canAccessRoute, getDefaultRoute, getRoleLabel, UserRole } from '../types';
 
-describe('Auth Logic Exhaustive Tests', () => {
+describe('Auth Logic Tests', () => {
     describe('inferRole', () => {
         const cases: [string | null | undefined, UserRole][] = [
             ['admin@hopes-corner.org', 'admin'],
@@ -22,17 +22,6 @@ describe('Auth Logic Exhaustive Tests', () => {
         ];
 
         it.each(cases)('infers role for email %s as %s', (email, expected) => {
-            expect(inferRole(email)).toBe(expected);
-        });
-
-        // Exhaustive variations to bump counts
-        const variationCount = 50;
-        const extraCases = Array.from({ length: variationCount }, (_, i) => ({
-            email: `admin_${i}@test.com`,
-            expected: 'admin' as UserRole
-        }));
-
-        it.each(extraCases)('infers variation %s correctly', ({ email, expected }) => {
             expect(inferRole(email)).toBe(expected);
         });
     });

@@ -6,7 +6,8 @@ import {
     isoFromPacificDateString,
     formatDateForDisplay,
     weekStartPacificDateString,
-    nextWeekStartPacificDateString
+    nextWeekStartPacificDateString,
+    parsePacificDateParts
 } from '../date';
 
 describe('date utilities', () => {
@@ -200,6 +201,39 @@ describe('date utilities', () => {
         it('advances by 7 days regardless of the day-of-week input', () => {
             expect(nextWeekStartPacificDateString('2025-01-09')).toBe('2025-01-13');
             expect(nextWeekStartPacificDateString('2025-01-12')).toBe('2025-01-13');
+        });
+    });
+
+    describe('parsePacificDateParts', () => {
+        it('returns correct parts for ISO timestamp', () => {
+            // 2026-01-08T16:00:00.000Z is Jan 8 in Pacific (UTC-8) = 8 AM PST
+            const parts = parsePacificDateParts('2026-01-08T16:00:00.000Z');
+            expect(parts).not.toBeNull();
+            expect(parts!.year).toBe(2026);
+            expect(parts!.month).toBe(0); // January
+            expect(parts!.day).toBe(8);
+            expect(parts!.dayOfWeek).toBe(4); // Thursday
+        });
+
+        it('returns correct parts for YYYY-MM-DD string', () => {
+            const parts = parsePacificDateParts('2026-01-05');
+            expect(parts).not.toBeNull();
+            expect(parts!.year).toBe(2026);
+            expect(parts!.month).toBe(0);
+            expect(parts!.day).toBe(5);
+            expect(parts!.dayOfWeek).toBe(1); // Monday
+        });
+
+        it('handles midnight UTC which could shift day in Pacific', () => {
+            // 2026-01-08T00:00:00.000Z = still Jan 7 in Pacific (4 PM PST Jan 7)
+            const parts = parsePacificDateParts('2026-01-08T00:00:00.000Z');
+            expect(parts).not.toBeNull();
+            expect(parts!.day).toBe(7);
+            expect(parts!.dayOfWeek).toBe(3); // Wednesday
+        });
+
+        it('returns null for empty string', () => {
+            expect(parsePacificDateParts('')).toBeNull();
         });
     });
 });

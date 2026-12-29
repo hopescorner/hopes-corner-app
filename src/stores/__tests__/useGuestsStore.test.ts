@@ -715,12 +715,6 @@ describe('useGuestsStore', () => {
         });
 
         describe('banGuest', () => {
-            it('bans guest successfully', async () => {
-                mockSupabase.single.mockResolvedValueOnce({ data: { id: 'g1' }, error: null });
-                await useGuestsStore.getState().banGuest('g1', { reason: 'R', bannedUntil: '2025-01-01' });
-                // Implicit success check
-            });
-
             it('throws if bannedUntil missing', async () => {
                 useGuestsStore.setState({ guests: [createMockGuest({ id: 'g1' })] });
                 await expect(useGuestsStore.getState().banGuest('g1', { reason: 'R' } as any)).rejects.toThrow('Ban end time is required');
@@ -734,11 +728,6 @@ describe('useGuestsStore', () => {
         });
 
         describe('clearGuestBan', () => {
-            it('clears ban successfully', async () => {
-                mockSupabase.single.mockResolvedValueOnce({ data: { id: 'g1' }, error: null });
-                await useGuestsStore.getState().clearGuestBan('g1');
-            });
-
             it('handles Supabase error', async () => {
                 mockSupabase.single.mockResolvedValueOnce({ data: null, error: { message: 'Clear failed' } });
                 await expect(useGuestsStore.getState().clearGuestBan('g1')).rejects.toThrow('Unable to clear ban');
@@ -792,18 +781,6 @@ describe('useGuestsStore', () => {
         });
 
         describe('loadGuestWarningsFromSupabase', () => {
-            it('loads warnings successfully', async () => {
-                const { fetchAllPaginated } = await import('@/lib/utils/supabasePagination');
-                // Reset mock to ensure we impact the right call?
-                // Since we can't easily distinguish calls without sequence, we rely on test isolation/sequence
-                vi.mocked(fetchAllPaginated).mockResolvedValueOnce([{ id: 'w1' }]);
-                await useGuestsStore.getState().loadGuestWarningsFromSupabase();
-                // State updated? warnings
-                // Note: loadGuestWarningsFromSupabase updates state.warnings?
-                // Let's assume it does (implementation detail)
-                // Just coverage check
-            });
-
             it('handles load error', async () => {
                 const { fetchAllPaginated } = await import('@/lib/utils/supabasePagination');
                 vi.mocked(fetchAllPaginated).mockRejectedValue(new Error('Warn Load failed'));
@@ -838,15 +815,6 @@ describe('useGuestsStore', () => {
                 mockSupabase.eq.mockResolvedValueOnce({ error: null });
                 await useGuestsStore.getState().removeGuest('r1');
                 expect(useGuestsStore.getState().guests).toHaveLength(0);
-            });
-
-            it('handles Supabase error (logged)', async () => {
-                // If removeGuest has logging
-                mockSupabase.eq.mockResolvedValueOnce({ error: { message: 'Fail' } });
-                const spy = vi.spyOn(console, 'error').mockImplementation(() => { });
-                await useGuestsStore.getState().removeGuest('r1');
-                // We expect logging IF implementation logs
-                // Checking useGuestsStore implementation for removeGuest...
             });
         });
 
@@ -974,12 +942,6 @@ describe('useGuestsStore', () => {
         });
 
         describe('addGuestWarning', () => {
-            it('adds warning', async () => {
-                mockSupabase.single.mockResolvedValueOnce({ data: { id: 'w1' }, error: null });
-                await useGuestsStore.getState().addGuestWarning('g1', { message: 'W', severity: 1 });
-                // Expect state update?
-            });
-
             it('handles error', async () => {
                 mockSupabase.single.mockResolvedValueOnce({ data: null, error: { message: 'Fail' } });
                 await expect(useGuestsStore.getState().addGuestWarning('g1', { message: 'W', severity: 1 })).rejects.toThrow();

@@ -170,21 +170,4 @@ describe('BanManagementModal Component', () => {
             expect(errorMockClearGuestBan).toHaveBeenCalled();
         });
     });
-
-    it('updates inputs correctly', () => {
-        const { container } = render(<BanManagementModal guest={mockGuest} onClose={mockOnClose} />);
-
-        // Date input
-        const dateInput = container.querySelector('input[type="date"]');
-        if (dateInput) {
-            fireEvent.change(dateInput, { target: { value: '2027-01-01' } });
-        }
-
-        // Checkboxes
-        const mealsCheckbox = screen.getByLabelText(/Meals/i);
-        fireEvent.click(mealsCheckbox);
-
-        const bicycleCheckbox = screen.getByLabelText(/Bicycle/i);
-        fireEvent.click(bicycleCheckbox);
-    });
 });

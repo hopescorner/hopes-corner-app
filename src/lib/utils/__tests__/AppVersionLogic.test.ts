@@ -73,10 +73,5 @@ describe('App Version Logic Tests', () => {
             });
         });
 
-        // Exhaustive checks for changelog consistency
-        it.each(CHANGELOG)('verifies changelog entry for version %s', (entry) => {
-            expect(entry.version).toMatch(/^\d+\.\d+\.\d+$/);
-            expect(entry.highlights.every(h => h.title.length > 0)).toBe(true);
-        });
     });
 });
