@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.67.67",
+    "date": "December 28, 2026",
+    "highlights": [
+      {
+        "type": "improvement",
+        "title": "Test suite cleanup",
+        "description": "Removed duplicate and placeholder tests so checks catch real problems."
+      }
+    ]
+  },
+  {
     "version": "0.67.66",
     "date": "December 28, 2026",
     "highlights": [

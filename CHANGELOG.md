@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.67.67] - 2026-12-28
+
+### Improved
+
+- **Test suite cleanup.** Removed duplicate and placeholder tests so checks catch real problems.
+
 ## [0.67.66] - 2026-12-28
 
 ### Fixed
